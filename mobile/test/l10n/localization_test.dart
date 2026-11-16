@@ -220,6 +220,9 @@ void main() {
 const _migratedFeatures = <String>['dashboard'];
 
 const _migratedFiles = <String>[
+  'features/scheduling/presentation/widgets/lesson_change_request_sheet.dart',
+  'features/scheduling/presentation/pages/lesson_requests_page.dart',
+  'features/assignments/presentation/widgets/lesson_resources_section.dart',
   'features/payments/presentation/pages/payment_declarations_page.dart',
   'features/payments/presentation/widgets/declare_paid_sheet.dart',
   'features/messaging/presentation/pages/chat_page.dart',
@@ -266,6 +269,9 @@ const _contractLiterals = <String, String>{
   'TRY': 'ISO 4217 para birimi kodu — çeviriye girmez',
   'EUR': 'ISO 4217 para birimi kodu — çeviriye girmez',
   'USD': 'ISO 4217 para birimi kodu — çeviriye girmez',
+  'Pending': 'Talep durumu API sözleşmesi',
+  'Accepted': 'Talep durumu API sözleşmesi',
+  'Rejected': 'Talep durumu API sözleşmesi',
   'Declared': 'Payments beyan durumu sözleşmesi',
   'Confirmed': 'Payments beyan durumu sözleşmesi',
   'OG':

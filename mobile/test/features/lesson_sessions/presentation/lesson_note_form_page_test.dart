@@ -290,6 +290,7 @@ FollowUpAssignment _followUp({
 );
 
 class _SessionRepository implements LessonSessionRepository {
+  @override Future<List<LessonSession>> listStudentSessions(String studentId, {required DateTime dateFromUtc,required DateTime dateToUtc}) async => [];
   String? requestedTeacher;
   ApiException? loadError;
   bool duplicateCompleted = false;

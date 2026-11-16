@@ -532,3 +532,10 @@ Güncelleme: 2026-11-17
 ### P21 T5 — Ücret, arşiv ve ödeme mutabakatı
 
 M07 yeni `my-declaration` okuma ucu ile velinin kalıcı beyan durumunu sunar; M07’nin `IStudentPaymentSummaryDirectory` sözleşmesi M09 dashboard’una para birimi bazında tüm kayıt özetini sağlar. M03 öğretmen öğrenci özeti `currency` döndürür. Mobil ücret/arşiv işlemleri ve veli–öğretmen mutabakatı gerçek API’ye bağlıdır; yeni migration yoktur.
+
+
+## P21 T6 — Oluşum talebi ve kaynak erişimi
+
+M04 yeni öğrenci talep listesi GET’i ve `Reschedule/Cancel` türleriyle öğretmen onaylı tek oluşum iptalini destekler. M06 kaynak liste/indirme gerçek öğrenci profili, öğretmen bağı ve oturum kapsamını doğrular. M05 öğrenci oturum okuması mobil detayda kullanılır; M07 mevcut geç iptal zinciri korunur. Ayrıntılar: [M04](m04_scheduling.md), [M06](m06_assignments.md).
+
+Güncelleme: 2026-11-17

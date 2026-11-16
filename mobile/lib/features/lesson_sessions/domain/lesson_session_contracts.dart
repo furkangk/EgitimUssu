@@ -49,6 +49,7 @@ class LessonSession {
 }
 
 abstract interface class LessonSessionRepository {
+  Future<List<LessonSession>> listStudentSessions(String studentId, {required DateTime dateFromUtc, required DateTime dateToUtc});
   Future<List<LessonSession>> listTeacherSessions(String teacherUserId);
   Future<LessonSession> createSession(LessonSession lessonSession);
   Future<LessonSession> getSession(String lessonSessionId);

@@ -54,12 +54,13 @@ class LessonRequestsCubit extends Cubit<LessonRequestsState> {
     String teacher,
     String id, {
     required bool accept,
+    bool isChargeable = false,
   }) async {
     if (isClosed || state.saving || teacher != _teacher) return false;
     emit(LessonRequestsState(items: state.items, saving: true));
     try {
       if (accept) {
-        await repository.acceptChangeRequest(id);
+        await repository.acceptChangeRequest(id, isChargeable: isChargeable);
       } else {
         await repository.rejectChangeRequest(id);
       }

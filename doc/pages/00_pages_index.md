@@ -190,3 +190,10 @@ Güncelleme: 2026-11-16
 Güncelleme: 2026-11-17
 
 - [Ödeme beyanları](payment_declarations.md): veli beyan durumu ve öğretmen onay/ret (`/payment-declarations`).
+
+
+## P21 T6 — Oluşum talebi ve kaynak erişimi
+
+Öğrenci ders detayı erteleme/iptal talebi ve kalıcı durumları; öğretmen `/lesson-requests` tür ve iptal ücreti teyidini içerir. Yeni bağımsız rota eklenmedi; mevcut ders detay linki orijinal oluşum anahtarını taşır.
+
+Güncelleme: 2026-11-17

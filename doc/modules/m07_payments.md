@@ -386,3 +386,10 @@ Mobil ödeme formundaki uzun seçimler ve öğrenci detayındaki para metrikleri
 Yeni `GET /api/payments/records/{paymentRecordId}/my-declaration` yalnız Parent rolü ve kaydın öğrencisine onaylı veli bağı ile çalışır. Oturumdaki velinin en son beyanını veya `null` döndürür; başka velinin beyanı/notu açılmaz. Bağ kaldırılınca erişim anında 403 olur. `IStudentPaymentSummaryDirectory.GetByCurrencyAsync` Payments kaynağındaki tüm iptal edilmemiş kayıtları ISO para birimine göre toplar; Parents panelindeki `paymentSummaries` bu canlı kaynaktır, son 20 satır toplamı değildir.
 
 Mobil veli satırın kalan tutarını `Money` ile kuruşa çevirir; seçilen kaydın para birimini korur. Beyan para transferi/tahsilat değildir. Yeniden açılışta kendi beyan durumu GET ile okunur; durum okunamazsa yazma kapanır. Öğretmen `/payment-declarations` ekranından onay/ret verir; onaydan sonra tek tahsilat hareketi, ret sonrası sıfır hareket oluşur. Başarı ve 409 sonrası kaynak yeniden okunur; finans listesine dönüşte özet yenilenir. POST/PUT tekrarları idempotency anahtarı kullanır. Gerçek HTTP kanıtı: `RealMobilePaymentReconciliationTests`; mevcut settlement/uniqueness testleri tutar, iptal, tekrar ve ret kurallarını korur.
+
+
+## P21 T6 — Oluşum talebi ve kaynak erişimi
+
+Öğretmenin onayladığı öğrenci iptal talebi mevcut geç iptal ücret zincirini kullanır. `isChargeable` açık öğretmen tercihidir ve varsayılanı false; true olduğunda mevcut zaman/politika/oran koşulları uygulanır. Aynı onayın yarışı tek iptal ve tek ücret üretir; arşivli bağa yeni ücret yazılmaz. Yeni bir ödeme veya tamamlama yolu eklenmedi.
+
+Güncelleme: 2026-11-17

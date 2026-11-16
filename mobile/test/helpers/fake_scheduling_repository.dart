@@ -6,6 +6,9 @@ import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contrac
 /// Okuma metotlari yapicidan verilen listeleri doner (varsayilan bos), yazma metotlari
 /// cagrilirsa [UnimplementedError] firlatir — testin beklemedigi bir yazma sessizce gecmez.
 class FakeSchedulingRepository implements SchedulingRepository {
+  @override Future<List<LessonChangeRequest>> listStudentChangeRequests(String studentId) async => [];
+  @override Future<LessonChangeRequest> createChangeRequest({required String studentId,required String lessonScheduleId,required DateTime occurrenceStartAtUtc,required LessonChangeRequestKind kind,required String reason,DateTime? proposedStartAtUtc,DateTime? proposedEndAtUtc}) async => throw UnimplementedError();
+
   @override
   Future<LessonSchedule> rescheduleLesson({
     required LessonSchedule lesson,
@@ -35,7 +38,7 @@ class FakeSchedulingRepository implements SchedulingRepository {
     bool onlyPending = true,
   }) async => [];
   @override
-  Future<void> acceptChangeRequest(String id) async =>
+  Future<void> acceptChangeRequest(String id, {bool isChargeable = false}) async =>
       throw UnimplementedError();
   @override
   Future<void> rejectChangeRequest(String id) async =>

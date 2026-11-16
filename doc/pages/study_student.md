@@ -18,7 +18,7 @@ code_refs:
   - mobile/lib/features/study/presentation/pages/study_history_page.dart
   - mobile/lib/features/study/presentation/pages/achievements_page.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # 📱 Öğrenci — Bireysel Çalışma Ekranları (M08 `study` feature)
@@ -56,7 +56,7 @@ updated: 2026-11-16
 - Teknik modül → [`../modules/m08_study.md`](../modules/m08_study.md) · Rol → [`../roles/ogrenci.md`](../roles/ogrenci.md)
 
 ---
-*Öğrenci Bireysel Çalışma Ekranları | Güncelleme: 2026-11-16 (M04-2/M08-1: özel ders çakışması uyarısı) · 2026-08-19*
+*Öğrenci Bireysel Çalışma Ekranları | Güncelleme: 2026-11-17 (M04-2/M08-1: özel ders çakışması uyarısı) · 2026-08-19*
 
 ## P19 Task 7 — Geçmiş ve not sayfaları
 
@@ -91,3 +91,10 @@ Profil adı JWT yerine güncel öğrenci profilinden gösterilir. Profilimi düz
 Profil formu mevcut ad/sınıf/iletişim/hedef/sınav/doğum tarihini yükler, dar sahiplik PATCH'ine gönderir. Tarih YYYY-AA-GG doğrulanır; kaydet tek uçuşlu, hata görünürdür. Dönüşte ana profil sunucudan yenilenir; geç yükleme yanıtı yeni isteğin üzerine yazmaz.
 
 Güncelleme: 2026-11-16
+
+
+## P21 T6 — Oluşum talebi ve kaynak erişimi
+
+Öğrenci takviminden seçilen dersin orijinal oluşumu detay rotasında korunur; ertelenen haftanın görünür tarihi ayrıca taşınır. Gelecekteki etkin öğretmen dersinde erteleme ve iptal talebi formları vardır. Ertelemede yeni başlangıç/bitiş, her iki türde gerekçe istenir. Öğrenci GET’i kalıcı durumları gösterir; Pending veya okuma hatasında yeniden gönderim engellenir. Kaynaklar gerçek LessonSession kimliğiyle okunur; oturum bulunmazsa kaynak olmadığı gösterilir. Öğretmensiz kendi derste öğretmene talep yoktur.
+
+Güncelleme: 2026-11-17

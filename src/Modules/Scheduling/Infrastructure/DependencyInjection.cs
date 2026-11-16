@@ -71,6 +71,8 @@ public static class DependencyInjection
 
         // Ö-F: Öğrenci ders erteleme talebi (öğrenci talep eder, öğretmen kabul/red eder).
         services.AddScoped<ILessonChangeRequestRepository, LessonChangeRequestRepository>();
+        services.AddScoped<IQueryHandler<ListLessonChangeRequestsForStudentQuery, Result<IReadOnlyCollection<LessonChangeRequestResponse>>>, ListLessonChangeRequestsForStudentQueryHandler>();
+        services.AddScoped<IQueryAuthorizer<ListLessonChangeRequestsForStudentQuery>, LessonChangeRequestStudentAuthorizer>();
         services.AddScoped<ICommandHandler<CreateLessonChangeRequestCommand, Result<LessonChangeRequestResponse>>, CreateLessonChangeRequestCommandHandler>();
         services.AddScoped<ICommandHandler<AcceptLessonChangeRequestCommand, Result<LessonChangeRequestResponse>>, AcceptLessonChangeRequestCommandHandler>();
         services.AddScoped<ICommandHandler<RejectLessonChangeRequestCommand, Result<LessonChangeRequestResponse>>, RejectLessonChangeRequestCommandHandler>();

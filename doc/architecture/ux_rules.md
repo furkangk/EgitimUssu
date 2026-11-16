@@ -228,3 +228,10 @@ Güncelleme: 2026-11-17
 ### P21 T5 — Mutabakat ve arşiv
 
 Ödedim yalnız beyan açar; öğretmen teyidi olmadan tahsilat gösterilmez. Tutar ve ISO para birimi seçilen kayda bağlıdır. Bekleyen/onaylı durum sunucudan okunur, okuma hatasında gönderim kapanır; 409 başarıya çevrilmez. Para özetleri farklı birimleri birleştirmez ve son 20 kayıt sınırı görünürdür. Arşiv/geri alma teyitlidir; profil aktifliği ayrı tutulur, arşivli bağda yeni ders/ödeme/veli daveti sunulmaz.
+
+
+## P21 T6 — Oluşum talebi ve kaynak erişimi
+
+Öğrenci öğretmen dersini doğrudan iptal etmez: gerekçeli erteleme veya iptal talebi gönderir, Pending/Accepted/Rejected görünür. Pending varken aynı oluşuma yeni işlem kapalıdır. Eski seri linkinde oluşum bulunamazsa Takvimden seç yönlendirmesi gösterilir. Öğretmen kabulde türü görür; iptal ücret seçimi varsayılan kapalıdır ve teyit ister.
+
+Güncelleme: 2026-11-17

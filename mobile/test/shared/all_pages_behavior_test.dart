@@ -323,6 +323,7 @@ class _FollowUps implements AssignmentRepository {
 }
 
 class _ReadSessions implements LessonSessionRepository {
+  @override Future<List<LessonSession>> listStudentSessions(String studentId, {required DateTime dateFromUtc,required DateTime dateToUtc}) async => [];
   _ReadSessions(this.sessions);
   final List<LessonSession> sessions;
   @override

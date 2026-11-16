@@ -504,6 +504,8 @@ public enum OccurrenceExceptionAction
 /// yalnızca neden + alternatif tarih önerir. Öğretmen kabul ederse mevcut Reschedule akışı çalışır, redde talep kapanır.
 /// Durum makinesi: Pending → (Accepted | Rejected); yalnızca Pending'den geçiş yapılır.
 /// </summary>
+public enum LessonChangeRequestKind { Reschedule = 1, Cancel = 2 }
+
 public sealed class LessonChangeRequest : AggregateRoot<Guid>
 {
     private LessonChangeRequest() { }
@@ -517,7 +519,8 @@ public sealed class LessonChangeRequest : AggregateRoot<Guid>
         DateTime? proposedStartAtUtc,
         DateTime? proposedEndAtUtc,
         DateTime? occurrenceStartAtUtc,
-        DateTime createdOnUtc)
+        DateTime createdOnUtc,
+        LessonChangeRequestKind kind = LessonChangeRequestKind.Reschedule)
     {
         Id = id;
         LessonScheduleId = lessonScheduleId;
@@ -527,6 +530,7 @@ public sealed class LessonChangeRequest : AggregateRoot<Guid>
         ProposedStartAtUtc = proposedStartAtUtc;
         ProposedEndAtUtc = proposedEndAtUtc;
         OccurrenceStartAtUtc = occurrenceStartAtUtc;
+        Kind = kind;
         Status = LessonChangeRequestStatus.Pending;
         CreatedOnUtc = createdOnUtc;
 
@@ -546,6 +550,7 @@ public sealed class LessonChangeRequest : AggregateRoot<Guid>
     /// </summary>
     public DateTime? OccurrenceStartAtUtc { get; private set; }
 
+    public LessonChangeRequestKind Kind { get; private set; } = LessonChangeRequestKind.Reschedule;
     public LessonChangeRequestStatus Status { get; private set; }
     public DateTime CreatedOnUtc { get; private set; }
     public DateTime? ResolvedOnUtc { get; private set; }

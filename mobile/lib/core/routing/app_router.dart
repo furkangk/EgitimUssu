@@ -167,7 +167,7 @@ class AppRouter {
         GoRoute(
           path: '/student/lessons/:id',
           builder: (context, state) =>
-              StudentLessonDetailPage(lessonId: state.pathParameters['id']!),
+              StudentLessonDetailPage(lessonId: state.pathParameters['id']!,occurrenceStartAtUtc:DateTime.tryParse(state.uri.queryParameters['occurrenceStartAtUtc']??'')?.toUtc(),displayStartAtUtc:DateTime.tryParse(state.uri.queryParameters['startAtUtc']??'')?.toUtc()),
         ),
         GoRoute(
           path: '/student/discover',

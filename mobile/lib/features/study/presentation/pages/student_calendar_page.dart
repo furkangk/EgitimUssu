@@ -136,7 +136,7 @@ class _StudentCalendarPageState extends State<StudentCalendarPage> {
   /// doğrudan kullanılabilir.
   void _openLessonDetail(CalendarOccurrence occ) {
     if (occ.entryId.isEmpty) return;
-    context.push('/student/lessons/${occ.entryId}');
+    context.push(Uri(path:'/student/lessons/${occ.entryId}',queryParameters:{'occurrenceStartAtUtc':occ.occurrenceKeyUtc.toUtc().toIso8601String(),'startAtUtc':occ.startAtUtc.toUtc().toIso8601String()}).toString());
   }
 
   /// Görünen tarih değiştiğinde gerekirse (ay değişmişse) veriyi tazeler.

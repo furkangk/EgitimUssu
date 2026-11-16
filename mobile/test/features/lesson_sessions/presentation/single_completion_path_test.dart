@@ -172,6 +172,7 @@ class _Students implements StudentRepository {
 }
 
 class _Sessions implements LessonSessionRepository {
+  @override Future<List<LessonSession>> listStudentSessions(String studentId, {required DateTime dateFromUtc,required DateTime dateToUtc}) async => [];
   final calls = <String>[];
   DateTime? key;
   LessonSession? completed;

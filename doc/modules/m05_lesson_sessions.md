@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/LessonSessions/**
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # 📖 Ders Oturumları (M05) — Detaylı Tasarım Dokümanı
@@ -306,7 +306,7 @@ M04 planlı ders → POST /lesson-sessions/from-schedule {lessonScheduleId, occu
 
 ---
 
-*Ders Oturumları (M05) — Detaylı Tasarım | Güncelleme: 2026-11-16 (P17 T3: oluşum anahtarlı ders oturumu, öğrenci/veli okuması ve çift katılım koruması) · 2026-11-13 (P15 Task 2 / N-08: §4 kural 7 — manuel oturum `Private` kapsam ister; bağlanan planlı ders aynı öğretmen–öğrenci ikilisine ait olmalı → `403 lesson_sessions.schedule_not_owned`) · 2026-09-04 (P06 Task 5 / M07-2: `LessonSessionDetails` sözleşmesine `IsChargeable` eklendi — tamamlanan ücretli ders Payments'ta ödeme kaydı üretir) · 2026-09-04 (P06/M05-2: `POST /from-schedule/{id}` + `ILessonScheduleDirectory` sözleşmesi; idempotent türetme) · 2026-09-04 (P06/M05-1 + M05-3 + M05-4: `Start()`/`Cancel()` geçişleri + `invalid_transition` 409, `ActualEnd > ActualStart` invariant'ı, `MeetingUrl`/`RecordingUrl`/`CancellationReason` alanları; domain metotları artık `Result` döner) · 2026-07-19 (Veli V-F: `IStudentLastLessonDirectory` — veli paneli için son tamamlanan ders özeti; TeacherNotes veli-görünürlük garantisi olmadan doldurulmaz; Shared.Contracts) · 2026-07-18*
+*Ders Oturumları (M05) — Detaylı Tasarım | Güncelleme: 2026-11-17 (P17 T3: oluşum anahtarlı ders oturumu, öğrenci/veli okuması ve çift katılım koruması) · 2026-11-13 (P15 Task 2 / N-08: §4 kural 7 — manuel oturum `Private` kapsam ister; bağlanan planlı ders aynı öğretmen–öğrenci ikilisine ait olmalı → `403 lesson_sessions.schedule_not_owned`) · 2026-09-04 (P06 Task 5 / M07-2: `LessonSessionDetails` sözleşmesine `IsChargeable` eklendi — tamamlanan ücretli ders Payments'ta ödeme kaydı üretir) · 2026-09-04 (P06/M05-2: `POST /from-schedule/{id}` + `ILessonScheduleDirectory` sözleşmesi; idempotent türetme) · 2026-09-04 (P06/M05-1 + M05-3 + M05-4: `Start()`/`Cancel()` geçişleri + `invalid_transition` 409, `ActualEnd > ActualStart` invariant'ı, `MeetingUrl`/`RecordingUrl`/`CancellationReason` alanları; domain metotları artık `Result` döner) · 2026-07-19 (Veli V-F: `IStudentLastLessonDirectory` — veli paneli için son tamamlanan ders özeti; TeacherNotes veli-görünürlük garantisi olmadan doldurulmaz; Shared.Contracts) · 2026-07-18*
 
 *Güncelleme: 2026-11-15 — P17 Task 4 / N-03, K-21: tek oturum tamamlama yolu ve oluşum durum senkronizasyonu.*
 
@@ -319,3 +319,10 @@ M04 planlı ders → POST /lesson-sessions/from-schedule {lessonScheduleId, occu
 Ders detayı öğretmen + öğrenci + plan + orijinal oluşum zamanı ile oturum eşleştirir. Not/ödev/kaynak/ödeme kartlarında demo kayıtlar kaldırıldı. Gerçek kaynak ders yoksa kozmetik düzenleme kapalıdır. Güncel iptal yolu Scheduling kapsam/neden/ücret kararıdır; iptal için yeni oturum türetilmez (P17 T5).
 
 Oturum JSON modelinde `occurrenceStartAtUtc` korunur. Eşleştirme bu orijinal anahtarı kullanır; alanı olmayan eski kayıtta `plannedStartAtUtc` kullanılır. Ertelemede güncel başlangıç ile orijinal anahtar birbirinden ayrılır.
+
+
+## P21 T6 — Oluşum talebi ve kaynak erişimi
+
+Öğrenci ders detayı mevcut `GET /api/lesson-sessions?studentId=&dateFromUtc=&dateToUtc=` üzerinden salt okunur oturum listeler. Ortak `findOccurrenceSession` öğrenci, öğretmen, seri ve orijinal oluşum anahtarını birlikte eşler; yalnız bu gerçek oturumun kimliği kaynak sorgusuna gider. Detay açmak oturum oluşturmaz veya tamamlamaz.
+
+Güncelleme: 2026-11-17

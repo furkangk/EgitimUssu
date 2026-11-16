@@ -34,7 +34,8 @@ public sealed record StudentCalendarOccurrenceResponse(
     string? Notes,
     bool IsEditable,
     bool Completed,
-    bool ConflictsWithLesson);
+    bool ConflictsWithLesson,
+    DateTime? OccurrenceStartAtUtc = null);
 
 public sealed class GetStudentCalendarQueryHandler : IQueryHandler<GetStudentCalendarQuery, Result<IReadOnlyCollection<StudentCalendarOccurrenceResponse>>>
 {
@@ -110,7 +111,8 @@ public sealed class GetStudentCalendarQueryHandler : IQueryHandler<GetStudentCal
                     lesson.Notes,
                     IsEditable: isSelf,
                     Completed: occurrence.IsCompleted || lesson.Status == LessonScheduleStatus.Completed || completedSet.Contains((lesson.Id, _calendar.ToLocalDate(occurrence.StartAtUtc))),
-                    ConflictsWithLesson: false));
+                    ConflictsWithLesson: false,
+                    OccurrenceStartAtUtc: occurrence.RecurrenceIdUtc));
             }
         }
 

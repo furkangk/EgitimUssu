@@ -138,6 +138,7 @@ class CalendarOccurrence {
     this.notes,
     this.completed = false,
     this.conflictsWithLesson = false,
+    this.occurrenceStartAtUtc,
   });
 
   /// Kaynak girdinin (ders planı ya da program girdisi) kimliği.
@@ -164,6 +165,8 @@ class CalendarOccurrence {
   /// M04-2/M08-1: Bu bireysel plan öğesi aynı saatteki bir özel dersle çakışıyor mu?
   /// Yalnız `Self` kaynaklı öğelerde anlamlıdır; öğretmen dersleri için her zaman `false`.
   final bool conflictsWithLesson;
+  final DateTime? occurrenceStartAtUtc;
+  DateTime get occurrenceKeyUtc => occurrenceStartAtUtc ?? startAtUtc;
 
   bool get isTeacher => source == 'Teacher';
   bool get isSelf => source == 'Self';
@@ -190,6 +193,8 @@ class CreatedTimeOff {
   final List<LessonSchedule> conflictingLessons;
 }
 
+enum LessonChangeRequestKind { reschedule(1), cancel(2); const LessonChangeRequestKind(this.apiValue); final int apiValue; }
+
 class LessonChangeRequest {
   const LessonChangeRequest({
     required this.id,
@@ -197,15 +202,19 @@ class LessonChangeRequest {
     required this.studentId,
     required this.reason,
     required this.status,
+    this.kind = LessonChangeRequestKind.reschedule,
     this.proposedStartAtUtc,
     this.proposedEndAtUtc,
     this.occurrenceStartAtUtc,
   });
   final String id, lessonScheduleId, studentId, reason, status;
+  final LessonChangeRequestKind kind;
   final DateTime? proposedStartAtUtc, proposedEndAtUtc, occurrenceStartAtUtc;
 }
 
 abstract interface class SchedulingRepository {
+  Future<List<LessonChangeRequest>> listStudentChangeRequests(String studentId);
+  Future<LessonChangeRequest> createChangeRequest({required String studentId,required String lessonScheduleId,required DateTime occurrenceStartAtUtc,required LessonChangeRequestKind kind,required String reason,DateTime? proposedStartAtUtc,DateTime? proposedEndAtUtc});
   Future<LessonSchedule> rescheduleLesson({
     required LessonSchedule lesson,
     required OccurrenceScope scope,
@@ -228,7 +237,7 @@ abstract interface class SchedulingRepository {
     String teacherUserId, {
     bool onlyPending = true,
   });
-  Future<void> acceptChangeRequest(String id);
+  Future<void> acceptChangeRequest(String id, {bool isChargeable = false});
   Future<void> rejectChangeRequest(String id);
 
   Future<LessonSchedule> createLesson(LessonSchedule lessonSchedule);

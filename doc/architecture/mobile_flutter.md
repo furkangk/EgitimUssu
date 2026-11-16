@@ -701,3 +701,10 @@ Güncelleme: 2026-11-17
 ### P21 T5 — Ödeme ve bağ durumları
 
 `PaymentDeclarationsCubit` öğretmenin bekleyen beyanlarını ve gerçek ödeme kayıtlarını yükler; para birimi kayıt üzerinden çözülür. `DeclarePaidSheet` açılışta sunucudan kendi beyanını okur; ağ hatasında yazmayı kapatır. `StudentDetailCubit` profil ve öğretmen bağını ayrı okur; ücret/arşiv işlemlerinden sonra bağ kaynağı yenilenir. `StudentsCubit` arşiv filtresini korur ve nesil sayacıyla eski yanıtları eler. `ApiClient.put` mevcut idempotent ortak yazma altyapısını kullanabilir.
+
+
+## P21 T6 — Oluşum talebi ve kaynak erişimi
+
+Öğrenci takvim rotası seri kimliğine ek orijinal `occurrenceStartAtUtc` ve görünür `startAtUtc` ipucu taşır. İpucu yalnız yetkili takvim okumasının penceresini seçer; kimlik yerine kullanılmaz. Detay doğrulanmış oluşumu ve salt okunur oturum listesini eşler. `StudentLessonRequestsCubit` tek uçuş, 409 yeniden okuma, kullanıcı/istek kuşağı ve dispose koruması sağlar.
+
+Güncelleme: 2026-11-17

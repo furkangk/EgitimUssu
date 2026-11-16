@@ -6,6 +6,7 @@ import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/assignments/domain/assignment_contracts.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/cubit/lesson_resources_cubit.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/cubit/lesson_resources_state.dart';
+import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -57,6 +58,9 @@ class _LessonResourcesSectionState extends State<LessonResourcesSection> {
   }
 
   @override
+  void didChangeDependencies(){super.didChangeDependencies();_cubit.setLocalizations(AppLocalizations.of(context));}
+
+  @override
   void dispose() {
     if (widget.cubit == null) {
       _cubit.close();
@@ -83,7 +87,7 @@ class _LessonResourcesSectionState extends State<LessonResourcesSection> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Ders kaynakları',
+                      AppLocalizations.of(context).p21request_resources,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -94,7 +98,7 @@ class _LessonResourcesSectionState extends State<LessonResourcesSection> {
                     TextButton.icon(
                       onPressed: state.isSaving ? null : _showAddSheet,
                       icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Kaynak ekle'),
+                      label: Text(AppLocalizations.of(context).p21request_addResource),
                     ),
                 ],
               ),
@@ -109,8 +113,8 @@ class _LessonResourcesSectionState extends State<LessonResourcesSection> {
               else if (state.resources.isEmpty)
                 _InfoText(
                   text: widget.canManage
-                      ? 'Henüz kaynak eklemedin.'
-                      : 'Bu ders için paylaşılan kaynak yok.',
+                      ? AppLocalizations.of(context).p21request_emptyTeacher
+                      : AppLocalizations.of(context).p21request_emptyStudent,
                 )
               else
                 ...state.resources.map(
@@ -129,12 +133,13 @@ class _LessonResourcesSectionState extends State<LessonResourcesSection> {
   }
 
   Future<void> _openResource(LessonResource resource) async {
+    final l=AppLocalizations.of(context);
     if (!resource.isFile) {
       final url = resource.url;
       if (url == null) return;
       final uri = Uri.tryParse(url);
       if (uri == null || !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        _notify('Bağlantı açılamadı: $url');
+        _notify(l.p21request_linkFailed);
       }
       return;
     }
@@ -146,7 +151,7 @@ class _LessonResourcesSectionState extends State<LessonResourcesSection> {
       // Dosya yetkili uçtan indirilir (public URL yok), geçici dizine yazılır.
       final bytes = await injector<ApiClient>().getBytes(downloadUrl);
       if (bytes == null) {
-        _notify('Dosya bulunamadı.');
+        _notify(l.p21request_fileMissing);
         return;
       }
 
@@ -154,9 +159,9 @@ class _LessonResourcesSectionState extends State<LessonResourcesSection> {
         '${Directory.systemTemp.path}/${resource.fileName ?? 'kaynak'}',
       );
       await file.writeAsBytes(bytes);
-      _notify('İndirildi: ${file.path}');
-    } catch (error) {
-      _notify('Dosya indirilemedi: $error');
+      _notify(l.p21request_downloaded);
+    } catch (_) {
+      _notify(l.p21request_downloadFailed);
     }
   }
 
@@ -164,16 +169,16 @@ class _LessonResourcesSectionState extends State<LessonResourcesSection> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Kaynağı sil'),
-        content: Text('"${resource.title}" kaynağı listeden kaldırılsın mı?'),
+        title: Text(AppLocalizations.of(context).p21request_removeResource),
+        content: Text(AppLocalizations.of(context).p21request_removeHint),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Vazgeç'),
+            child: Text(AppLocalizations.of(context).common_cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Sil'),
+            child: Text(AppLocalizations.of(context).p21request_removeResource),
           ),
         ],
       ),
@@ -196,8 +201,8 @@ class _LessonResourcesSectionState extends State<LessonResourcesSection> {
           children: <Widget>[
             ListTile(
               leading: const Icon(Icons.attach_file_rounded),
-              title: const Text('Dosya yükle'),
-              subtitle: const Text('En fazla 10 MB; pdf, görsel, ofis dosyaları'),
+              title: Text(AppLocalizations.of(context).p21request_upload),
+              subtitle: Text(AppLocalizations.of(context).p21request_uploadHint),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 _addFileResource();
@@ -205,8 +210,8 @@ class _LessonResourcesSectionState extends State<LessonResourcesSection> {
             ),
             ListTile(
               leading: const Icon(Icons.link_rounded),
-              title: const Text('Bağlantı ekle'),
-              subtitle: const Text('Video, doküman veya site adresi'),
+              title: Text(AppLocalizations.of(context).p21request_addLink),
+              subtitle: Text(AppLocalizations.of(context).p21request_linkHint),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 _addLinkResource();
@@ -219,29 +224,31 @@ class _LessonResourcesSectionState extends State<LessonResourcesSection> {
   }
 
   Future<void> _addFileResource() async {
+    final l=AppLocalizations.of(context);
     final picked = await FilePicker.platform.pickFiles();
     final path = picked?.files.single.path;
     if (path == null) return;
 
     final title = await _askText(
-      title: 'Kaynak başlığı',
+      title: l.p21request_resourceTitle,
       initialValue: picked!.files.single.name,
     );
     if (title == null || title.trim().isEmpty) return;
 
     final ok = await _cubit.addResource(title: title.trim(), filePath: path);
-    _notify(ok ? 'Kaynak eklendi.' : _cubit.state.errorMessage ?? 'Kaynak eklenemedi.');
+    _notify(ok ? l.p21request_resourceAdded : _cubit.state.errorMessage ?? l.p21request_resourceFailed);
   }
 
   Future<void> _addLinkResource() async {
-    final url = await _askText(title: 'Bağlantı adresi', initialValue: 'https://');
+    final l=AppLocalizations.of(context);
+    final url = await _askText(title: l.p21request_linkAddress, initialValue: 'https://');
     if (url == null || url.trim().isEmpty) return;
 
-    final title = await _askText(title: 'Kaynak başlığı', initialValue: '');
+    final title = await _askText(title: l.p21request_resourceTitle, initialValue: '');
     if (title == null || title.trim().isEmpty) return;
 
     final ok = await _cubit.addResource(title: title.trim(), url: url.trim());
-    _notify(ok ? 'Kaynak eklendi.' : _cubit.state.errorMessage ?? 'Kaynak eklenemedi.');
+    _notify(ok ? l.p21request_resourceAdded : _cubit.state.errorMessage ?? l.p21request_resourceFailed);
   }
 
   Future<String?> _askText({
@@ -257,11 +264,11 @@ class _LessonResourcesSectionState extends State<LessonResourcesSection> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Vazgeç'),
+            child: Text(AppLocalizations.of(context).common_cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: const Text('Tamam'),
+            child: Text(AppLocalizations.of(context).common_continue),
           ),
         ],
       ),
@@ -308,7 +315,7 @@ class _ResourceTile extends StatelessWidget {
         ),
         subtitle: Text(
           resource.isFile
-              ? '${resource.fileName ?? ''} · ${_formatSize(resource.sizeBytes)}'
+              ? '${resource.fileName ?? ''} · ${_formatSize(context,resource.sizeBytes)}'
               : (resource.url ?? ''),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -317,18 +324,18 @@ class _ResourceTile extends StatelessWidget {
             ? IconButton(
                 icon: const Icon(Icons.delete_outline_rounded),
                 onPressed: onArchive,
-                tooltip: 'Kaynağı sil',
+                tooltip: AppLocalizations.of(context).p21request_removeResource,
               )
             : null,
       ),
     );
   }
 
-  static String _formatSize(int? bytes) {
+  static String _formatSize(BuildContext context,int? bytes) {
     if (bytes == null || bytes <= 0) return '';
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    if (bytes < 1024) return AppLocalizations.of(context).p21request_sizeB('$bytes');
+    if (bytes < 1024 * 1024) return AppLocalizations.of(context).p21request_sizeKB((bytes / 1024).toStringAsFixed(0));
+    return AppLocalizations.of(context).p21request_sizeMB((bytes / (1024 * 1024)).toStringAsFixed(1));
   }
 }
 

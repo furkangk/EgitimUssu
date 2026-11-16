@@ -5,6 +5,7 @@ import 'package:egitim_ussu_mobile/features/lesson_sessions/data/models/lesson_s
 import 'package:egitim_ussu_mobile/features/lesson_sessions/domain/lesson_session_contracts.dart';
 
 class LessonSessionRepositoryImpl implements LessonSessionRepository {
+  @override Future<List<LessonSession>> listStudentSessions(String studentId, {required DateTime dateFromUtc,required DateTime dateToUtc}) async => (await _apiClient.getList('/api/lesson-sessions',queryParameters:{'studentId':studentId,'dateFromUtc':dateFromUtc.toUtc().toIso8601String(),'dateToUtc':dateToUtc.toUtc().toIso8601String()})).whereType<Map<String,dynamic>>().map(LessonSessionModel.fromJson).toList();
   LessonSessionRepositoryImpl({
     required ApiClient apiClient,
     required AppConfig config,

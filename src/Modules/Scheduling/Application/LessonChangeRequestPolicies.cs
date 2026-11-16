@@ -9,7 +9,8 @@ namespace EgitimUssu.Modules.Scheduling.Application;
 /// komuttaki StudentId oturum açan kullanıcıya ait olmalı. Sahiplik Students'ın yayınladığı
 /// <see cref="IStudentDirectory"/> sözleşmesinden okunur (modül izolasyonu + IDOR koruması).
 /// </summary>
-public sealed class LessonChangeRequestStudentAuthorizer : ICommandAuthorizer<CreateLessonChangeRequestCommand>
+public sealed class LessonChangeRequestStudentAuthorizer : ICommandAuthorizer<CreateLessonChangeRequestCommand>,
+    IQueryAuthorizer<ListLessonChangeRequestsForStudentQuery>
 {
     private static readonly Error Forbidden = new("shared.forbidden", "Bu işlemi yapma yetkiniz yok.");
     private readonly ICurrentUser _currentUser;
@@ -20,6 +21,9 @@ public sealed class LessonChangeRequestStudentAuthorizer : ICommandAuthorizer<Cr
         _currentUser = currentUser;
         _studentDirectory = studentDirectory;
     }
+
+    public Task<Result> Authorize(ListLessonChangeRequestsForStudentQuery query, CancellationToken cancellationToken)
+        => Authorize(new CreateLessonChangeRequestCommand(query.StudentId, Guid.Empty, "", null, null), cancellationToken);
 
     public async Task<Result> Authorize(CreateLessonChangeRequestCommand command, CancellationToken cancellationToken)
     {
@@ -33,7 +37,7 @@ public sealed class LessonChangeRequestStudentAuthorizer : ICommandAuthorizer<Cr
             return Result.Success();
         }
 
-        if (!Guid.TryParse(_currentUser.UserId, out var userId))
+        if (!_currentUser.Roles.Contains("Student") || !Guid.TryParse(_currentUser.UserId, out var userId))
         {
             return Result.Failure(Forbidden);
         }

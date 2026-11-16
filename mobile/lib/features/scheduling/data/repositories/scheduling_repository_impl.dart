@@ -10,6 +10,9 @@ import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contrac
 import '../models/schedule_action_models.dart';
 
 class SchedulingRepositoryImpl implements SchedulingRepository {
+  @override Future<List<LessonChangeRequest>> listStudentChangeRequests(String studentId) async => (await _apiClient.getList('/api/scheduling/students/$studentId/lesson-requests')).map((e)=>changeRequestFromJson(e as Map<String,dynamic>)).toList();
+  @override Future<LessonChangeRequest> createChangeRequest({required String studentId,required String lessonScheduleId,required DateTime occurrenceStartAtUtc,required LessonChangeRequestKind kind,required String reason,DateTime? proposedStartAtUtc,DateTime? proposedEndAtUtc}) async => changeRequestFromJson(await _apiClient.post('/api/scheduling/students/$studentId/lesson-requests',idempotent:true,data:{'lessonScheduleId':lessonScheduleId,'occurrenceStartAtUtc':occurrenceStartAtUtc.toUtc().toIso8601String(),'kind':kind.apiValue,'reason':reason,'proposedStartAtUtc':proposedStartAtUtc?.toUtc().toIso8601String(),'proposedEndAtUtc':proposedEndAtUtc?.toUtc().toIso8601String()}));
+
   @override
   Future<LessonSchedule> rescheduleLesson({
     required LessonSchedule lesson,
@@ -85,9 +88,10 @@ class SchedulingRepositoryImpl implements SchedulingRepository {
     queryParameters: {'onlyPending': onlyPending},
   )).map((e) => changeRequestFromJson(e as Map<String, dynamic>)).toList();
   @override
-  Future<void> acceptChangeRequest(String id) async {
+  Future<void> acceptChangeRequest(String id, {bool isChargeable = false}) async {
     await _apiClient.post(
       '/api/scheduling/lesson-requests/$id/accept',
+      data: {'isChargeable':isChargeable},
       idempotent: true,
     );
   }

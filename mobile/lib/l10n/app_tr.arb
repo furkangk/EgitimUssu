@@ -1602,5 +1602,64 @@
   "p21pay_currency": "Para birimi",
   "p21pay_rateInvalid": "Sıfırdan büyük geçerli bir tutar girin.",
   "p21pay_archived": "Bağ arşivlenmiş",
-  "p21pay_noRate": "Ücret belirlenmemiş"
+  "p21pay_noRate": "Ücret belirlenmemiş",
+  "p21request_reschedule": "Erteleme talebi",
+  "p21request_cancel": "İptal talebi",
+  "p21request_reason": "Talep nedeni",
+  "p21request_submit": "Talebi gönder",
+  "p21request_hint": "Ders, öğretmeniniz onaylamadan değişmez.",
+  "p21request_choose": "İşlem yapmak için takvimden bir ders oluşumu seçin.",
+  "p21request_calendar": "Takvimden seç",
+  "p21request_pending": "Öğretmen yanıtı bekleniyor",
+  "p21request_accepted": "Talep kabul edildi",
+  "p21request_rejected": "Talep reddedildi",
+  "p21request_noResources": "Bu oluşum için kayıtlı ders oturumu veya kaynak yok.",
+  "p21request_charge": "İptal politikasına göre ücret uygula",
+  "p21request_cancelHint": "Yalnız bu ders oluşumu iptal edilecek. Ücret seçeneği kapalıysa ücret alınmaz; açıksa mevcut bildirim süresi ve ücret oranı uygulanır.",
+  "p21request_future": "Başlangıç gelecekte, bitiş başlangıçtan sonra olmalıdır.",
+  "p21request_noRequests": "Bu ders için talep bulunmuyor.",
+  "p21request_resources": "Ders kaynakları",
+  "p21request_addResource": "Kaynak ekle",
+  "p21request_emptyTeacher": "Henüz kaynak eklemedin.",
+  "p21request_emptyStudent": "Bu ders için paylaşılan kaynak yok.",
+  "p21request_linkFailed": "Bağlantı açılamadı.",
+  "p21request_fileMissing": "Dosya bulunamadı.",
+  "p21request_downloaded": "Dosya indirildi.",
+  "p21request_downloadFailed": "Dosya indirilemedi.",
+  "p21request_removeResource": "Kaynağı sil",
+  "p21request_removeHint": "Bu kaynak listeden kaldırılsın mı?",
+  "p21request_upload": "Dosya yükle",
+  "p21request_uploadHint": "En fazla 10 MB; PDF, görsel, ofis dosyaları",
+  "p21request_addLink": "Bağlantı ekle",
+  "p21request_linkHint": "Video, doküman veya site adresi",
+  "p21request_resourceTitle": "Kaynak başlığı",
+  "p21request_resourceAdded": "Kaynak eklendi.",
+  "p21request_resourceFailed": "Kaynak eklenemedi.",
+  "p21request_linkAddress": "Bağlantı adresi",
+  "p21request_resourceLoadFailed": "Ders kaynakları yüklenemedi.",
+  "p21request_resourceRemoveFailed": "Kaynak silinemedi.",
+  "p21request_sizeB": "{amount} B",
+  "@p21request_sizeB": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p21request_sizeKB": "{amount} KB",
+  "@p21request_sizeKB": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p21request_sizeMB": "{amount} MB",
+  "@p21request_sizeMB": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

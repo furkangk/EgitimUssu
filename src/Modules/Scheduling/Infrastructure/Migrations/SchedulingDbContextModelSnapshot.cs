@@ -32,6 +32,13 @@ namespace EgitimUssu.Modules.Scheduling.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("Reschedule");
+
                     b.Property<Guid>("LessonScheduleId")
                         .HasColumnType("uuid");
 

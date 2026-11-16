@@ -1,7 +1,6 @@
 import 'package:egitim_ussu_mobile/core/di/injector.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,7 +15,9 @@ class LessonRequestsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final teacher = context.select((AuthCubit c) => c.state.session?.userId);
     final l = AppLocalizations.of(context);
-    if (teacher == null) return const SessionRequiredView();
+    if (teacher == null) {
+      return Scaffold(body: Center(child: Text(l.auth_loginTitle)));
+    }
     return BlocProvider(
       create: (_) =>
           LessonRequestsCubit(injector<SchedulingRepository>())..load(teacher),
@@ -35,6 +36,7 @@ class LessonRequestsPage extends StatelessWidget {
                   if (state.error != null)
                     ErrorStateView(
                       message: state.error!,
+                      retryLabel: l.p21schedule_refresh,
                       onRetry: () => cubit.load(teacher),
                     ),
                   if (!state.loading && state.items.isEmpty)
@@ -46,6 +48,11 @@ class LessonRequestsPage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            Text(
+                              r.kind == LessonChangeRequestKind.cancel
+                                  ? l.p21request_cancel
+                                  : l.p21request_reschedule,
+                            ),
                             Text(
                               r.reason,
                               style: Theme.of(context).textTheme.titleMedium,
@@ -74,38 +81,8 @@ class LessonRequestsPage extends StatelessWidget {
                                 FilledButton(
                                   onPressed: state.saving
                                       ? null
-                                      : () async {
-                                          final yes = await showDialog<bool>(
-                                            context: context,
-                                            builder: (c) => AlertDialog(
-                                              title: Text(l.p21schedule_accept),
-                                              content: Text(
-                                                l.p21schedule_acceptHint,
-                                              ),
-                                              actions: [
-                                                TextButton(
-                                                  onPressed: () =>
-                                                      Navigator.pop(c, false),
-                                                  child: Text(l.common_cancel),
-                                                ),
-                                                FilledButton(
-                                                  onPressed: () =>
-                                                      Navigator.pop(c, true),
-                                                  child: Text(
-                                                    l.common_continue,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          );
-                                          if (yes == true && context.mounted) {
-                                            await cubit.resolve(
-                                              teacher,
-                                              r.id,
-                                              accept: true,
-                                            );
-                                          }
-                                        },
+                                      : () =>
+                                            _accept(context, cubit, teacher, r),
                                   child: Text(l.p21schedule_accept),
                                 ),
                               ],
@@ -121,6 +98,56 @@ class LessonRequestsPage extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+Future<void> _accept(
+  BuildContext context,
+  LessonRequestsCubit cubit,
+  String teacher,
+  LessonChangeRequest request,
+) async {
+  final l = AppLocalizations.of(context);
+  var charge = false;
+  final cancel = request.kind == LessonChangeRequestKind.cancel;
+  final choice = await showDialog<bool>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, setState) => AlertDialog(
+        title: Text(cancel ? l.p21request_cancel : l.p21schedule_accept),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(cancel ? l.p21request_cancelHint : l.p21schedule_acceptHint),
+            if (cancel)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.p21request_charge),
+                value: charge,
+                onChanged: (v) => setState(() => charge = v ?? false),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: Text(l.common_cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, charge),
+            child: Text(l.common_continue),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (choice != null && context.mounted) {
+    await cubit.resolve(
+      teacher,
+      request.id,
+      accept: true,
+      isChargeable: choice,
     );
   }
 }

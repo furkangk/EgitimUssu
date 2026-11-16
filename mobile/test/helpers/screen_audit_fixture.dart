@@ -359,6 +359,7 @@ class _Payments implements PaymentRepository {
 }
 
 class _Sessions implements LessonSessionRepository {
+  @override Future<List<LessonSession>> listStudentSessions(String studentId, {required DateTime dateFromUtc,required DateTime dateToUtc}) async => [];
   @override
   Future<List<LessonSession>> listTeacherSessions(String id) async => [
     auditSession,

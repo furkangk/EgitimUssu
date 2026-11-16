@@ -288,3 +288,10 @@ Güncelleme: 2026-11-17
 ### P21 T5 — Mutabakat, ücret ve arşiv
 
 Ödemeler → Ödeme beyanları altında veli beyanı onaylanır veya reddedilir. Onay tutarı açık teyitle tek tahsilata dönüşür; ret tahsilat oluşturmaz. Öğrenci detayında ders ücreti/para birimi düzenlenebilir; öğretmen bağı arşivlenip geri alınabilir. Arşiv filtresi listeye dahildir ve arşiv profil pasifleştirmeden ayrıdır.
+
+
+## P21 T6 — Oluşum talebi ve kaynak erişimi
+
+Ders talepleri kutusunda erteleme ve iptal türlerini görür. İptal kabulünde ücret uygulama tercihini açıkça seçer; varsayılan feragattir. Kabul yalnız talebin orijinal oluşumunu etkiler, ret dersi değiştirmez. Mevcut iptal/ücret politikası korunur.
+
+Güncelleme: 2026-11-17

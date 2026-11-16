@@ -1,8 +1,11 @@
+import 'dart:ui' show Locale;
+
 import 'package:egitim_ussu_mobile/core/bloc/safe_emit.dart';
 import 'package:egitim_ussu_mobile/core/di/injector.dart';
 import 'package:egitim_ussu_mobile/core/network/api_exception.dart';
 import 'package:egitim_ussu_mobile/features/assignments/domain/assignment_contracts.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/cubit/lesson_resources_state.dart';
+import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// M06-1 (P04): Ders kaynakları — öğretmen ekler/arşivler, öğrenci görüntüler.
@@ -14,6 +17,8 @@ class LessonResourcesCubit extends Cubit<LessonResourcesState> with SafeEmit<Les
       LessonResourcesCubit(injector<AssignmentRepository>());
 
   final AssignmentRepository _repository;
+  AppLocalizations _l10n=lookupAppLocalizations(const Locale("tr"));
+  void setLocalizations(AppLocalizations value){_l10n=value;}
 
   String? _teacherUserId;
   String? _studentId;
@@ -53,7 +58,7 @@ class LessonResourcesCubit extends Cubit<LessonResourcesState> with SafeEmit<Les
       safeEmit(
         state.copyWith(
           status: LessonResourcesStatus.failure,
-          errorMessage: 'Ders kaynakları yüklenemedi.',
+          errorMessage: _l10n.p21request_resourceLoadFailed,
         ),
       );
     }
@@ -91,7 +96,7 @@ class LessonResourcesCubit extends Cubit<LessonResourcesState> with SafeEmit<Les
       safeEmit(state.copyWith(isSaving: false, errorMessage: error.message));
       return false;
     } catch (_) {
-      safeEmit(state.copyWith(isSaving: false, errorMessage: 'Kaynak eklenemedi.'));
+      safeEmit(state.copyWith(isSaving: false, errorMessage: _l10n.p21request_resourceFailed));
       return false;
     }
   }
@@ -110,7 +115,7 @@ class LessonResourcesCubit extends Cubit<LessonResourcesState> with SafeEmit<Les
       await _repository.archiveLessonResource(resourceId);
       return true;
     } catch (_) {
-      safeEmit(state.copyWith(resources: previous, errorMessage: 'Kaynak silinemedi.'));
+      safeEmit(state.copyWith(resources: previous, errorMessage: _l10n.p21request_resourceRemoveFailed));
       return false;
     }
   }

@@ -1481,5 +1481,64 @@
   "p21pay_currency": "Currency",
   "p21pay_rateInvalid": "Enter a valid amount greater than zero.",
   "p21pay_archived": "Link archived",
-  "p21pay_noRate": "Rate not set"
+  "p21pay_noRate": "Rate not set",
+  "p21request_reschedule": "Reschedule request",
+  "p21request_cancel": "Cancellation request",
+  "p21request_reason": "Reason for request",
+  "p21request_submit": "Send request",
+  "p21request_hint": "The lesson changes only after your teacher approves.",
+  "p21request_choose": "Select an occurrence in the calendar to take action.",
+  "p21request_calendar": "Choose from calendar",
+  "p21request_pending": "Awaiting teacher response",
+  "p21request_accepted": "Request accepted",
+  "p21request_rejected": "Request rejected",
+  "p21request_noResources": "No recorded lesson session or resources for this occurrence.",
+  "p21request_charge": "Apply charge under the cancellation policy",
+  "p21request_cancelHint": "Only this occurrence will be cancelled. With charging off no fee is applied; with charging on the existing notice period and percentage apply.",
+  "p21request_future": "Start must be in the future and end must be after start.",
+  "p21request_noRequests": "No requests for this lesson.",
+  "p21request_resources": "Lesson resources",
+  "p21request_addResource": "Add resource",
+  "p21request_emptyTeacher": "You have not added any resources yet.",
+  "p21request_emptyStudent": "No resources shared for this lesson.",
+  "p21request_linkFailed": "Could not open the link.",
+  "p21request_fileMissing": "File not found.",
+  "p21request_downloaded": "File downloaded.",
+  "p21request_downloadFailed": "Could not download the file.",
+  "p21request_removeResource": "Remove resource",
+  "p21request_removeHint": "Remove this resource from the list?",
+  "p21request_upload": "Upload file",
+  "p21request_uploadHint": "Up to 10 MB; PDF, images and office files",
+  "p21request_addLink": "Add link",
+  "p21request_linkHint": "Video, document or website address",
+  "p21request_resourceTitle": "Resource title",
+  "p21request_resourceAdded": "Resource added.",
+  "p21request_resourceFailed": "Could not add resource.",
+  "p21request_linkAddress": "Link address",
+  "p21request_resourceLoadFailed": "Could not load lesson resources.",
+  "p21request_resourceRemoveFailed": "Could not remove resource.",
+  "p21request_sizeB": "{amount} B",
+  "@p21request_sizeB": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p21request_sizeKB": "{amount} KB",
+  "@p21request_sizeKB": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p21request_sizeMB": "{amount} MB",
+  "@p21request_sizeMB": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

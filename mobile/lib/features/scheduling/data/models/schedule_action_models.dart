@@ -24,6 +24,7 @@ LessonChangeRequest changeRequestFromJson(Map<String, dynamic> j) {
     studentId: j['studentId'] as String,
     reason: j['reason'] as String,
     status: j['status'] as String,
+    kind: j['kind']=='Cancel'?LessonChangeRequestKind.cancel:LessonChangeRequestKind.reschedule,
     proposedStartAtUtc: date('proposedStartAtUtc'),
     proposedEndAtUtc: date('proposedEndAtUtc'),
     occurrenceStartAtUtc: date('occurrenceStartAtUtc'),

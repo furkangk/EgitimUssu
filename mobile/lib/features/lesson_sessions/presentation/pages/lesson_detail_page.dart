@@ -7,6 +7,7 @@ import 'package:egitim_ussu_mobile/features/assignments/domain/assignment_contra
 import 'package:egitim_ussu_mobile/features/assignments/presentation/pages/assignment_follow_up_page.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/widgets/lesson_resources_section.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:egitim_ussu_mobile/features/lesson_sessions/domain/lesson_occurrence_session.dart';
 import 'package:egitim_ussu_mobile/features/lesson_sessions/domain/lesson_session_contracts.dart';
 import 'package:egitim_ussu_mobile/features/lesson_sessions/domain/scheduled_session_completion.dart';
 import 'package:egitim_ussu_mobile/features/lesson_sessions/presentation/pages/lesson_note_form_page.dart';
@@ -615,17 +616,7 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
     try {
       final sessions = await injector<LessonSessionRepository>()
           .listTeacherSessions(teacherId);
-      final session = sessions
-          .where(
-            (s) =>
-                s.teacherUserId == teacherId &&
-                s.studentId == lesson.studentId &&
-                s.lessonScheduleId == lesson.id &&
-                (s.occurrenceStartAtUtc ?? s.plannedStartAtUtc)
-                        ?.isAtSameMomentAs(lesson.occurrenceKeyUtc) ==
-                    true,
-          )
-          .firstOrNull;
+      final session = findOccurrenceSession(sessions, studentId:lesson.studentId,teacherUserId:teacherId,lessonScheduleId:lesson.id,occurrenceStartAtUtc:lesson.occurrenceKeyUtc);
       final followUp = session?.status == 'Completed'
           ? await injector<AssignmentRepository>().getFollowUp(session!.id)
           : null;
