@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 class StudentsState extends Equatable {
   const StudentsState({
     this.isLoading = false,
+    this.includeArchived = false,
     this.isSaving = false,
     this.students = const <StudentProfile>[],
     this.errorMessage,
@@ -11,6 +12,7 @@ class StudentsState extends Equatable {
   });
 
   final bool isLoading;
+  final bool includeArchived;
   final bool isSaving;
   final List<StudentProfile> students;
   final String? errorMessage;
@@ -18,6 +20,7 @@ class StudentsState extends Equatable {
 
   StudentsState copyWith({
     bool? isLoading,
+    bool? includeArchived,
     bool? isSaving,
     List<StudentProfile>? students,
     String? errorMessage,
@@ -27,6 +30,7 @@ class StudentsState extends Equatable {
   }) {
     return StudentsState(
       isLoading: isLoading ?? this.isLoading,
+      includeArchived: includeArchived ?? this.includeArchived,
       isSaving: isSaving ?? this.isSaving,
       students: students ?? this.students,
       errorMessage: clearError || clearMessages
@@ -41,6 +45,7 @@ class StudentsState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
     isLoading,
+    includeArchived,
     isSaving,
     students,
     errorMessage,

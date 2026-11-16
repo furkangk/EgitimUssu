@@ -64,10 +64,27 @@ class InvitationFake implements StudentInvitationRepository {
 
 class StudentsFake implements StudentRepository {
   @override
+  Future<void> setRate(
+    String studentId,
+    String teacherUserId,
+    int amountMinor,
+    String currency,
+  ) async => throw UnimplementedError();
+  @override
+  Future<void> archive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> unarchive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+
+  @override
   Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
       throw UnimplementedError();
   @override
-  Future<List<StudentProfile>> listByTeacher(String teacherId) async => [];
+  Future<List<StudentProfile>> listByTeacher(
+    String teacherId, {
+    bool includeArchived = false,
+  }) async => [];
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

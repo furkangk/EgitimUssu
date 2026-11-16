@@ -250,6 +250,7 @@ GET /lesson-resources/{resourceId}/file   DELETE /lesson-resources/{resourceId} 
 ```
 POST /records   PUT /records/{paymentRecordId}   GET /records/{paymentRecordId}
 GET /teachers/{teacherUserId}/records   /summary   /records/filter   /records/search   (search: metin+durum+öğrenci+tarih, sayfalı)
+GET /records/{paymentRecordId}/my-declaration   (yalnız oturumdaki onaylı velinin son beyanı)
 POST /records/{paymentRecordId}/declare-paid   (veli "ödedim" beyanı, Veli V-G 2026-07-19)
 GET /teachers/{teacherUserId}/payment-declarations?onlyPending=   POST /payment-declarations/{id}/confirm|reject   (öğretmen teyit/red)
 [expose] IParentAccessDirectory (Shared.Contracts) — Parents uygular; veli-öğrenci onaylı bağ doğrulaması
@@ -527,3 +528,7 @@ Güncelleme: 2026-11-16
 M04 mobil mevcut tatil/erteleme/talep uçlarına bağlandı. Yeni backend endpoint yoktur. `/lesson-requests` öğretmen/Admin rotasıdır; ders toplantı bağlantıları açılır. ApiClient DELETE isteği isteğe bağlı idempotent tekrar anahtarını ortak POST/PATCH altyapısıyla kullanır.
 
 Güncelleme: 2026-11-17
+
+### P21 T5 — Ücret, arşiv ve ödeme mutabakatı
+
+M07 yeni `my-declaration` okuma ucu ile velinin kalıcı beyan durumunu sunar; M07’nin `IStudentPaymentSummaryDirectory` sözleşmesi M09 dashboard’una para birimi bazında tüm kayıt özetini sağlar. M03 öğretmen öğrenci özeti `currency` döndürür. Mobil ücret/arşiv işlemleri ve veli–öğretmen mutabakatı gerçek API’ye bağlıdır; yeni migration yoktur.

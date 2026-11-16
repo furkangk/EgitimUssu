@@ -262,11 +262,20 @@ class ParentRepositoryImpl implements ParentRepository {
       ),
       payments: PaymentSummary(
         currency: 'TRY',
-        expectedTotal: isSecond ? 2000 : 4500,
-        collectedTotal: isSecond ? 1000 : 4000,
-        outstandingTotal: isSecond ? 1000 : 500,
+        expectedTotal: isSecond ? 200000 : 450000,
+        collectedTotal: isSecond ? 100000 : 400000,
+        outstandingTotal: isSecond ? 100000 : 50000,
         lastUpdatedAtUtc: now.subtract(const Duration(days: 3)),
       ),
+      paymentSummaries: [
+        PaymentSummary(
+          currency: 'TRY',
+          expectedTotal: isSecond ? 200000 : 450000,
+          collectedTotal: isSecond ? 100000 : 400000,
+          outstandingTotal: isSecond ? 100000 : 50000,
+          lastUpdatedAtUtc: now.subtract(const Duration(days: 3)),
+        ),
+      ],
     );
   }
 }

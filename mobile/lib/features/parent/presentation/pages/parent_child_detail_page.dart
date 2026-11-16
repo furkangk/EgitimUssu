@@ -85,7 +85,6 @@ class _DetailBody extends StatelessWidget {
     final study = dashboard.study;
     final lessons = dashboard.lessons;
     final assignments = dashboard.assignments;
-    final payments = dashboard.payments;
     final dateFormat = DateFormat.yMMMd(
       Localizations.localeOf(context).toString(),
     );
@@ -205,33 +204,7 @@ class _DetailBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        ParentCard(
-          title: AppLocalizations.of(context).p20parent_payments,
-          icon: Icons.account_balance_wallet_rounded,
-          child: Column(
-            children: <Widget>[
-              _DetailRow(
-                label: AppLocalizations.of(context).p20parent_expected,
-                value:
-                    '${payments.expectedTotal.toStringAsFixed(0)} ${payments.currency}',
-              ),
-              _DetailRow(
-                label: AppLocalizations.of(context).p20parent_collected,
-                value:
-                    '${payments.collectedTotal.toStringAsFixed(0)} ${payments.currency}',
-                valueColor: AppColors.accentGreen,
-              ),
-              _DetailRow(
-                label: AppLocalizations.of(context).p20parent_outstanding,
-                value:
-                    '${payments.outstandingTotal.toStringAsFixed(0)} ${payments.currency}',
-                valueColor: payments.outstandingTotal > 0
-                    ? AppColors.accentRed
-                    : AppColors.textSecondary,
-              ),
-            ],
-          ),
-        ),
+        ParentPaymentSection(dashboard: dashboard),
       ],
     );
   }

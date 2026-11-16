@@ -224,3 +224,7 @@ Güncelleme: 2026-11-16
 Tatil formu liste/oluştur/sil içerir; silme teyitlidir. Tüm gün bitişi hariçtir ve etikette açıklanır. Oluşum ertelemesinde kapsam seçimi zorunludur; tatil aşımı ayrıca teyit edilir. Çakışma ve ağ hataları görünür kalır. Toplantı dokunmayla açılır; kopyala düğmesi veya uzun basmayla kopyalanır.
 
 Güncelleme: 2026-11-17
+
+### P21 T5 — Mutabakat ve arşiv
+
+Ödedim yalnız beyan açar; öğretmen teyidi olmadan tahsilat gösterilmez. Tutar ve ISO para birimi seçilen kayda bağlıdır. Bekleyen/onaylı durum sunucudan okunur, okuma hatasında gönderim kapanır; 409 başarıya çevrilmez. Para özetleri farklı birimleri birleştirmez ve son 20 kayıt sınırı görünürdür. Arşiv/geri alma teyitlidir; profil aktifliği ayrı tutulur, arşivli bağda yeni ders/ödeme/veli daveti sunulmaz.

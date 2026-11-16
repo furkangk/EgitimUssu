@@ -224,3 +224,12 @@ class PaymentSummaryModel extends PaymentSummary {
     );
   }
 }
+
+PaymentDeclaration paymentDeclarationFromJson(Map<String, dynamic> j) =>
+    PaymentDeclaration(
+      id: j['id'] as String,
+      paymentRecordId: j['paymentRecordId'] as String,
+      amount: Money.fromJson(j['declaredAmount']).minor,
+      status: j['status'] as String,
+      note: j['note'] as String?,
+    );

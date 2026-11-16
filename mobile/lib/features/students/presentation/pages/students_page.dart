@@ -117,6 +117,22 @@ class _StudentsPageState extends State<StudentsPage> {
                       ),
                     ),
                     SizedBox(height: 20),
+                    SwitchListTile(
+                      title: Text(
+                        AppLocalizations.of(context).p21pay_showArchived,
+                      ),
+                      value: state.includeArchived,
+                      onChanged: state.isLoading
+                          ? null
+                          : (value) {
+                              if (session != null) {
+                                _cubit.load(
+                                  session.userId,
+                                  includeArchived: value,
+                                );
+                              }
+                            },
+                    ),
                     _SearchField(
                       controller: _searchController,
                       onChanged: (v) => setState(() => _query = v),
@@ -197,8 +213,12 @@ class _StudentsPageState extends State<StudentsPage> {
                           child: _StudentCard(
                             student: student,
                             accent: _accentForIndex(index),
-                            onTap: () =>
-                                context.push('/students/${student.id}'),
+                            onTap: () async {
+                              await context.push('/students/${student.id}');
+                              if (mounted && session != null) {
+                                await _cubit.load(session.userId);
+                              }
+                            },
                           ),
                         );
                       }),

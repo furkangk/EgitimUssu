@@ -300,6 +300,20 @@ Future<void> saveCapture(WidgetTester tester, String name) async {
 
 class _Students implements StudentRepository {
   @override
+  Future<void> setRate(
+    String studentId,
+    String teacherUserId,
+    int amountMinor,
+    String currency,
+  ) async => throw UnimplementedError();
+  @override
+  Future<void> archive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> unarchive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+
+  @override
   Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
       throw UnimplementedError();
   static const profile = StudentProfile(
@@ -312,14 +326,34 @@ class _Students implements StudentRepository {
   @override
   Future<StudentProfile> getStudent(String studentId) async => profile;
   @override
-  Future<List<StudentProfile>> listByTeacher(String teacherUserId) async => [
-    profile,
-  ];
+  Future<List<StudentProfile>> listByTeacher(
+    String teacherUserId, {
+    bool includeArchived = false,
+  }) async => [profile];
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Payments implements PaymentRepository {
+  @override
+  Future<PaymentDeclaration> declarePaid(
+    String recordId,
+    int amount, {
+    String? note,
+  }) async => throw UnimplementedError();
+  @override
+  Future<PaymentDeclaration?> getMyDeclaration(String recordId) async => null;
+  @override
+  Future<List<PaymentDeclaration>> listTeacherDeclarations(
+    String teacherUserId, {
+    bool onlyPending = true,
+  }) async => [];
+  @override
+  Future<void> confirmDeclaration(String id) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> rejectDeclaration(String id) async => throw UnimplementedError();
+
   @override
   Future<List<PaymentRecord>> listTeacherRecords(String teacherUserId) async =>
       [];

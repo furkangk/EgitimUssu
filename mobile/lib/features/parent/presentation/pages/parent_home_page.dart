@@ -277,7 +277,6 @@ class _DashboardBody extends StatelessWidget {
     final study = dashboard.study;
     final lessons = dashboard.lessons;
     final assignments = dashboard.assignments;
-    final payments = dashboard.payments;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,34 +341,7 @@ class _DashboardBody extends StatelessWidget {
                 ),
         ),
         const SizedBox(height: 14),
-        ParentCard(
-          title: AppLocalizations.of(context).p20parent_payments,
-          icon: Icons.account_balance_wallet_rounded,
-          child: Column(
-            children: <Widget>[
-              _MoneyRow(
-                label: AppLocalizations.of(context).p20parent_expected,
-                amount: payments.expectedTotal,
-                currency: payments.currency,
-                color: AppColors.textPrimary,
-              ),
-              _MoneyRow(
-                label: AppLocalizations.of(context).p20parent_collected,
-                amount: payments.collectedTotal,
-                currency: payments.currency,
-                color: AppColors.accentGreen,
-              ),
-              _MoneyRow(
-                label: AppLocalizations.of(context).p20parent_outstanding,
-                amount: payments.outstandingTotal,
-                currency: payments.currency,
-                color: payments.outstandingTotal > 0
-                    ? AppColors.accentRed
-                    : AppColors.textSecondary,
-              ),
-            ],
-          ),
-        ),
+        ParentPaymentSection(dashboard: dashboard),
         const SizedBox(height: 16),
         SizedBox(
           width: double.infinity,
@@ -389,45 +361,6 @@ class _DashboardBody extends StatelessWidget {
   }
 }
 
-class _MoneyRow extends StatelessWidget {
-  const _MoneyRow({
-    required this.label,
-    required this.amount,
-    required this.currency,
-    required this.color,
-  });
-
-  final String label;
-  final double amount;
-  final String currency;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          Text(
-            label,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-          ),
-          Text(
-            '${amount.toStringAsFixed(0)} $currency',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _SectionSummary extends StatelessWidget {
   const _SectionSummary({required this.dashboard, required this.section});
   final ChildDashboard dashboard;
@@ -436,31 +369,14 @@ class _SectionSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final payments = dashboard.payments;
+    if (section == ParentHomeSection.payments) {
+      return ParentPaymentSection(dashboard: dashboard);
+    }
     final (title, icon, rows) = switch (section) {
       ParentHomeSection.payments => (
         l10n.p20parent_payments,
         Icons.account_balance_wallet_rounded,
-        <Widget>[
-          _MoneyRow(
-            label: l10n.p20parent_expected,
-            amount: payments.expectedTotal,
-            currency: payments.currency,
-            color: AppColors.textPrimary,
-          ),
-          _MoneyRow(
-            label: l10n.p20parent_collected,
-            amount: payments.collectedTotal,
-            currency: payments.currency,
-            color: AppColors.accentGreen,
-          ),
-          _MoneyRow(
-            label: l10n.p20parent_outstanding,
-            amount: payments.outstandingTotal,
-            currency: payments.currency,
-            color: AppColors.accentRed,
-          ),
-        ],
+        <Widget>[ParentPaymentSection(dashboard: dashboard)],
       ),
       ParentHomeSection.assignments => (
         l10n.p20parent_assignments,

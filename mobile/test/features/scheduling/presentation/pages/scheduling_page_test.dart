@@ -47,6 +47,20 @@ void main() {
 
 class _FakeStudentRepository implements StudentRepository {
   @override
+  Future<void> setRate(
+    String studentId,
+    String teacherUserId,
+    int amountMinor,
+    String currency,
+  ) async => throw UnimplementedError();
+  @override
+  Future<void> archive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> unarchive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+
+  @override
   Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
       throw UnimplementedError();
   @override
@@ -102,7 +116,10 @@ class _FakeStudentRepository implements StudentRepository {
   }
 
   @override
-  Future<List<StudentProfile>> listByTeacher(String teacherUserId) async {
+  Future<List<StudentProfile>> listByTeacher(
+    String teacherUserId, {
+    bool includeArchived = false,
+  }) async {
     return const <StudentProfile>[];
   }
 }

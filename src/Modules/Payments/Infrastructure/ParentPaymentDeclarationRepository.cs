@@ -50,6 +50,12 @@ internal sealed class ParentPaymentDeclarationRepository : IParentPaymentDeclara
             .ToArrayAsync(cancellationToken);
     }
 
+    public Task<ParentPaymentDeclaration?> GetLatestForParentAsync(Guid paymentRecordId, Guid parentUserId, CancellationToken cancellationToken)
+        => _dbContext.ParentPaymentDeclarations.AsNoTracking()
+            .Where(d => d.PaymentRecordId == paymentRecordId && d.ParentUserId == parentUserId)
+            .OrderByDescending(d => d.CreatedOnUtc).ThenByDescending(d => d.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken)
         => _dbContext.SaveChangesAsync(cancellationToken);
 }

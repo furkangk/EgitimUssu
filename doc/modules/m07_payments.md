@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Payments/**
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # 💰 Ödeme Takibi (M07) — Detaylı Tasarım Dokümanı
@@ -37,7 +37,7 @@ Kapsam/silme olayında normal LessonFee kayıtlarının oturumu `ILessonSessionA
 |--------|-------|-------|
 | Domain (`PaymentRecord`) | ✅ Mevcut | `src/Modules/Payments/Domain/PaymentsDomainModel.cs` |
 | Application (CQRS + handler) | ✅ Mevcut | `src/Modules/Payments/Application/PaymentFeatures.cs` |
-| API (oluştur/güncelle/getir/listele/özet/filtre/**arama+sayfalama** + veli beyan 4 endpoint) | ✅ Mevcut (**14 endpoint**) | `src/Modules/Payments/API/PaymentsModule.cs` |
+| API (oluştur/güncelle/getir/listele/özet/filtre/**arama+sayfalama** + veli beyan 5 endpoint) | ✅ Mevcut (**15 endpoint**) | `src/Modules/Payments/API/PaymentsModule.cs` |
 | Hesaplanan alanlar (kalan/gecikme/gösterim durumu) | ✅ Mevcut | `PaymentRecordMappings` (`GetOutstandingAmount`, `IsOverdue`, `GetDisplayStatus`) |
 | Para birimi bazında özet | ✅ Mevcut | `GetTeacherPaymentSummaryQuery` |
 | Veli ile paylaşım (`IsSharedWithParent`) | 🔴 **Yok** | Önerilen — bkz. §2.2 |
@@ -341,7 +341,7 @@ M05: LessonSessionCompletedDomainEvent — M07-2
 
 ---
 
-*Ödeme Takibi (M07) — Detaylı Tasarım | Güncelleme: 2026-11-16 (P16 Task 5 / N-11: özetin aylık kırılımı Türkiye yerel ayı; para birimi boyutu P18 T3) · 2026-11-14 (P15 Task 9 / #185 a: §4 kural 11 — otomatik ders ücreti yalnız yaşayan özel ders bağında; `GetAgreedLessonRateAsync` kapsam `Private` değilse `null`) · 2026-11-13 (P15 Task 2 / N-08: §4 kural 11 — ödeme oluştur/güncelle `ITeacherStudentAccess` ile yaşayan özel ders bağı ister; arşivli öğrencinin borcu arşivden çıkarmadan güncellenemez) · 2026-10-16 (veli beyanında güncel kalan tutar/kayıt durumu doğrulaması; geçersiz teyit durum veya olay değiştirmez). Önceki: 2026-09-04 (P06 Task 5 — **M07-1**: `PaymentRecord.MarkOverdue` + `OverdueMarkedOnUtc` alanı + `PaymentBecameOverdueDomainEvent` + saatlik `PaymentOverdueScanner`; **M07-2**: `LessonSessionCompletedPaymentHandler` — tamamlanan ücretli dersten otomatik `LessonFee` kaydı; migration `AddOverdueTracking`) · 2026-08-19 (kod-senkron: API 11 endpoint doğrulandı — 7 manuel takip + 4 veli beyan). Önceki not — Veli V-F: `IStudentPaymentDigestDirectory` — veli paneli için öğrenci ödeme kalem listesi canlı okuması; Veli V-G: `ParentPaymentDeclaration` veli "ödedim" beyanı — öğretmen teyitli → `MarkCollectedByParentConfirmation`; `declare-paid`/`confirm`/`reject`/liste endpoint'leri + `IParentAccessDirectory` + `parent_payment_declarations` migration)*
+*Ödeme Takibi (M07) — Detaylı Tasarım | Güncelleme: 2026-11-17 (P16 Task 5 / N-11: özetin aylık kırılımı Türkiye yerel ayı; para birimi boyutu P18 T3) · 2026-11-14 (P15 Task 9 / #185 a: §4 kural 11 — otomatik ders ücreti yalnız yaşayan özel ders bağında; `GetAgreedLessonRateAsync` kapsam `Private` değilse `null`) · 2026-11-13 (P15 Task 2 / N-08: §4 kural 11 — ödeme oluştur/güncelle `ITeacherStudentAccess` ile yaşayan özel ders bağı ister; arşivli öğrencinin borcu arşivden çıkarmadan güncellenemez) · 2026-10-16 (veli beyanında güncel kalan tutar/kayıt durumu doğrulaması; geçersiz teyit durum veya olay değiştirmez). Önceki: 2026-09-04 (P06 Task 5 — **M07-1**: `PaymentRecord.MarkOverdue` + `OverdueMarkedOnUtc` alanı + `PaymentBecameOverdueDomainEvent` + saatlik `PaymentOverdueScanner`; **M07-2**: `LessonSessionCompletedPaymentHandler` — tamamlanan ücretli dersten otomatik `LessonFee` kaydı; migration `AddOverdueTracking`) · 2026-08-19 (kod-senkron: API 11 endpoint doğrulandı — 7 manuel takip + 4 veli beyan). Önceki not — Veli V-F: `IStudentPaymentDigestDirectory` — veli paneli için öğrenci ödeme kalem listesi canlı okuması; Veli V-G: `ParentPaymentDeclaration` veli "ödedim" beyanı — öğretmen teyitli → `MarkCollectedByParentConfirmation`; `declare-paid`/`confirm`/`reject`/liste endpoint'leri + `IParentAccessDirectory` + `parent_payment_declarations` migration)*
 
 *Güncelleme: 2026-11-15 — P18 Task 1: xmin iyimser eşzamanlılık koruması ve 409 sözleşmesi.*
 
@@ -380,3 +380,9 @@ Güncelleme: 2026-11-15
 ## 16 Kasım 2026 — Ekran onarımı
 
 Mobil ödeme formundaki uzun seçimler ve öğrenci detayındaki para metrikleri kesilmeden gösterilir. Ders detayı gerçek oturum kimliğine bağlı ödeme kayıtlarını gösterir. Tutar/kuruş sözleşmesi ve backend yazma yolları değişmedi.
+
+### P21 T5 — Mobil mutabakat ve canlı veli bakiyesi
+
+Yeni `GET /api/payments/records/{paymentRecordId}/my-declaration` yalnız Parent rolü ve kaydın öğrencisine onaylı veli bağı ile çalışır. Oturumdaki velinin en son beyanını veya `null` döndürür; başka velinin beyanı/notu açılmaz. Bağ kaldırılınca erişim anında 403 olur. `IStudentPaymentSummaryDirectory.GetByCurrencyAsync` Payments kaynağındaki tüm iptal edilmemiş kayıtları ISO para birimine göre toplar; Parents panelindeki `paymentSummaries` bu canlı kaynaktır, son 20 satır toplamı değildir.
+
+Mobil veli satırın kalan tutarını `Money` ile kuruşa çevirir; seçilen kaydın para birimini korur. Beyan para transferi/tahsilat değildir. Yeniden açılışta kendi beyan durumu GET ile okunur; durum okunamazsa yazma kapanır. Öğretmen `/payment-declarations` ekranından onay/ret verir; onaydan sonra tek tahsilat hareketi, ret sonrası sıfır hareket oluşur. Başarı ve 409 sonrası kaynak yeniden okunur; finans listesine dönüşte özet yenilenir. POST/PUT tekrarları idempotency anahtarı kullanır. Gerçek HTTP kanıtı: `RealMobilePaymentReconciliationTests`; mevcut settlement/uniqueness testleri tutar, iptal, tekrar ve ret kurallarını korur.

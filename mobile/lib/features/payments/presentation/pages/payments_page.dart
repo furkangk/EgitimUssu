@@ -197,6 +197,24 @@ class _PaymentsPageState extends State<PaymentsPage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             AppPageHeader(title: teacherName),
+                            TextButton.icon(
+                              icon: const Icon(Icons.fact_check_outlined),
+                              label: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).p21pay_declarations,
+                              ),
+                              onPressed: () async {
+                                await context.push('/payment-declarations');
+                                if (!context.mounted) return;
+                                final id = context
+                                    .read<AuthCubit>()
+                                    .state
+                                    .session
+                                    ?.userId;
+                                if (id != null) await _cubit.load(id);
+                              },
+                            ),
                             const SizedBox(height: 22),
                             if (state.summary == null && state.isLoading)
                               const _ShimmerSummary()

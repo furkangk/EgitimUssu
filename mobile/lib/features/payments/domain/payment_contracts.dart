@@ -160,7 +160,33 @@ class PaymentSummary {
       monthlyBreakdown.where((p) => p.currency == currency).toList();
 }
 
+class PaymentDeclaration {
+  const PaymentDeclaration({
+    required this.id,
+    required this.paymentRecordId,
+    required this.amount,
+    required this.status,
+    this.note,
+  });
+  final String id, paymentRecordId, status;
+  final int amount;
+  final String? note;
+}
+
 abstract interface class PaymentRepository {
+  Future<PaymentDeclaration> declarePaid(
+    String recordId,
+    int amount, {
+    String? note,
+  });
+  Future<PaymentDeclaration?> getMyDeclaration(String recordId);
+  Future<List<PaymentDeclaration>> listTeacherDeclarations(
+    String teacherUserId, {
+    bool onlyPending = true,
+  });
+  Future<void> confirmDeclaration(String id);
+  Future<void> rejectDeclaration(String id);
+
   Future<PaymentRecord> addCollection(
     String id,
     int amount, {

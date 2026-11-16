@@ -1,3 +1,4 @@
+import 'package:egitim_ussu_mobile/core/money/money.dart';
 import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.dart';
 
 class StudentSubjectTargetModel extends StudentSubjectTarget {
@@ -37,6 +38,8 @@ class StudentProfileModel extends StudentProfile {
     super.linkStatus,
     super.targetExam,
     super.dateOfBirth,
+    super.agreedRateAmount,
+    super.currency,
   });
 
   factory StudentProfileModel.fromJson(Map<String, dynamic> json) {
@@ -55,6 +58,10 @@ class StudentProfileModel extends StudentProfile {
       isActive: json['isActive'] as bool? ?? true,
       isArchived: json['isArchived'] as bool? ?? false,
       linkStatus: json['linkStatus'] as String?,
+      agreedRateAmount: json['agreedRateAmount'] == null
+          ? null
+          : Money.fromJson(json['agreedRateAmount']).minor,
+      currency: json['currency'] as String?,
       subjects: ((json['subjects'] as List<dynamic>? ?? <dynamic>[]))
           .whereType<Map<String, dynamic>>()
           .map(StudentSubjectTargetModel.fromJson)
@@ -71,6 +78,10 @@ class StudentProfileModel extends StudentProfile {
       isActive: json['isActive'] as bool? ?? true,
       isArchived: json['isArchived'] as bool? ?? false,
       linkStatus: json['linkStatus'] as String?,
+      agreedRateAmount: json['agreedRateAmount'] == null
+          ? null
+          : Money.fromJson(json['agreedRateAmount']).minor,
+      currency: json['currency'] as String?,
       subjects: const <StudentSubjectTargetModel>[],
     );
   }

@@ -29,6 +29,8 @@ class StudentProfile {
     this.linkStatus,
     this.targetExam = 'None',
     this.dateOfBirth,
+    this.agreedRateAmount,
+    this.currency,
   });
 
   final String id;
@@ -46,12 +48,16 @@ class StudentProfile {
   final String? linkStatus;
   final String targetExam;
   final DateTime? dateOfBirth;
+  final int? agreedRateAmount;
+  final String? currency;
 
   StudentProfile copyWith({
     List<StudentSubjectTarget>? subjects,
     bool? isActive,
     bool? isArchived,
     String? linkStatus,
+    int? agreedRateAmount,
+    String? currency,
   }) {
     return StudentProfile(
       id: id,
@@ -69,16 +75,30 @@ class StudentProfile {
       linkStatus: linkStatus ?? this.linkStatus,
       targetExam: targetExam,
       dateOfBirth: dateOfBirth,
+      agreedRateAmount: agreedRateAmount ?? this.agreedRateAmount,
+      currency: currency ?? this.currency,
     );
   }
 }
 
 abstract interface class StudentRepository {
+  Future<void> setRate(
+    String studentId,
+    String teacherUserId,
+    int amountMinor,
+    String currency,
+  );
+  Future<void> archive(String studentId, String teacherUserId);
+  Future<void> unarchive(String studentId, String teacherUserId);
+
   Future<StudentProfile> updateOwnProfile(StudentProfile profile);
   Future<StudentProfile> createStudent(StudentProfile studentProfile);
   Future<StudentProfile> updateStudent(StudentProfile studentProfile);
   Future<StudentProfile> getStudent(String studentId);
-  Future<List<StudentProfile>> listByTeacher(String teacherUserId);
+  Future<List<StudentProfile>> listByTeacher(
+    String teacherUserId, {
+    bool includeArchived = false,
+  });
 
   /// Oturum açan kullanıcıya bağlı öğrenci profilini getirir; yoksa `null`.
   Future<StudentProfile?> getByUser(String userId);

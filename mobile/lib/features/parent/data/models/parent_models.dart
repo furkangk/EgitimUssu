@@ -1,3 +1,4 @@
+import 'package:egitim_ussu_mobile/core/money/money.dart';
 import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart';
 
 /// `/api/parents` JSON yanıtlarını domain entity'lerine çeviren yardımcılar.
@@ -6,9 +7,6 @@ class ParentMappers {
     if (value == null) return null;
     return DateTime.tryParse(value.toString());
   }
-
-  static double _toDouble(dynamic value) =>
-      value == null ? 0 : (value as num).toDouble();
 
   static int _toInt(dynamic value) =>
       value == null ? 0 : (value as num).toInt();
@@ -74,6 +72,26 @@ class ParentMappers {
     final payments = json['payments'] as Map<String, dynamic>? ?? const {};
     return ChildDashboard(
       studentId: json['studentId'] as String,
+      paymentSummaries: (json['paymentSummaries'] as List? ?? []).map((v) {
+        final j = v as Map<String, dynamic>;
+        return PaymentSummary(
+          currency: j['currency'] as String,
+          expectedTotal: Money.fromJson(j['expectedTotal']).minor,
+          collectedTotal: Money.fromJson(j['collectedTotal']).minor,
+          outstandingTotal: Money.fromJson(j['outstandingTotal']).minor,
+        );
+      }).toList(),
+      paymentLines: (json['paymentLines'] as List? ?? []).map((v) {
+        final j = v as Map<String, dynamic>;
+        return ParentPaymentLine(
+          id: j['id'] as String,
+          description: j['description'] as String,
+          currency: j['currency'] as String,
+          expectedAmount: Money.fromJson(j['expectedAmount']).minor,
+          collectedAmount: Money.fromJson(j['collectedAmount']).minor,
+          status: j['status'] as String,
+        );
+      }).toList(),
       childDisplayName: json['childDisplayName'] as String?,
       linkStatus: json['linkStatus'] as String? ?? 'Approved',
       updatedOnUtc: _dateOrNull(json['updatedOnUtc']),
@@ -97,9 +115,9 @@ class ParentMappers {
       ),
       payments: PaymentSummary(
         currency: payments['currency'] as String? ?? 'TRY',
-        expectedTotal: _toDouble(payments['expectedTotal']),
-        collectedTotal: _toDouble(payments['collectedTotal']),
-        outstandingTotal: _toDouble(payments['outstandingTotal']),
+        expectedTotal: Money.fromJson(payments['expectedTotal']).minor,
+        collectedTotal: Money.fromJson(payments['collectedTotal']).minor,
+        outstandingTotal: Money.fromJson(payments['outstandingTotal']).minor,
         lastUpdatedAtUtc: _dateOrNull(payments['lastUpdatedAtUtc']),
       ),
     );

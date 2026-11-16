@@ -188,3 +188,5 @@ Güncelleme: 2026-11-16
 | Öğretmen ders talepleri | `/lesson-requests` | [Ders talepleri](lesson_requests.md) |
 
 Güncelleme: 2026-11-17
+
+- [Ödeme beyanları](payment_declarations.md): veli beyan durumu ve öğretmen onay/ret (`/payment-declarations`).

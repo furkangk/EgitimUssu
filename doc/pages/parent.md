@@ -9,7 +9,7 @@ code_refs:
   - mobile/lib/features/parent/presentation/cubit/parent_cubit.dart
   - mobile/lib/core/routing/route_access.dart
   - mobile/lib/core/push/push_route_mapping.dart
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # Veli ana sayfası ve özetleri
@@ -23,7 +23,7 @@ updated: 2026-11-16
 | `/parent/payments` | Seçili çocuğun beklenen/tahsil edilen/kalan tutarı ve sunucunun para birimi |
 | `/parent/lessons` | Seçili çocuğun tamamlanan/planlanan ders sayıları |
 
-Özet rotaları `ParentHomeSection` ile aynı panelin bölümünü gösterir; tekil ödev/ödeme kaydı listesi veya ödeme beyanı ekranı değildir. Mevcut bildirim hedefleri çocuk kimliği taşımadığından ilk onaylı çocuk seçilir; veli seçiciden diğer çocuğa geçebilir. Yeni liste ve işlem akışları P21 kapsamındadır.
+Özet rotaları `ParentHomeSection` ile aynı panelin bölümünü gösterir; ödeme bölümü canlı özet ve son 20 kayıt üzerinden beyan akışını içerir; ödev/ders bölümleri özet düzeyindedir. Mevcut bildirim hedefleri çocuk kimliği taşımadığından ilk onaylı çocuk seçilir; veli seçiciden diğer çocuğa geçebilir. Yeni liste ve işlem akışları P21 kapsamındadır.
 
 Başlıktaki “Mesajlar” `/messages`, zil `/notifications` rotasına gider. Alt menüdeki `/parent/notifications` eski veli bildirim **tercihleri** ekranıdır. Ortak ayarlar/hesap/üyelik rotaları veliye açıktır; profil ekranı mesajlar, gelen kutusu, tercihler, gizlilik, oturumlar ve üyelik girişlerini sunar. Özetlerde Ana Sayfa sekmesi seçili değildir; dokunulduğunda `/parent` açılır. Ana ekranın sabit metinleri tr/en ARB'dedir.
 
@@ -31,7 +31,7 @@ Router rol sınırı sağlar; çocuğun sahipliği, onaylı bağ ve gizlilik sun
 
 İlgili: [M09](../modules/m09_parents.md), [veli rolü](../roles/veli.md), [rota matrisi](../architecture/mobile_flutter.md#6-yönlendirme--go_router), [bildirim merkezi](notifications.md).
 
-Güncelleme: 2026-11-16 — P20 Task 2.
+Güncelleme: 2026-11-17 — P20 Task 2.
 
 ## 16 Kasım 2026 — Ekran onarımı
 
@@ -43,3 +43,7 @@ Ana sayfa metrikleri doğal yükseklik ve uyarlanan sütunlarla çizilir. Profil
 Çocuklar ekranındaki sekiz karakter kod kartı gerçek claim API’sini kullanır; başarılı kod doğrudan Approved bağ oluşturur. Bekleyen bağlar panel açmaz, ret/iptal geçmişi ayrı gösterilir. Çocuk/kullanıcı değişimindeki eski yanıtlar uygulanmaz; 403 erişim kapalı, ağ/500 tekrar deneme durumudur. Çalışma `isShared=false` olduğunda neden varsaymadan “Çalışma verisi görüntülenemiyor” yazılır. Ekranların ve ortak veli bileşenlerinin metinleri tr/en ARB’dedir.
 
 Güncelleme: 2026-11-16
+
+### P21 T5 — Ödeme beyanı
+
+Ödeme özeti tüm kayıtların canlı, para birimi bazında toplamıdır. Altındaki en son 20 kaydın her biri kendi ISO para birimi ve kalan bakiyesiyle gösterilir. Ödedim formu seçilen kaydı kullanır; serbest para birimi değişikliği veya para transferi yapmaz. Açılışta kalıcı Declared/Confirmed/Rejected durumu okunur. Bekleyen/onaylı beyan tekrar gönderilemez; ret sonrası yeniden beyan mümkündür. Başarılı yazmadan sonra panel seçili çocuğu koruyarak yenilenir. 409 yeniden okuma yapar ve hatayı görünür tutar.

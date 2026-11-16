@@ -156,9 +156,12 @@ Aşağıdaki gruplar ilgili görevde adı geçen arayüz değişirse **tüm** uy
 
 **Doğrulama (2026-11-17):** İmza1 yeşil; API/talep5 RED ve DELETE1 RED→GREEN. Tam Flutter **779**, son tarih yerelleştirmesi sonrası form9, fatal-infos temiz. Release0/0; son Docker **19 mimari + 1318 birim + 222 integration**, başarısız/atlanan0. İlk tam turdaki gece yarısı fixture ve kayıt429 test dalgalanmaları ILERLEME #324’e kaydedildi. Tr/en dar form, tatil takvim kaynağı, kapsam/override/URL, gerçek rota ve 409 yeniden okuma doğrulandı.
 
-### Task 5: Ödeme mutabakatı, öğrenci ücreti ve arşiv (#218, #291)
+### Task 5 ✅: Ödeme mutabakatı, öğrenci ücreti ve arşiv (#218, #291)
 
 **Files:**
+- Yerelleştirme sözleşme taraması: `mobile/test/l10n/localization_test.dart` (ISO EUR/USD ve beyan durumları; yeni beyan ekranları taramaya eklenir).
+- Para fallback kurucusu için `mobile/lib/features/parent/data/repositories/parent_repository_impl.dart` de kapsamda.
+- Kod taraması ekleri: `mobile/lib/core/network/api_client.dart`, `mobile/test/core/network/idempotency_key_test.dart` (ücret PUT için idempotent seçenek); T1 `mobile/test/features/students/student_invitation_flow_test.dart`, T2 `mobile/test/features/study/student_profile_links_test.dart`; `mobile/test/helpers/fake_parent_repository.dart`, `mobile/test/features/parent/{parent_cubit,parent_home_routes}_test.dart` (para modeli kuruş dönüşümü).
 - Mobil `mobile/lib/features/payments/{domain/payment_contracts,data/models/payment_model,data/repositories/payment_repository_impl,presentation/cubit/payments_cubit,presentation/cubit/payments_state,presentation/pages/payments_page}.dart`; yeni `presentation/{cubit/payment_declarations_cubit,pages/payment_declarations_page,widgets/declare_paid_sheet}.dart` (payments kökü).
 - `mobile/lib/features/parent/{domain/parent_contracts,data/models/parent_models,presentation/pages/parent_home_page,presentation/pages/parent_child_detail_page,presentation/widgets/parent_widgets}.dart`; `mobile/lib/features/students/{domain/student_contracts,data/models/student_model,data/repositories/student_repository_impl,presentation/cubit/students_cubit,presentation/cubit/students_state,presentation/cubit/student_detail_cubit,presentation/cubit/student_detail_state,presentation/pages/students_page,presentation/pages/student_detail_page}.dart`; F-Student/F-Payment/F-PaymentBackend/C-Mobil.
 - Backend `src/Modules/Students/{Application/StudentProfileFeatures,API/StudentsModule}.cs` (özet ücret para birimi); `src/Modules/Payments/{Application/ParentPaymentDeclarationFeatures,API/PaymentsModule,Infrastructure/DependencyInjection,Infrastructure/ParentPaymentDeclarationRepository}.cs` (velinin beyan durumunu yeniden okuyabilmesi). Yeni `src/Shared/Contracts/StudentPaymentSummaryContract.cs`, `src/Modules/Payments/Infrastructure/StudentPaymentSummaryDirectory.cs`; `src/Modules/Parents/{Application/ParentFeatures,Infrastructure/DependencyInjection}.cs`, `tests/Unit/{ChildDashboardEnrichment,StudentPrivacyFilter,ParentAccessRevocation}Tests.cs` (dashboard handler constructor). Yeni `tests/Integration/RealMobilePaymentReconciliationTests.cs`; mevcut `tests/Unit/{ListStudentsByTeacher,ParentPaymentDeclaration,ParentDeclarationUniqueness,ParentPaymentSettlementIntegrity}Tests.cs`.
@@ -170,12 +173,14 @@ Aşağıdaki gruplar ilgili görevde adı geçen arayüz değişirse **tüm** uy
 - StudentRepository `listByTeacher(..., includeArchived=false)`, `setRate(studentId, teacherUserId, amountMinor, currency)`, `archive/unarchive`. Mevcut backend uçları kullanılır. Liste modeline `isArchived, linkStatus, agreedRateAmount, currency`; backend summary'ye eksik `currency` eklenir. `isActive` profil durumudur, arşiv yerine kullanılmaz; detay ekranı öğretmen-bağ özetini ayrıca çözer.
 
 **Steps:**
-- [ ] **Step 1 — İmza:** Tipli beyan/satır DTO'ları, tüm para alanları kuruş, repository/model/sahteler; velinin durum okuması authorizer ile.
-- [ ] **Step 2 — RED:** `1.500,25`, iki para birimi, yuvarlama; iki veli aynı kayda beyan, tekrar POST aynı anahtar, uygulama yeniden açıldığında Declared; onay bir kez hareket üretir, ret üretmez, fazla tutar/iptal/tahsil edilmiş kayıt; arşiv görünürlüğü/geri alma/ücret ve 403.
-- [ ] **Step 3 — GREEN:** Velinin Ödedim formu/durumu; öğretmenin beyan listesi + onay/ret; finans paneli ve bakiye tazelenir. 409'da sunucu durumunu yeniden oku. Ücret/para birimi formu ve arşiv filtresi/geri al; arşivli öğrencide yeni para/veli daveti kapalı.
-- [ ] **Step 4 — Kapanış:** Gerçek HTTP ödeme zinciri + C-Verify/C-Doc; `git commit -m "feat(payments): veli beyan ve ogretmen mutabakatini tamamla"`.
+- [x] **Step 1 — İmza:** Tipli beyan/satır DTO'ları, tüm para alanları kuruş, repository/model/sahteler; velinin durum okuması authorizer ile.
+- [x] **Step 2 — RED:** `1.500,25`, iki para birimi, yuvarlama; iki veli aynı kayda beyan, tekrar POST aynı anahtar, uygulama yeniden açıldığında Declared; onay bir kez hareket üretir, ret üretmez, fazla tutar/iptal/tahsil edilmiş kayıt; arşiv görünürlüğü/geri alma/ücret ve 403.
+- [x] **Step 3 — GREEN:** Velinin Ödedim formu/durumu; öğretmenin beyan listesi + onay/ret; finans paneli ve bakiye tazelenir. 409'da sunucu durumunu yeniden oku. Ücret/para birimi formu ve arşiv filtresi/geri al; arşivli öğrencide yeni para/veli daveti kapalı.
+- [x] **Step 4 — Kapanış:** Gerçek HTTP ödeme zinciri + C-Verify/C-Doc; `git commit -m "feat(payments): veli beyan ve ogretmen mutabakatini tamamla"`.
 
 **Kabul:** Veli seçili kayda doğru kuruş/para birimiyle beyan verir; öğretmen onayı yalnız bir tahsilat hareketi yaratır; ret yaratmaz; ücret ve arşiv geri alma çalışır.
+
+**Doğrulama (2026-11-17):** İmza → gerçek HTTP/para eşleme RED → GREEN; ayrıca ücret yazımı sırasında yenileme yarışı RED→GREEN. Docker tam paket **19 mimari + 1318 birim + 225 integration**, başarısız/atlanan0; Flutter **795**, fatal-infos temiz, Release0uyarı/0hata. Doc-health RED0/mevcut1YELLOW+1BLUE. Kanıt `/tmp/egitimussu-p21t5-*.log`; migration yok.
 
 ### Task 6: Öğrencinin erteleme ve öğretmen onaylı iptal talebi
 

@@ -154,6 +154,25 @@ void main() {
 /// Mobil `toUpsertPayload()` ile int gönderir; backend enum'u ada çevirip döndürür.
 /// Bu repo o davranışı taklit ederek status eşlemesini uçtan uca doğrular.
 class _BackendMimicRepository implements PaymentRepository {
+  @override
+  Future<PaymentDeclaration> declarePaid(
+    String recordId,
+    int amount, {
+    String? note,
+  }) async => throw UnimplementedError();
+  @override
+  Future<PaymentDeclaration?> getMyDeclaration(String recordId) async => null;
+  @override
+  Future<List<PaymentDeclaration>> listTeacherDeclarations(
+    String teacherUserId, {
+    bool onlyPending = true,
+  }) async => [];
+  @override
+  Future<void> confirmDeclaration(String id) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> rejectDeclaration(String id) async => throw UnimplementedError();
+
   int? lastDelta;
   @override
   Future<PaymentRecord> addCollection(
@@ -266,6 +285,25 @@ class _BackendMimicRepository implements PaymentRepository {
 }
 
 class _ThrowingRepository implements PaymentRepository {
+  @override
+  Future<PaymentDeclaration> declarePaid(
+    String recordId,
+    int amount, {
+    String? note,
+  }) async => throw UnimplementedError();
+  @override
+  Future<PaymentDeclaration?> getMyDeclaration(String recordId) async => null;
+  @override
+  Future<List<PaymentDeclaration>> listTeacherDeclarations(
+    String teacherUserId, {
+    bool onlyPending = true,
+  }) async => [];
+  @override
+  Future<void> confirmDeclaration(String id) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> rejectDeclaration(String id) async => throw UnimplementedError();
+
   @override
   Future<PaymentRecord> addCollection(
     String id,

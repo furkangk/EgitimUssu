@@ -215,3 +215,5 @@ Güncelleme: 2026-11-16
 - [Öğretmen ders talepleri](pages/lesson_requests.md): Program’dan erteleme taleplerini kabul/ret.
 
 Güncelleme: 2026-11-17
+
+- [Ödeme beyanları](pages/payment_declarations.md): veli beyan durumu ve öğretmen onay/ret (`/payment-declarations`).

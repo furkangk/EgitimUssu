@@ -58,6 +58,9 @@ public sealed class PaymentsModule : ModuleDefinition
         .WithSummary("Öğretmenin ödemelerinde arama + filtre + sayfalama");
 
         // Veli "ödedim" beyanı (Veli V-G)
+        group.MapGet("/records/{paymentRecordId:guid}/my-declaration", async (HttpContext context, Guid paymentRecordId, IQueryDispatcher dispatcher, CancellationToken ct)
+            => ToHttpResult(context, await dispatcher.Dispatch(new GetMyPaymentDeclarationQuery(paymentRecordId), ct)));
+
         group.MapPost("/records/{paymentRecordId:guid}/declare-paid", DeclarePaymentPaidAsync)
         .WithSummary("Veli bir ödeme kaydı için ödedim beyanı verir (öğretmen teyidine gider)");
 

@@ -148,12 +148,35 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                   ),
                   const SizedBox(height: 12),
                   _ProfileHero(student: student),
+                  ListTile(
+                    title: Text(AppLocalizations.of(context).p21pay_rate),
+                    subtitle: Text(
+                      student.agreedRateAmount == null
+                          ? AppLocalizations.of(context).p21pay_noRate
+                          : Money(
+                              student.agreedRateAmount!,
+                              student.currency ?? 'TRY',
+                            ).formatTr(),
+                    ),
+                    trailing: student.isArchived
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.edit),
+                            onPressed: () => _showRate(context, student),
+                          ),
+                  ),
+                  if (student.isArchived)
+                    Text(AppLocalizations.of(context).p21pay_archived),
                   const SizedBox(height: 14),
                   _StudentQuickActions(
                     student: student,
-                    onPlanLesson: () =>
-                        _openLessonForm(context, student, state.lessons),
-                    onAddPayment: () => context.push('/payments'),
+                    onPlanLesson: student.isArchived
+                        ? null
+                        : () =>
+                              _openLessonForm(context, student, state.lessons),
+                    onAddPayment: student.isArchived
+                        ? null
+                        : () => context.push('/payments'),
                   ),
                   const SizedBox(height: 14),
                   _StudentDetailTabs(
@@ -305,6 +328,47 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
     ).whenComplete(parentCtrl.dispose);
   }
 
+  void _showRate(BuildContext context, StudentProfile student) {
+    final cubit = context.read<StudentDetailCubit>();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _RateSheet(student: student, cubit: cubit),
+    );
+  }
+
+  Future<void> _toggleArchive(
+    BuildContext context,
+    StudentProfile student,
+    StudentDetailCubit cubit,
+  ) async {
+    final l = AppLocalizations.of(context);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(student.isArchived ? l.p21pay_unarchive : l.p21pay_archive),
+        content: Text(
+          student.isArchived ? l.p21pay_unarchiveHint : l.p21pay_archiveHint,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: Text(l.common_cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(
+              student.isArchived ? l.p21pay_unarchive : l.p21pay_archive,
+            ),
+          ),
+        ],
+      ),
+    );
+    if (yes == true && !cubit.isClosed) {
+      await cubit.setArchived(!student.isArchived);
+    }
+  }
+
   void _showMoreMenu(BuildContext context, StudentProfile student) {
     final cubit = context.read<StudentDetailCubit>();
     showModalBottomSheet<void>(
@@ -327,6 +391,18 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                 onTap: () {
                   Navigator.pop(context);
                   _showEditSheet(context, student, cubit);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.archive_outlined),
+                title: Text(
+                  student.isArchived
+                      ? AppLocalizations.of(context).p21pay_unarchive
+                      : AppLocalizations.of(context).p21pay_archive,
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  _toggleArchive(context, student, cubit);
                 },
               ),
               ListTile(
@@ -437,12 +513,16 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
       ),
       1 => _LessonsTab(
         lessons: lessons,
-        onPlanLesson: () => _openLessonForm(context, student, lessons),
+        onPlanLesson: student.isArchived
+            ? null
+            : () => _openLessonForm(context, student, lessons),
       ),
       2 => _PerformanceTab(student: student, lessons: lessons),
       3 => _PaymentsTab(
         payments: payments,
-        onAddPayment: () => context.push('/payments'),
+        onAddPayment: student.isArchived
+            ? null
+            : () => context.push('/payments'),
       ),
       _ => const SizedBox.shrink(),
     };
@@ -695,8 +775,8 @@ class _StudentQuickActions extends StatelessWidget {
     required this.onAddPayment,
   });
   final StudentProfile student;
-  final VoidCallback onPlanLesson;
-  final VoidCallback onAddPayment;
+  final VoidCallback? onPlanLesson;
+  final VoidCallback? onAddPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -862,7 +942,7 @@ class _LessonsTab extends StatelessWidget {
   const _LessonsTab({required this.lessons, required this.onPlanLesson});
 
   final List<LessonSchedule> lessons;
-  final VoidCallback onPlanLesson;
+  final VoidCallback? onPlanLesson;
 
   @override
   Widget build(BuildContext context) {
@@ -981,7 +1061,7 @@ class _PaymentsTab extends StatelessWidget {
   const _PaymentsTab({required this.payments, required this.onAddPayment});
 
   final List<PaymentRecord> payments;
-  final VoidCallback onAddPayment;
+  final VoidCallback? onAddPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -1288,7 +1368,7 @@ class _ActionButton extends StatelessWidget {
   });
   final String label;
   final IconData icon;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool primary;
 
   @override
@@ -1958,4 +2038,110 @@ String _paymentTotals(List<PaymentRecord> payments, {required bool collected}) {
   return totals.entries
       .map((e) => Money(e.value, e.key).formatTr())
       .join(' · ');
+}
+
+class _RateSheet extends StatefulWidget {
+  const _RateSheet({required this.student, required this.cubit});
+  final StudentProfile student;
+  final StudentDetailCubit cubit;
+  @override
+  State<_RateSheet> createState() => _RateSheetState();
+}
+
+class _RateSheetState extends State<_RateSheet> {
+  late final amount = TextEditingController(
+    text: widget.student.agreedRateAmount == null
+        ? ''
+        : Money(widget.student.agreedRateAmount!).formatTr(withCurrency: false),
+  );
+  late String currency = widget.student.currency ?? 'TRY';
+  final form = GlobalKey<FormState>();
+  bool saving = false;
+  String? error;
+  @override
+  void dispose() {
+    amount.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          20,
+          20,
+          20 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Form(
+          key: form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l.p21pay_rate,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              TextFormField(
+                controller: amount,
+                enabled: !saving,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(labelText: l.p21pay_amount),
+                validator: (v) {
+                  try {
+                    if (Money.parseTr(v ?? '').minor <= 0) {
+                      return l.p21pay_rateInvalid;
+                    }
+                    return null;
+                  } on FormatException {
+                    return l.p21pay_rateInvalid;
+                  }
+                },
+              ),
+              DropdownButtonFormField<String>(
+                initialValue: currency,
+                decoration: InputDecoration(labelText: l.p21pay_currency),
+                items: {'TRY', 'EUR', 'USD', currency}
+                    .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                    .toList(),
+                onChanged: saving ? null : (v) => setState(() => currency = v!),
+              ),
+              if (error != null) Text(error!),
+              if (saving) const LinearProgressIndicator(),
+              FilledButton(
+                onPressed: saving
+                    ? null
+                    : () async {
+                        if (!form.currentState!.validate()) return;
+                        setState(() {
+                          saving = true;
+                          error = null;
+                        });
+                        final ok = await widget.cubit.setRate(
+                          Money.parseTr(amount.text).minor,
+                          currency,
+                        );
+                        if (!context.mounted) return;
+                        if (ok) {
+                          Navigator.pop(context);
+                        } else {
+                          setState(() {
+                            saving = false;
+                            error = widget.cubit.state.errorMessage;
+                          });
+                        }
+                      },
+                child: Text(l.common_save),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

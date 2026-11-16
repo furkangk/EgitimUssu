@@ -58,6 +58,9 @@ public static class DependencyInjection
         services.AddHostedService<PaymentOverdueScanner>();
 
         // Veli "ödedim" beyanı (Veli V-G)
+        services.AddScoped<IStudentPaymentSummaryDirectory, StudentPaymentSummaryDirectory>();
+        services.AddScoped<IQueryHandler<GetMyPaymentDeclarationQuery, Result<ParentPaymentDeclarationResponse?>>, GetMyPaymentDeclarationHandler>();
+        services.AddScoped<IQueryAuthorizer<GetMyPaymentDeclarationQuery>, GetMyPaymentDeclarationAuthorizer>();
         services.AddScoped<IParentPaymentDeclarationRepository, ParentPaymentDeclarationRepository>();
         services.AddScoped<ICommandHandler<DeclarePaymentPaidCommand, Result<ParentPaymentDeclarationResponse>>, DeclarePaymentPaidCommandHandler>();
         services.AddScoped<ICommandHandler<ConfirmPaymentDeclarationCommand, Result<ParentPaymentDeclarationResponse>>, ConfirmPaymentDeclarationCommandHandler>();

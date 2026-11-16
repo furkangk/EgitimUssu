@@ -284,3 +284,7 @@ Güncelleme: 2026-11-16
 Öğretmen Program’dan tatil bloğu ekler/siler ve çakışan dersleri görür. Seçili oluşumu ayrı erteleme aksiyonuyla taşır. Ders talepleri gelen kutusunda kabul (teyitli) veya ret uygulanır; ikinci işlem tek uçuşla engellenir ve 409 sunucudan yeniden okunur. Toplantı kartı bağlantıyı açar. Öğrencinin iptal talebi T6 kapsamındadır.
 
 Güncelleme: 2026-11-17
+
+### P21 T5 — Mutabakat, ücret ve arşiv
+
+Ödemeler → Ödeme beyanları altında veli beyanı onaylanır veya reddedilir. Onay tutarı açık teyitle tek tahsilata dönüşür; ret tahsilat oluşturmaz. Öğrenci detayında ders ücreti/para birimi düzenlenebilir; öğretmen bağı arşivlenip geri alınabilir. Arşiv filtresi listeye dahildir ve arşiv profil pasifleştirmeden ayrıdır.

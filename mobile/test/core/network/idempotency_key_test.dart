@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers.dart';
 
 void main() {
-  for (final method in ['POST', 'PATCH', 'DELETE', 'MULTIPART']) {
+  for (final method in ['POST', 'PATCH', 'PUT', 'DELETE', 'MULTIPART']) {
     final multipart = method == 'MULTIPART';
     test(
       'same transport retry key; next operation new key method=$method',
@@ -24,7 +24,13 @@ void main() {
           dio.close();
         });
         Future<void> send() async {
-          if (method == 'DELETE') {
+          if (method == 'PUT') {
+            await client.put(
+              '/records/a',
+              data: {'amount': 10},
+              idempotent: true,
+            );
+          } else if (method == 'DELETE') {
             await client.delete(
               '/records/a',
               data: {'amount': 10},

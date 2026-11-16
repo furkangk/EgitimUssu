@@ -74,12 +74,20 @@ class FakeParentRepository implements ParentRepository {
         openCount: 2,
         completedCount: 3,
       ),
-      payments: const PaymentSummary(
+      payments: PaymentSummary(
         currency: 'TRY',
-        expectedTotal: 1500,
-        collectedTotal: 1000,
-        outstandingTotal: 500,
+        expectedTotal: 150000,
+        collectedTotal: 100000,
+        outstandingTotal: 50000,
       ),
+      paymentSummaries: [
+        PaymentSummary(
+          currency: 'TRY',
+          expectedTotal: 150000,
+          collectedTotal: 100000,
+          outstandingTotal: 50000,
+        ),
+      ],
     );
   }
 

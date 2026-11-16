@@ -7,13 +7,13 @@ authority: code
 code_refs:
   - mobile/lib/features/students/presentation/pages/student_detail_page.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # Öğrenci Detayı (`/students/:studentId`)
 
 > **Feature:** `students` · **Dosya:** `mobile/lib/features/students/presentation/pages/student_detail_page.dart`
-> **State:** Stateful (tab seçimi) + `StudentDetailCubit`/`StudentDetailState` · **Veri:** ⚠️ Demo'ya düşebilen gerçek bağlantı · **Güncelleme:** 2026-11-16
+> **State:** Stateful (tab seçimi) + `StudentDetailCubit`/`StudentDetailState` · **Veri:** ⚠️ Demo'ya düşebilen gerçek bağlantı · **Güncelleme:** 2026-11-17
 
 ## Amaç
 Bir öğrencinin profili + sekmeli görünüm: Genel / Dersler / Performans / Ödemeler.
@@ -46,7 +46,7 @@ Bir öğrencinin profili + sekmeli görünüm: Genel / Dersler / Performans / Ö
 
 Genel ve Ödemeler sekmesindeki metrikler PaymentRecord int kuruşlarını para birimine göre ayrı toplar; örneğin TRY ve USD iki ayrı etiketle gösterilir. Ödeme kartı kendi ISO para birimi ve iki ondalıkla biçimlenir. Önceki tümünü TRY diye gösteren toplam kaldırıldı. Bu sayfanın bütün kullanıcı metinleri tr/en `finance_*` ARB anahtarlarından gelir; branş/veli formundaki eski ASCII yazımlar da aynı geçişte düzeltildi. Diğer öğrenci sayfaları bu kapsamda taşınmadı. P20 T1 ile `StudentDetailCubit` başarı mesajları `studentDetail_*` anlam anahtarları taşır; sayfa güncelleme, branş ekleme/silme ve bekleyen veli talebini aktif tr/en ARB’den gösterir. Sunucudan gelen API hata metni korunur.
 
-*Güncelleme: 2026-11-16 — P18 T4 mobil para ve idempotency.*
+*Güncelleme: 2026-11-17 — P18 T4 mobil para ve idempotency.*
 
 ## 16 Kasım 2026 — Hızlı işlemler
 
@@ -62,6 +62,10 @@ Detay sekmeleri büyük yazıda yatay kayar; etiketler kesilmez.
 
 ## P21 T1 — Yaşayan bağ
 
-Detay cubit'i öğretmenin yaşayan bağ listesindeki özeti de okur. Öğrenci bu listede yoksa veya bağ arşivliyse Veli bağla girişi gösterilmez. Profilin `isActive` durumu ile öğretmen bağının `isArchived` durumu birbirinin yerine kullanılmaz.
+Detay cubit'i öğretmenin arşivliler dahil bağ listesindeki özeti de okur. Öğrenci bu listede yoksa veya bağ arşivliyse Veli bağla girişi gösterilmez. Profilin `isActive` durumu ile öğretmen bağının `isArchived` durumu birbirinin yerine kullanılmaz.
 
 Güncelleme: 2026-11-16
+
+### P21 T5 — Ücret ve öğretmen bağı
+
+Ders ücreti kartı anlaşılmış tutar/para birimini gösterir; form `1.500,25` gibi Türkçe sayı girişini kuruşa çevirip idempotent PUT gönderir. Başarıdan sonra bağ özeti yeniden okunur. Menüde Bağı arşivle/Arşivden çıkar teyitlidir ve profilin aktif/pasif seçeneğinden ayrıdır. Arşivli bağ etiketi görünür; yeni ders, ödeme ve veli daveti kapalı, geçmiş kayıtlar erişilebilirdir. İşlemler tek uçuşlu; hata durumunda form kapanmaz.

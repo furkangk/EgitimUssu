@@ -10,7 +10,7 @@ public sealed class StudentPrivacyFilterTests
     private static readonly DateTime Now = new(2026, 7, 20, 9, 0, 0, DateTimeKind.Utc);
 
     private static GetChildDashboardQueryHandler Handler(IParentRepository repo, IStudentPrivacyDirectory privacy)
-        => new(repo, privacy, new FakeStudyDigest(), new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new FixedClock(Now));
+        => new(repo, privacy, new FakeStudyDigest(), new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new NoPaymentSummaries(), new FixedClock(Now));
 
     [Fact]
     public async Task Dashboard_WhenNotShared_MasksStudyFields()
@@ -116,7 +116,7 @@ public sealed class StudentPrivacyFilterTests
         var repo = new FakeParentRepository(link, new ChildProgressSnapshot(Guid.NewGuid(), studentId, Now), Guid.NewGuid());
         return new GetChildDashboardQueryHandler(
             repo, new FakePrivacyDirectory(privacy), new RichStudyDigest(),
-            new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new FixedClock(Now));
+            new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new NoPaymentSummaries(), new FixedClock(Now));
     }
 
     // Dolu bir digest: seviyeye göre hangi alanların kırpıldığını görebilmek için.
@@ -187,5 +187,10 @@ public sealed class StudentPrivacyFilterTests
         public Task AddProfileAsync(ParentProfile profile, CancellationToken ct) => Task.CompletedTask;
         public Task AddLinkAsync(ParentChildLink link, CancellationToken ct) => Task.CompletedTask;
         public Task SaveChangesAsync(CancellationToken ct) => Task.CompletedTask;
+    }
+    private sealed class NoPaymentSummaries : IStudentPaymentSummaryDirectory
+    {
+        public Task<IReadOnlyCollection<StudentPaymentCurrencySummary>> GetByCurrencyAsync(Guid studentId, CancellationToken cancellationToken)
+            => Task.FromResult<IReadOnlyCollection<StudentPaymentCurrencySummary>>([]);
     }
 }

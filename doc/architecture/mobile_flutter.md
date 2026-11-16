@@ -697,3 +697,7 @@ Güncelleme: 2026-11-16
 SchedulingRepository tipli TimeOffBlock/CreatedTimeOff/LessonChangeRequest sözleşmeleriyle mevcut API’ye bağlanır. SchedulingCubit pencere yüklemeleri istek kuşağıyla korunur; ders ve tatil aynı aralıkta okunur. LessonRequestsCubit tek uçuş ve 409 yeniden okuma sağlar. DELETE idempotent seçeneği ortak belirsiz yanıt tekrar anahtarını kullanır. Yeni `/lesson-requests` rota matrisi ve tr/en/dar görünüm testlerine eklendi.
 
 Güncelleme: 2026-11-17
+
+### P21 T5 — Ödeme ve bağ durumları
+
+`PaymentDeclarationsCubit` öğretmenin bekleyen beyanlarını ve gerçek ödeme kayıtlarını yükler; para birimi kayıt üzerinden çözülür. `DeclarePaidSheet` açılışta sunucudan kendi beyanını okur; ağ hatasında yazmayı kapatır. `StudentDetailCubit` profil ve öğretmen bağını ayrı okur; ücret/arşiv işlemlerinden sonra bağ kaynağı yenilenir. `StudentsCubit` arşiv filtresini korur ve nesil sayacıyla eski yanıtları eler. `ApiClient.put` mevcut idempotent ortak yazma altyapısını kullanabilir.

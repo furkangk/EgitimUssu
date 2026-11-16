@@ -33,6 +33,7 @@ import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_not
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_profile_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/student_parents_page.dart';
 import 'package:egitim_ussu_mobile/features/payments/domain/payment_contracts.dart';
+import 'package:egitim_ussu_mobile/features/payments/presentation/pages/payment_declarations_page.dart';
 import 'package:egitim_ussu_mobile/features/payments/presentation/pages/payment_form_page.dart';
 import 'package:egitim_ussu_mobile/features/payments/presentation/pages/payments_page.dart';
 import 'package:egitim_ussu_mobile/features/progress/presentation/pages/progress_overview_page.dart';
@@ -366,6 +367,10 @@ class AppRouter {
           branches: [
             StatefulShellBranch(
               routes: [
+                GoRoute(
+                  path: '/payment-declarations',
+                  builder: (context, state) => const PaymentDeclarationsPage(),
+                ),
                 GoRoute(
                   path: '/lesson-requests',
                   builder: (context, state) => const LessonRequestsPage(),

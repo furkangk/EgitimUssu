@@ -115,7 +115,7 @@ void main() {
         expect(find.text('Ada'), findsOneWidget);
         expect(find.text('Haftalık çalışma'), findsNothing);
         if (entry.key == 'payments') {
-          expect(find.text('500 TRY'), findsOneWidget);
+          expect(find.text('500,00 TRY'), findsOneWidget);
         }
         if (entry.key == 'assignments') expect(find.text('5'), findsOneWidget);
         if (entry.key == 'lessons') expect(find.text('6'), findsOneWidget);
@@ -163,7 +163,7 @@ void main() {
       );
       await pumpParent(tester, '/parent/payments');
       expect(find.text('Henüz onaylı çocuk yok'), findsOneWidget);
-      expect(find.text('500 TRY'), findsNothing);
+      expect(find.text('500,00 TRY'), findsNothing);
     },
   );
 }

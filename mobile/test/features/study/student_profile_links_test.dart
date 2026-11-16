@@ -17,6 +17,20 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/screen_audit_fixture.dart';
 
 class Profiles extends Fake implements StudentRepository {
+  @override
+  Future<void> setRate(
+    String studentId,
+    String teacherUserId,
+    int amountMinor,
+    String currency,
+  ) async => throw UnimplementedError();
+  @override
+  Future<void> archive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> unarchive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+
   StudentProfile profile = const StudentProfile(
     id: 'profile',
     fullName: 'Sunucudaki Ad',

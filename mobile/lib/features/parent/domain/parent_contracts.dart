@@ -1,3 +1,4 @@
+import 'package:egitim_ussu_mobile/core/money/money.dart';
 // Veli (Parent) modülü domain sözleşmeleri: entity'ler + repository arayüzü.
 // Backend: `/api/parents` (M09). Bu rol büyük ölçüde okuyan/birleştiren bir read-model rolüdür.
 
@@ -127,6 +128,8 @@ class ChildDashboard {
     required this.lessons,
     required this.assignments,
     required this.payments,
+    this.paymentSummaries = const [],
+    this.paymentLines = const [],
     this.childDisplayName,
     this.updatedOnUtc,
   });
@@ -138,6 +141,8 @@ class ChildDashboard {
   final LessonSummary lessons;
   final AssignmentSummary assignments;
   final PaymentSummary payments;
+  final List<PaymentSummary> paymentSummaries;
+  final List<ParentPaymentLine> paymentLines;
   final DateTime? updatedOnUtc;
 }
 
@@ -183,6 +188,22 @@ class AssignmentSummary {
   final int completedCount;
 }
 
+class ParentPaymentLine {
+  const ParentPaymentLine({
+    required this.id,
+    required this.description,
+    required this.currency,
+    required this.expectedAmount,
+    required this.collectedAmount,
+    required this.status,
+  });
+  final String id, description, currency, status;
+  final int expectedAmount, collectedAmount;
+  int get outstandingAmount =>
+      (expectedAmount - collectedAmount).clamp(0, Money.maxMinor);
+  bool get canDeclare => status != 'Cancelled' && outstandingAmount > 0;
+}
+
 class PaymentSummary {
   const PaymentSummary({
     required this.currency,
@@ -193,9 +214,9 @@ class PaymentSummary {
   });
 
   final String currency;
-  final double expectedTotal;
-  final double collectedTotal;
-  final double outstandingTotal;
+  final int expectedTotal;
+  final int collectedTotal;
+  final int outstandingTotal;
   final DateTime? lastUpdatedAtUtc;
 }
 

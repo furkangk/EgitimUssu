@@ -356,9 +356,10 @@ class ApiClient {
   Future<Map<String, dynamic>> put(
     String path, {
     Map<String, dynamic>? data,
+    bool idempotent = false,
   }) async {
     try {
-      final response = await _dio.put<Map<String, dynamic>>(path, data: data);
+      final response = await _post(path, data, idempotent, null, method: 'PUT');
       return response.data ?? <String, dynamic>{};
     } on DioException catch (error) {
       throw ApiException.fromDioException(error);

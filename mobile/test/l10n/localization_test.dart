@@ -220,6 +220,8 @@ void main() {
 const _migratedFeatures = <String>['dashboard'];
 
 const _migratedFiles = <String>[
+  'features/payments/presentation/pages/payment_declarations_page.dart',
+  'features/payments/presentation/widgets/declare_paid_sheet.dart',
   'features/messaging/presentation/pages/chat_page.dart',
   'features/messaging/presentation/pages/messaging_inbox_page.dart',
   'features/messaging/presentation/widgets/messaging_widgets.dart',
@@ -262,6 +264,10 @@ const _contractLiterals = <String, String>{
   'Cancelled': 'ders durumu sözleşme değeri',
   'Draft': 'ders durumu sözleşme değeri',
   'TRY': 'ISO 4217 para birimi kodu — çeviriye girmez',
+  'EUR': 'ISO 4217 para birimi kodu — çeviriye girmez',
+  'USD': 'ISO 4217 para birimi kodu — çeviriye girmez',
+  'Declared': 'Payments beyan durumu sözleşmesi',
+  'Confirmed': 'Payments beyan durumu sözleşmesi',
   'OG':
       'Veri bulunmadığında kullanılan avatar baş harf glifi; cümle/başlık değil',
 };

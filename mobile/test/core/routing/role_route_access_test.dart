@@ -25,6 +25,7 @@ void main() {
       '/students/child',
       '/scheduling',
       '/lesson-requests',
+      '/payment-declarations',
       '/lesson-sessions',
       '/lesson-sessions/detail',
       '/lesson-sessions/detail/note',

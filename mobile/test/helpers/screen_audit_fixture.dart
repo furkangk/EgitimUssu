@@ -210,6 +210,20 @@ FakeAuthRepository registerAuditRepositories(
 
 class _Students implements StudentRepository {
   @override
+  Future<void> setRate(
+    String studentId,
+    String teacherUserId,
+    int amountMinor,
+    String currency,
+  ) async => throw UnimplementedError();
+  @override
+  Future<void> archive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> unarchive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+
+  @override
   Future<StudentProfile> updateOwnProfile(StudentProfile profile) async =>
       profile;
   @override
@@ -217,7 +231,10 @@ class _Students implements StudentRepository {
   @override
   Future<StudentProfile?> getByUser(String id) async => auditStudent;
   @override
-  Future<List<StudentProfile>> listByTeacher(String id) async => [auditStudent];
+  Future<List<StudentProfile>> listByTeacher(
+    String id, {
+    bool includeArchived = false,
+  }) async => [auditStudent];
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
@@ -280,6 +297,33 @@ class _Scheduling extends FakeSchedulingRepository {
 }
 
 class _Payments implements PaymentRepository {
+  @override
+  Future<PaymentDeclaration> declarePaid(
+    String recordId,
+    int amount, {
+    String? note,
+  }) async => throw UnimplementedError();
+  @override
+  Future<PaymentDeclaration?> getMyDeclaration(String recordId) async => null;
+  @override
+  Future<List<PaymentDeclaration>> listTeacherDeclarations(
+    String teacherUserId, {
+    bool onlyPending = true,
+  }) async => [
+    PaymentDeclaration(
+      id: 'declaration',
+      paymentRecordId: auditPayment.id,
+      status: 'Declared',
+      amount: 100000,
+      note: 'Banka hesabınıza havale yaptım; kontrol etmenizi rica ederim.',
+    ),
+  ];
+  @override
+  Future<void> confirmDeclaration(String id) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> rejectDeclaration(String id) async => throw UnimplementedError();
+
   @override
   Future<List<PaymentRecord>> listTeacherRecords(String id) async => [
     auditPayment,

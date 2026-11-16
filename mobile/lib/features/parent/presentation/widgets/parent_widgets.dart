@@ -1,7 +1,13 @@
+import 'package:egitim_ussu_mobile/core/money/money.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_shadows.dart';
+import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart';
+import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_cubit.dart';
+import 'package:egitim_ussu_mobile/features/payments/presentation/widgets/declare_paid_sheet.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
@@ -382,3 +388,87 @@ class ParentWeeklyBars extends StatelessWidget {
 
 String formatMinutes(BuildContext context, int minutes) =>
     AppLocalizations.of(context).p20parent_minutes(minutes);
+
+/// Live totals include all records; the lines are the server's newest twenty.
+class ParentPaymentSection extends StatelessWidget {
+  const ParentPaymentSection({super.key, required this.dashboard});
+  final ChildDashboard dashboard;
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return ParentCard(
+      title: l.p20parent_payments,
+      icon: Icons.account_balance_wallet_rounded,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (dashboard.paymentSummaries.isEmpty) Text(l.p21pay_noRecords),
+          for (final summary in dashboard.paymentSummaries) ...[
+            Text(
+              summary.currency,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            for (final row in [
+              (l.p20parent_expected, summary.expectedTotal),
+              (l.p20parent_collected, summary.collectedTotal),
+              (l.p20parent_outstanding, summary.outstandingTotal),
+            ])
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 12,
+                  children: [
+                    Text(row.$1),
+                    Text(Money(row.$2, summary.currency).formatTr()),
+                  ],
+                ),
+              ),
+          ],
+          if (dashboard.paymentLines.isNotEmpty) Text(l.p21pay_latestTwenty),
+          for (final line in dashboard.paymentLines)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(line.description),
+                    Text(
+                      Money(line.outstandingAmount, line.currency).formatTr(),
+                    ),
+                    if (line.status != 'Cancelled')
+                      OutlinedButton(
+                        onPressed: () async {
+                          final cubit = context.read<ParentCubit>();
+                          final session = context
+                              .read<AuthCubit>()
+                              .state
+                              .session;
+                          final changed = await showModalBottomSheet<bool>(
+                            context: context,
+                            isScrollControlled: true,
+                            builder: (_) => DeclarePaidSheet(line: line),
+                          );
+                          if (changed == true &&
+                              !cubit.isClosed &&
+                              session != null) {
+                            await cubit.refresh(
+                              session.userId,
+                              fullName: session.fullName,
+                            );
+                          }
+                        },
+                        child: Text(
+                          line.canDeclare ? l.p21pay_declare : l.p21pay_status,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

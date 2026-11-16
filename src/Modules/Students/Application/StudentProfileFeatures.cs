@@ -79,7 +79,8 @@ public sealed record StudentProfileSummaryResponse(
     DateTime CreatedOnUtc,
     bool IsArchived,
     decimal? AgreedRateAmount,
-    string LinkStatus);
+    string LinkStatus,
+    string? Currency = null);
 
 public sealed record StudentProfileResponse(
     Guid Id,
@@ -302,7 +303,8 @@ public sealed class ListStudentsByTeacherQueryHandler : IQueryHandler<ListStuden
                     profile.CreatedOnUtc,
                     link.IsArchived,
                     link.AgreedRateAmount,
-                    link.Status.ToString());
+                    link.Status.ToString(),
+                    link.Currency);
             })
             .OrderBy(summary => summary.FullName)
             .ToArray();

@@ -107,6 +107,7 @@ public sealed record ChildDashboardResponse(
     LastLessonSummary? LastLesson,
     IReadOnlyCollection<ParentVisibleNote> TeacherNotes,
     IReadOnlyCollection<ParentPaymentLine> PaymentLines,
+    IReadOnlyCollection<StudentPaymentCurrencySummary> PaymentSummaries,
     DateTime? UpdatedOnUtc);
 
 public sealed record StudySummaryResponse(
@@ -575,6 +576,7 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
     private readonly IStudentLastLessonDirectory _lastLesson;
     private readonly IStudentNotesDirectory _notes;
     private readonly IStudentPaymentDigestDirectory _payments;
+    private readonly IStudentPaymentSummaryDirectory _paymentSummaries;
     private readonly IClock _clock;
 
     public GetChildDashboardQueryHandler(
@@ -585,6 +587,7 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
         IStudentLastLessonDirectory lastLesson,
         IStudentNotesDirectory notes,
         IStudentPaymentDigestDirectory payments,
+        IStudentPaymentSummaryDirectory paymentSummaries,
         IClock clock)
     {
         _repository = repository;
@@ -594,6 +597,7 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
         _lastLesson = lastLesson;
         _notes = notes;
         _payments = payments;
+        _paymentSummaries = paymentSummaries;
         _clock = clock;
     }
 
@@ -658,7 +662,7 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
         var paymentLines = await _payments.GetLinesAsync(query.StudentId, PaymentLinesTake, cancellationToken);
 
         var snapshot = await _repository.GetSnapshotAsync(query.StudentId, cancellationToken);
-        return Result<ChildDashboardResponse>.Success(snapshot.ToDashboard(query.StudentId, link, study, upcoming, lastLesson, teacherNotes, paymentLines));
+        return Result<ChildDashboardResponse>.Success(snapshot.ToDashboard(query.StudentId, link, study, upcoming, lastLesson, teacherNotes, paymentLines) with { PaymentSummaries = await _paymentSummaries.GetByCurrencyAsync(query.StudentId, cancellationToken) });
     }
 }
 
@@ -754,6 +758,7 @@ internal static class ParentMappings
                 lastLesson,
                 teacherNotes,
                 paymentLines,
+                [],
                 null);
         }
 
@@ -774,6 +779,7 @@ internal static class ParentMappings
             lastLesson,
             teacherNotes,
             paymentLines,
+            [],
             snapshot.UpdatedOnUtc);
     }
 }

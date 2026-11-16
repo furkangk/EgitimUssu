@@ -7,13 +7,13 @@ authority: code
 code_refs:
   - mobile/lib/features/students/presentation/pages/students_page.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # Öğrenci Listesi (`/students`)
 
 > **Feature:** `students` · **Dosya:** `mobile/lib/features/students/presentation/pages/students_page.dart`
-> **State:** `StudentsCubit` (BlocProvider.value) · **Veri:** 🟡 Gerçek API + demo fallback · **Güncelleme:** 2026-11-16
+> **State:** `StudentsCubit` (BlocProvider.value) · **Veri:** 🟡 Gerçek API + demo fallback · **Güncelleme:** 2026-11-17
 
 ## Amaç
 Öğretmenin öğrencilerini arama/filtreyle listelemesi; ad, sınıf, aktif durumu.
@@ -46,4 +46,8 @@ updated: 2026-11-16
 
 Liste başlığındaki Davetler ve ekleme formunun davet sekmesi `/student-invitations` ekranını açar. E-posta/not girip API çağırmadan başarı veren eski form kaldırıldı. Davet için önce mevcut öğrenci seçilir; ilk öğrenci manuel kayıt yolundan eklenir. Sayfa metinleri ve doğrulama iletileri tr/en ARB'den gelir.
 
-Güncelleme: 2026-11-16
+Güncelleme: 2026-11-17
+
+### P21 T5 — Arşiv filtresi
+
+Arşivlenenleri göster anahtarı `includeArchived` sorgusunu değiştirir; varsayılan kapalıdır. Filtre önbellek anahtarına dahildir ve yenilemede korunur. Öğrenci detayından dönünce liste sunucudan yeniden yüklenir; geç gelen eski filtre yanıtı güncel listeyi ezmez.

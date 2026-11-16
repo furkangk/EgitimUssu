@@ -1,4 +1,5 @@
 import 'package:egitim_ussu_mobile/core/config/app_config.dart';
+import 'package:egitim_ussu_mobile/core/money/money.dart';
 import 'package:egitim_ussu_mobile/core/network/api_client.dart';
 import 'package:egitim_ussu_mobile/core/network/api_exception.dart';
 import 'package:egitim_ussu_mobile/core/storage/cache_store.dart';
@@ -7,6 +8,39 @@ import 'package:egitim_ussu_mobile/features/students/data/models/student_model.d
 import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.dart';
 
 class StudentRepositoryImpl implements StudentRepository {
+  @override
+  Future<void> setRate(
+    String studentId,
+    String teacherUserId,
+    int amountMinor,
+    String currency,
+  ) async {
+    await _apiClient.put(
+      '/api/students/teachers/$teacherUserId/students/$studentId/rate',
+      idempotent: true,
+      data: {
+        'agreedRateAmount': Money(amountMinor, currency).toJsonAmount(),
+        'currency': currency,
+      },
+    );
+  }
+
+  @override
+  Future<void> archive(String studentId, String teacherUserId) async {
+    await _apiClient.post(
+      '/api/students/teachers/$teacherUserId/students/$studentId/archive',
+      idempotent: true,
+    );
+  }
+
+  @override
+  Future<void> unarchive(String studentId, String teacherUserId) async {
+    await _apiClient.post(
+      '/api/students/teachers/$teacherUserId/students/$studentId/unarchive',
+      idempotent: true,
+    );
+  }
+
   @override
   Future<StudentProfile> updateOwnProfile(StudentProfile profile) async =>
       StudentProfileModel.fromJson(
@@ -225,15 +259,19 @@ class StudentRepositoryImpl implements StudentRepository {
   }
 
   @override
-  Future<List<StudentProfile>> listByTeacher(String teacherUserId) async {
+  Future<List<StudentProfile>> listByTeacher(
+    String teacherUserId, {
+    bool includeArchived = false,
+  }) async {
     if (_config.isMockFallbackEnabled('students')) {
       return _mockStudents(teacherUserId);
     }
     return (await _cacheStore.load<List<StudentProfile>>(
       feature: 'students',
-      key: 'byTeacher.$teacherUserId',
+      key: 'byTeacher.$teacherUserId.$includeArchived',
       fetch: () => _apiClient.getList(
         '/api/students/profiles/by-teacher/$teacherUserId',
+        queryParameters: {'includeArchived': includeArchived},
       ),
       decode: (raw) => (raw as List)
           .cast<Map<String, dynamic>>()

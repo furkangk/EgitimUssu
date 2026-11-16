@@ -8,16 +8,28 @@ class StudentsCubit extends Cubit<StudentsState> {
   StudentsCubit(this._repository) : super(const StudentsState());
 
   final StudentRepository _repository;
+  int _generation = 0;
 
   factory StudentsCubit.create() =>
       StudentsCubit(injector<StudentRepository>());
 
-  Future<void> load(String teacherUserId) async {
+  Future<void> load(String teacherUserId, {bool? includeArchived}) async {
     if (isClosed) return;
-    emit(state.copyWith(isLoading: true, clearMessages: true));
+    final generation = ++_generation;
+    final archived = includeArchived ?? state.includeArchived;
+    emit(
+      state.copyWith(
+        isLoading: true,
+        includeArchived: archived,
+        clearMessages: true,
+      ),
+    );
     try {
-      final students = await _repository.listByTeacher(teacherUserId);
-      if (isClosed) return;
+      final students = await _repository.listByTeacher(
+        teacherUserId,
+        includeArchived: archived,
+      );
+      if (isClosed || generation != _generation) return;
       emit(
         state.copyWith(
           isLoading: false,
@@ -27,6 +39,7 @@ class StudentsCubit extends Cubit<StudentsState> {
       );
     } on ApiException catch (error) {
       if (isClosed) return;
+      if (generation != _generation) return;
       emit(state.copyWith(isLoading: false, errorMessage: error.message));
     }
   }
