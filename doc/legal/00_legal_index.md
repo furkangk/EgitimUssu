@@ -114,3 +114,14 @@ Bunlar taslakları onaylatmakla çözülmez; sözleşme, karar veya kod gerektir
 R-3 teknik kayıt ayağı P21 T7 ile tamamlandı: sürümlü, amaç/karar/kanal/sunucu zamanı içeren consent_records ve geri alma kapısı vardır. Mobil metin sürümü v0-taslak geliştirme kimliğidir; taslağı hukukça onaylanmış/yürürlükte yapmaz. R-1/R-2 ve diğer hukuk/çocuk verisi/yayın işleri P27’de açık kalır.
 
 Güncelleme: 2026-11-17
+
+
+## P21 T9 — Üç rol kapanış doğrulaması
+
+Güncelleme: 2026-11-17
+
+Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
+
+Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
+
+Rıza kayıt/gösterim teknik ayağı tamamdır; v0-taslak hukuki onay veya yayın izni değildir. Çocuk verisi, yurt dışı aktarım ve sözleşme tamamlama P27 kapsamındadır.

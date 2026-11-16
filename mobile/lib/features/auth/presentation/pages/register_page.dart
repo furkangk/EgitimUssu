@@ -322,7 +322,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                     alignment: PlaceholderAlignment.middle,
                                     child: GestureDetector(
                                       onTap: () =>
-                                          context.go('/login?role=ogretmen'),
+                                          context.go('/login?role=${widget.role}'),
                                       child: Text(
                                         AppLocalizations.of(
                                           context,
