@@ -13,13 +13,13 @@
 | Alan | Değer |
 |------|-------|
 | **Aktif program** | **Olgunlaştırma (P15–P29)** — [master](specs/2026-11-13-olgunlastirma-master-design.md). Önceki program kapandı: P01–P10 ✅, P13 ✅ (Task 6b → K-26), P09 5/7 (Task 4/5 → P28); P11, P12, P14 yeni programın dalgalarına yerleştirildi |
-| **Aktif plan** | 🔄 **P21 — Üç rolün bağ ve günlük akışları (mobil)** ([plan](plans/2026-11-13-21-rol-akislari-mobil.md)) — **6/10**. Task0–5 tamam; kullanıcı kalan bütün P21 görevlerini yetkilendirdi. |
-| **Sıradaki görev** | **P21 Task 6 — Öğrencinin erteleme ve öğretmen onaylı iptal talebi.** Kullanıcı bütün P21’i yetkilendirdi; T6–T9 devam. P25/P28 ve fiziksel cihaz ertelemesi sürer. |
+| **Aktif plan** | 🔄 **P21 — Üç rolün bağ ve günlük akışları (mobil)** ([plan](plans/2026-11-13-21-rol-akislari-mobil.md)) — **7/10**. Task0–6 tamam; kullanıcı kalan bütün P21 görevlerini yetkilendirdi. |
+| **Sıradaki görev** | **P21 Task 7 — Gerçek hesap, silme ve isteğe bağlı rıza.** Kullanıcı bütün P21’i yetkilendirdi; T7–T9 devam. |
 | **Dal** | `feat/p21-rol-akislari` — main `cd02873` sonrası ek onarımlar ve P21 Task0 yerel commitleri var. Merge/push yapılmadı. |
-| **Son commit** | `105a1ca` — `feat(payments): veli beyan ve ogretmen mutabakatini tamamla`; ardından ayrı docs(ilerleme) kaydı. |
+| **Son commit** | `bad72fb` — `feat(scheduling): ogrenci erteleme ve iptal taleplerini tamamla`; ayrı docs(ilerleme) ardından. |
 | **Hafif planlar (🅻)** | P21 Task0 ✅; P22–P29 için önce Task0 (kodu okuyarak Files/Interfaces/Steps ayrıntılandırma), koddan önce plan commit'i ve ayrı ilerleme kaydı. |
 | **Üretim** | **Canlı üretim servisi yok** (kullanıcı, 2026-11-13): önce proje tamamlanacak. Üretim guard'ları (P15 T6) merge'ü bloklamaz; Render üretim servisi yayın kapısında (master §3.2) açılır |
-| **Çalışma ağacı** | T5 commit edildi; yalnız §4.3 platform üretimleri dışarıda. Docker **19/1318/225=1562**, başarısız/atlanan0; Flutter **795**, fatal-infos temiz; Release0/0. Doc-health RED0/mevcut1YELLOW+1BLUE. |
+| **Çalışma ağacı** | T6 commit edildi; platform üretimleri ve doc/_tools/__pycache__ dışarıda. Docker19/1318/232=1569,0başarısız/0atlanan; Flutter807/fatal-infos; Release0/0; drift0/173Down. |
 
 ## 📋 Plan Durumu
 
@@ -50,7 +50,7 @@
 | P18 Veri bütünlüğü ve ödeme 🅳 | 1 | 6/6 | ✅ Bitti (`main` + push: `35818c0`) | T1 xmin409 `164e4a0`; T2 hareket/niyet/rapor `f56ea79`; T3 Currency/tek beyan `c921b3e`; T4 mobil kuruş/tekrar anahtarı `da3f1ee`; T5 gövdeSHA256/422 `fd2864e`; T6 gerçek finans senaryosu `c9aca5d`. N-55’in diğer ayakları P19T6. |
 | P19 Çalışma, ödev, arka plan 🅳 | 1 | 8/8 | ✅ Bitti | T1–T7 ve T8 `31bef13` tamam. #189 Reporting/Notifications birleşimi + Identity ölçümü; gerçek öğrenci haftası, dört kapanış yarış düzeltmesi. Paket kapısı `3a6f4b7`: Pkcs8.0.2/SSH.NET2026.0.0. Son Docker19/1312/214,0atlanan; Flutter342; NuGet76proje0advisory. ✅ `8ed28d3` --no-ff merge ve origin/main push tamam; 220dosyalık farkta yasaklı platform dosyası yok. |
 | P20 Mobil sağlamlaştırma 🅳 | 1 | 6/6 | ✅ Revize kapsam bitti; main+push `cd02873` | T1fc67436/T2 3bc8f3c/T3 61ff3d1/T4 92493fb/T5 2aa0747/T6 f03db7a. Final inceleme eski oturum pending anahtarını silme yarışı3RED→8GREEN; son534Flutter,%39,8326 ve Docker19/1312/214,0atlanan. CihazStep2 kullanıcı#305 ile ertelendi/doğrulanmadı. P21 dalı güncel main’den açıldı. |
-| P21 Rol akışları (mobil) 🅻 | 2 | 6/10 | 🔄 T0–T2 ✅; sıradaki T3 | T2 `c4e1f73`: öğrenci veli listesi/onay/ret/kaldır, self davet ve InviterUserId göçü, dar profil PATCH ve mobil form/menüler. Docker19/1318/222, Flutter756; drift0/172Down. Kullanıcı kalan P21’in tümünü istedi. T6 öğretmen onaylı iptal; T7 isteğe bağlı rıza olmadan kayıt. |
+| P21 Rol akışları (mobil) 🅻 | 2 | 7/10 | 🔄 T0–T6 ✅; sıradaki T7 | T6 `bad72fb`: erteleme/öğretmen onaylı iptal, doğru oluşum/oturum/kaynak yetkisi. Docker19/1318/232,Flutter807; kullanıcı kalan P21’in tümünü istedi. |
 | P22 Sınıflar — backend (M19) 🅻 | 3 | 0/10 | ⚪ Bekliyor | Okul öğretmeni, K-13…K-18, PRD güncellemesi T1 |
 | P23 Sınıflar — mobil 🅻 | 3 | 0/8 | ⚪ Bekliyor | |
 | P24 Ders programı + birleşik takvim 🅻 | 3 | 0/6 | ⚪ Bekliyor | Sessiz saatler, yerel hatırlatıcı |
@@ -70,6 +70,7 @@
 
 | Tarih | Plan / Görev | Commit | Doğrulama |
 |-------|--------------|--------|-----------|
+| 2026-11-17 | P21 Task6 — Öğrenci erteleme/iptal, öğretmen ücret teyidi; orijinal oluşum ve gerçek kaynak oturumu; profil/bağ yetkisi | `bad72fb` | HTTP7 ve mobil RED→GREEN; rollback/çift kabul/tek ücret/ayrı DB UpDownUp. Son Docker19/1318/232,0başarısız/0atlanan (ilk #205 429, tam tekrar geçti); Flutter807/fatal-infos; Release0/0; drift0/173Down; doc-health RED0/mevcut1YELLOW+1BLUE. |
 | 2026-11-17 | P21 Task5 — Veli beyan durumu GET (kendi onaylı bağ + not gizliliği), tüm kayıtların para birimi bazında canlı özeti; mobil Ödedim, öğretmen onay/ret ve yenileme; EUR kuruş tutarı, ücret/arşiv/geri alma, filtre ve idempotent PUT | `105a1ca` | İmza→gerçek HTTP ve mobil RED→GREEN; ücret yenileme yarışı ayrıca RED→GREEN. Docker **19/1318/225**, başarısız/atlanan0; Flutter **795**, fatal-infos temiz, Release0/0. Doc-health RED0/mevcut1YELLOW+1BLUE; migration yok. `/tmp/egitimussu-p21t5-*.log` |
 | 2026-11-17 | P21 Task4 — Tatil/erteleme/talep kutusu ve toplantı açma | `d5645a3` | Flutter779 + son9/fatal-infos; Docker19/1318/222, başarısız/atlanan0; Release0/0; API5RED+DELETE1RED→GREEN, tr/en dar form ve gerçek rota. |
 | 2026-11-16 | P21 Task3 — Veli kodla katılım/panel/menüler | `d521bc9` | Flutter764/fatal-infos; Docker19/1318/222, başarısız/atlanan0; Release0/0; RED→GREEN yarış/claim + router menüleri. |
@@ -207,6 +208,9 @@
 
 | # | Not | Kaynak görev |
 |---|-----|--------------|
+| 330 | T6 tamam: CalendarOccurrence orijinal anahtarı taşır, görünür startAtUtc yalnız yetkili pencere ipucudur. Kaynak liste/indirme gerçek profil+rol+bağ/oturum kontrol eder; mobil ScheduleId ile kaynak sorgulamaz. Eski migration testi current EF ile seed edilemez; tarihsel SQL gerekir. Docker ilk #205 429 tam tekrarda geçti. | P21 Task6 |
+| 329 | P21 T6 mobil taraması: kaynak widget hata metinleri Cubit içinde de sabit; LessonResourcesCubit ve mevcut testi Files’a eklendi. Takvim linki orijinal anahtara ek görünür tarih ipucu taşır; sunucu takviminden doğrulanmadan talep veya kaynak açılmaz. | P21 Task6 |
+| 328 | P21 T6 Files taraması: T4 changeRequest JSON modeli ve T5 Scheduling test sahtesi eksikti; eklendi. Kind kolonuyla eski migration testinin güncel EF modelinden insert etmesi bozulur; RealLateCancellationChargeTests tarihsel seed SQL ile korunacak. Kaynak sahipliği StudentId değil UserId üzerinden IStudentDirectory ile çözülmeli; mevcut session/read sözleşmesi yeterli. | P21 Task6 |
 | 327 | P21 T5 kapanışı: EF GroupBy para birimi sırası DTO projeksiyonundan önce `g.Key` ile verilmeli; DTO sonrası OrderBy gerçek PostgreSQL testinde 500 üretti. Mobil ücret yazımı sırasında aynı detay yenilenirse okuma nesli değişir; yazma kimlik/öğrenci dönemiyle korunur, aksi halde saving sonsuz kalır. İki hata gerçek RED→GREEN ile kapandı. | P21 Task5 |
 | 326 | P21 T5 yerelleştirme taraması ücret formundaki ISO EUR/USD kodlarını kullanıcı cümlesi sandı. `localization_test.dart` Files kapsamına eklendi; kodlar ve beyan enum değerleri gerekçeli sözleşme listesinde, yeni beyan ekranları taramada. | P21 Task5 |
 | 325 | P21 T5 taraması: StudentRepository arayüzünün T1 davet/T2 profil sahteleri ve Parent ödeme modeli sahteleri de Files’a eklendi. Ücret ucu PUT olduğundan ApiClient idempotent PUT seçeneği gerekir. Beyan yanıtında para birimi yok; öğretmen listesi kayıt kimliğiyle gerçek ödeme kayıtlarını eşleyerek para birimini çözer, TRY varsaymaz. | P21 Task5 |
