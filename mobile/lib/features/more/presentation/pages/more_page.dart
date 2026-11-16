@@ -81,6 +81,18 @@ class _MorePageState extends State<MorePage> {
                         onTap: () => context.push('/messages'),
                       ),
                       _DividerLine(),
+                      _MenuTile(
+                        icon: Icons.assignment_outlined,
+                        title: AppLocalizations.of(
+                          context,
+                        ).more_assignmentsTitle,
+                        subtitle: AppLocalizations.of(
+                          context,
+                        ).more_assignmentsSubtitle,
+                        color: AppColors.purple,
+                        onTap: () => context.push('/assignments'),
+                      ),
+                      _DividerLine(),
                       // D-10/D-15: P09'da gercek uyelik uclari geldi (M17-1/M17-3);
                       // satir artik aktif ve `GET /api/membership/me`den beslenen
                       // uyelik ekranina gidiyor.
@@ -432,7 +444,6 @@ class _ProfileSummary extends StatelessWidget {
     required this.isPlusMember,
     required this.onTap,
   });
-
   final String name;
   final TeacherProfile? profile;
   final bool isPlusMember;
@@ -440,39 +451,37 @@ class _ProfileSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final photoUrl = profile?.profilePhotoUrl;
-
     return InkWell(
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(16),
       onTap: onTap,
       child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
           boxShadow: AppShadows.soft,
         ),
-        child: Column(
-          children: <Widget>[
-            _ProfileAvatar(name: name, photoUrl: photoUrl),
-            const SizedBox(height: 14),
-            Text(
-              name,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w800,
+        child: Row(
+          children: [
+            _ProfileAvatar(name: name, photoUrl: profile?.profilePhotoUrl),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: Theme.of(context).textTheme.titleMedium),
+                  if (isPlusMember) ...[
+                    const SizedBox(height: 6),
+                    const _PlusBadge(),
+                  ],
+                ],
               ),
             ),
-            const SizedBox(height: 8),
-            if (isPlusMember) ...<Widget>[
-              const SizedBox(height: 12),
-              const _PlusBadge(),
-            ],
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.textSecondary,
+            ),
           ],
         ),
       ),
@@ -525,8 +534,8 @@ class _ProfileAvatar extends StatelessWidget {
     final hasPhoto = photoUrl != null && photoUrl!.trim().isNotEmpty;
 
     return Container(
-      width: 104,
-      height: 104,
+      width: 52,
+      height: 52,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: AppColors.primary,
@@ -555,7 +564,7 @@ class _InitialsAvatar extends StatelessWidget {
     return Center(
       child: Text(
         _initials(name),
-        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
           color: Colors.white,
           fontWeight: FontWeight.w800,
         ),
@@ -635,8 +644,6 @@ class _MenuTile extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppColors.textSecondary,
                     ),

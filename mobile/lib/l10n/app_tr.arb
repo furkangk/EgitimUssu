@@ -1360,5 +1360,16 @@
         "type": "int"
       }
     }
-  }
+  },
+  "nav_home": "Ana sayfa",
+  "nav_program": "Program",
+  "nav_students": "Öğrenciler",
+  "nav_finance": "Finans",
+  "nav_more": "Diğer",
+  "nav_calendar": "Takvim",
+  "nav_lessons": "Dersler",
+  "more_assignmentsTitle": "Ödevler",
+  "more_assignmentsSubtitle": "Tüm öğrencilerin ödev durumunu takip et",
+  "program_emptyFilter": "Bu filtrede gösterilecek ders yok.",
+  "program_retry": "Tekrar dene"
 }

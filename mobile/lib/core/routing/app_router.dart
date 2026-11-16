@@ -57,6 +57,7 @@ import 'package:egitim_ussu_mobile/features/study/presentation/pages/study_timer
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/subject_catalog_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/test_entry_page.dart';
 import 'package:egitim_ussu_mobile/features/teacher_profile/presentation/pages/teacher_profile_page.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/teacher_program_shell.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
@@ -343,15 +344,32 @@ class AppRouter {
             studentId: state.pathParameters['studentId'] ?? '',
           ),
         ),
-        GoRoute(
-          path: '/scheduling',
-          builder: (context, state) => const SchedulingPage(),
-        ),
-        GoRoute(
-          path: '/lesson-sessions',
-          builder: (context, state) => LessonSessionsPage(
-            openCreateOnStart: state.uri.queryParameters['create'] == '1',
-          ),
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, shell) =>
+              TeacherProgramShell(navigationShell: shell),
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/scheduling',
+                  builder: (context, state) =>
+                      const SchedulingPage(embedded: true),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/lesson-sessions',
+                  builder: (context, state) => LessonSessionsPage(
+                    embedded: true,
+                    openCreateOnStart:
+                        state.uri.queryParameters['create'] == '1',
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
         GoRoute(
           path: '/lesson-sessions/detail',

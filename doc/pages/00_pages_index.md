@@ -3,7 +3,7 @@ title: "Sayfa (Ekran) Dokümanları — İndeks"
 summary: "doc/pages/ altındaki tüm sayfa dokümanlarının indeksi: route, dosya, veri durumu tablosu (Auth/Dashboard/Students/Study/Lesson Sessions/Scheduling/Payments/Assignments/Teacher Profile/Progress/Reporting/Membership/Messaging/More/Notifications/Parent)"
 tags: [sayfa-index, indeks, mobil]
 authority: derived
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # 📱 Sayfa (Ekran) Dokümanları — İndeks
@@ -144,4 +144,10 @@ updated: 2026-11-15
 > [`../roles/ogrenci.md`](../roles/ogrenci.md), [`../roles/veli.md`](../roles/veli.md), [`../modules/00_genel_bakis.md`](../modules/00_genel_bakis.md).
 > Yeni ekran kodda eklendikçe buraya bir satır + ekranın md'si eklenir (bkz. kökteki `CLAUDE.md`).
 
-*Güncelleme: 2026-11-15 — P19 Task 7: ödev listeleri belgesi ve sonsuz kaydırma.*
+*Güncelleme: 2026-11-16 — P19 Task 7: ödev listeleri belgesi ve sonsuz kaydırma.*
+
+## 16 Kasım 2026 — Mevcut ekranlarda taslak uyumu
+
+Yeni ürün rotası eklenmedi. Program, mevcut `/scheduling` ve `/lesson-sessions` için ortak kabuktur. Öğrenci detayı ve Diğer ekranlarının güncel düzeni ilgili sayfa belgelerinde açıklanır. Görsel kaynak 55 sayfalık EğitimÜssü Ekran Taslakları PDF'idir; örnek içerikler ürün verisine taşınmadı.
+
+Güncelleme: 2026-11-16

@@ -3,7 +3,7 @@ title: "UX Kuralları"
 summary: "Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları; rol bazlı öncelikler"
 tags: [mimari, ux, navigasyon]
 authority: derived
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # 📐 UX Kuralları — EğitimÜssü
@@ -154,7 +154,7 @@ Türkçe karaktersiz yazım ("Cikis yap", "Odeme hatirlatmalari") ürünün öze
 
 ---
 
-*UX Kuralları | Güncelleme: 2026-11-15 (hata sonrası kayıt tekrarında form verisini koruma) · 2026-09-05 (P13 Task 6 / D-19+D-20: §8 metin dili ve yazım kuralı — eksiksiz Türkçe, ARB'den metin, otomatik denetim) · 2026-06-27*
+*UX Kuralları | Güncelleme: 2026-11-16 (hata sonrası kayıt tekrarında form verisini koruma) · 2026-09-05 (P13 Task 6 / D-19+D-20: §8 metin dili ve yazım kuralı — eksiksiz Türkçe, ARB'den metin, otomatik denetim) · 2026-06-27*
 
 *Güncelleme: 2026-11-15 — P18 T4 mobil para ve idempotency.*
 
@@ -186,3 +186,11 @@ Güncelleme: 2026-11-15
 Ekran kapandıktan sonra tamamlanan işlemler o ekranın durumunu güncellemez. PDF indirmesi sürerken rapordan çıkıldıysa uygulama sonradan dosya görüntüleyiciyi açmaz. Oturum geri yükleme bir istisnayla sonuçlandığında yükleniyor ekranında kalınmaz; giriş durumuna geçilir. Dosya/form gönderiminde her deneme en fazla 120 saniye gönderim süresi kullanır; bu toplam işlem süresi değildir (bağlantı, yanıt ve izinli tekrarlar ayrıdır).
 
 Güncelleme: 2026-11-15
+
+## 16 Kasım 2026 — Taslak incelemesi düzeltmeleri
+
+Öğretmen menüsü Ana sayfa / Program / Öğrenciler / Finans / Diğer'dir. Program'da Takvim ve Dersler, kendi durumlarını koruyarak değişir; yeniden görünürken veri tazelenir. `/scheduling` ve `/lesson-sessions?create=1` bağlantıları korunur. Ders oluşturma bağlantısı verinin yüklenmesini bekler ve formu sağlayıcı kapsamı içinden açar.
+
+Öğrenci detayının üç hızlı eylemi sekmelerin üstündedir. Dar alanda/büyük yazıda düğmeler dikey dizilir ve tam etiketleri okunur. Diğer'de mevcut Ödevler ekranına doğrudan giriş vardır. Font uygulamaya gömülüdür; internet veya sistem fontuna bağlı görünüm yoktur.
+
+Güncelleme: 2026-11-16

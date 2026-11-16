@@ -7,7 +7,7 @@ authority: code
 code_refs:
   - mobile/lib/features/scheduling/presentation/pages/scheduling_page.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # Takvim / Scheduling (`/scheduling`)
@@ -38,3 +38,9 @@ Ders takvimi; gün/hafta/ay görünümü. Yalnız gerçek ders oluşumları gös
 Bu ekranın sabit metinleri tr/en ARB’den gelir; gün/ay adları aktif locale ile `DateFormat` kullanır. Oturumda ad yoksa genel öğretmen etiketi gösterilir.
 
 P20 T1 regresyonu: `BlocConsumer` mevcut başarı/hata dinleyicilerini korurken Scheduling durum değişince takvim veri kaynağını yeniden kurar. İlk yerleşim tamamlandıktan sonra gelen gerçek ders yanıtı kullanıcı tarih değiştirmeden görünür; gecikmeli yanıt widget testiyle doğrulanır.
+
+## 16 Kasım 2026 — Program / Takvim
+
+K-30'un gezinme kısmı uygulandı: `/scheduling`, ortak Program kabuğunun Takvim dalıdır. Başlık, Takvim/Dersler seçicisi ve beşli alt menü kabukta çizilir (`embedded: true`). Bağımsız kullanım korunur. Dal dönüşünde veri tazelenir, seçili tarih ve günlük/haftalık/aylık görünüm korunur. Uzun tarih etiketi sarılır. Tatil/erteleme gibi P21 T4'ün diğer işleri bu görsel düzeltmeyle tamamlanmış sayılmaz.
+
+Güncelleme: 2026-11-16

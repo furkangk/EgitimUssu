@@ -148,6 +148,13 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                   const SizedBox(height: 12),
                   _ProfileHero(student: student),
                   const SizedBox(height: 14),
+                  _StudentQuickActions(
+                    student: student,
+                    onPlanLesson: () =>
+                        _openLessonForm(context, student, state.lessons),
+                    onAddPayment: () => context.push('/payments'),
+                  ),
+                  const SizedBox(height: 14),
                   _StudentDetailTabs(
                     tabs: _tabs,
                     selectedIndex: _selectedTab,
@@ -422,8 +429,6 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
         student: student,
         lessons: lessons,
         payments: payments,
-        onPlanLesson: () => _openLessonForm(context, student, lessons),
-        onAddPayment: () => context.push('/payments'),
         onAddSubject: () => _showAddSubjectSheet(context),
         onRemoveSubject: (subjectId) =>
             context.read<StudentDetailCubit>().removeSubject(subjectId),
@@ -679,13 +684,75 @@ class _StudentDetailTabs extends StatelessWidget {
   }
 }
 
+class _StudentQuickActions extends StatelessWidget {
+  const _StudentQuickActions({
+    required this.student,
+    required this.onPlanLesson,
+    required this.onAddPayment,
+  });
+  final StudentProfile student;
+  final VoidCallback onPlanLesson;
+  final VoidCallback onAddPayment;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final actions = [
+      _ActionButton(
+        label: l10n.finance_yeniDers,
+        icon: Icons.calendar_month_rounded,
+        onTap: onPlanLesson,
+      ),
+      _ActionButton(
+        label: l10n.finance_odemeEkle,
+        icon: Icons.payments_rounded,
+        onTap: onAddPayment,
+      ),
+      _ActionButton(
+        label: l10n.finance_mesajGonder,
+        primary: true,
+        icon: Icons.chat_bubble_outline_rounded,
+        onTap: () => openConversationAndGo(
+          context,
+          counterpartRole: kParticipantRoleStudent,
+          studentId: student.id,
+        ),
+      ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stacked =
+            constraints.maxWidth < 350 ||
+            MediaQuery.textScalerOf(context).scale(14) > 18;
+        if (stacked) {
+          return Column(
+            children: [
+              for (final action in actions)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: action,
+                ),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            for (var i = 0; i < actions.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(child: actions[i]),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _OverviewTab extends StatelessWidget {
   const _OverviewTab({
     required this.student,
     required this.lessons,
     required this.payments,
-    required this.onPlanLesson,
-    required this.onAddPayment,
     required this.onAddSubject,
     required this.onRemoveSubject,
     required this.onLinkParent,
@@ -694,8 +761,6 @@ class _OverviewTab extends StatelessWidget {
   final StudentProfile student;
   final List<LessonSchedule> lessons;
   final List<PaymentRecord> payments;
-  final VoidCallback onPlanLesson;
-  final VoidCallback onAddPayment;
   final VoidCallback onAddSubject;
   final ValueChanged<String> onRemoveSubject;
   final VoidCallback onLinkParent;
@@ -791,38 +856,6 @@ class _OverviewTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _ParentLinkCard(onLinkParent: onLinkParent),
-        const SizedBox(height: 16),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _ActionButton(
-                label: AppLocalizations.of(context).finance_yeniDers,
-                icon: Icons.calendar_month_rounded,
-                onTap: onPlanLesson,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _ActionButton(
-                label: AppLocalizations.of(context).finance_odemeEkle,
-                icon: Icons.payments_rounded,
-                onTap: onAddPayment,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        // D-08 (M16): Ogrenciyle sohbet. Ogrencinin KULLANICI kimligi bu ekranda yok
-        // (profil kimligi var); karsi tarafi sunucu studentId'den cozer.
-        _ActionButton(
-          label: AppLocalizations.of(context).finance_mesajGonder,
-          icon: Icons.chat_bubble_outline_rounded,
-          onTap: () => openConversationAndGo(
-            context,
-            counterpartRole: kParticipantRoleStudent,
-            studentId: student.id,
-          ),
-        ),
       ],
     );
   }
@@ -1264,36 +1297,40 @@ class _ActionButton extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onTap,
+    this.primary = false,
   });
-
   final String label;
   final IconData icon;
   final VoidCallback onTap;
+  final bool primary;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 48,
       width: double.infinity,
       child: FilledButton(
         onPressed: onTap,
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+          backgroundColor: primary ? AppColors.primary : AppColors.surface,
+          foregroundColor: primary ? AppColors.surface : AppColors.primary,
+          minimumSize: const Size(0, 64),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          side: BorderSide(
+            color: primary ? AppColors.primary : AppColors.border,
           ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(icon, size: 18),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
+          children: [
+            Icon(icon, size: 20),
+            const SizedBox(height: 6),
+            Text(label, textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -1930,6 +1967,7 @@ String _paymentTotals(List<PaymentRecord> payments, {required bool collected}) {
       ifAbsent: () => collected ? p.collectedAmount : p.outstandingAmount,
     );
   }
+  if (totals.isEmpty) return '—';
   return totals.entries
       .map((e) => Money(e.value, e.key).formatTr())
       .join(' · ');

@@ -15,15 +15,22 @@ import 'package:egitim_ussu_mobile/features/students/presentation/cubit/students
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_bottom_nav.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/teacher_program_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 class LessonSessionsPage extends StatefulWidget {
-  const LessonSessionsPage({super.key, this.openCreateOnStart = false});
+  const LessonSessionsPage({
+    super.key,
+    this.openCreateOnStart = false,
+    this.embedded = false,
+  });
 
   final bool openCreateOnStart;
+  final bool embedded;
 
   @override
   State<LessonSessionsPage> createState() => _LessonSessionsPageState();
@@ -41,6 +48,40 @@ class _LessonSessionsPageState extends State<LessonSessionsPage> {
   int _selectedTab = 0;
   bool _didOpenInitialCreate = false;
 
+  late final SchedulingCubit _schedulingCubit = SchedulingCubit.create();
+  late final StudentsCubit _studentsCubit = StudentsCubit.create();
+  Future<void>? _loadFuture;
+  bool _wasActive = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = !widget.embedded || TeacherProgramScope.isActive(context, 1);
+    if (_loadFuture == null || (active && !_wasActive)) {
+      final userId = context.read<AuthCubit>().state.session?.userId ?? '';
+      _loadFuture = Future.wait([
+        _schedulingCubit.loadForCalendar(userId),
+        _studentsCubit.load(userId),
+      ]);
+    }
+    _wasActive = active;
+  }
+
+  @override
+  void didUpdateWidget(LessonSessionsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.openCreateOnStart && !oldWidget.openCreateOnStart) {
+      _didOpenInitialCreate = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _schedulingCubit.close();
+    _studentsCubit.close();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = context.select((AuthCubit cubit) => cubit.state.session);
@@ -49,103 +90,113 @@ class _LessonSessionsPageState extends State<LessonSessionsPage> {
         ? session!.fullName
         : AppLocalizations.of(context).lessonSessions_teacher;
 
-    if (widget.openCreateOnStart && !_didOpenInitialCreate) {
-      _didOpenInitialCreate = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) {
-          return;
-        }
-        _showCreateLessonSheet(context: context, teacherUserId: teacherUserId);
-      });
-    }
-
     return MultiBlocProvider(
       providers: [
-        BlocProvider<SchedulingCubit>(
-          create: (_) =>
-              SchedulingCubit.create()..loadForCalendar(teacherUserId),
-        ),
-        BlocProvider<StudentsCubit>(
-          create: (_) => StudentsCubit.create()..load(teacherUserId),
-        ),
+        BlocProvider<SchedulingCubit>.value(value: _schedulingCubit),
+        BlocProvider<StudentsCubit>.value(value: _studentsCubit),
       ],
       child: Builder(
-        builder: (ctx) => Scaffold(
-          backgroundColor: AppColors.background,
-          body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: Column(
-                children: <Widget>[
-                  AppPageHeader(
-                    title: teacherName,
-                    subtitle: AppLocalizations.of(context).lessonSessions_title,
-                  ),
-                  const SizedBox(height: 12),
-                  _EgitimUssuTabBar(
-                    tabs: _tabs,
-                    selectedIndex: _selectedTab,
-                    onChanged: (index) => setState(() => _selectedTab = index),
-                  ),
-                  const SizedBox(height: 16),
-                  Expanded(
-                    child: BlocConsumer<SchedulingCubit, SchedulingState>(
-                      listenWhen: (prev, curr) =>
-                          prev.successMessage != curr.successMessage ||
-                          prev.errorMessage != curr.errorMessage,
-                      listener: (context, schedulingState) {
-                        final message =
-                            schedulingState.errorMessage ??
-                            schedulingState.successMessage;
-                        if (message == null) return;
-                        ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(
-                              content: Text(message),
-                              behavior: SnackBarBehavior.floating,
-                              backgroundColor:
-                                  schedulingState.errorMessage != null
-                                  ? AppColors.accentRed
-                                  : AppColors.accentGreen,
-                            ),
-                          );
-                      },
-                      builder: (context, schedulingState) =>
-                          BlocBuilder<StudentsCubit, StudentsState>(
-                            builder: (context, studentsState) =>
-                                AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 180),
-                                  switchInCurve: Curves.easeOut,
-                                  switchOutCurve: Curves.easeOut,
-                                  child: KeyedSubtree(
-                                    key: ValueKey<int>(_selectedTab),
-                                    child: _buildContent(
-                                      context,
-                                      schedulingState,
-                                      studentsState,
+        builder: (ctx) {
+          if (widget.openCreateOnStart &&
+              !_didOpenInitialCreate &&
+              _wasActive) {
+            _didOpenInitialCreate = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) async {
+              await _loadFuture;
+              if (!ctx.mounted) return;
+              if (!_wasActive) {
+                _didOpenInitialCreate = false;
+                return;
+              }
+              await _showCreateLessonSheet(
+                context: ctx,
+                teacherUserId: teacherUserId,
+              );
+            });
+          }
+          return Scaffold(
+            backgroundColor: AppColors.background,
+            body: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: Column(
+                  children: <Widget>[
+                    if (!widget.embedded)
+                      AppPageHeader(
+                        title: teacherName,
+                        subtitle: AppLocalizations.of(
+                          context,
+                        ).lessonSessions_title,
+                      ),
+                    if (!widget.embedded) const SizedBox(height: 12),
+                    _EgitimUssuTabBar(
+                      tabs: _tabs,
+                      selectedIndex: _selectedTab,
+                      onChanged: (index) =>
+                          setState(() => _selectedTab = index),
+                    ),
+                    const SizedBox(height: 16),
+                    Expanded(
+                      child: BlocConsumer<SchedulingCubit, SchedulingState>(
+                        listenWhen: (prev, curr) =>
+                            prev.successMessage != curr.successMessage ||
+                            prev.errorMessage != curr.errorMessage,
+                        listener: (context, schedulingState) {
+                          final message =
+                              schedulingState.errorMessage ??
+                              schedulingState.successMessage;
+                          if (message == null) return;
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(
+                                content: Text(message),
+                                behavior: SnackBarBehavior.floating,
+                                backgroundColor:
+                                    schedulingState.errorMessage != null
+                                    ? AppColors.accentRed
+                                    : AppColors.accentGreen,
+                              ),
+                            );
+                        },
+                        builder: (context, schedulingState) =>
+                            BlocBuilder<StudentsCubit, StudentsState>(
+                              builder: (context, studentsState) =>
+                                  AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 180),
+                                    switchInCurve: Curves.easeOut,
+                                    switchOutCurve: Curves.easeOut,
+                                    child: KeyedSubtree(
+                                      key: ValueKey<int>(_selectedTab),
+                                      child: _buildContent(
+                                        context,
+                                        schedulingState,
+                                        studentsState,
+                                      ),
                                     ),
                                   ),
-                                ),
-                          ),
+                            ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          floatingActionButton: FloatingActionButton.extended(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            onPressed: () => _showCreateLessonSheet(
-              context: ctx,
-              teacherUserId: teacherUserId,
+            floatingActionButton: FloatingActionButton.extended(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              onPressed: () => _showCreateLessonSheet(
+                context: ctx,
+                teacherUserId: teacherUserId,
+              ),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(AppLocalizations.of(context).lessonSessions_add),
             ),
-            icon: const Icon(Icons.add_rounded),
-            label: Text(AppLocalizations.of(context).lessonSessions_add),
-          ),
-          bottomNavigationBar: const AppBottomNav(current: AppNavTab.lessons),
-        ),
+            bottomNavigationBar: widget.embedded
+                ? null
+                : const AppBottomNav(current: AppNavTab.lessons),
+          );
+        },
       ),
     );
   }
@@ -155,8 +206,22 @@ class _LessonSessionsPageState extends State<LessonSessionsPage> {
     SchedulingState schedulingState,
     StudentsState studentsState,
   ) {
-    if (schedulingState.isLoading) {
+    if (schedulingState.isLoading && schedulingState.lessons.isEmpty) {
       return const Center(child: CircularProgressIndicator());
+    }
+
+    if (schedulingState.errorMessage != null &&
+        schedulingState.lessons.isEmpty) {
+      return SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 96),
+        child: ErrorStateView(
+          message: schedulingState.errorMessage!,
+          retryLabel: AppLocalizations.of(context).program_retry,
+          onRetry: () => _schedulingCubit.loadForCalendar(
+            context.read<AuthCubit>().state.session?.userId ?? '',
+          ),
+        ),
+      );
     }
 
     void onComplete(_LessonCardData data) {
@@ -187,6 +252,28 @@ class _LessonSessionsPageState extends State<LessonSessionsPage> {
     final cancelled =
         schedulingState.lessons.where((l) => l.status == 'Cancelled').toList()
           ..sort((a, b) => b.startAtUtc.compareTo(a.startAtUtc));
+
+    final visible = switch (_selectedTab) {
+      0 => upcoming,
+      1 => past,
+      _ => cancelled,
+    };
+    if (visible.isEmpty) {
+      return LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 96),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 96).clamp(0, double.infinity),
+            ),
+            child: EmptyStateView(
+              title: AppLocalizations.of(context).dashboard_lessonsEmptyTitle,
+              subtitle: AppLocalizations.of(context).program_emptyFilter,
+            ),
+          ),
+        ),
+      );
+    }
 
     switch (_selectedTab) {
       case 0:
@@ -325,44 +412,53 @@ class _EgitimUssuTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scrollable = MediaQuery.textScalerOf(context).scale(12) > 16;
+    final buttons = List<Widget>.generate(tabs.length, (index) {
+      final isSelected = index == selectedIndex;
+      final button = Semantics(
+        selected: isSelected,
+        button: true,
+        child: InkWell(
+          onTap: () => onChanged(index),
+          borderRadius: BorderRadius.circular(10),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: EdgeInsets.symmetric(
+              horizontal: scrollable ? 16 : 4,
+              vertical: 8,
+            ),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: isSelected ? AppColors.primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              tabs[index],
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                color: isSelected ? Colors.white : AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      );
+      return scrollable ? button : Expanded(child: button);
+    });
+    final row = Row(mainAxisSize: MainAxisSize.min, children: buttons);
     return Container(
-      height: 38,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: AppColors.tabBackground,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
-      child: Row(
-        children: List<Widget>.generate(tabs.length, (index) {
-          final isSelected = index == selectedIndex;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(index),
-              behavior: HitTestBehavior.opaque,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primary : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  tabs[index],
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: isSelected ? Colors.white : AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
+      child: scrollable
+          ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: row)
+          : row,
     );
   }
 }

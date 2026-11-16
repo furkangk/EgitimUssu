@@ -9,6 +9,7 @@ import 'package:egitim_ussu_mobile/features/students/presentation/cubit/students
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_bottom_nav.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/teacher_program_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -19,7 +20,9 @@ enum _CalendarView { day, week, month }
 enum _CalendarEventType { lesson, unavailable, assignment, payment }
 
 class SchedulingPage extends StatefulWidget {
-  const SchedulingPage({super.key});
+  const SchedulingPage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<SchedulingPage> createState() => _SchedulingPageState();
@@ -29,6 +32,7 @@ class _SchedulingPageState extends State<SchedulingPage> {
   late final SchedulingCubit _schedulingCubit;
   late final StudentsCubit _studentsCubit;
   bool _loaded = false;
+  bool _wasActive = false;
 
   late DateTime _visibleDate;
   _CalendarView _view = _CalendarView.month;
@@ -45,7 +49,8 @@ class _SchedulingPageState extends State<SchedulingPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_loaded) {
+    final active = !widget.embedded || TeacherProgramScope.isActive(context, 0);
+    if (!_loaded || (active && !_wasActive)) {
       _loaded = true;
       final userId = _authSessionOrNull(context)?.userId;
       if (userId != null) {
@@ -53,6 +58,7 @@ class _SchedulingPageState extends State<SchedulingPage> {
         _studentsCubit.load(userId);
       }
     }
+    _wasActive = active;
   }
 
   @override
@@ -119,13 +125,14 @@ class _SchedulingPageState extends State<SchedulingPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    AppPageHeader(
-                      title: teacherName,
-                      subtitle: AppLocalizations.of(
-                        context,
-                      ).scheduling_calendar,
-                    ),
-                    const SizedBox(height: 12),
+                    if (!widget.embedded)
+                      AppPageHeader(
+                        title: teacherName,
+                        subtitle: AppLocalizations.of(
+                          context,
+                        ).scheduling_calendar,
+                      ),
+                    if (!widget.embedded) const SizedBox(height: 12),
                     _ViewSwitcher(
                       value: _view,
                       onChanged: (value) => setState(() => _view = value),
@@ -152,7 +159,9 @@ class _SchedulingPageState extends State<SchedulingPage> {
           ],
         ),
       ),
-      bottomNavigationBar: const AppBottomNav(current: AppNavTab.schedule),
+      bottomNavigationBar: widget.embedded
+          ? null
+          : const AppBottomNav(current: AppNavTab.schedule),
     );
   }
 
@@ -398,8 +407,7 @@ class _DateNavigator extends StatelessWidget {
           child: Text(
             label,
             textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            softWrap: true,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w800,

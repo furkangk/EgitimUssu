@@ -3,7 +3,7 @@ title: "Tasarım Sistemi (Design System) — Platformlar Arası"
 summary: "Mobil ve web için ortak görsel dil: renk, tipografi, spacing, radius, gölge token'ları + Atomic/Bileşen Tabanlı Design ilkeleri"
 tags: [mimari, tasarim-sistemi, design-tokens]
 authority: derived
-updated: 2026-10-16
+updated: 2026-11-16
 ---
 
 # 🎨 Tasarım Sistemi (Design System) — Platformlar Arası
@@ -164,4 +164,15 @@ Tüm kart/sheet/panel **bu tek token'ı** kullanır; ekran başına ayrı `BoxSh
 
 ---
 
-*Tasarım Sistemi | Güncelleme: 2026-10-16*
+*Tasarım Sistemi | Güncelleme: 2026-11-16*
+
+## 16 Kasım 2026 — PDF taslaklarıyla hizalama
+
+- Ortak `AppTheme` artık Inter kullanır; font `mobile/assets/fonts/inter/Inter.ttf` ve OFL lisansıyla paketlenir. Ağdan font indirme gerekmez. Önceki Plus Jakarta Sans başlık tanımı ve pakette bulunmayan Inter fallback'i kaldırıldı.
+- Başlıklar 28/22/18/16, gövde 14, açıklama 12; ortak alan ve buton köşeleri 12 px, kart köşesi 16 px. Program seçicisi kanonik primary/surface renklerindedir.
+- Öğretmen alt menüsü 5 hedef gösterir; metinler ARB, seçili durum semantiği vardır. Büyük yazı `FittedBox` ile küçültülmez; etiketler satıra sarılır.
+- Öğrenci hızlı işlemleri profil altında; normal genişlikte üç sütun, dar ekranda/büyük yazıda alt alta. Metin kesilmez. Diğer profili kompakt yatay karttır, menü açıklamaları sarılır.
+- PDF görsel kaynaktır; örnek kişi/puan/tarih/ücretler çalışma zamanı verisi değildir. Takvim tarihleri gerçek tarihten türetilir. PDF s.25 ve s.34'teki 14 Kasım Cuma, s.16'daki 2026 Kasım takvimiyle tutarsızdır. PDF s.43'teki 64=mavi / 48=turuncu gösterimi §3 skor kuralıyla çelişir; bunlar uygulama kuralı yapılmadı.
+- PDF s.28/29/51/55'teki planlanan veya kaldırılmış özellikler (uzun vadeli hedef, satın alma, sahte hesap/2FA satırları), s.42 davet girişi ve s.46–48 sohbet adları yalnız görsel gerekçeyle uygulanmadı. Mevcut P21/P28 işlev kapsamları korunur.
+
+Güncelleme: 2026-11-16

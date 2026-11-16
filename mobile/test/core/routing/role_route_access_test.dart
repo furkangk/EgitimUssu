@@ -154,11 +154,16 @@ void main() {
         '/password-reset',
         '/password-reset/confirm',
       };
-      final registered = app.router.configuration.routes
-          .whereType<GoRoute>()
-          .map((r) => r.path)
-          .toSet()
-          .difference(public);
+      Iterable<GoRoute> flatten(List<RouteBase> routes) sync* {
+        for (final route in routes) {
+          if (route is GoRoute) yield route;
+          yield* flatten(route.routes);
+        }
+      }
+
+      final registered = flatten(
+        app.router.configuration.routes,
+      ).map((r) => r.path).toSet().difference(public);
       expect(RouteAccess.routes.keys.toSet(), registered);
       app.router.dispose();
       app.dispose();

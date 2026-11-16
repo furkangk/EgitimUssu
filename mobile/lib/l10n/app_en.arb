@@ -1239,5 +1239,16 @@
         "type": "int"
       }
     }
-  }
+  },
+  "nav_home": "Home",
+  "nav_program": "Schedule",
+  "nav_students": "Students",
+  "nav_finance": "Finance",
+  "nav_more": "More",
+  "nav_calendar": "Calendar",
+  "nav_lessons": "Lessons",
+  "more_assignmentsTitle": "Assignments",
+  "more_assignmentsSubtitle": "Track assignments across your students",
+  "program_emptyFilter": "There are no lessons matching this filter.",
+  "program_retry": "Try again"
 }

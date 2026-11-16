@@ -15,6 +15,10 @@ class AppTheme {
           brightness: Brightness.light,
         ).copyWith(
           primary: navy,
+          onPrimary: AppColors.surface,
+          primaryContainer: AppColors.primaryLight,
+          onPrimaryContainer: navy,
+          surfaceTint: Colors.transparent,
           secondary: blue,
           tertiary: emerald,
           surface: Colors.white,
@@ -25,6 +29,7 @@ class AppTheme {
     return ThemeData(
       colorScheme: colorScheme,
       scaffoldBackgroundColor: background,
+      fontFamily: 'Inter',
       appBarTheme: AppBarTheme(
         backgroundColor: background,
         foregroundColor: colorScheme.onSurface,
@@ -33,60 +38,64 @@ class AppTheme {
       ),
       textTheme: const TextTheme(
         displayMedium: TextStyle(
-          fontFamily: 'Plus Jakarta Sans',
-          fontSize: 30,
-          fontWeight: FontWeight.w700,
+          fontFamily: 'Inter',
+          fontSize: 28,
+          fontWeight: FontWeight.w800,
           height: 1.2,
-          letterSpacing: 0,
         ),
         headlineSmall: TextStyle(
-          fontFamily: 'Plus Jakarta Sans',
-          fontSize: 24,
-          fontWeight: FontWeight.w600,
-          height: 1.3,
-          letterSpacing: 0,
+          fontFamily: 'Inter',
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          height: 1.25,
         ),
         titleLarge: TextStyle(
-          fontFamily: 'Plus Jakarta Sans',
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-          height: 1.4,
-          letterSpacing: 0,
+          fontFamily: 'Inter',
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          height: 1.3,
         ),
         titleMedium: TextStyle(
-          fontFamily: 'Plus Jakarta Sans',
+          fontFamily: 'Inter',
           fontSize: 16,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           height: 1.35,
-          letterSpacing: 0,
         ),
         bodyLarge: TextStyle(
           fontFamily: 'Inter',
-          fontSize: 18,
-          fontWeight: FontWeight.w400,
-          height: 1.6,
-          letterSpacing: 0,
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          height: 1.45,
         ),
         bodyMedium: TextStyle(
           fontFamily: 'Inter',
-          fontSize: 16,
-          fontWeight: FontWeight.w400,
-          height: 1.5,
-          letterSpacing: 0,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          height: 1.45,
         ),
         bodySmall: TextStyle(
           fontFamily: 'Inter',
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          height: 1.35,
+        ),
+        labelLarge: TextStyle(
+          fontFamily: 'Inter',
           fontSize: 14,
-          fontWeight: FontWeight.w400,
-          height: 1.5,
-          letterSpacing: 0,
+          fontWeight: FontWeight.w700,
+          height: 1.35,
         ),
         labelMedium: TextStyle(
           fontFamily: 'Inter',
           fontSize: 12,
-          fontWeight: FontWeight.w600,
-          height: 1,
-          letterSpacing: 0,
+          fontWeight: FontWeight.w500,
+          height: 1.35,
+        ),
+        labelSmall: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 10,
+          fontWeight: FontWeight.w500,
+          height: 1.3,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -97,23 +106,23 @@ class AppTheme {
           vertical: 16,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.primary),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: colorScheme.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: colorScheme.error),
         ),
       ),
@@ -130,7 +139,30 @@ class AppTheme {
           backgroundColor: navy,
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? navy
+                : AppColors.surface,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? AppColors.surface
+                : AppColors.textSecondary,
+          ),
+          minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+          side: const WidgetStatePropertyAll(
+            BorderSide(color: AppColors.border),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
         ),
       ),
       useMaterial3: true,

@@ -63,3 +63,21 @@
 ### Task 9: Kapanış — üç rol senaryosu + doküman çelişkileri
 - Mobil entegrasyon testi (fake repository) + gerçek cihaz turu: öğretmen davet → öğrenci katılır → veli kodla bağlanır → öğrenci onaylar → ders → ödedim → onay.
 - `roles/veli.md` (ödedim, çalışma durumu tutarlılığı — §4-5), `roles/ogretmen.md` (online link — §4-7), parite dokümanı R-10/R-11 notu (§4-8), `doc/legal/00_legal_index.md` (§4-9).
+
+## 16 Kasım 2026 — Kullanıcının PDF tasarım incelemesi ✅
+
+Kullanıcı doğrudan ekran taslaklarının kontrolünü ve projedeki uyumsuzlukların düzeltilmesini istedi. Bu ek iş P21 Task 0 veya backend akışlarını tamamlandı saymaz.
+
+**Files:** `mobile/lib/core/theme/app_theme.dart`, `mobile/pubspec.yaml`, `mobile/assets/fonts/inter/*`, `mobile/lib/shared/widgets/{app_bottom_nav,teacher_program_shell,state_views}.dart`, `mobile/lib/core/routing/app_router.dart`, `mobile/lib/features/scheduling/presentation/pages/scheduling_page.dart`, `mobile/lib/features/lesson_sessions/presentation/pages/lesson_sessions_page.dart`, `mobile/lib/features/more/presentation/pages/more_page.dart`, `mobile/lib/features/students/presentation/pages/student_detail_page.dart`, `mobile/lib/l10n/app_{tr,en}.arb`, ilgili `mobile/test/shared/*`, `mobile/test/core/routing/*`, `mobile/test/features/students/*`, `mobile/test/features/more/*`; `doc/architecture/{design_system,widgets,ux_rules}.md`, `doc/pages/{scheduling,lesson_sessions_list,more,students_detail,00_pages_index}.md`, `docs/superpowers/ILERLEME.md`.
+
+**Interfaces:** Backend/depo arayüzleri değişmez. Program kabuğu mevcut `/scheduling` ve `/lesson-sessions` rotalarını durumlarını koruyarak birleştirir. Ekranlar bağımsız test/kullanımı koruyan `embedded` parametresi alır. Öğrenci hızlı eylemleri mevcut işlevleri çağırır.
+
+**Steps:** PDF'nin 55 sayfasını görsel olarak incele; mevcut kodla farkları ayır. Önce navigasyon/yerleşim regresyonlarını kırmızı gör; ortak tema ve lisanslı Inter varlığını bağla; beş sekmeli menü ve Program geçişini uygula; Ödevler girişini ve öğrenci eylemlerini düzenle. Flutter test/analyze ve ilgili widget görüntülerini kontrol et. Proje doğrulama komutlarını çalıştır. Sonuçları ve desteklenmeyen PDF önerilerini kaydet.
+
+Güncelleme: 2026-11-16
+
+**Ek bulgular:** Gerçek widget görüntülerinde hızlı işlem metinleri kesiliyordu; ikon/metin dikey düzene geçirildi. Diğer profil özeti kompaktlaştırıldı; boş ödeme metriği `—` oldu. Boş ders filtresi açıklaması ve yükleme hatasından tekrar deneme eklendi (`ErrorStateView.retryLabel` geriye uyumlu isteğe bağlı alan). `?create=1` sağlayıcı hatası kırmızı testle kanıtlanıp giderildi. Rol izin envanteri testi yeni kabuk içindeki rotaları da özyinelemeli tarar.
+
+**P21 devri:** Taslak O15 Ödevler girişi, O03 hızlı işlemler ve K-30'un beşli menü/Program görünümü bu ek işte uygulandı. T4'ün tatil, erteleme ve toplantı bağlantısı işleri açık; Task0 plan ayrıntılandırması ve diğer görevler tamamlandı sayılmaz.
+
+**Doğrulama:** 546 Flutter testi ve `flutter analyze --fatal-infos` temiz; Release derlemesi 0 uyarı/0 hata; Docker ile 19 mimari + 1312 birim + 214 integration testi, 0 başarısız/0 atlanan. Gerçek widget görüntüleri tr/en ve 320/390 genişlikte incelendi; karşılaştırma raporu `output/design-review/review.html` (yerel, gitignore). Fiziksel cihazda tüm akışlar doğrulanmadı.

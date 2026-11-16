@@ -8,7 +8,7 @@ code_refs:
   - mobile/lib/features/more/presentation/pages/more_page.dart
   - mobile/lib/core/routing/app_router.dart
   - mobile/lib/features/membership/presentation/cubit/membership_cubit.dart
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # Diğer / Ayarlar Merkezi (`/more`)
@@ -69,4 +69,10 @@ Profil özet kartı, menü panelleri (`_MenuPanel` + `_MenuTile`), bilgi bottom-
 
 ---
 
-*Diğer / Ayarlar Merkezi Ekranı | Güncelleme: 2026-11-15*
+*Diğer / Ayarlar Merkezi Ekranı | Güncelleme: 2026-11-16*
+
+## 16 Kasım 2026 — Kompakt profil ve Ödevler
+
+Profil fotoğrafı/baş harf, gerçek ad ve varsa üyelik rozeti kompakt yatay kartta gösterilir; fotoğraf hata fallback'i korunur. Mesajlar ile Üyelik arasında Ödevler satırı mevcut `/assignments` ekranını açar. Başlık/açıklama tr/en ARB'dedir, menü açıklamaları tek satırda kesilmez.
+
+Güncelleme: 2026-11-16
