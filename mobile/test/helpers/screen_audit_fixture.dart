@@ -247,7 +247,34 @@ class _Teachers implements TeacherRepository {
 
 class _Scheduling extends FakeSchedulingRepository {
   _Scheduling()
-    : super(teacherLessons: [auditLesson], studentLessons: [auditLesson]);
+    : super(
+        teacherLessons: [auditLesson],
+        studentLessons: [auditLesson],
+        timeOffBlocks: [
+          TimeOffBlock(
+            id: 'off',
+            title: 'Öğretmen müsait değil',
+            startAtUtc: auditDate,
+            endAtUtc: auditDate.add(const Duration(days: 2)),
+            isAllDay: true,
+          ),
+        ],
+      );
+  @override
+  Future<List<LessonChangeRequest>> listTeacherChangeRequests(
+    String teacherUserId, {
+    bool onlyPending = true,
+  }) async => [
+    LessonChangeRequest(
+      id: 'request',
+      lessonScheduleId: 'lesson',
+      studentId: 'student',
+      reason: 'Okuldaki sınav nedeniyle ders saatini değiştirmek istiyorum.',
+      status: 'Pending',
+      occurrenceStartAtUtc: auditDate,
+      proposedStartAtUtc: auditDate.add(const Duration(days: 1)),
+    ),
+  ];
   @override
   Future<LessonSchedule> getLesson(String id) async => auditLesson;
 }

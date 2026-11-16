@@ -50,6 +50,7 @@ abstract final class RouteAccess {
     '/student-invitations': _teacher,
     '/students/:studentId': _teacher,
     '/scheduling': _teacher,
+    '/lesson-requests': _teacher,
     '/lesson-sessions': _teacher,
     '/lesson-sessions/detail': _teacher,
     '/lesson-notes/new': _teacher,

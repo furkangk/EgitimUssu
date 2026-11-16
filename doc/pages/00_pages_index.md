@@ -3,7 +3,7 @@ title: "Sayfa (Ekran) Dokümanları — İndeks"
 summary: "doc/pages/ altındaki tüm sayfa dokümanlarının indeksi: route, dosya, veri durumu tablosu (Auth/Dashboard/Students/Study/Lesson Sessions/Scheduling/Payments/Assignments/Teacher Profile/Progress/Reporting/Membership/Messaging/More/Notifications/Parent)"
 tags: [sayfa-index, indeks, mobil]
 authority: derived
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # 📱 Sayfa (Ekran) Dokümanları — İndeks
@@ -144,7 +144,7 @@ updated: 2026-11-16
 > [`../roles/ogrenci.md`](../roles/ogrenci.md), [`../roles/veli.md`](../roles/veli.md), [`../modules/00_genel_bakis.md`](../modules/00_genel_bakis.md).
 > Yeni ekran kodda eklendikçe buraya bir satır + ekranın md'si eklenir (bkz. kökteki `CLAUDE.md`).
 
-*Güncelleme: 2026-11-16 — P19 Task 7: ödev listeleri belgesi ve sonsuz kaydırma.*
+*Güncelleme: 2026-11-17 — P19 Task 7: ödev listeleri belgesi ve sonsuz kaydırma.*
 
 ## 16 Kasım 2026 — Mevcut ekranlarda taslak uyumu
 
@@ -179,3 +179,12 @@ Güncelleme: 2026-11-16
 Mevcut `/parent/children`, `/parent/child-detail`, `/parent/profile` ve ana panel güncellendi: satır içi kod, bağlantı geçmişi, gerçek hata/erişim durumları ve hesap menüleri. Yeni rota yoktur; ayrıntılar [veli ekranı](parent.md).
 
 Güncelleme: 2026-11-16
+
+
+## P21 Task 4 — Öğretmen takvim işlemleri
+
+| Ekran | Rota | Belge |
+|---|---|---|
+| Öğretmen ders talepleri | `/lesson-requests` | [Ders talepleri](lesson_requests.md) |
+
+Güncelleme: 2026-11-17

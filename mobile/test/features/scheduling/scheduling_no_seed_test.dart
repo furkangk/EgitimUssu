@@ -18,6 +18,53 @@ import '../../helpers/fake_scheduling_repository.dart';
 
 void main() {
   tearDown(injector.reset);
+  testWidgets('time off is an actual calendar appointment across days', (
+    tester,
+  ) async {
+    final date = DateTime.now();
+    injector.registerSingleton<SchedulingRepository>(
+      FakeSchedulingRepository(
+        timeOffBlocks: [
+          TimeOffBlock(
+            id: 'b',
+            title: 'Tatil',
+            startAtUtc: date.subtract(const Duration(days: 1)).toUtc(),
+            endAtUtc: date.add(const Duration(days: 1)).toUtc(),
+            isAllDay: true,
+          ),
+        ],
+      ),
+    );
+    injector.registerSingleton<StudentRepository>(_Students());
+    final auth = AuthCubit(
+      FakeAuthRepository(session: FakeAuthRepository.defaultSession()),
+    );
+    await auth.restoreSession();
+    addTearDown(auth.close);
+    final notifications = NotificationsCubit(FakeNotificationRepository());
+    addTearDown(notifications.close);
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: auth),
+          BlocProvider.value(value: notifications),
+        ],
+        child: const MaterialApp(
+          locale: Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SchedulingPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final source = tester
+        .widget<SfCalendar>(find.byType(SfCalendar))
+        .dataSource!;
+    expect(source.appointments, hasLength(1));
+    expect(source.isAllDay(0), true);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets('API boşken takvim kaynağında hiçbir sahte etkinlik yok', (
     tester,
   ) async {
@@ -88,8 +135,10 @@ void main() {
       ),
     );
     // İlk takvim yerleşimi ve onViewChanged callback'leri tamamlanır;
-    // gerçek ders yanıtı bu sırada hâlâ beklemektedir.
-    await tester.pumpAndSettle();
+    // gerçek ders yanıtı bu sırada hâlâ beklemektedir; yükleme göstergesi canlıdır.
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(
       tester
           .widget<SfCalendar>(find.byType(SfCalendar))

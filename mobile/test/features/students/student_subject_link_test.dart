@@ -4,6 +4,7 @@ import 'package:egitim_ussu_mobile/core/network/api_client.dart';
 import 'package:egitim_ussu_mobile/features/students/data/models/student_model.dart';
 import 'package:egitim_ussu_mobile/features/students/data/repositories/student_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../../helpers.dart';
 
 /// P06 Task 9 (M03-1/M03-2): Öğrenci branş ekle/sil + veli bağlama sözleşmesi.
@@ -127,6 +128,7 @@ class _FakeApiClient extends ApiClient {
   Future<Map<String, dynamic>> delete(
     String path, {
     Map<String, dynamic>? data,
+    bool idempotent = false,
   }) async {
     lastDeletePath = path;
     return <String, dynamic>{};

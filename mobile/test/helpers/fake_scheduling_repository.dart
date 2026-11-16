@@ -6,13 +6,50 @@ import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contrac
 /// Okuma metotlari yapicidan verilen listeleri doner (varsayilan bos), yazma metotlari
 /// cagrilirsa [UnimplementedError] firlatir — testin beklemedigi bir yazma sessizce gecmez.
 class FakeSchedulingRepository implements SchedulingRepository {
+  @override
+  Future<LessonSchedule> rescheduleLesson({
+    required LessonSchedule lesson,
+    required OccurrenceScope scope,
+    required DateTime newStartAtUtc,
+    required DateTime newEndAtUtc,
+    String? note,
+    bool allowTimeOffOverride = false,
+  }) async => throw UnimplementedError();
+  @override
+  Future<List<TimeOffBlock>> listTimeOff(
+    String teacherUserId,
+    DateTime startAtUtc,
+    DateTime endAtUtc,
+  ) async => timeOffBlocks;
+  @override
+  Future<CreatedTimeOff> createTimeOff(
+    String teacherUserId,
+    TimeOffBlock block,
+  ) async => throw UnimplementedError();
+  @override
+  Future<void> deleteTimeOff(String teacherUserId, String id) async =>
+      throw UnimplementedError();
+  @override
+  Future<List<LessonChangeRequest>> listTeacherChangeRequests(
+    String teacherUserId, {
+    bool onlyPending = true,
+  }) async => [];
+  @override
+  Future<void> acceptChangeRequest(String id) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> rejectChangeRequest(String id) async =>
+      throw UnimplementedError();
+
   FakeSchedulingRepository({
     this.teacherLessons = const <LessonSchedule>[],
+    this.timeOffBlocks = const [],
     this.studentLessons = const <LessonSchedule>[],
     this.studentCalendar = const <CalendarOccurrence>[],
   });
 
   final List<LessonSchedule> teacherLessons;
+  final List<TimeOffBlock> timeOffBlocks;
   final List<LessonSchedule> studentLessons;
   final List<CalendarOccurrence> studentCalendar;
 

@@ -7,6 +7,7 @@ class SchedulingState extends Equatable {
     this.isSaving = false,
     this.lessons = const <LessonSchedule>[],
     this.selectedLesson,
+    this.timeOff = const [],
     DateTime? weekStartAtUtc,
     DateTime? weekEndAtUtc,
     this.errorMessage,
@@ -17,6 +18,7 @@ class SchedulingState extends Equatable {
   final bool isLoading;
   final bool isSaving;
   final List<LessonSchedule> lessons;
+  final List<TimeOffBlock> timeOff;
   final LessonSchedule? selectedLesson;
   final DateTime weekStartAtUtc;
   final DateTime weekEndAtUtc;
@@ -27,6 +29,7 @@ class SchedulingState extends Equatable {
     bool? isLoading,
     bool? isSaving,
     List<LessonSchedule>? lessons,
+    List<TimeOffBlock>? timeOff,
     LessonSchedule? selectedLesson,
     DateTime? weekStartAtUtc,
     DateTime? weekEndAtUtc,
@@ -39,6 +42,7 @@ class SchedulingState extends Equatable {
       isLoading: isLoading ?? this.isLoading,
       isSaving: isSaving ?? this.isSaving,
       lessons: lessons ?? this.lessons,
+      timeOff: timeOff ?? this.timeOff,
       selectedLesson: selectedLesson ?? this.selectedLesson,
       weekStartAtUtc: weekStartAtUtc ?? this.weekStartAtUtc,
       weekEndAtUtc: weekEndAtUtc ?? this.weekEndAtUtc,
@@ -56,6 +60,7 @@ class SchedulingState extends Equatable {
     isLoading,
     isSaving,
     lessons,
+    timeOff,
     selectedLesson,
     weekStartAtUtc,
     weekEndAtUtc,

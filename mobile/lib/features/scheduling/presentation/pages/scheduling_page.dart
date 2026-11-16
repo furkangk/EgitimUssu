@@ -1,6 +1,7 @@
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_shadows.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:egitim_ussu_mobile/features/lesson_sessions/presentation/pages/lesson_detail_page.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contracts.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/cubit/scheduling_cubit.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/cubit/scheduling_state.dart';
@@ -12,8 +13,11 @@ import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/teacher_program_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
+
+import '../widgets/time_off_sheet.dart';
 
 enum _CalendarView { day, week, month }
 
@@ -133,6 +137,43 @@ class _SchedulingPageState extends State<SchedulingPage> {
                         ).scheduling_calendar,
                       ),
                     if (!widget.embedded) const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: _showTimeOff,
+                          icon: const Icon(Icons.beach_access),
+                          label: Text(
+                            AppLocalizations.of(context).p21schedule_timeOff,
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            await context.push('/lesson-requests');
+                            if (context.mounted) {
+                              final id = _authSessionOrNull(context)?.userId;
+                              if (id != null) await _schedulingCubit.load(id);
+                            }
+                          },
+                          icon: const Icon(Icons.inbox),
+                          label: Text(
+                            AppLocalizations.of(context).p21schedule_requests,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_schedulingCubit.state.isLoading)
+                      const LinearProgressIndicator(),
+                    if (_schedulingCubit.state.errorMessage != null)
+                      TextButton(
+                        onPressed: () {
+                          final id = _authSessionOrNull(context)?.userId;
+                          if (id != null) _schedulingCubit.load(id);
+                        },
+                        child: Text(
+                          AppLocalizations.of(context).p21schedule_refresh,
+                        ),
+                      ),
                     _ViewSwitcher(
                       value: _view,
                       onChanged: (value) => setState(() => _view = value),
@@ -141,10 +182,13 @@ class _SchedulingPageState extends State<SchedulingPage> {
                     _DateNavigator(
                       label: title,
                       onPrevious: () => _moveVisibleDate(-1),
-                      onToday: () => setState(() {
-                        final now = DateTime.now();
-                        _visibleDate = DateTime(now.year, now.month, now.day);
-                      }),
+                      onToday: () {
+                        setState(() {
+                          final now = DateTime.now();
+                          _visibleDate = DateTime(now.year, now.month, now.day);
+                        });
+                        _ensureWindow();
+                      },
                       onNext: () => _moveVisibleDate(1),
                     ),
                     const SizedBox(height: 16),
@@ -179,7 +223,12 @@ class _SchedulingPageState extends State<SchedulingPage> {
       visibleDate: _visibleDate,
       events: _calendarEvents,
       studentNameFor: _studentNameFor,
-      onVisibleDateChanged: (date) => setState(() => _visibleDate = date),
+      onVisibleDateChanged: (date) {
+        if (!mounted) return;
+        setState(() => _visibleDate = date);
+        _ensureWindow();
+      },
+      onEventTap: _openEvent,
       selectedDateEvents: _eventsForDay(_visibleDate),
     );
   }
@@ -189,12 +238,28 @@ class _SchedulingPageState extends State<SchedulingPage> {
       ..._schedulingCubit.state.lessons
           .where((l) => l.status != 'Cancelled')
           .map(_CalendarEvent.fromLesson),
+      ..._schedulingCubit.state.timeOff.map(
+        (b) => _CalendarEvent(
+          id: b.id,
+          type: _CalendarEventType.unavailable,
+          title: b.title,
+          start: b.startAtUtc.toLocal(),
+          end: b.endAtUtc.toLocal(),
+          isAllDay: b.isAllDay,
+        ),
+      ),
     ]..sort((a, b) => a.start.compareTo(b.start));
   }
 
   List<_CalendarEvent> _eventsForDay(DateTime date) {
     return _calendarEvents
-        .where((event) => _sameDay(event.start, date))
+        .where(
+          (event) =>
+              event.start.isBefore(
+                DateTime(date.year, date.month, date.day + 1),
+              ) &&
+              event.end.isAfter(DateTime(date.year, date.month, date.day)),
+        )
         .toList()
       ..sort((a, b) => a.start.compareTo(b.start));
   }
@@ -211,6 +276,60 @@ class _SchedulingPageState extends State<SchedulingPage> {
         ),
       };
     });
+    _ensureWindow();
+  }
+
+  void _ensureWindow() {
+    final state = _schedulingCubit.state;
+    if (_visibleDate.toUtc().isBefore(state.weekStartAtUtc) ||
+        !_visibleDate.toUtc().isBefore(state.weekEndAtUtc)) {
+      final id = _authSessionOrNull(context)?.userId;
+      if (id != null) {
+        _schedulingCubit.loadForCalendar(id, anchor: _visibleDate);
+      }
+    }
+  }
+
+  Future<void> _showTimeOff() async {
+    final id = _authSessionOrNull(context)?.userId;
+    if (id == null) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => TimeOffSheet(teacher: id, initialDate: _visibleDate),
+    );
+    if (mounted) await _schedulingCubit.load(id);
+  }
+
+  Future<void> _openEvent(_CalendarEvent event) async {
+    if (event.lesson == null) {
+      await _showTimeOff();
+      return;
+    }
+    final l = event.lesson!;
+    await context.push(
+      '/lesson-sessions/detail',
+      extra: LessonDetailPayload(
+        lesson: l,
+        studentName: _studentNameFor(l.studentId),
+        subject: l.subject,
+        dateLabel: DateFormat.yMMMd(
+          Localizations.localeOf(context).toString(),
+        ).format(l.startAtUtc.toLocal()),
+        timeLabel: DateFormat.Hm().format(l.startAtUtc.toLocal()),
+        modeLabel: l.lessonFormat == 'Online'
+            ? AppLocalizations.of(context).lessonDetail_online
+            : AppLocalizations.of(context).lessonDetail_faceToFace,
+        accent: AppColors.primary,
+        lessonId: l.id,
+        lessonStatus: l.status,
+        meetingUrl: l.meetingUrl,
+      ),
+    );
+    if (mounted) {
+      final id = _authSessionOrNull(context)?.userId;
+      if (id != null) await _schedulingCubit.load(id);
+    }
   }
 
   Future<void> _showCreateSheet() async {
@@ -439,6 +558,7 @@ class _SyncfusionCalendarSurface extends StatelessWidget {
     required this.visibleDate,
     required this.events,
     required this.studentNameFor,
+    required this.onEventTap,
     required this.onVisibleDateChanged,
     required this.selectedDateEvents,
   });
@@ -447,6 +567,7 @@ class _SyncfusionCalendarSurface extends StatelessWidget {
   final DateTime visibleDate;
   final List<_CalendarEvent> events;
   final String Function(String id) studentNameFor;
+  final ValueChanged<_CalendarEvent> onEventTap;
   final ValueChanged<DateTime> onVisibleDateChanged;
   final List<_CalendarEvent> selectedDateEvents;
 
@@ -509,6 +630,7 @@ class _SyncfusionCalendarSurface extends StatelessWidget {
               final selectedDate = appointment is _CalendarEvent
                   ? appointment.start
                   : details.date;
+              if (appointment is _CalendarEvent) onEventTap(appointment);
               if (selectedDate != null) {
                 onVisibleDateChanged(
                   DateTime(
@@ -537,6 +659,7 @@ class _SyncfusionCalendarSurface extends StatelessWidget {
           date: visibleDate,
           events: selectedDateEvents,
           studentNameFor: studentNameFor,
+          onEventTap: onEventTap,
         ),
       ],
     );
@@ -598,11 +721,13 @@ class _SelectedDayEventsPanel extends StatelessWidget {
     required this.date,
     required this.events,
     required this.studentNameFor,
+    required this.onEventTap,
   });
 
   final DateTime date;
   final List<_CalendarEvent> events;
   final String Function(String id) studentNameFor;
+  final ValueChanged<_CalendarEvent> onEventTap;
 
   @override
   Widget build(BuildContext context) {
@@ -643,12 +768,15 @@ class _SelectedDayEventsPanel extends StatelessWidget {
                   : DateFormat('HH:mm').format(event.start);
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: _SelectedDayEventTile(
-                  label: _eventShortLabel(context, event.type),
-                  title: event.title,
-                  subtitle: student,
-                  timeLabel: timeLabel,
-                  color: _eventColor(event.type),
+                child: InkWell(
+                  onTap: () => onEventTap(event),
+                  child: _SelectedDayEventTile(
+                    label: _eventShortLabel(context, event.type),
+                    title: event.title,
+                    subtitle: student,
+                    timeLabel: timeLabel,
+                    color: _eventColor(event.type),
+                  ),
                 ),
               );
             }),
@@ -2018,10 +2146,11 @@ class _CalendarEvent {
     required this.title,
     required this.start,
     required this.end,
-    required this.status,
+    this.status,
     this.studentId,
     this.format,
     this.lesson,
+    this.isAllDay = false,
   });
 
   factory _CalendarEvent.fromLesson(LessonSchedule lesson) {
@@ -2043,11 +2172,11 @@ class _CalendarEvent {
   final String title;
   final DateTime start;
   final DateTime end;
-  final String status;
+  final String? status;
   final String? studentId;
   final String? format;
   final LessonSchedule? lesson;
-  final bool isAllDay = false;
+  final bool isAllDay;
 }
 
 bool _sameDay(DateTime first, DateTime second) {

@@ -170,7 +170,67 @@ class CalendarOccurrence {
   bool get isRecurring => (recurrenceRule ?? '').isNotEmpty;
 }
 
+class TimeOffBlock {
+  const TimeOffBlock({
+    required this.id,
+    required this.title,
+    required this.startAtUtc,
+    required this.endAtUtc,
+    this.type = 'Holiday',
+    this.isAllDay = false,
+  });
+  final String id, title, type;
+  final DateTime startAtUtc, endAtUtc;
+  final bool isAllDay;
+}
+
+class CreatedTimeOff {
+  const CreatedTimeOff(this.block, this.conflictingLessons);
+  final TimeOffBlock block;
+  final List<LessonSchedule> conflictingLessons;
+}
+
+class LessonChangeRequest {
+  const LessonChangeRequest({
+    required this.id,
+    required this.lessonScheduleId,
+    required this.studentId,
+    required this.reason,
+    required this.status,
+    this.proposedStartAtUtc,
+    this.proposedEndAtUtc,
+    this.occurrenceStartAtUtc,
+  });
+  final String id, lessonScheduleId, studentId, reason, status;
+  final DateTime? proposedStartAtUtc, proposedEndAtUtc, occurrenceStartAtUtc;
+}
+
 abstract interface class SchedulingRepository {
+  Future<LessonSchedule> rescheduleLesson({
+    required LessonSchedule lesson,
+    required OccurrenceScope scope,
+    required DateTime newStartAtUtc,
+    required DateTime newEndAtUtc,
+    String? note,
+    bool allowTimeOffOverride = false,
+  });
+  Future<List<TimeOffBlock>> listTimeOff(
+    String teacherUserId,
+    DateTime startAtUtc,
+    DateTime endAtUtc,
+  );
+  Future<CreatedTimeOff> createTimeOff(
+    String teacherUserId,
+    TimeOffBlock block,
+  );
+  Future<void> deleteTimeOff(String teacherUserId, String id);
+  Future<List<LessonChangeRequest>> listTeacherChangeRequests(
+    String teacherUserId, {
+    bool onlyPending = true,
+  });
+  Future<void> acceptChangeRequest(String id);
+  Future<void> rejectChangeRequest(String id);
+
   Future<LessonSchedule> createLesson(LessonSchedule lessonSchedule);
   Future<LessonSchedule> updateLesson(LessonSchedule lessonSchedule);
   Future<LessonSchedule> getLesson(String lessonId);

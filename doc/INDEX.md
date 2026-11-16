@@ -3,7 +3,7 @@ title: "Doküman Haritası (INDEX)"
 summary: "doc/ altındaki tüm dokümanların tek listesi ve kanonik gerçekler; hangi konuda hangi dokümana bakılacağını gösterir"
 tags: [index, harita, kanonik]
 authority: derived
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # 📚 EğitimÜssü — Doküman Haritası (INDEX)
@@ -190,7 +190,7 @@ updated: 2026-11-16
 - **"Hangi açıkları düzeltmeliyim?"** → [`modules/mimari_inceleme`](modules/mimari_inceleme.md)
 - **"Hangi sırayla / hangi fazda geliştireyim?"** → [`yol_haritasi.md`](yol_haritasi.md) + [`jira_backlog_from_modules.csv`](jira_backlog_from_modules.csv)
 
-*Güncelleme: 2026-11-16 — P19 Task 7.*
+*Güncelleme: 2026-11-17 — P19 Task 7.*
 
 ## P21 T1 — Davetler
 
@@ -208,3 +208,10 @@ Güncelleme: 2026-11-16
 | Profilimi düzenle | `/student/profile/edit` | Student, sahiplik PATCH formu |
 
 Güncelleme: 2026-11-16
+
+
+## P21 Task 4 ekran belgesi
+
+- [Öğretmen ders talepleri](pages/lesson_requests.md): Program’dan erteleme taleplerini kabul/ret.
+
+Güncelleme: 2026-11-17

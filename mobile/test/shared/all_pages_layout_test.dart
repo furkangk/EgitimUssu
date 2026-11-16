@@ -38,6 +38,7 @@ const screenRoutes = <String, List<String>>{
     '/student-invitations',
     '/students/student',
     '/scheduling',
+    '/lesson-requests',
     '/lesson-sessions',
     '/lesson-sessions/detail',
     '/lesson-sessions/detail/note',

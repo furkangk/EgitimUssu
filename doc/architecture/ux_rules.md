@@ -3,7 +3,7 @@ title: "UX Kuralları"
 summary: "Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları; rol bazlı öncelikler"
 tags: [mimari, ux, navigasyon]
 authority: derived
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # 📐 UX Kuralları — EğitimÜssü
@@ -11,7 +11,7 @@ updated: 2026-11-16
 > **Kapsam:** Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları.
 > Token değerleri → [`design_system.md`](design_system.md). Widget kataloğu → [`widgets.md`](widgets.md).
 >
-> **Güncelleme:** 2026-11-16
+> **Güncelleme:** 2026-11-17
 
 ---
 
@@ -154,7 +154,7 @@ Türkçe karaktersiz yazım ("Cikis yap", "Odeme hatirlatmalari") ürünün öze
 
 ---
 
-*UX Kuralları | Güncelleme: 2026-11-16 (hata sonrası kayıt tekrarında form verisini koruma) · 2026-09-05 (P13 Task 6 / D-19+D-20: §8 metin dili ve yazım kuralı — eksiksiz Türkçe, ARB'den metin, otomatik denetim) · 2026-06-27*
+*UX Kuralları | Güncelleme: 2026-11-17 (hata sonrası kayıt tekrarında form verisini koruma) · 2026-09-05 (P13 Task 6 / D-19+D-20: §8 metin dili ve yazım kuralı — eksiksiz Türkçe, ARB'den metin, otomatik denetim) · 2026-06-27*
 
 *Güncelleme: 2026-11-16 — P18 T4 mobil para ve idempotency.*
 
@@ -217,3 +217,10 @@ Güncelleme: 2026-11-16
 Veli çocuk bağlama satır içi sekiz karakter kod kartıdır. Pending ayrı, Rejected/Revoked geçmiştedir; yalnız Approved panel açar. Çalışma görünmüyorsa neden uydurulmaz. Profilde bildirim tercihleri ve gelen kutusu ayrı etiket/rotalardır. tr/en ekran metinleri ve dar görünüm testleri uygulanır.
 
 Güncelleme: 2026-11-16
+
+
+## P21 Task 4 — Öğretmen takvim işlemleri
+
+Tatil formu liste/oluştur/sil içerir; silme teyitlidir. Tüm gün bitişi hariçtir ve etikette açıklanır. Oluşum ertelemesinde kapsam seçimi zorunludur; tatil aşımı ayrıca teyit edilir. Çakışma ve ağ hataları görünür kalır. Toplantı dokunmayla açılır; kopyala düğmesi veya uzun basmayla kopyalanır.
+
+Güncelleme: 2026-11-17

@@ -5,7 +5,7 @@ tags: [modul, indeks, genel-bakis]
 authority: code
 code_refs:
   - src/Modules/*/API/*Module.cs
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # 🗂️ Modüller — Genel Bakış ve Durum (Modül İndeksi)
@@ -21,7 +21,7 @@ updated: 2026-11-16
 > - [`../architecture/00_genel_bakis.md`](../architecture/00_genel_bakis.md) — Mimari (backend/mobil/web + genel bakış)
 > - [`mimari_inceleme.md`](mimari_inceleme.md) · [`veri_modeli.md`](veri_modeli.md)
 >
-> **Güncelleme:** 2026-11-16
+> **Güncelleme:** 2026-11-17
 
 ---
 
@@ -104,7 +104,7 @@ mobile/lib/features/<ozellik>/
 
 ## 3. Mobil Feature Eşlemesi
 
-**P20 T6:** M07 tahsilat ve M16 mesaj POST’larının ortak `ApiClient` tekrar kaydı oturum kuşağı ve anahtar sahipliğiyle temizlenir. Aynı hesaba yeniden giriş sonrası eski yanıt yeni belirsiz işlemin anahtarını silemez; backend sözleşmesi değişmez. Güncelleme: 2026-11-16.
+**P20 T6:** M07 tahsilat ve M16 mesaj POST’larının ortak `ApiClient` tekrar kaydı oturum kuşağı ve anahtar sahipliğiyle temizlenir. Aynı hesaba yeniden giriş sonrası eski yanıt yeni belirsiz işlemin anahtarını silemez; backend sözleşmesi değişmez. Güncelleme: 2026-11-17.
 
 **P20 T2:** M09 veli ana ekranı ortak M16 mesajlar ve M11 bildirim merkezine erişir; rol izinleri `RouteAccess` tablosundadır. `/parent/assignments`, `/parent/payments`, `/parent/lessons` mevcut çocuk dashboard özetlerini açar. Backend endpoint/domain sözleşmesi değişmedi. Bkz. [veli ekranı](../pages/parent.md), [rota tablosu](../architecture/mobile_flutter.md#6-yönlendirme--go_router).
 
@@ -520,3 +520,10 @@ Güncelleme: 2026-11-16
 M09 mobil kodla katılım, onaylı/geçmiş bağ ayrımı, çocuk geçişi yarış koruması ve hesap menüleri tamamlandı. Mevcut claim/liste/dashboard uçları kullanılır; yeni endpoint yoktur. Ödeme beyanı T5 ve sohbet başlatma T8 kapsamındadır.
 
 Güncelleme: 2026-11-16
+
+
+## P21 Task 4 — Öğretmen takvim işlemleri
+
+M04 mobil mevcut tatil/erteleme/talep uçlarına bağlandı. Yeni backend endpoint yoktur. `/lesson-requests` öğretmen/Admin rotasıdır; ders toplantı bağlantıları açılır. ApiClient DELETE isteği isteğe bağlı idempotent tekrar anahtarını ortak POST/PATCH altyapısıyla kullanır.
+
+Güncelleme: 2026-11-17

@@ -16,6 +16,7 @@ import 'package:egitim_ussu_mobile/features/scheduling/presentation/cubit/schedu
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/cubit/scheduling_state.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/widgets/lesson_form_sheet.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/widgets/occurrence_scope_sheet.dart';
+import 'package:egitim_ussu_mobile/features/scheduling/presentation/widgets/reschedule_lesson_sheet.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
 import 'package:flutter/material.dart';
@@ -23,6 +24,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class LessonDetailPayload {
   const LessonDetailPayload({
@@ -173,6 +175,24 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
                       maxColumns: 3,
                       minCardWidth: 90,
                       children: <Widget>[
+                        if (payload.lesson != null &&
+                            payload.lesson!.status != 'Completed' &&
+                            payload.lesson!.status != 'Cancelled')
+                          _ActionCard(
+                            icon: Icons.schedule,
+                            label: AppLocalizations.of(
+                              context,
+                            ).p21schedule_reschedule,
+                            onTap: () async {
+                              final changed = await showRescheduleLessonSheet(
+                                context,
+                                payload.lesson!,
+                              );
+                              if (changed && context.mounted) {
+                                Navigator.of(context).pop(true);
+                              }
+                            },
+                          ),
                         _ActionCard(
                           icon: Icons.edit_calendar_rounded,
                           label: AppLocalizations.of(context).lessonDetail_edit,
@@ -833,13 +853,28 @@ class _JoinMeetingCard extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: () async {
+        final opened = await openLessonMeeting(url);
+        if (!opened && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context).p21schedule_openFailed,
+              ),
+            ),
+          );
+        }
+      },
+      onLongPress: () async {
         await Clipboard.setData(ClipboardData(text: url));
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context).lessonDetail_linkCopied),
-          ),
-        );
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context).lessonDetail_linkCopied,
+              ),
+            ),
+          );
+        }
       },
       child: Container(
         padding: const EdgeInsets.all(14),
@@ -890,10 +925,25 @@ class _JoinMeetingCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(
-              Icons.copy_rounded,
-              color: AppColors.accentGreen,
-              size: 18,
+            IconButton(
+              tooltip: AppLocalizations.of(context).p21_copy,
+              icon: const Icon(
+                Icons.copy_rounded,
+                color: AppColors.accentGreen,
+                size: 18,
+              ),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: url));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        AppLocalizations.of(context).lessonDetail_linkCopied,
+                      ),
+                    ),
+                  );
+                }
+              },
             ),
           ],
         ),
@@ -1219,5 +1269,24 @@ class _Avatar extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+Future<bool> openLessonMeeting(
+  String value, {
+  Future<bool> Function(Uri)? launcher,
+}) async {
+  final uri = Uri.tryParse(value.trim());
+  if (uri == null ||
+      !['http', 'https'].contains(uri.scheme) ||
+      uri.host.isEmpty ||
+      uri.userInfo.isNotEmpty) {
+    return false;
+  }
+  try {
+    return await (launcher?.call(uri) ??
+        launchUrl(uri, mode: LaunchMode.externalApplication));
+  } catch (_) {
+    return false;
   }
 }

@@ -38,6 +38,7 @@ import 'package:egitim_ussu_mobile/features/payments/presentation/pages/payments
 import 'package:egitim_ussu_mobile/features/progress/presentation/pages/progress_overview_page.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/pages/student_analysis_page.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/pages/teacher_reports_page.dart';
+import 'package:egitim_ussu_mobile/features/scheduling/presentation/pages/lesson_requests_page.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/pages/scheduling_page.dart';
 import 'package:egitim_ussu_mobile/features/settings/presentation/pages/notification_settings_page.dart';
 import 'package:egitim_ussu_mobile/features/settings/presentation/pages/privacy_settings_page.dart';
@@ -365,6 +366,10 @@ class AppRouter {
           branches: [
             StatefulShellBranch(
               routes: [
+                GoRoute(
+                  path: '/lesson-requests',
+                  builder: (context, state) => const LessonRequestsPage(),
+                ),
                 GoRoute(
                   path: '/scheduling',
                   builder: (context, state) =>

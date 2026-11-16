@@ -1,11 +1,13 @@
 import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:egitim_ussu_mobile/core/network/api_client.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../../helpers.dart';
 
 void main() {
-  for (final method in ['POST', 'PATCH', 'MULTIPART']) {
+  for (final method in ['POST', 'PATCH', 'DELETE', 'MULTIPART']) {
     final multipart = method == 'MULTIPART';
     test(
       'same transport retry key; next operation new key method=$method',
@@ -22,7 +24,13 @@ void main() {
           dio.close();
         });
         Future<void> send() async {
-          if (method == 'PATCH') {
+          if (method == 'DELETE') {
+            await client.delete(
+              '/records/a',
+              data: {'amount': 10},
+              idempotent: true,
+            );
+          } else if (method == 'PATCH') {
             await client.patch(
               '/write',
               data: {'body': 'same'},

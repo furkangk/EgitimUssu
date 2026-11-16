@@ -137,9 +137,9 @@ Aşağıdaki gruplar ilgili görevde adı geçen arayüz değişirse **tüm** uy
 
 **Doğrulama:** 6 davranış ve 1 widget regresyonu RED→GREEN; profil menüleri gerçek router ile doğrulandı. Tam Flutter **764**, fatal-infos temiz; Release 0 uyarı/0 hata; Docker **19 mimari + 1318 birim + 222 integration**, başarısız/atlanan0. Doc health RED0, mevcut1YELLOW+1BLUE.
 
-### Task 4: Öğretmen takvim işlemleri (N-01 mobil erteleme, #224)
+### Task 4: Öğretmen takvim işlemleri (N-01 mobil erteleme, #224) ✅
 
-**Files:** `mobile/lib/features/scheduling/{domain/scheduling_contracts,data/models/lesson_schedule_model,data/repositories/scheduling_repository_impl,presentation/cubit/scheduling_cubit,presentation/cubit/scheduling_state,presentation/pages/scheduling_page,presentation/widgets/lesson_form_sheet}.dart`; yeni `data/models/schedule_action_models.dart`, `presentation/{cubit/lesson_requests_cubit,pages/lesson_requests_page,widgets/time_off_sheet,widgets/reschedule_lesson_sheet}.dart` (scheduling kökü); `mobile/lib/features/lesson_sessions/presentation/pages/lesson_detail_page.dart`; F-Scheduling/C-Mobil. Yeni `mobile/test/features/scheduling/{teacher_schedule_actions,lesson_requests}_test.dart`; mevcut `mobile/test/features/scheduling/{lesson_occurrence_flow,cancellation_flow}_test.dart`. C-Doc + `doc/modules/m04_scheduling.md`, `doc/pages/{scheduling,lesson_detail}.md`, yeni `doc/pages/lesson_requests.md`, `doc/roles/ogretmen.md`.
+**Files:** Kod taraması ekleri: `mobile/test/features/students/student_subject_link_test.dart` (ApiClient.delete override), `mobile/lib/core/network/api_client.dart` (DELETE isteğine aynı idempotency altyapısı); mevcut `mobile/test/core/network/idempotency_key_test.dart`, `mobile/test/features/scheduling/scheduling_no_seed_test.dart` (takvim yükleme ve tatil kaynağı).  `mobile/lib/features/scheduling/{domain/scheduling_contracts,data/models/lesson_schedule_model,data/repositories/scheduling_repository_impl,presentation/cubit/scheduling_cubit,presentation/cubit/scheduling_state,presentation/pages/scheduling_page,presentation/widgets/lesson_form_sheet}.dart`; yeni `data/models/schedule_action_models.dart`, `presentation/{cubit/lesson_requests_cubit,pages/lesson_requests_page,widgets/time_off_sheet,widgets/reschedule_lesson_sheet}.dart` (scheduling kökü); `mobile/lib/features/lesson_sessions/presentation/pages/lesson_detail_page.dart`; F-Scheduling/C-Mobil. Yeni `mobile/test/features/scheduling/{teacher_schedule_actions,lesson_requests}_test.dart`; mevcut `mobile/test/features/scheduling/{lesson_occurrence_flow,cancellation_flow}_test.dart`. C-Doc + `doc/modules/m04_scheduling.md`, `doc/pages/{scheduling,lesson_detail}.md`, yeni `doc/pages/lesson_requests.md`, `doc/roles/ogretmen.md`.
 
 **Interfaces:**
 - SchedulingRepository'ye `rescheduleLesson(lesson, scope, newStartAtUtc, newEndAtUtc, note, allowTimeOffOverride)`, `list/create/deleteTimeOff`, `listTeacherChangeRequests`, `accept/rejectChangeRequest`. `/api/scheduling/teachers/{id}/time-off` GET/POST/DELETE, `/lesson-requests/{id}/accept|reject`, `/teachers/{id}/lesson-requests?onlyPending=true` mevcut uçlardır. TimeOff POST'unun gerçek `conflictingLessons` yanıtı korunur.
@@ -147,12 +147,14 @@ Aşağıdaki gruplar ilgili görevde adı geçen arayüz değişirse **tüm** uy
 - K-30 Program kabuğu korunur. `url_launcher` zaten kurulu; toplantı URL'si güvenli http/https doğrulamasıyla açılır, hata görünür, kopyala ikincil. T4 gelen kutusu mevcut erteleme talebini işler; iptal talebi T6'da gelir.
 
 **Steps:**
-- [ ] **Step 1 — İmza:** DTO/metot/cubit ve fake; ekran erişimleri ve ARB anahtarları.
-- [ ] **Step 2 — RED:** Oluşum anahtarı, tek/gelecek/tüm kapsam, komşu hafta değişmemesi, teacher_conflict üzerinde override olmaması, time-off teyidi, tatil blokları/çakışan ders listesi, kabul/ret 409 ve URI açma hatası.
-- [ ] **Step 3 — GREEN:** Tatil listesi/oluştur/sil, seçili Program penceresine blok çizimi; öğretmen erteleme ve talep gelen kutusu; sunucu sonucu sonrası görünür pencereyi yeniden oku. Tekrarlı tüm-gün sınırlarını sabit UTC günüyle üretme.
-- [ ] **Step 4 — Kapanış:** C-Verify/C-Doc, mevcut backend çakışma/seri testlerini çalıştır; yeni backend iş kuralı bulunursa önce Files revizyonu. `git commit -m "feat(scheduling): mobil tatil ve erteleme islemlerini tamamla"`.
+- [x] **Step 1 — İmza:** DTO/metot/cubit ve fake; ekran erişimleri ve ARB anahtarları.
+- [x] **Step 2 — RED:** Oluşum anahtarı, tek/gelecek/tüm kapsam, komşu hafta değişmemesi, teacher_conflict üzerinde override olmaması, time-off teyidi, tatil blokları/çakışan ders listesi, kabul/ret 409 ve URI açma hatası.
+- [x] **Step 3 — GREEN:** Tatil listesi/oluştur/sil, seçili Program penceresine blok çizimi; öğretmen erteleme ve talep gelen kutusu; sunucu sonucu sonrası görünür pencereyi yeniden oku. Tekrarlı tüm-gün sınırlarını sabit UTC günüyle üretme.
+- [x] **Step 4 — Kapanış:** C-Verify/C-Doc, mevcut backend çakışma/seri testlerini çalıştır; yeni backend iş kuralı bulunursa önce Files revizyonu. `git commit -m "feat(scheduling): mobil tatil ve erteleme islemlerini tamamla"`.
 
 **Kabul:** Tatil blokları Program'da görünür; öğretmen seçili oluşumu doğru kapsamla erteler; gelen talep kabulü yalnız ilgili oluşumu taşır; toplantı bağlantısı açılır.
+
+**Doğrulama (2026-11-17):** İmza1 yeşil; API/talep5 RED ve DELETE1 RED→GREEN. Tam Flutter **779**, son tarih yerelleştirmesi sonrası form9, fatal-infos temiz. Release0/0; son Docker **19 mimari + 1318 birim + 222 integration**, başarısız/atlanan0. İlk tam turdaki gece yarısı fixture ve kayıt429 test dalgalanmaları ILERLEME #324’e kaydedildi. Tr/en dar form, tatil takvim kaynağı, kapsam/override/URL, gerçek rota ve 409 yeniden okuma doğrulandı.
 
 ### Task 5: Ödeme mutabakatı, öğrenci ücreti ve arşiv (#218, #291)
 
@@ -258,7 +260,7 @@ Aşağıdaki gruplar ilgili görevde adı geçen arayüz değişirse **tüm** uy
 - [ ] **Step 4 — Doküman:** Denetim N/P kapanışları yalnız kanıtlanan ölçüde; veli Ödedim/çalışma görünürlüğü, öğretmen online bağlantısı, parite R-10/R-11 ve hukuk indeksi güncellenir. P25/P28 ertelemesi, P27 hukuk onayı ve fiziksel cihaz/FCM borcu açık kalır. Kayıt rıza olmadan açılabilmeli, iptal öğrenci tarafından doğrudan uygulanmamalı.
 - [ ] **Step 5 — Kapı:** C-Verify backend/Docker/mobil ve yeni ekranlar tr/en/dar görünüm; bütün P21 diff'ini doğruluk/yetki/kapsam açısından incele. Kalan hata varsa kapatma. `git commit -m "test(flows): uc rolun gunluk akisini dogrula (P21)"`; ayrı ilerleme, P21 10/10 ve sıradaki P22 Task0. Merge/push açık talimat olmadan yok.
 
-Güncelleme: 2026-11-16
+Güncelleme: 2026-11-17
 
 ---
 

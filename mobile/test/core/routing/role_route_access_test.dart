@@ -24,6 +24,7 @@ void main() {
       '/student-invitations',
       '/students/child',
       '/scheduling',
+      '/lesson-requests',
       '/lesson-sessions',
       '/lesson-sessions/detail',
       '/lesson-sessions/detail/note',

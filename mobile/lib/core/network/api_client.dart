@@ -368,8 +368,13 @@ class ApiClient {
   Future<Map<String, dynamic>> delete(
     String path, {
     Map<String, dynamic>? data,
+    bool idempotent = false,
   }) async {
     try {
+      if (idempotent) {
+        final response = await _post(path, data, true, null, method: 'DELETE');
+        return response.data ?? <String, dynamic>{};
+      }
       final response = await _dio.delete<Map<String, dynamic>>(
         path,
         data: data,

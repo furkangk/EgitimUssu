@@ -7,13 +7,13 @@ authority: code
 code_refs:
   - mobile/lib/features/lesson_sessions/presentation/pages/lesson_detail_page.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # Ders Detayı (`/lesson-sessions/detail`)
 
 > **Feature:** `lesson_sessions` · **Dosya:** `mobile/lib/features/lesson_sessions/presentation/pages/lesson_detail_page.dart`
-> **State:** Stateful (tab) · **Veri:** Gerçek ders oluşumuna bağlı kayıtlar · **Güncelleme:** 2026-11-16
+> **State:** Stateful (tab) · **Veri:** Gerçek ders oluşumuna bağlı kayıtlar · **Güncelleme:** 2026-11-17
 
 ## Amaç
 Tek dersin detayı; sekmeler: **Ders Notu / Ödevler / Kaynaklar / Ödeme**. Ders meta verisi, ekler, ilgili ödevler, ödeme durumu.
@@ -50,7 +50,7 @@ Detay ekranının başlıkları, düğmeleri, durumları, diyalogları ve boş/h
 ## İlgili
 - Modül: [`../modules/m05_lesson_sessions.md`](../modules/m05_lesson_sessions.md) (M05/M06)
 
-*Güncelleme: 2026-11-16 — P17 Task 4 / N-03, K-21: tek oturum tamamlama yolu ve oluşum durum senkronizasyonu.*
+*Güncelleme: 2026-11-17 — P17 Task 4 / N-03, K-21: tek oturum tamamlama yolu ve oluşum durum senkronizasyonu.*
 
 ## 16 Kasım 2026 — Ekran onarımı
 
@@ -61,3 +61,10 @@ Not Ekle mevcut `/lesson-notes/new`, Ödev Ekle `/assignments/{gerçekOturumId}`
 Başlık ve eylemler `NestedScrollView` ile kayar; `AdaptiveCardGrid` eylemleri kullanılabilir genişlik/yazı ölçeğine göre dizer. Büyük yazıda sabit üst alan içerik sekmelerini sıkıştırmaz.
 
 Oturum JSON modelinde `occurrenceStartAtUtc` korunur. Eşleştirme bu orijinal anahtarı kullanır; alanı olmayan eski kayıtta `plannedStartAtUtc` kullanılır. Ertelemede güncel başlangıç ile orijinal anahtar birbirinden ayrılır.
+
+
+## P21 Task 4 — Öğretmen takvim işlemleri
+
+Dersi ertele aksiyonu tekrarlı derste Single/ThisAndFuture/All kapsamını sorar. Tarih/saat ve isteğe bağlı not kaydedilir; teacher_conflict aşılamaz, yalnız time_off_conflict teyitle yeniden gönderilebilir. Başarıda detay kapanır ve çağıran listeyi yeniden okur. Toplantı kartına dokunma http/https bağlantıyı harici uygulamada açar; başarısızlık görünürdür. Kopyala düğmesi ve uzun basma bağlantıyı kopyalar. Kimlik bilgisi içeren veya farklı şemalı URL açılmaz.
+
+Güncelleme: 2026-11-17
