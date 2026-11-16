@@ -377,12 +377,13 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> _persistSession(UserSessionModel session, int generation) =>
       _serialize(() async {
         _checkSession(generation);
-        await Future.wait(<Future<void>>[
-          _tokenStorage.writeAccessToken(session.accessToken),
-          if (session.refreshToken != null)
-            _tokenStorage.writeRefreshToken(session.refreshToken!),
-          _localCache.writeString(_sessionKey, session.toCache()),
-        ]);
+        // The web secure-storage plugin initializes its encryption key on the
+        // first write. Parallel first writes can encrypt with different keys.
+        await _tokenStorage.writeAccessToken(session.accessToken);
+        if (session.refreshToken != null) {
+          await _tokenStorage.writeRefreshToken(session.refreshToken!);
+        }
+        await _localCache.writeString(_sessionKey, session.toCache());
         _checkSession(generation);
         _cacheStore.activate(session.userId);
       });

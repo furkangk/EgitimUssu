@@ -399,3 +399,7 @@ Güncelleme: 2026-11-15
 ## 16 Kasım 2026 — Ekran onarımı
 
 Ders detayı follow-up verisini doğru oluşumun gerçek oturum kimliğiyle okur. Yeni ödev formu boş/demo kimliğe POST yapmaz; yükleme başarısızsa kayıt kapalıdır. Ödev içeren takip yeniden oluşturulmaz; mevcut ödevler gösterilir. Yerel dosya yolunun attachmentUrl olarak gönderilmesi kaldırıldı, paylaşım mevcut Kaynaklar akışındadır.
+
+### Canlı öğrenci erişimi — 2026-11-16
+
+Güncelleme: 2026-11-16. Ödev listesi ve öğrenci tamamla/teslim/ek okuma yetkisi, öğrenci profilinin `IStudentDirectory.GetOwnerUserIdAsync` sonucuyla doğrulanır; `StudentId == UserId` varsayımı kaldırıldı. Liste handler'ı da sahiplik ve Student rolünü zorlar, sorgunun gerçek profil filtresini korur. Başka öğrenci profili, kullanıcıya bağlı olmayan profil ve Parent rolü bu genel uçlardan erişemez; veli mevcut Parents özeti üzerinden okumaya devam eder. Öğretmen kendi kullanıcı filtresiyle, Admin mevcut kapsamıyla devam eder.

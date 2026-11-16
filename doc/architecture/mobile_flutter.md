@@ -665,3 +665,9 @@ Güncelleme: 2026-11-15
 Ders detayı sabit örnek kayıtlar yerine gerçek oluşumun oturum/not/ödev/ödeme kayıtlarını okur. Ödev formu tamamlanmış oturum seçer; mevcut not alanlarını korur ve ödev bulunan takipte tekrar oluşturmayı kapatır. Ortak `AdaptiveCardGrid`, kart yüksekliği ve sütun sayısını metin ölçeğine uyarlar; ekran matrisi `test/shared/all_pages_layout_test.dart` dosyasındadır.
 
 Oturum JSON modelinde `occurrenceStartAtUtc` korunur. Eşleştirme bu orijinal anahtarı kullanır; alanı olmayan eski kayıtta `plannedStartAtUtc` kullanılır. Ertelemede güncel başlangıç ile orijinal anahtar birbirinden ayrılır.
+
+### 16 Kasım 2026 — Canlı giriş kontrolü
+
+Güncelleme: 2026-11-16. macOS Debug/Profile ve Release sandbox ağ istemcisi izni taşır. Geliştirme sertifikası olmayan debug/profile derlemeler tokenları sistem login Keychain içinde saklar; Release Data Protection Keychain ve keychain entitlement kullanır, imzalama sertifikası ister. Sandbox ve şifreli depolama korunur.
+
+Web güvenli depolama ilk şifreleme anahtarını oluştururken yarış oluşmaması için access/refresh token yazımları sırayla beklenir. Oturum profili bu yazımlar tamamlanınca kaydedilir. API interceptor güvenli depolama okuma hatasında isteği reddederek sonsuz yüklemeyi önler. Anonim login/register eski tokenı okumaz; bozuk eski oturumdan yeniden giriş mümkündür. Backend endpoint sözleşmeleri değişmez.

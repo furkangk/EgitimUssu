@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -10,6 +11,53 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../helpers.dart';
 
 void main() {
+  test('login can replace unreadable tokens from a previous session', () async {
+    final tokens = _UnreadableTokenStorage();
+    final dio = Dio(BaseOptions(baseUrl: 'http://localhost'))
+      ..httpClientAdapter = _RefreshAdapter.succeeding();
+    final repository = AuthRepositoryImpl(
+      apiClient: ApiClient(dio: dio, tokenStorage: tokens),
+      tokenStorage: tokens,
+      localCache: InMemoryLocalCache(),
+      config: const AppConfig(
+        apiBaseUrl: 'http://localhost',
+        appEnvironment: 'development',
+        useMockFallback: false,
+        mockFallbackFeatures: <String>{},
+      ),
+      refreshDio: Dio(),
+    );
+    final session = await repository.login(
+      email: 'teacher@example.com',
+      password: 'test',
+    );
+    expect(session.userId, 'teacher-1');
+  });
+
+  test(
+    'login initializes secure storage before writing the second token',
+    () async {
+      final tokens = _InitializingTokenStorage();
+      final dio = Dio(BaseOptions(baseUrl: 'http://localhost'))
+        ..httpClientAdapter = _RefreshAdapter.succeeding();
+      final repository = AuthRepositoryImpl(
+        apiClient: ApiClient(dio: dio, tokenStorage: tokens),
+        tokenStorage: tokens,
+        localCache: InMemoryLocalCache(),
+        config: const AppConfig(
+          apiBaseUrl: 'http://localhost',
+          appEnvironment: 'development',
+          useMockFallback: false,
+          mockFallbackFeatures: <String>{},
+        ),
+        refreshDio: Dio(),
+      );
+      await repository.login(email: 'teacher@example.com', password: 'test');
+      expect(await tokens.readAccessToken(), isNotNull);
+      expect(await tokens.readRefreshToken(), isNotNull);
+    },
+  );
+
   test(
     'restoreSession clears cached session when token expires soon',
     () async {
@@ -65,41 +113,44 @@ void main() {
     expect(cache.contains('refreshToken'), isFalse);
   });
 
-  test('restoreSession rebuilds valid session using tokens from secure storage (Y7)', () async {
-    final tokenStorage = InMemoryTokenStorage();
-    final localCache = InMemoryLocalCache();
-    final repository = AuthRepositoryImpl(
-      apiClient: ApiClient(dio: Dio(), tokenStorage: tokenStorage),
-      tokenStorage: tokenStorage,
-      localCache: localCache,
-      config: const AppConfig(
-        apiBaseUrl: 'http://localhost',
-        appEnvironment: 'development',
-        useMockFallback: false,
-        mockFallbackFeatures: <String>{},
-      ),
-      refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost')),
-    );
-    await localCache.writeString(
-      'user_session',
-      UserSessionModel(
-        userId: 'teacher-1',
-        email: 'teacher@example.com',
-        fullName: 'Demo Ogretmen',
-        roles: const <String>['Teacher'],
-        accessToken: 'ignored-in-cache',
-        expiresAtUtc: DateTime.now().toUtc().add(const Duration(days: 1)),
-      ).toCache(),
-    );
-    await tokenStorage.writeAccessToken('secure-access-token');
-    await tokenStorage.writeRefreshToken('secure-refresh-token');
+  test(
+    'restoreSession rebuilds valid session using tokens from secure storage (Y7)',
+    () async {
+      final tokenStorage = InMemoryTokenStorage();
+      final localCache = InMemoryLocalCache();
+      final repository = AuthRepositoryImpl(
+        apiClient: ApiClient(dio: Dio(), tokenStorage: tokenStorage),
+        tokenStorage: tokenStorage,
+        localCache: localCache,
+        config: const AppConfig(
+          apiBaseUrl: 'http://localhost',
+          appEnvironment: 'development',
+          useMockFallback: false,
+          mockFallbackFeatures: <String>{},
+        ),
+        refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost')),
+      );
+      await localCache.writeString(
+        'user_session',
+        UserSessionModel(
+          userId: 'teacher-1',
+          email: 'teacher@example.com',
+          fullName: 'Demo Ogretmen',
+          roles: const <String>['Teacher'],
+          accessToken: 'ignored-in-cache',
+          expiresAtUtc: DateTime.now().toUtc().add(const Duration(days: 1)),
+        ).toCache(),
+      );
+      await tokenStorage.writeAccessToken('secure-access-token');
+      await tokenStorage.writeRefreshToken('secure-refresh-token');
 
-    final session = await repository.restoreSession();
+      final session = await repository.restoreSession();
 
-    expect(session, isNotNull);
-    expect(session!.accessToken, 'secure-access-token');
-    expect(session.refreshToken, 'secure-refresh-token');
-  });
+      expect(session, isNotNull);
+      expect(session!.accessToken, 'secure-access-token');
+      expect(session.refreshToken, 'secure-refresh-token');
+    },
+  );
 
   // P15 T7 / N-67: Açılıştaki restoreSession ile interceptor'ın yenilemesi çakışabilir;
   // aynı anda gelen çağrılar tek bir HTTP refresh'i paylaşır (sunucu yalnız birini kazandırır).
@@ -277,4 +328,28 @@ class _RefreshAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+class _InitializingTokenStorage extends InMemoryTokenStorage {
+  bool initializing = false;
+
+  @override
+  Future<void> writeAccessToken(String token) async {
+    initializing = true;
+    await Future<void>.delayed(Duration.zero);
+    await super.writeAccessToken(token);
+    initializing = false;
+  }
+
+  @override
+  Future<void> writeRefreshToken(String token) async {
+    if (initializing) throw StateError('Encryption key initialization race');
+    await super.writeRefreshToken(token);
+  }
+}
+
+class _UnreadableTokenStorage extends InMemoryTokenStorage {
+  @override
+  Future<String?> readAccessToken() async =>
+      throw StateError('Unreadable token');
 }

@@ -50,15 +50,17 @@ public sealed class AssignmentFollowUpAuthorizer :
     private static readonly Error LessonSessionNotFound = new("assignments.lesson_session_not_found", "Ders oturumu bulunamadi.");
     private static readonly Error FollowUpNotFound = new("assignments.follow_up_not_found", "Ders oturumu icin not veya odev bulunamadi.");
     private readonly ICurrentUser _currentUser;
+    private readonly IStudentDirectory _studentDirectory;
     private readonly ILessonSessionAccessService _lessonSessionAccessService;
     private readonly IAssignmentRepository _repository;
 
     public AssignmentFollowUpAuthorizer(
         ICurrentUser currentUser,
         ILessonSessionAccessService lessonSessionAccessService,
-        IAssignmentRepository repository)
+        IAssignmentRepository repository, IStudentDirectory studentDirectory)
     {
         _currentUser = currentUser;
+        _studentDirectory = studentDirectory;
         _lessonSessionAccessService = lessonSessionAccessService;
         _repository = repository;
     }
@@ -91,36 +93,37 @@ public sealed class AssignmentFollowUpAuthorizer :
         return CanManageTeacher(lessonSession.TeacherUserId) ? Result.Success() : Result.Failure(Forbidden);
     }
 
-    public Task<Result> Authorize(ListAssignmentsQuery query, CancellationToken cancellationToken)
+    public async Task<Result> Authorize(ListAssignmentsQuery query, CancellationToken cancellationToken)
     {
         if (!_currentUser.IsAuthenticated)
         {
-            return Task.FromResult(Result.Failure(Forbidden));
+            return Result.Failure(Forbidden);
         }
 
         var isAdmin = _currentUser.Roles.Contains("Admin");
         if (isAdmin)
         {
-            return Task.FromResult(Result.Success());
+            return Result.Success();
         }
 
         if (!Guid.TryParse(_currentUser.UserId, out var currentUserId))
         {
-            return Task.FromResult(Result.Failure(Forbidden));
+            return Result.Failure(Forbidden);
         }
 
         var isTeacher = _currentUser.Roles.Contains("Teacher");
         if (isTeacher && query.TeacherUserId.HasValue && query.TeacherUserId.Value != currentUserId)
         {
-            return Task.FromResult(Result.Failure(Forbidden));
+            return Result.Failure(Forbidden);
         }
 
-        if (!isTeacher && query.StudentId.HasValue && query.StudentId.Value != currentUserId)
+        if (!isTeacher && (!_currentUser.Roles.Contains("Student") || !query.StudentId.HasValue ||
+            await _studentDirectory.GetOwnerUserIdAsync(query.StudentId.Value, cancellationToken) != currentUserId))
         {
-            return Task.FromResult(Result.Failure(Forbidden));
+            return Result.Failure(Forbidden);
         }
 
-        return Task.FromResult(Result.Success());
+        return Result.Success();
     }
 
     private bool CanManageTeacher(Guid teacherUserId)

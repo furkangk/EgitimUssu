@@ -105,3 +105,34 @@ Kullanıcının “bozuk sayfaların hepsini düzelt” talebi: mevcut üç rol 
 **Doğrulama:** İlk yerleşim ve davranış regresyonları gerçek RED→GREEN. Son **729 Flutter testi**, fatal-infos temiz. **57 rota × 3 koşul = 171 görünüm** gerçek Inter fontuyla çizdirildi; başlangıç/orta/son kaydırma konumları kontrol edildi. Son oluşum JSON/erteleme regresyonları dahil 12 davranış testi yeşil. Docker **19 mimari + 1312 birim + 214 integration**, 0 başarısız/0 atlanan; Release derlemesi 0 uyarı/0 hata. Doc health yeni bulgu yok (mevcut 1 YELLOW + 1 BLUE). Yerel rapor `output/page-audit/review.html`; fiziksel cihaz turu yapılmadı. P21 Task0/diğer görevler açık kalır.
 
 **Commit:** `fix(mobile): tum ekranlarda yerlesim ve ders baglantilarini onar`.
+
+## 16 Kasım 2026 — Kullanıcının canlı uygulama kontrolü ✅
+
+Kullanıcı ekranları kendimin kontrol etmesini istedi; macOS uygulamasında giriş bağlantı hatasını ayrıca bildirdi. Yerel API test hesaplarıyla 200 dönerken uygulama sandbox ağ istemcisi izni içermiyor.
+
+**Files:** `mobile/macos/Runner/{DebugProfile,Release}.entitlements`; gerekirse girişte doğrulanan macOS saklama yapılandırması; `doc/architecture/mobile_flutter.md`, `docs/superpowers/ILERLEME.md`. Oluşabilecek diğer gerçek ekran hataları önce burada kaydedilir.
+
+**Interfaces:** Backend/depo API sözleşmeleri değişmez. Mevcut macOS uygulamasının API bağlantısı için ağ istemcisi yetkisi eklenir; sandbox kapatılmaz. Test sunucusu yalnız 127.0.0.1 üzerinde, InMemory ve açıkça demo hesaplarla çalışır.
+
+**Steps:** Gerçek uygulamada bağlantı hatasını doğrula (RED); yerel API sağlık/girişini bağımsız doğrula; gerekli uygulama yetkisini düzelt; yeniden derleyip gerçek UI ile öğretmen/öğrenci/veli girişi ve temel gezinmeyi kontrol et. Cihaz yoksa gerçek cihaz diye raporlama. Kalıcı değişiklik varsa proje doğrulamalarını ve belge kaydını tamamla.
+
+**Canlı girişte doğrulanan ek kapsam:** `mobile/lib/core/storage/token_storage.dart`, `mobile/lib/core/network/api_client.dart`, `mobile/lib/features/auth/data/repositories/auth_repository_impl.dart`, `mobile/test/features/auth/data/auth_repository_impl_test.dart`, `mobile/test/core/network/token_storage_failure_test.dart`. İlk web girişinde iki token paralel yazılırken güvenli depolama paketi iki farklı AES anahtarı oluşturabiliyor; takip eden okumalar `OperationError` ile kalıyor. Token yazımı sıralanır, interceptor depolama hatasını sonlandırılmış isteğe dönüştürür. macOS geliştirme sertifikası bulunmadığı için debug/profile derlemede sistem login Keychain kullanılır; release Data Protection Keychain ve gerekli entitlement korunur. Düz metin saklama eklenmez.
+
+**Ek doğrulama:** Bozuk eski token yeni giriş isteğini engellememeli; anonim login/register mevcut bearer depolamasını okumaz. Bu durum da RED→GREEN regresyonla kapsanır. Belge kapsamı `doc/modules/{m01_identity,00_genel_bakis}.md` ile tamamlanır.
+
+**Canlı öğrenci 403 onarımı:** `src/Modules/Assignments/Application/{AssignmentFeatures,AssignmentPolicies,AssignmentStudentFeatures}.cs`, `tests/Unit/AssignmentStudentOwnershipTests.cs`, `doc/modules/m06_assignments.md`. Öğrenci profil kimliği kullanıcı kimliğine eşit değildir. Mevcut `IStudentDirectory.GetOwnerUserIdAsync` ile sahiplik doğrulanır; liste handler'ı da aynı kısıtı bağımsız uygular. Yalnız Student rolü kendi profiline erişir; başka öğrenci, bağlı olmayan profil ve veli genel ödev servisine alınmaz. Öğrenci tamamla/teslim/ek okuma da aynı sahiplik düzeltmesini kullanır. Tüm constructor çağrıları arandı; doğrudan test kurucusu yok, DI sözleşmesi kayıtlıdır. Backend Release ve Docker tam paket tekrar çalıştırılacak.
+
+**Integration fixture düzeltmesi:** `tests/Integration/RealKeysetPaginationTests.cs` ödevleri StudentProfile olmadan ve StudentId=UserId yazarak eski hatayı gizliyordu. Gerçek ayrı profil kaydı eklenir; mevcut sayfalama/başka hesap engelleme assertions korunur.
+
+`tests/Integration/RealAssignmentSubmissionTests.cs` aynı eksik profil varsayımına sahipti; teslim/anonimleştirme senaryoları ayrı gerçek StudentProfile kimliğiyle güncellenir. Başarı, yarış kaybedeni, yabancı kullanıcı engeli ve dosya sürümü beklentileri korunur.
+
+**Canlı kanıt:** macOS öğretmen giriş/panel, öğrenci listesi/detayı ve finans; macOS veli giriş/gelişim; Chrome 390×844 öğrenci giriş/dersler/performans/ödevler. Öğrenci demo ödevi gerçek API üzerinden tamamlandı; ekran `output/live-login-review/student-assignments.jpg`. Üç hesabın HTTP login'i 200; `/health/ready` Healthy (yerel Redis çalışıyor). Cihaz bağlı değil; iOS simülatör uygulaması yok. Bu makinenin SDK'sı için macOS derlemesinde yalnız geçici `/tmp/egitimussu-live-macos.xcconfig` ile deployment target 12 kullanıldı; otomatik Xcode/lock değişiklikleri geri alındı. İmzalı Release macOS uygulaması test edilmedi.
+
+- [x] Canlı bağlantı ve depolama hatalarını yeniden üret ve düzelt.
+- [x] Üç rol ile giriş, temel gezinme ve öğrenci ödev tamamlama kontrolü.
+- [x] 3 Flutter regresyonu RED→GREEN; tam 732 Flutter/fatal-infos temiz.
+- [x] Öğrenci sahiplik regresyonu: 6 birim testi, ayrı profil kimlikli gerçek integration verisi.
+
+**Commit:** `fix(auth): canli giris ve ogrenci odev erisimini onar`. P21 Task0 başlamadı.
+
+**Son doğrulama:** 732 Flutter testi, fatal-infos temiz. Release 0 uyarı/0 hata. Docker tam paket 19 mimari + 1318 birim + 214 integration = 1551 test; 0 başarısız, 0 atlanan, exit 0. Başlangıçtaki bilinen DispatcherCacheTests aralıklı hatası sonraki tam koşumda yok; 4 eski integration fixture StudentId=UserId varsayımı düzeltilerek tümü geçti. Doc health yeni bulgu yok (mevcut 1 YELLOW + 1 BLUE).

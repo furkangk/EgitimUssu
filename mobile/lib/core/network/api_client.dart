@@ -23,7 +23,26 @@ class ApiClient {
           final generation = _sessionGeneration;
           options.extra[TokenRefreshInterceptor.sessionGenerationKey] =
               generation;
-          final token = await tokenStorage.readAccessToken();
+          // Public authentication must remain available even if a previous
+          // session's encrypted token can no longer be read.
+          if (options.path == '/api/identity/login' ||
+              options.path == '/api/identity/register') {
+            return handler.next(options);
+          }
+          final String? token;
+          try {
+            token = await tokenStorage.readAccessToken();
+          } catch (error, stackTrace) {
+            // Async interceptor errors must complete the handler; otherwise
+            // callers stay loading forever when secure storage is unavailable.
+            return handler.reject(
+              DioException(
+                requestOptions: options,
+                error: error,
+                stackTrace: stackTrace,
+              ),
+            );
+          }
           if (generation != _sessionGeneration) {
             return handler.reject(
               DioException(
