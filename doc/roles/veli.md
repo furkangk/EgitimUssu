@@ -204,3 +204,10 @@ Güncelleme: 2026-11-16
 ### P21 T5 — Ödedim ve bakiye
 
 Onaylı çocuğun ödeme paneli her para birimini ayrı toplar ve son 20 kaydı gösterir. Ödedim işlemi seçilen kaydın kalan tutarı için öğretmen onayına gönderilen beyandır; uygulama para transfer etmez. Veli yalnız kendi beyan/notunu yeniden okuyabilir, başka velininki açılmaz. Öğretmen onaylayınca bakiye/tahsilat yenilenir; reddedilirse yeniden beyan verilebilir.
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Profil → Hesap bilgileri gerçek hesap/silme/iptal/cihaz yollarını açar. Öğrenci çalışma verisinin görünmesi, bağlantı ve mevcut diğer kapılara ek olarak ayar+geçerli amaç rızasını gerektirir; ayar kaydı yoksa açık sayılmaz.
+
+Güncelleme: 2026-11-17

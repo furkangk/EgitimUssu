@@ -175,7 +175,8 @@ public sealed class RealParentAccessRevocationTests(ContainerFixture fixture)
         await ClaimParentInviteAsync(parent, await CreateParentInviteAsync(teacher, studentId, teacherUserId));
         await DrainOutboxAsync(factory);
 
-        // Pozitif kontrol: öğrenci henüz kısıtlamadı → paylaşım açık. Bu, eşlemenin gerçekten geldiğini kanıtlar;
+        Assert.Equal(HttpStatusCode.OK,(await student.PutAsJsonAsync($"/api/settings/users/{studentUserId}/study-sharing",new {shareWithTeacher=true,shareWithParent=true,consentVersion=EgitimUssu.Shared.Contracts.ConsentDocuments.Version})).StatusCode);
+        // Pozitif kontrol: öğrenci açık rıza verdi → paylaşım açık. Bu, eşlemenin gerçekten geldiğini kanıtlar;
         // yoksa aşağıdaki "gizli" sonucu tüketiciden değil fail-closed varsayılandan da gelebilirdi.
         var before = await parent.GetAsync($"/api/parents/{parentUserId}/children/{studentId}/dashboard");
         Assert.Equal(HttpStatusCode.OK, before.StatusCode);

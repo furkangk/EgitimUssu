@@ -106,11 +106,15 @@ class AppRouter {
         final onAccountRecoveryScreen =
             state.matchedLocation.startsWith('/password-reset') ||
             state.matchedLocation.startsWith('/verify-email');
+        if (status == AuthStatus.authenticated &&
+            onAuthScreen &&
+            authCubit.state.registrationSharingFailed) {
+          return '/settings/privacy?setupFailed=true';
+        }
         final onPreviewScreen =
             previewsEnabled &&
             (state.matchedLocation == '/teacher-panel-preview' ||
-                state.matchedLocation == '/account-info-preview' ||
-                state.matchedLocation == '/account-info');
+                state.matchedLocation == '/account-info-preview');
 
         if (status == AuthStatus.loading) {
           return null;
@@ -166,8 +170,15 @@ class AppRouter {
         ),
         GoRoute(
           path: '/student/lessons/:id',
-          builder: (context, state) =>
-              StudentLessonDetailPage(lessonId: state.pathParameters['id']!,occurrenceStartAtUtc:DateTime.tryParse(state.uri.queryParameters['occurrenceStartAtUtc']??'')?.toUtc(),displayStartAtUtc:DateTime.tryParse(state.uri.queryParameters['startAtUtc']??'')?.toUtc()),
+          builder: (context, state) => StudentLessonDetailPage(
+            lessonId: state.pathParameters['id']!,
+            occurrenceStartAtUtc: DateTime.tryParse(
+              state.uri.queryParameters['occurrenceStartAtUtc'] ?? '',
+            )?.toUtc(),
+            displayStartAtUtc: DateTime.tryParse(
+              state.uri.queryParameters['startAtUtc'] ?? '',
+            )?.toUtc(),
+          ),
         ),
         GoRoute(
           path: '/student/discover',
@@ -330,13 +341,14 @@ class AppRouter {
         ),
         GoRoute(
           path: '/settings/privacy',
-          builder: (context, state) => const PrivacySettingsPage(),
-        ),
-        if (previewsEnabled)
-          GoRoute(
-            path: '/account-info',
-            builder: (context, state) => const AccountInfoPage(),
+          builder: (context, state) => PrivacySettingsPage(
+            setupFailed: state.uri.queryParameters['setupFailed'] == 'true',
           ),
+        ),
+        GoRoute(
+          path: '/account-info',
+          builder: (context, state) => const AccountInfoPage(),
+        ),
         // M01-4 (D-03): "Hesabım hangi cihazlarda açık?"
         GoRoute(
           path: '/account/sessions',

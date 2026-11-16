@@ -51,6 +51,8 @@ flutter:
   uses-material-design: true
   # D-19: lib/l10n/*.arb dosyalarindan AppLocalizations uretilir (l10n.yaml).
   generate: true
+  assets:
+    - assets/legal/
   fonts:
     - family: Inter
       fonts:

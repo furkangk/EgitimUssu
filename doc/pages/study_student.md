@@ -98,3 +98,10 @@ Güncelleme: 2026-11-16
 Öğrenci takviminden seçilen dersin orijinal oluşumu detay rotasında korunur; ertelenen haftanın görünür tarihi ayrıca taşınır. Gelecekteki etkin öğretmen dersinde erteleme ve iptal talebi formları vardır. Ertelemede yeni başlangıç/bitiş, her iki türde gerekçe istenir. Öğrenci GET’i kalıcı durumları gösterir; Pending veya okuma hatasında yeniden gönderim engellenir. Kaynaklar gerçek LessonSession kimliğiyle okunur; oturum bulunmazsa kaynak olmadığı gösterilir. Öğretmensiz kendi derste öğretmene talep yoktur.
 
 Güncelleme: 2026-11-17
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Profilde Hesap bilgileri girişi /account-info üretim rotasını açar; gerçek oluşturulma tarihi, parola sıfırlama, cihaz oturumları, silme talebi ve iptali kullanılabilir. Gizlilikte amaç bazlı rıza geri alınabilir.
+
+Güncelleme: 2026-11-17

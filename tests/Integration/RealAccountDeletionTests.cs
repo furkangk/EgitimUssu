@@ -75,6 +75,7 @@ public sealed class RealAccountDeletionTests(ContainerFixture fixture)
         Assert.NotEmpty(paymentsBefore);
         var expectedTotal = paymentsBefore.Sum(record => record.ExpectedAmount);
 
+        Assert.NotEmpty(await QueryAsync(factory, (IdentityDbContext db) => db.ConsentRecords.Where(c=>c.UserId==studentUserId).ToArrayAsync()));
         // --- Talep + bekleme süresi ---
         var request = await student.PostAsync("/api/identity/account/deletion-request", null);
         Assert.Equal(HttpStatusCode.OK, request.StatusCode);
@@ -125,6 +126,7 @@ public sealed class RealAccountDeletionTests(ContainerFixture fixture)
             db.UserSettings.Where(setting => setting.UserId == studentUserId).ToArrayAsync()));
 
         // Payments: TİCARİ KAYIT DURUYOR — tutar korunmuş, serbest metin gitmiş.
+        Assert.Empty(await QueryAsync(factory, (IdentityDbContext db) => db.ConsentRecords.Where(c=>c.UserId==studentUserId).ToArrayAsync()));
         var paymentsAfter = await QueryAsync(factory, (PaymentsDbContext db) =>
             db.PaymentRecords.Where(record => record.StudentId == studentId).ToArrayAsync());
         Assert.Equal(paymentsBefore.Length, paymentsAfter.Length);
@@ -264,6 +266,7 @@ public sealed class RealAccountDeletionTests(ContainerFixture fixture)
             lastName = "Test",
             phoneNumber = "05551112233",
             roles = new[] { role },
+            noticeVersion = ConsentDocuments.Version,
         });
         Assert.Equal(HttpStatusCode.OK, register.StatusCode);
 

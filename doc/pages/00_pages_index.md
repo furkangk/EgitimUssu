@@ -111,7 +111,7 @@ updated: 2026-11-17
 | Bildirim ayarları | `/settings/notifications` | [settings_notifications](settings_notifications.md) | 🟢 |
 | Gizlilik ve güvenlik | `/settings/privacy` | [settings_privacy](settings_privacy.md) | 🟢 |
 | **Cihaz oturumları** | `/account/sessions` | [device_sessions](device_sessions.md) | 🟢 (M01-4/D-03) |
-| Hesap bilgileri | `/account-info` (+ `/account-info-preview` alias) | [account_info](account_info.md) | 🔴 |
+| Hesap bilgileri | `/account-info` (üretim); `/account-info-preview` (debug) | [account_info](account_info.md) | 🟢 |
 
 ## Messaging (Mesajlaşma)
 > `mobile/lib/features/messaging/` · `ConversationsCubit` / `ChatCubit` · `MessagingRepository` · üç rol de aynı ekranları kullanır.
@@ -195,5 +195,12 @@ Güncelleme: 2026-11-17
 ## P21 T6 — Oluşum talebi ve kaynak erişimi
 
 Öğrenci ders detayı erteleme/iptal talebi ve kalıcı durumları; öğretmen `/lesson-requests` tür ve iptal ücreti teyidini içerir. Yeni bağımsız rota eklenmedi; mevcut ders detay linki orijinal oluşum anahtarını taşır.
+
+Güncelleme: 2026-11-17
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+/account-info artık üretimde üç rolün ortak hesap ekranıdır; preview flag gerektirmez. /account-info-preview debug tercihi arkasında kalır. Kayıt ve Gizlilik sayfaları sürümlü metin/ayrı rıza seçimleriyle güncellendi.
 
 Güncelleme: 2026-11-17

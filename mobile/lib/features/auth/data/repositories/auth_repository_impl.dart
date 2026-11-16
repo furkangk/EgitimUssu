@@ -147,6 +147,9 @@ class AuthRepositoryImpl implements AuthRepository {
     required String lastName,
     String? phoneNumber,
     int roleId = 2,
+    String? noticeVersion,
+    bool shareWithTeacher = false,
+    bool shareWithParent = false,
   }) async {
     await _logoutInFlight;
     final generation = _sessionGeneration;
@@ -168,6 +171,10 @@ class AuthRepositoryImpl implements AuthRepository {
         'lastName': lastName,
         'phoneNumber': phoneNumber,
         'roles': <int>[roleId],
+        if (noticeVersion != null) 'noticeVersion': noticeVersion,
+        'shareWithTeacher': shareWithTeacher,
+        'shareWithParent': shareWithParent,
+        'channel': 'mobile',
       },
     );
     final session = UserSessionModel.fromJson(response);

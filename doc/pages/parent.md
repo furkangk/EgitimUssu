@@ -47,3 +47,10 @@ Güncelleme: 2026-11-16
 ### P21 T5 — Ödeme beyanı
 
 Ödeme özeti tüm kayıtların canlı, para birimi bazında toplamıdır. Altındaki en son 20 kaydın her biri kendi ISO para birimi ve kalan bakiyesiyle gösterilir. Ödedim formu seçilen kaydı kullanır; serbest para birimi değişikliği veya para transferi yapmaz. Açılışta kalıcı Declared/Confirmed/Rejected durumu okunur. Bekleyen/onaylı beyan tekrar gönderilemez; ret sonrası yeniden beyan mümkündür. Başarılı yazmadan sonra panel seçili çocuğu koruyarak yenilenir. 409 yeniden okuma yapar ve hatayı görünür tutar.
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Veli profilinden Hesap bilgileri /account-info açılır. Gerçek hesap/silme/iptal/cihaz oturumu akışı diğer rollerle ortaktır. Öğrencinin çalışma paylaşımı ayar ve geçerli rıza yokken kapalıdır; ders/ödev/ödeme verileri bu çalışma rızasından bağımsız mevcut yetkiyle okunur.
+
+Güncelleme: 2026-11-17

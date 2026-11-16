@@ -65,7 +65,7 @@ public sealed class SettingsModule : ModuleDefinition
         ICommandDispatcher dispatcher, CancellationToken cancellationToken)
     {
         var result = await dispatcher.Dispatch(
-            new SetStudySharingCommand(userId, request.ShareWithTeacher, request.ShareWithParent),
+            new SetStudySharingCommand(userId, request.ShareWithTeacher, request.ShareWithParent, request.ConsentVersion),
             cancellationToken);
         return result.IsSuccess
             ? Results.Ok(result.Value)
@@ -147,4 +147,4 @@ public sealed record UpdateUserSettingsRequest(
 /// <summary>
 /// Öğrencinin çalışma verisini öğretmen/veli ile paylaşım tercihini taşır (Veli V-B).
 /// </summary>
-public sealed record SetStudySharingRequest(bool ShareWithTeacher, bool ShareWithParent);
+public sealed record SetStudySharingRequest(bool ShareWithTeacher, bool ShareWithParent, string? ConsentVersion = null);

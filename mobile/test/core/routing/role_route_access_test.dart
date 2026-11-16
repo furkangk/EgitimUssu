@@ -85,6 +85,7 @@ void main() {
       '/settings/privacy',
       '/settings/notifications',
       '/account/sessions',
+      '/account-info',
       '/membership',
       '/membership/paywall',
       '/student/reports',

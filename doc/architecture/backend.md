@@ -663,3 +663,10 @@ Güncelleme: 2026-11-16
 Scheduling `AddLessonChangeRequestKind` migration eski talepleri Reschedule varsayar. Öğrenci iptalinin öğretmen kabulü mevcut komut dispatcher’ı ve yeniden girilebilir öğretmen takvim kilidi içinde yapılır; iptal istisnası/Accepted kaydı atomiktir. Kaynak yetkisi Assignments içinde Shared.Contracts üzerinden profil, bağ ve gerçek oturuma bakar; modüller arası DbContext erişimi eklenmedi.
 
 Güncelleme: 2026-11-17
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Identity consent append işlemleri execution strategy içinde kullanıcı başına advisory lock + transaction kullanır. Registration aggregate hesabı, consent koleksiyonunu ve mevcut e-posta kuyruğunu birlikte kaydeder. Settings, IUserConsentDirectory sözleşmesinden son amacı okur/yazar; başka modül DbContext’ine erişmez. İki modülün yazımı ayrı transaction’dır; okuma kapısı hem ayar hem son grant gerektirir. Hesap silme Identity aşamasında consent satırlarını da siler.
+
+Güncelleme: 2026-11-17

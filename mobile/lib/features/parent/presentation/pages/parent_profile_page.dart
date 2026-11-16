@@ -116,6 +116,7 @@ class ParentProfilePage extends StatelessWidget {
                 label: AppLocalizations.of(context).p19list_notifications,
                 onTap: () => context.push('/notifications'),
               ),
+              _MenuTile(icon:Icons.manage_accounts_outlined,label:AppLocalizations.of(context).p21account_title,onTap:()=>context.push('/account-info')),
               _MenuTile(
                 icon: Icons.privacy_tip,
                 label: AppLocalizations.of(context).p21_privacy,

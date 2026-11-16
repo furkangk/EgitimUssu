@@ -1540,5 +1540,56 @@
         "type": "String"
       }
     }
+  },
+  "p21account_title": "Account details",
+  "p21account_loadFailed": "Account details could not be loaded.",
+  "p21account_teacher": "Teacher",
+  "p21account_student": "Student",
+  "p21account_parent": "Parent",
+  "p21account_admin": "Admin",
+  "p21account_created": "Account created",
+  "p21account_verified": "Email verified",
+  "p21account_unverified": "Email not yet verified",
+  "p21account_password": "Reset password",
+  "p21account_pending": "Account deletion is pending",
+  "p21account_requested": "Requested on",
+  "p21account_scheduled": "Scheduled deletion",
+  "p21account_cancelDeletion": "Cancel deletion request",
+  "p21account_delete": "Delete my account",
+  "p21account_deleteHint": "Requesting account deletion starts a 30-day waiting period. You can cancel during this period. Personal data is anonymized when the period ends.",
+  "p21consent_notice": "Privacy notice",
+  "p21consent_sharing": "Study sharing consent text",
+  "p21consent_draft": "v0-taslak · Draft awaiting legal approval",
+  "p21consent_optional": "The privacy notice provides information. Sharing choices below are optional; you can register without selecting them.",
+  "p21consent_teacher": "Share my independent study data with my teacher",
+  "p21consent_parent": "Share my independent study data with my parent",
+  "p21consent_withdrawHint": "Turn these choices off to withdraw consent. Lesson, homework and payment records are unaffected.",
+  "p21consent_setupFailed": "Your account was created; sharing setup could not be completed. Check your choices here and try again.",
+  "p21consent_loadFailed": "The text could not be loaded. Please try again.",
+  "p21consent_turkish": "The versioned draft text is in Turkish.",
+  "p21privacy_title": "Privacy and security",
+  "p21privacy_loading": "Loading settings…",
+  "p21privacy_loadFailed": "Settings could not be loaded.",
+  "p21privacy_saveFailed": "The setting could not be saved.",
+  "p21privacy_scope": "Study data visibility",
+  "p21privacy_standard": "Standard",
+  "p21privacy_standardHint": "People you authorize can see study summaries and details.",
+  "p21privacy_limited": "Limited",
+  "p21privacy_limitedHint": "Weekly totals only; session and test details are not shared.",
+  "p21privacy_hidden": "Hidden",
+  "p21privacy_hiddenHint": "Independent study data is not shared.",
+  "p21privacy_sessions": "Session security",
+  "p21privacy_keep": "Stay signed in on all devices",
+  "p21privacy_keepHint": "You can stay signed in on multiple devices.",
+  "p21privacy_latest": "Keep only the latest device",
+  "p21privacy_latestHint": "Other devices are signed out the next time you sign in.",
+  "p21consent_close": "Close",
+  "p21consent_createAccount": "Start by creating your {role} account.",
+  "@p21consent_createAccount": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
   }
 }

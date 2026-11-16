@@ -132,9 +132,11 @@ internal sealed class UserAccountRepository : IUserAccountRepository
         return _dbContext.UserAccounts.AddAsync(userAccount, cancellationToken).AsTask();
     }
 
-    public Task SaveChangesAsync(CancellationToken cancellationToken)
+    public async Task SaveChangesAsync(CancellationToken cancellationToken)
     {
-        return _dbContext.SaveChangesAsync(cancellationToken);
+        try { await _dbContext.SaveChangesAsync(cancellationToken); }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_user_accounts_NormalizedEmail" })
+        { throw new DuplicateEmailException(); }
     }
 
     /// <summary>

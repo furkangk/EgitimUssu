@@ -319,3 +319,10 @@ Güncelleme: 2026-11-16
 `scheduling.lesson_change_requests.Kind` string(32), NOT NULL, default `Reschedule`; yeni değer `Cancel`. `20261116212629_AddLessonChangeRequestKind` eski kayıtları Reschedule yapar; Down kolonu kaldırır. Pending benzersizliği türden bağımsız aynı seri/orijinal oluşumda sürer. Ayrı PostgreSQL veritabanında eski satırla Up/Down/Up doğrulandı.
 
 Güncelleme: 2026-11-17
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Identity `consent_records`: Id UUID, Sequence DB identity bigint, UserId FK, DocumentType/Purpose/Version (32), Decision/Channel (16), RecordedOnUtc. `(UserId,Purpose,Sequence)` indeksi son kararı sıralar; saat eşitliğinde GUID sırası kullanılmaz. AddConsentRecords migration eski hesaplara grant yazmaz; Down tabloyu kaldırır. Kayıt sonrası kararlar kullanıcı başına PostgreSQL advisory transaction lock altında sıralanır; tekrar stratejisinde sabit kayıt ID’si belirsiz commit’in ikinci kayda dönüşmesini engeller.
+
+Güncelleme: 2026-11-17

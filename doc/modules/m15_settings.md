@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Settings/**
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # ⚙️ Ayarlar ve Güvenlik Modülü (M15) — Detaylı Tasarım Dokümanı
@@ -32,7 +32,7 @@ updated: 2026-11-16
 | CQRS feature | `src/Modules/Settings/Application/SettingsFeatures.cs` | `SetStudySharingCommand` (+validator/handler) · **`GetUserSettingsQuery`** + `GetUserSettingsQueryHandler` · **`UpdateUserSettingsCommand`** + validator + handler · `UserSettingsResponse` |
 | Sahiplik authorizer | `SettingsFeatures.cs` → `SettingsAuthorizer`, **`GetUserSettingsQueryAuthorizer`**, **`UpdateUserSettingsCommandAuthorizer`** | Üçü de ortak `SettingsOwnership.Check` mantığını kullanır: yalnızca kendi kullanıcısı (veya `Admin`) → aksi halde `shared.forbidden` (K3 uygulanmış) |
 | Repository | `src/Modules/Settings/Infrastructure/UserSettingRepository.cs` | `IUserSettingRepository` (GetByUserId / Add / SaveChanges) |
-| Read-contract | `src/Modules/Settings/Infrastructure/StudentPrivacyDirectory.cs` | `IStudentPrivacyDirectory` (`Shared/Contracts`) — diğer modüllere `ShareStudyDataWith*` bayraklarını okutur (kayıt yoksa ikisi de açık varsayılır) |
+| Read-contract | `src/Modules/Settings/Infrastructure/StudentPrivacyDirectory.cs` | `IStudentPrivacyDirectory` (`Shared/Contracts`) — diğer modüllere `ShareStudyDataWith*` bayraklarını okutur (kayıt veya geçerli amaç rızası yoksa ikisi de kapalıdır) |
 | Read-contract (M11-5) | `src/Modules/Settings/Infrastructure/UserNotificationPreferencesDirectory.cs` | **`IUserNotificationPreferences`** (`Shared/Contracts`) — Notifications gönderim turu bildirim tercihlerini buradan okur; kayıt yoksa `AllEnabled` |
 | Read-contract (M15-3) | `src/Modules/Settings/Infrastructure/SessionPolicyDirectory.cs` | **`ISessionPolicyDirectory`** (`Shared/Contracts`) — Identity giriş akışı "diğer oturumları sonlandır" politikasını buradan okur; kayıt yoksa `false` |
 | Module tanımı | `src/Modules/Settings/API/SettingsModule.cs` | `GET /api/settings/status` (placeholder) + `GET`/`PUT /api/settings/users/{userId:guid}` + `PUT /api/settings/users/{userId:guid}/study-sharing` (hepsi `RequireAuthorization("AuthenticatedUser")`) |
@@ -157,7 +157,7 @@ diğer refresh oturumlarını iptal eder — kullanıcı yalnız son giriş yapt
 | `Hidden` | `0` | `0` | boş | `false` |
 
 > **En kısıtlayıcı kazanır:** `ShareStudyDataWithParent = false` ise seviye ne olursa olsun
-> `Hidden` gibi davranılır. Ayar kaydı olmayan öğrenci `Standard` + paylaşım açık sayılır.
+> `Hidden` gibi davranılır. Ayar kaydı olmayan öğrenci `Standard` + paylaşım kapalı sayılır.
 > Sözleşme tarafı: `Shared.Contracts.StudyPrivacyLevel` (Settings'in `PrivacyLevel` enum'unun
 > modüller-arası karşılığı) ve `StudentPrivacy.Level`.
 
@@ -245,7 +245,7 @@ Güvenlik (Identity):
 
 ---
 
-*Ayarlar ve Güvenlik Modülü (M15) — EğitimÜssü Detaylı Tasarım | Güncelleme: 2026-11-16*
+*Ayarlar ve Güvenlik Modülü (M15) — EğitimÜssü Detaylı Tasarım | Güncelleme: 2026-11-17*
 
 
 ### P19 Task 6 — Toplu bildirim tercihleri
@@ -262,3 +262,10 @@ Güncelleme: 2026-11-15
 ## 16 Kasım 2026 — Ekran onarımı
 
 Mobil SettingsPanel, seçim/switch kontrollerinin ihtiyaç duyduğu Material katmanını sağlar; API sözleşmesi değişmedi.
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Etkin çalışma paylaşımı `ayar && son_geçerli_amaç_rızası`dır. Ayar veya grant yoksa false/false; eski bool=true kayıtlarından rıza türetilmez. `PUT /users/{id}/study-sharing` consentVersion=v0-taslak ister ve yalnız kullanıcı kendisi için karar verir. Identity rıza kaydı önce kalıcılaşır, sonra Settings yazılır. Geri alma kaydı sonrasında Settings yazımı hata verse veya eski grant’in Settings yazımı geç bitse erişim kapalı kalır. GET ve genel ayar güncelleme yanıtları da etkin değerleri döner. Bildirim tercihi ve PrivacyLevel mevcut davranışını korur; Standard paylaşım izni yaratmaz.
+
+Güncelleme: 2026-11-17

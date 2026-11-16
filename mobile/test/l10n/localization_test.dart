@@ -220,6 +220,10 @@ void main() {
 const _migratedFeatures = <String>['dashboard'];
 
 const _migratedFiles = <String>[
+  'features/more/presentation/pages/account_info_page.dart',
+  'features/settings/presentation/pages/privacy_settings_page.dart',
+  'features/auth/presentation/pages/register_page.dart',
+  'shared/widgets/legal_text_sheet.dart',
   'features/scheduling/presentation/widgets/lesson_change_request_sheet.dart',
   'features/scheduling/presentation/pages/lesson_requests_page.dart',
   'features/assignments/presentation/widgets/lesson_resources_section.dart',
@@ -247,6 +251,10 @@ const _migratedFiles = <String>[
 
 /// Kaynakta kalması doğru olan dizeler → gerekçe.
 const _contractLiterals = <String, String>{
+  'Teacher':'Identity role contract',
+  'Student':'Identity role contract',
+  'Parent':'Identity role contract',
+  'Admin':'Identity role contract',
   'Online':
       'ders biçimi sözleşme değeri (API `lessonFormat`, `LessonDetailPayload.modeLabel`)',
   'InPerson': 'API `lessonFormat` sözleşme değeri',

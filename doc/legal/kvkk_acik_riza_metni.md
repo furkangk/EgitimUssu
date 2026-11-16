@@ -4,7 +4,7 @@ summary: "Açık rıza gerektiren her işleme için ayrı ayrı rıza metni + ar
 tags: [kvkk, hukuk, acik-riza, gizlilik, E-07]
 status: "🟡 taslak — hukuk onayı bekliyor"
 authority: derived
-updated: 2026-09-05
+updated: 2026-11-17
 ---
 
 # ✅ Açık Rıza Metinleri
@@ -169,7 +169,7 @@ Her rıza için saklanacak asgari alanlar:
 | Geri alındığı an (UTC) | Geri alınmışsa ne zaman |
 | Kanal | Mobil / web — hangi arayüzden |
 
-> ⚠️ **Bugün böyle bir kayıt yok.** `user_settings`'teki boolean, rızanın **şu anki durumunu** tutar;
+> ✅ **P21 T7: sürümlü consent_records kaydı vardır.** Eski durum: `user_settings`'teki boolean, rızanın **şu anki durumunu** tutar;
 > geçmişini ve hangi metne verildiğini tutmaz. Metin sürümü değiştiğinde eski onayların geçerliliği
 > gösterilemez. Bu, P13 Task 5 kapsamında açılacak bir tablo işidir (`consent_records` benzeri) —
 > metin yazarak kapanmaz.
@@ -179,4 +179,11 @@ Her rıza için saklanacak asgari alanlar:
 > İlgili: [aydınlatma metni](kvkk_aydinlatma_metni.md) · [saklama ve imha politikası](kvkk_saklama_imha_politikasi.md) ·
 > [veri envanteri (iç belge)](kvkk_veri_envanteri.md)
 
-*Açık Rıza Metinleri | Taslak sürüm 1.0 | Güncelleme: 2026-09-05 (ilk sürüm — Q5'i açmak için; hukuk onayı bekliyor)*
+*Açık Rıza Metinleri | Taslak sürüm 1.0 | Güncelleme: 2026-11-17 (ilk sürüm — Q5'i açmak için; hukuk onayı bekliyor)*
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Teknik durum: identity.consent_records, sürüm v0-taslak, amaç study_teacher/study_parent için granted/withdrawn kayıtları uygulanmıştır. privacy_notice/account_notice için acknowledged ayrı tutulur. Kayıt seçimler kapalıyken açılır. Gizlilik ekranında kapatma son grant’i geri alır ve ayar yazımı aksasa da erişim kapanır. Bu teknik uygulama taslağa hukuk onayı vermez; P27/Q10 açık kalır.
+
+Güncelleme: 2026-11-17

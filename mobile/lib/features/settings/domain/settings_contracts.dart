@@ -97,6 +97,8 @@ class UserSettings {
 }
 
 abstract interface class SettingsRepository {
+  Future<void> setStudySharing(String userId, {required bool teacher, required bool parent, required String consentVersion});
+
   /// Kullanıcının ayarlarını getirir. Kayıt yoksa backend **varsayılan** döner (404 değil).
   Future<UserSettings> load(String userId);
 

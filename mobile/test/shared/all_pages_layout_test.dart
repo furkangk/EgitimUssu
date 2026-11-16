@@ -62,8 +62,11 @@ const screenRoutes = <String, List<String>>{
     '/settings/privacy',
     '/settings/notifications',
     '/account/sessions',
+    '/account-info',
   ],
   'Student': [
+    '/account-info',
+    '/settings/privacy',
     '/student-home',
     '/student/performance',
     '/student/lessons',
@@ -84,6 +87,8 @@ const screenRoutes = <String, List<String>>{
     '/study/achievements?studentId=student',
   ],
   'Parent': [
+    '/account-info',
+    '/settings/privacy',
     '/parent',
     '/parent/children',
     '/parent/notifications',

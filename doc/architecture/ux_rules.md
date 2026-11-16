@@ -235,3 +235,10 @@ Güncelleme: 2026-11-17
 Öğrenci öğretmen dersini doğrudan iptal etmez: gerekçeli erteleme veya iptal talebi gönderir, Pending/Accepted/Rejected görünür. Pending varken aynı oluşuma yeni işlem kapalıdır. Eski seri linkinde oluşum bulunamazsa Takvimden seç yönlendirmesi gösterilir. Öğretmen kabulde türü görür; iptal ücret seçimi varsayılan kapalıdır ve teyit ister.
 
 Güncelleme: 2026-11-17
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Hesap silme açık teyit ister; sunucunun talep ve planlanan tarihleri yerel saatte gösterilir. Tekrar talep bekleme süresini sıfırlamaz; bekleyen talep iptal edilebilir. Kayıtta amaç kutuları kapalıdır; aydınlatma onay kutusu değildir. Taslak metin okunabilir sayfada sürümüyle açılır. Paylaşım başarısızsa kayıt başarısı geri alınmış gibi gösterilmez; Gizlilik ekranında ayrı hata ve yeniden deneme vardır.
+
+Güncelleme: 2026-11-17

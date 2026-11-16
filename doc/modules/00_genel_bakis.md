@@ -539,3 +539,10 @@ M07 yeni `my-declaration` okuma ucu ile velinin kalıcı beyan durumunu sunar; M
 M04 yeni öğrenci talep listesi GET’i ve `Reschedule/Cancel` türleriyle öğretmen onaylı tek oluşum iptalini destekler. M06 kaynak liste/indirme gerçek öğrenci profili, öğretmen bağı ve oturum kapsamını doğrular. M05 öğrenci oturum okuması mobil detayda kullanılır; M07 mevcut geç iptal zinciri korunur. Ayrıntılar: [M04](m04_scheduling.md), [M06](m06_assignments.md).
 
 Güncelleme: 2026-11-17
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+M01 iki consent ucu, kayıt DTO alanları ve /me.createdOnUtc; M15 sürümlü study-sharing ve etkin rıza kapısı eklendi. Üç rolde gerçek hesap/silme/iptal arayüzü hazır. Hukuk/yayın onayı P27’de kalır; kayıt isteğe bağlı rıza şartına bağlanmaz.
+
+Güncelleme: 2026-11-17

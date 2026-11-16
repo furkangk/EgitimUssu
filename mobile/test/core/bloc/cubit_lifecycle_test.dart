@@ -207,6 +207,8 @@ class _Resources implements AssignmentRepository {
 }
 
 class _Settings implements SettingsRepository {
+  @override Future<void> setStudySharing(String userId, {required bool teacher, required bool parent, required String consentVersion}) async {}
+
   _Settings(this.gate);
   final Future<void> gate;
   @override

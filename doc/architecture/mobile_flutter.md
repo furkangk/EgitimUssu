@@ -708,3 +708,10 @@ Güncelleme: 2026-11-17
 Öğrenci takvim rotası seri kimliğine ek orijinal `occurrenceStartAtUtc` ve görünür `startAtUtc` ipucu taşır. İpucu yalnız yetkili takvim okumasının penceresini seçer; kimlik yerine kullanılmaz. Detay doğrulanmış oluşumu ve salt okunur oturum listesini eşler. `StudentLessonRequestsCubit` tek uçuş, 409 yeniden okuma, kullanıcı/istek kuşağı ve dispose koruması sağlar.
 
 Güncelleme: 2026-11-17
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+AccountRepository /me ve mevcut deletion-request GET/POST/DELETE uçlarını kullanır; AccountCubit tek uçuş ve geç yanıt/dispose korumasıyla gerçek sunucu tarihlerini taşır. /account-info üretimde üç role açıktır. Registration tek Identity isteğinde noticeVersion ve ayrı kapalı seçimleri gönderir; isteğe bağlı Settings kurulumu başarısızsa hesap authenticated kalır ve Gizlilik ekranında ayrı hata gösterilir. SettingsCubit paylaşımı iyimser açmaz; hata sonrası etkin sunucu durumunu yeniden okur.
+
+Güncelleme: 2026-11-17

@@ -8,7 +8,9 @@ import 'package:egitim_ussu_mobile/core/network/api_exception.dart';
 import 'package:egitim_ussu_mobile/core/push/push_service.dart';
 import 'package:egitim_ussu_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_state.dart';
+import 'package:egitim_ussu_mobile/features/settings/domain/settings_contracts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/legal_text_sheet.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -17,7 +19,9 @@ class AuthCubit extends Cubit<AuthState> with SafeEmit<AuthState> {
     this._repository, {
     Stream<void>? unauthorizedEvents,
     PushService? pushService,
-  }) : _pushService = pushService,
+    SettingsRepository? settingsRepository,
+  }) : _settingsRepository = settingsRepository,
+       _pushService = pushService,
        super(const AuthState()) {
     _unauthorizedSubscription = unauthorizedEvents?.listen((_) {
       expireSession();
@@ -25,6 +29,7 @@ class AuthCubit extends Cubit<AuthState> with SafeEmit<AuthState> {
   }
 
   final AuthRepository _repository;
+  final SettingsRepository? _settingsRepository;
   int _sessionGeneration = 0;
   bool _current(int generation) =>
       !isClosed && generation == _sessionGeneration;
@@ -39,6 +44,7 @@ class AuthCubit extends Cubit<AuthState> with SafeEmit<AuthState> {
     injector<AuthRepository>(),
     unauthorizedEvents: injector<ApiClient>().unauthorizedEvents,
     pushService: injector<PushService>(),
+    settingsRepository: injector<SettingsRepository>(),
   );
 
   Future<void> login({
@@ -105,6 +111,9 @@ class AuthCubit extends Cubit<AuthState> with SafeEmit<AuthState> {
     required String lastName,
     String? phoneNumber,
     int roleId = 2,
+    String? noticeVersion,
+    bool shareWithTeacher = false,
+    bool shareWithParent = false,
   }) async {
     final generation = _sessionGeneration;
     safeEmit(state.copyWith(status: AuthStatus.loading, clearError: true));
@@ -116,12 +125,33 @@ class AuthCubit extends Cubit<AuthState> with SafeEmit<AuthState> {
         lastName: lastName,
         phoneNumber: phoneNumber,
         roleId: roleId,
+        noticeVersion: noticeVersion,
+        shareWithTeacher: shareWithTeacher,
+        shareWithParent: shareWithParent,
       );
+      if (!_current(generation)) return;
+      var sharingFailed = false;
+      if (shareWithTeacher || shareWithParent) {
+        try {
+          if (_settingsRepository == null) {
+            throw StateError('Settings unavailable');
+          }
+          await _settingsRepository.setStudySharing(
+            session.userId,
+            teacher: shareWithTeacher,
+            parent: shareWithParent,
+            consentVersion: noticeVersion ?? consentDocumentVersion,
+          );
+        } catch (_) {
+          sharingFailed = true;
+        }
+      }
       if (!_current(generation)) return;
       safeEmit(
         state.copyWith(
           status: AuthStatus.authenticated,
           session: session,
+          registrationSharingFailed: sharingFailed,
           clearError: true,
         ),
       );

@@ -7,7 +7,7 @@ authority: code
 code_refs:
   - mobile/lib/features/auth/presentation/pages/register_page.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-10-16
+updated: 2026-11-17
 ---
 
 # Kayıt / Register (`/register`)
@@ -35,4 +35,11 @@ updated: 2026-10-16
 
 Ad/soyad alanları dar ekranlarda metni kesmemesi için tam genişliktedir. Kayıt alanları demo kişi ve parola ile önceden doldurulmaz. Şifre girildiği biçimde gönderilir; başındaki/sonundaki boşluklar korunur. 320 px ekran ve iki kat metin ölçeğinde form taşması regresyon testiyle kontrol edilir.
 
-Güncelleme: 2026-10-16
+Güncelleme: 2026-11-17
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Aydınlatma metni gösterilir; öğrenci için çalışma verisini öğretmenle ve veliyle paylaşma ayrı/varsayılan kapalı seçimlerdir. İkisi kapalıyken Kayıt ol çalışır. NoticeVersion ve seçimler aynı register isteğine gider; sonradan consent POST başarısızlığıyla hesap oluşturmayı başarısız gösterme yolu yoktur. Paylaşım seçilmişse hesap oluşturulduktan sonra Settings kurulumu denenir; başarısızlık hesabı kapatmaz, Gizlilik ekranında ayrı mesaj gösterilir. Tüm kayıt ekranı metinleri tr/en ARB içindedir.
+
+Güncelleme: 2026-11-17

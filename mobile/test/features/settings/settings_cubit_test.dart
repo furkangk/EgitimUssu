@@ -6,6 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// P05 Task 5 (D-14): Ayar ekranları gerçek backend'e bağlı. Kritik davranış —
 /// anahtar **iyimser** güncellenir; sunucu reddederse eski değere dönülür.
 void main() {
+  test('sharing withdrawal reads effective server state after a failed settings write',()async{
+    final r=_SharingFailure();final c=SettingsCubit(r);await c.load('user-1');expect(c.state.settings?.shareStudyDataWithTeacher,true);
+    await c.setStudySharing(teacher:false,parent:false);expect(c.state.settings?.shareStudyDataWithTeacher,false);expect(c.state.errorMessage,'Settings failed');expect(r.writes,1);await c.close();
+  });
+
   group('SettingsCubit', () {
     test('load ayarlari doldurur', () async {
       final repository = _FakeSettingsRepository(_settings());
@@ -110,6 +115,8 @@ UserSettings _settings() => const UserSettings(
 );
 
 class _FakeSettingsRepository implements SettingsRepository {
+  @override Future<void> setStudySharing(String userId, {required bool teacher, required bool parent, required String consentVersion}) async {}
+
   _FakeSettingsRepository(
     this._settings, {
     this.loadError = false,
@@ -140,4 +147,11 @@ class _FakeSettingsRepository implements SettingsRepository {
     savedSettings.add(settings);
     return settings;
   }
+}
+
+class _SharingFailure implements SettingsRepository {
+ bool granted=true;int writes=0;
+ @override Future<UserSettings> load(String userId)async=>UserSettings(userId:userId,pushNotificationsEnabled:true,emailNotificationsEnabled:true,upcomingLessonReminderEnabled:true,homeworkReminderEnabled:true,paymentReminderEnabled:true,weeklySummaryEnabled:true,shareStudyDataWithTeacher:granted,shareStudyDataWithParent:false,privacyLevel:PrivacyLevel.standard,sessionTerminationPolicy:SessionTerminationPolicy.keepLatest);
+ @override Future<void> setStudySharing(String userId,{required bool teacher,required bool parent,required String consentVersion})async{writes++;granted=false;throw const ApiException(message:'Settings failed');}
+ @override Future<UserSettings> save(String userId,UserSettings s)async=>s;
 }

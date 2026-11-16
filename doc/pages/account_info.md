@@ -1,33 +1,23 @@
 ---
 title: "Hesap Bilgileri Ekranı"
-summary: "Hesap güvenliği ve yönetim ekranı (durum/2FA/oturumlar/hesap kapatma); tamamen demo AccountData, backend bağlantısı yok"
-tags: [sayfa, more, account, demo]
-status: "🔴"
+summary: "Gerçek hesap bilgisi, silme talebi/iptali, parola sıfırlama ve cihaz oturumları"
+tags: [sayfa, more, account]
+status: "🟢"
 authority: code
 code_refs:
   - mobile/lib/features/more/presentation/pages/account_info_page.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-11-15
+updated: 2026-11-17
 ---
 
-# Hesap Bilgileri (`/account-info`, `/account-info-preview`)
+# Hesap bilgileri
 
-> **Feature:** `more` · **Dosya:** `mobile/lib/features/more/presentation/pages/account_info_page.dart`
-> **State:** Stateful + `AuthCubit` oturumu · **Veri:** ⚠️ Demo (`AccountData`) · **Güncelleme:** 2026-11-15
+`/account-info` üretimde öğretmen, öğrenci ve veliye açıktır. Menü girişleri Daha Fazla/Profil’dedir. `AccountCubit` ve `AccountRepository` gerçek `/api/identity/me` verisini gösterir: ad, e-posta, rol, doğrulama ve oluşturulma tarihi. Sahte son parola değişimi, üyelik tarihi ve 2FA satırları kaldırıldı.
 
-## Amaç
-Yalnız debug geliştirme prototipi. Hesap güvenliği/yönetimi: hesap durumu (tip, üyelik tarihi), güvenlik (şifre, 2FA, aktif oturumlar), hesap kapatma.
+Parola sıfırlama `/password-reset?email=...`, cihaz oturumları `/account/sessions`, gizlilik `/settings/privacy` yollarına bağlıdır. Silme GET/POST/DELETE `/api/identity/account/deletion-request` üzerinden çalışır. Açık teyit sonrası 30 günlük talep açılır; sunucu tarihleri yerel saatte gösterilir, tekrar aynı tarihi döner. Bekleyen talep iptal edilebilir. Ağ hatası başarı sayılmaz; tek uçuş ve dispose koruması vardır.
 
-## State / API
-- Hesap verisi `AuthCubit` oturumundan; çoğu işlem (2FA, oturum detayı, kapatma) ⚠️ demo.
-- İlgili backend: Identity (oturumlar/`RefreshTokenSession`), Settings (`SessionTerminationPolicy`).
+`/account-info-preview` yalnız debug preview tercihiyle kayıtlıdır; üretim rotası bundan bağımsızdır.
 
-## Ana bileşenler
-- Avatar + rol pill'li başlık, durum paneli, güvenlik paneli (şifre/2FA/oturumlar), tehlikeli bölge (hesap kapatma) + onay modali.
+İlgili: [Identity](../modules/m01_identity.md), [Gizlilik](settings_privacy.md).
 
-## İlgili
-- Modül: [`../modules/m15_settings.md`](../modules/m15_settings.md) (M15), [`../modules/m01_identity.md`](../modules/m01_identity.md) (M01)
-
-## P20 T1 — üretim erişimi
-
-Hem `/account-info` hem `/account-info-preview` yalnız `kDebugMode && enablePreviewRoutes` ile kaydedilir. Release/profile derlemelerinde bu statik hesap ekranının rotası yoktur. More ve öğrenci profilinden girişler gizlidir; P21 gerçek hesap akışını getirecektir.
+Güncelleme: 2026-11-17

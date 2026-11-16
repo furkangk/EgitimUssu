@@ -5,7 +5,7 @@ tags: [mimari, widget, flutter]
 authority: code
 code_refs:
   - mobile/lib/shared/widgets/**
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # 🧩 Ortak Widget Kataloğu (Shared Widgets)
@@ -198,7 +198,7 @@ kullanılıyor — `shared/`'a taşıma adayı.)
 
 ---
 
-*Ortak Widget Kataloğu | Güncelleme: 2026-11-16 (P09: `PremiumLock` + `PremiumLockCard`) · 2026-09-04 (P08: gelişim/rapor grafikleri) · 2026-09-04 (P06: öğretmen uygunluk düzenleyici) · 2026-09-03 (P05: `SessionRequiredView` + ayar ekranı bileşenleri)*
+*Ortak Widget Kataloğu | Güncelleme: 2026-11-17 (P09: `PremiumLock` + `PremiumLockCard`) · 2026-09-04 (P08: gelişim/rapor grafikleri) · 2026-09-04 (P06: öğretmen uygunluk düzenleyici) · 2026-09-03 (P05: `SessionRequiredView` + ayar ekranı bileşenleri)*
 
 ## Cursor sayfası sınırı (P19 Task 7)
 
@@ -230,3 +230,10 @@ Güncelleme: 2026-11-16
 | `InviteCodeCard` | 🟢 | Gerçek code + expiresOnUtc; yerel tarih, kopyala, sistem paylaşımı, iPad kaynak alanı; paylaşım iptalinde sahte başarı yok. |
 
 Güncelleme: 2026-11-16
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+`LegalTextSheet` (`mobile/lib/shared/widgets/legal_text_sheet.dart`): paketli sürümlü taslak aydınlatmayı ve yalnız iki çalışma paylaşımı amacının metnini seçilebilir/kaydırılabilir içerikte açar. Taslak/hukuk onayı durumu ve metnin Türkçe olduğu tr/en başlıklarla belirtilir. Kayıt ve Gizlilik tarafından ortak kullanılır.
+
+Güncelleme: 2026-11-17

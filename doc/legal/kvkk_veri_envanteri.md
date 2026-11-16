@@ -10,7 +10,7 @@ code_refs:
   - src/Shared/Infrastructure/Push/**
   - src/Shared/Infrastructure/Storage/**
   - src/Shared/Infrastructure/Observability/**
-updated: 2026-11-14
+updated: 2026-11-17
 ---
 
 # 🗂️ Kişisel Veri Envanteri (KVKK)
@@ -242,4 +242,11 @@ sözleşmesi ve rıza, kural olarak **yasal temsilcinin** (veli) katılımını 
 > İlgili: [aydınlatma metni](kvkk_aydinlatma_metni.md) · [açık rıza metinleri](kvkk_acik_riza_metni.md) ·
 > [saklama ve imha politikası](kvkk_saklama_imha_politikasi.md) · [özet + doldurulacak alanlar](00_legal_index.md)
 
-*Kişisel Veri Envanteri | Güncelleme: 2026-11-14 (P15 T6: e-posta günlüğünde alıcı maskeli, gövde yazılmaz) · 2026-09-05 (ilk sürüm — koddan çıkarıldı; Q5'i açmak için)*
+*Kişisel Veri Envanteri | Güncelleme: 2026-11-17 (P15 T6: e-posta günlüğünde alıcı maskeli, gövde yazılmaz) · 2026-09-05 (ilk sürüm — koddan çıkarıldı; Q5'i açmak için)*
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Yeni teknik kategori: identity.consent_records; hesap sahibi, amaç, belge türü/sürümü, acknowledged/granted/withdrawn, kanal, sunucu zamanı. Aydınlatma kaydı rıza değildir; çalışma paylaşımı boolean’ı tek başına ispat/izin sayılmaz. Eski bool kayıtlarından geriye dönük rıza üretilmez; hesap silme işleminde bu kayıtlar da temizlenir. Hukuki saklama/temsil yetkisi kararı P27 kapsamındadır.
+
+Güncelleme: 2026-11-17

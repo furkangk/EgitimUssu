@@ -8,6 +8,7 @@ import 'package:egitim_ussu_mobile/features/dashboard/domain/dashboard_contracts
 import 'package:egitim_ussu_mobile/features/lesson_sessions/domain/lesson_session_contracts.dart';
 import 'package:egitim_ussu_mobile/features/membership/domain/membership_contracts.dart';
 import 'package:egitim_ussu_mobile/features/messaging/domain/messaging_contracts.dart';
+import 'package:egitim_ussu_mobile/features/more/domain/account_contracts.dart';
 import 'package:egitim_ussu_mobile/features/more/domain/device_session_contracts.dart';
 import 'package:egitim_ussu_mobile/features/notifications/domain/notification_contracts.dart';
 import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart'
@@ -179,6 +180,7 @@ FakeAuthRepository registerAuditRepositories(
   injector.registerSingleton<PaymentRepository>(_Payments());
   injector.registerSingleton<DashboardRepository>(_Dashboard());
   injector.registerSingleton<SettingsRepository>(_Settings());
+  injector.registerSingleton<AccountRepository>(_Account(role));
   injector.registerSingleton<DeviceSessionRepository>(_Devices());
   injector.registerSingleton<LessonSessionRepository>(sessions ?? _Sessions());
   injector.registerSingleton<SchedulingRepository>(_Scheduling());
@@ -449,6 +451,8 @@ class _Devices implements DeviceSessionRepository {
 }
 
 class _Settings implements SettingsRepository {
+  @override Future<void> setStudySharing(String userId, {required bool teacher, required bool parent, required String consentVersion}) async {}
+
   @override
   Future<UserSettings> load(String id) async => UserSettings(
     userId: id,
@@ -563,4 +567,13 @@ class _Invitations implements StudentInvitationRepository {
   Future<List<StudentInvitation>> listInvitations(String id) async => [];
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Account implements AccountRepository {
+ _Account(this.role);final String role;
+ AccountDeletion deletion=const AccountDeletion();
+ @override Future<AccountInfo> getAccount()async=>AccountInfo(userId:'test-user',fullName:auditName,email:'audit@example.com',roles:[role],status:'Active',emailConfirmed:true,createdOnUtc:DateTime.utc(2026,7,1));
+ @override Future<AccountDeletion> getDeletion()async=>deletion;
+ @override Future<AccountDeletion> requestDeletion()async{deletion=AccountDeletion(pending:true,requestedOnUtc:DateTime.now().toUtc(),scheduledForUtc:DateTime.now().toUtc().add(const Duration(days:30)));return deletion;}
+ @override Future<void> cancelDeletion()async{deletion=const AccountDeletion();}
 }

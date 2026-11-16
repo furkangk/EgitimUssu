@@ -46,6 +46,7 @@ abstract final class RouteAccess {
     '/settings/notifications': _common,
     '/settings/privacy': _common,
     '/account/sessions': _common,
+    '/account-info': _common,
     '/students': _teacher,
     '/student-invitations': _teacher,
     '/students/:studentId': _teacher,

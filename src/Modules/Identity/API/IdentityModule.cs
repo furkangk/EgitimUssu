@@ -65,6 +65,8 @@ public sealed class IdentityModule : ModuleDefinition
         authorizedGroup.MapPost("/logout", LogoutAsync)
         .WithSummary("Kullanıcı oturumunu kapatır");
 
+        authorizedGroup.MapGet("/consents", ListConsentsAsync);
+        authorizedGroup.MapPost("/consents", RecordConsentAsync);
         authorizedGroup.MapGet("/me", GetCurrentUserAsync)
         .WithSummary("Oturum acmis kullanicinin bilgilerini dondurur");
 
@@ -98,6 +100,17 @@ public sealed class IdentityModule : ModuleDefinition
     /// <summary>
     /// Yeni kullanıcı kaydı oluşturur.
     /// </summary>
+    private static async Task<IResult> ListConsentsAsync(HttpContext context, Guid? userId, ICurrentUser current, IQueryDispatcher dispatcher, CancellationToken ct)
+    {
+        if (!Guid.TryParse(current.UserId, out var own)) return Results.Unauthorized();
+        return ToHttpResult(context, await dispatcher.Dispatch<Result<IReadOnlyCollection<ConsentResponse>>>(new ListConsentsQuery(userId ?? own), ct));
+    }
+    private static async Task<IResult> RecordConsentAsync(HttpContext context, ConsentRequest request, ICurrentUser current, ICommandDispatcher dispatcher, CancellationToken ct)
+    {
+        if (!Guid.TryParse(current.UserId, out var own)) return Results.Unauthorized();
+        return ToHttpResult(context, await dispatcher.Dispatch(new RecordConsentCommand(request.UserId ?? own, request.DocumentType, request.Purpose, request.Version, request.Decision, request.Channel), ct));
+    }
+
     private static async Task<IResult> RegisterAsync(
         HttpContext context,
         RegisterUserRequest request,
@@ -111,7 +124,7 @@ public sealed class IdentityModule : ModuleDefinition
                 request.FirstName,
                 request.LastName,
                 request.PhoneNumber,
-                request.Roles),
+                request.Roles, request.NoticeVersion, request.ShareWithTeacher, request.ShareWithParent, request.Channel),
             cancellationToken);
 
         return ToHttpResult(context, result);
@@ -400,7 +413,7 @@ public sealed record RegisterUserRequest(
     string FirstName,
     string LastName,
     string? PhoneNumber,
-    IReadOnlyCollection<UserRole> Roles);
+    IReadOnlyCollection<UserRole> Roles, string? NoticeVersion = null, bool ShareWithTeacher = false, bool ShareWithParent = false, string Channel = "api");
 
 /// <summary>
 /// Bir kullanıcıya atanacak rolleri taşır (yönetici işlemi).
@@ -441,3 +454,5 @@ public sealed record EmailVerificationRequest(string Email);
 /// E-posta doğrulama akışını tamamlamak için e-posta ve doğrulama tokenını taşır.
 /// </summary>
 public sealed record EmailVerificationConfirmRequest(string Email, string Token);
+
+public sealed record ConsentRequest(string DocumentType, string Purpose, string Version, string Decision, string Channel = "api", Guid? UserId = null);

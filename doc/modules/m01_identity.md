@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Identity/**
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # 🔐 Kimlik ve Erişim (Identity) Modülü (M01) — Detaylı Tasarım Dokümanı
@@ -398,7 +398,7 @@ Hesap kapandı (KVKK)       → AccountDeletionProcessor: Anonymize + kullanıc�
 
 ---
 
-*Kimlik ve Erişim (Identity) Modülü (M01) — Detaylı Tasarım | Güncelleme: 2026-11-16 (P15 Task 8 / A-07, N-41: `AccountDeletionService` kiraya alındı; kayıt/şifre sıfırlama e-postası kuyruğu artık 15 sn'de bir boşalır — önce ~5 dk) · 2026-11-14 (P15 Task 7 / N-29…N-32: iptal nedeni + koşullu rotasyon + `sid`/hesap durumu kontrolü + ms damga + üç hız sınırı politikası + tek bekleyen silme talebi + HSTS) · 2026-11-14 (P15 Task 6 / N-24: `Logging` e-posta sağlayıcısı üretimde reddedilir, gövde/kod log'a yazılmaz, alıcı maskeli) · 2026-10-16 (denetim: pasif hesapta refresh engeli, eski şifre sıfırlama bağlantılarının birlikte tüketilmesi, eksik kayıt rollerinde 500 engeli; `IdentityRecoveryBoundaryTests`) · 2026-09-05 (P13 Task 7 / M01-4+D-03: cihaz oturumları — 3 uç (`/sessions`), erişim jetonuna `sid` talebi, `RefreshTokenSession.LastUsedOnUtc` + rotasyonda başlangıç anının devralınması; mobil `/account/sessions`. **M01-5 ertelendi**) · 2026-09-05 (P13 Task 5 / E-07: KVKK hesap silme — `account_deletion_requests` tablosu + `AccountDeletionRequest` aggregate + 3 uç (`/account/deletion-request`) + `UserAccount.Anonymize`; 30 gün bekleme, `AccountDeletionService` 11 modülü anonimleştiriyor. Teknik: `../architecture/kvkk.md`, hukuki: `../legal/`) · 2026-09-03 (P05/M15-3: girişte `ISessionPolicyDirectory` kapısı + `UserAccount.RevokeOtherSessions`) · 2026-09-02 (P02: gerçek e-posta gönderimi, EF token kalıcılık düzeltmesi, `GET /me`, mobil şifre sıfırlama + e-posta doğrulama) · 2026-07-01*
+*Kimlik ve Erişim (Identity) Modülü (M01) — Detaylı Tasarım | Güncelleme: 2026-11-17 (P15 Task 8 / A-07, N-41: `AccountDeletionService` kiraya alındı; kayıt/şifre sıfırlama e-postası kuyruğu artık 15 sn'de bir boşalır — önce ~5 dk) · 2026-11-14 (P15 Task 7 / N-29…N-32: iptal nedeni + koşullu rotasyon + `sid`/hesap durumu kontrolü + ms damga + üç hız sınırı politikası + tek bekleyen silme talebi + HSTS) · 2026-11-14 (P15 Task 6 / N-24: `Logging` e-posta sağlayıcısı üretimde reddedilir, gövde/kod log'a yazılmaz, alıcı maskeli) · 2026-10-16 (denetim: pasif hesapta refresh engeli, eski şifre sıfırlama bağlantılarının birlikte tüketilmesi, eksik kayıt rollerinde 500 engeli; `IdentityRecoveryBoundaryTests`) · 2026-09-05 (P13 Task 7 / M01-4+D-03: cihaz oturumları — 3 uç (`/sessions`), erişim jetonuna `sid` talebi, `RefreshTokenSession.LastUsedOnUtc` + rotasyonda başlangıç anının devralınması; mobil `/account/sessions`. **M01-5 ertelendi**) · 2026-09-05 (P13 Task 5 / E-07: KVKK hesap silme — `account_deletion_requests` tablosu + `AccountDeletionRequest` aggregate + 3 uç (`/account/deletion-request`) + `UserAccount.Anonymize`; 30 gün bekleme, `AccountDeletionService` 11 modülü anonimleştiriyor. Teknik: `../architecture/kvkk.md`, hukuki: `../legal/`) · 2026-09-03 (P05/M15-3: girişte `ISessionPolicyDirectory` kapısı + `UserAccount.RevokeOtherSessions`) · 2026-09-02 (P02: gerçek e-posta gönderimi, EF token kalıcılık düzeltmesi, `GET /me`, mobil şifre sıfırlama + e-posta doğrulama) · 2026-07-01*
 
 
 ### P19 Task 8 — Kapanış sözleşmesi
@@ -424,3 +424,10 @@ Güncelleme: 2026-11-15
 Güncelleme: 2026-11-16. macOS Debug/Profile ve Release sandbox ağ istemcisi izni taşır. Geliştirme sertifikası olmayan debug/profile derlemeler tokenları sistem login Keychain içinde saklar; Release Data Protection Keychain ve keychain entitlement kullanır, imzalama sertifikası ister. Sandbox ve şifreli depolama korunur.
 
 Web güvenli depolama ilk şifreleme anahtarını oluştururken yarış oluşmaması için access/refresh token yazımları sırayla beklenir. Oturum profili bu yazımlar tamamlanınca kaydedilir. API interceptor güvenli depolama okuma hatasında isteği reddederek sonsuz yüklemeyi önler. Anonim login/register eski tokenı okumaz; bozuk eski oturumdan yeniden giriş mümkündür. Backend endpoint sözleşmeleri değişmez.
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Yeni `GET/POST /api/identity/consents` yalnız hesabın kendisine açıktır (Admin başkası adına rıza veremez). Kayıt `documentType/purpose/version/decision/channel` ve sunucu `recordedOnUtc` taşır. Sürüm `v0-taslak`; aydınlatma `privacy_notice/account_notice/acknowledged`, ayrı amaçlar `study_sharing/study_teacher|study_parent/granted|withdrawn`; kanallar api/mobile. Geçersiz eşleşme 400, yabancı kullanıcı 403. Kayıt DTO’sunda opsiyonel noticeVersion/shareWithTeacher/shareWithParent/channel vardır; iki seçim kapalıyken kayıt başarılıdır. Hesap, rıza ve doğrulama e-postası aynı Identity SaveChanges transaction’ında yazılır. Eski istemci sürüm göndermezse sahte gösterim/rıza kaydı üretilmez. NormalizedEmail benzersizliğinin yalnız doğru constraint ihlali identity.duplicate_email/409 olur; diğer DB hataları saklanmaz. `/me` gerçek createdOnUtc döner. Hesap silmede consent kayıtları da temizlenir.
+
+Güncelleme: 2026-11-17

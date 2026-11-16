@@ -163,6 +163,8 @@ class _MorePageState extends State<MorePage> {
                         onTap: () => context.push('/settings/notifications'),
                       ),
                       _DividerLine(),
+                      _MenuTile(icon:Icons.manage_accounts_outlined,title:AppLocalizations.of(context).p21account_title,subtitle:AppLocalizations.of(context).p21account_password,color:AppColors.primary,onTap:()=>context.push('/account-info')),
+                      _DividerLine(),
                       // Gercek karsiligi ogretmen profilidir (ders bicimi + musaitlik).
                       _MenuTile(
                         icon: Icons.work_outline_rounded,

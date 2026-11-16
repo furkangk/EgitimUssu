@@ -1,10 +1,11 @@
 using EgitimUssu.Modules.Settings.Domain;
 using EgitimUssu.Shared.Application;
+using EgitimUssu.Shared.Contracts;
 using EgitimUssu.Shared.Kernel;
 
 namespace EgitimUssu.Modules.Settings.Application;
 
-public sealed record SetStudySharingCommand(Guid UserId, bool ShareWithTeacher, bool ShareWithParent)
+public sealed record SetStudySharingCommand(Guid UserId, bool ShareWithTeacher, bool ShareWithParent, string? ConsentVersion = null)
     : ICommand<Result<StudySharingResponse>>;
 
 public sealed record StudySharingResponse(Guid UserId, bool ShareWithTeacher, bool ShareWithParent);
@@ -21,7 +22,7 @@ public sealed class SetStudySharingCommandValidator : ICommandValidator<SetStudy
     private static readonly Error Invalid = new("settings.invalid_request", "Ayar bilgileri eksik veya hatalı.");
 
     public Task<Result> Validate(SetStudySharingCommand command, CancellationToken cancellationToken)
-        => Task.FromResult(command.UserId == Guid.Empty ? Result.Failure(Invalid) : Result.Success());
+        => Task.FromResult(command.UserId == Guid.Empty || command.ConsentVersion != ConsentDocuments.Version ? Result.Failure(Invalid) : Result.Success());
 }
 
 public sealed class SetStudySharingCommandHandler : ICommandHandler<SetStudySharingCommand, Result<StudySharingResponse>>
@@ -29,16 +30,20 @@ public sealed class SetStudySharingCommandHandler : ICommandHandler<SetStudyShar
     private readonly IUserSettingRepository _repository;
     private readonly IIdGenerator _idGenerator;
     private readonly IClock _clock;
+    private readonly IUserConsentDirectory _consents;
 
-    public SetStudySharingCommandHandler(IUserSettingRepository repository, IIdGenerator idGenerator, IClock clock)
+    public SetStudySharingCommandHandler(IUserSettingRepository repository, IIdGenerator idGenerator, IClock clock, IUserConsentDirectory consents)
     {
         _repository = repository;
         _idGenerator = idGenerator;
         _clock = clock;
+        _consents = consents;
     }
 
     public async Task<Result<StudySharingResponse>> Handle(SetStudySharingCommand command, CancellationToken cancellationToken)
     {
+        if (command.ConsentVersion != ConsentDocuments.Version) return Result<StudySharingResponse>.Failure(new("settings.invalid_consent", "Geçerli metin sürümü gerekli."));
+        await _consents.RecordStudyAsync(command.UserId, command.ShareWithTeacher, command.ShareWithParent, command.ConsentVersion, cancellationToken);
         var now = _clock.UtcNow;
         var setting = await _repository.GetByUserIdAsync(command.UserId, cancellationToken);
         if (setting is null)
@@ -61,8 +66,9 @@ public sealed class SetStudySharingCommandHandler : ICommandHandler<SetStudyShar
         }
 
         await _repository.SaveChangesAsync(cancellationToken);
+        var grants = await _consents.GetStudyAsync(command.UserId, cancellationToken);
         return Result<StudySharingResponse>.Success(
-            new StudySharingResponse(command.UserId, command.ShareWithTeacher, command.ShareWithParent));
+            new StudySharingResponse(command.UserId, command.ShareWithTeacher && grants.Teacher, command.ShareWithParent && grants.Parent));
     }
 }
 
@@ -77,7 +83,6 @@ public sealed class SettingsAuthorizer : ICommandAuthorizer<SetStudySharingComma
     public Task<Result> Authorize(SetStudySharingCommand command, CancellationToken cancellationToken)
     {
         if (!_currentUser.IsAuthenticated) return Task.FromResult(Result.Failure(Forbidden));
-        if (_currentUser.Roles.Contains("Admin")) return Task.FromResult(Result.Success());
         return Task.FromResult(
             Guid.TryParse(_currentUser.UserId, out var uid) && uid == command.UserId
                 ? Result.Success() : Result.Failure(Forbidden));
@@ -163,14 +168,17 @@ public sealed class GetUserSettingsQueryHandler : IQueryHandler<GetUserSettingsQ
 {
     private readonly IUserSettingRepository _repository;
     private readonly IClock _clock;
+    private readonly IUserConsentDirectory _consents;
 
     /// <summary>Yeni örnek oluşturur.</summary>
     /// <param name="repository">Ayar deposu.</param>
     /// <param name="clock">Saat.</param>
-    public GetUserSettingsQueryHandler(IUserSettingRepository repository, IClock clock)
+    /// <param name="consents">Geçerli amaç bazlı rıza durumu.</param>
+    public GetUserSettingsQueryHandler(IUserSettingRepository repository, IClock clock, IUserConsentDirectory consents)
     {
         _repository = repository;
         _clock = clock;
+        _consents = consents;
     }
 
     /// <summary>Sorguyu işler.</summary>
@@ -182,7 +190,8 @@ public sealed class GetUserSettingsQueryHandler : IQueryHandler<GetUserSettingsQ
         var setting = await _repository.GetByUserIdAsync(query.UserId, cancellationToken)
             ?? UserSetting.Default(query.UserId, _clock.UtcNow);
 
-        return Result<UserSettingsResponse>.Success(setting.ToResponse());
+        var grants = await _consents.GetStudyAsync(query.UserId, cancellationToken);
+        return Result<UserSettingsResponse>.Success(setting.ToResponse() with { ShareStudyDataWithTeacher = setting.ShareStudyDataWithTeacher && grants.Teacher, ShareStudyDataWithParent = setting.ShareStudyDataWithParent && grants.Parent });
     }
 }
 
@@ -192,16 +201,19 @@ public sealed class UpdateUserSettingsCommandHandler : ICommandHandler<UpdateUse
     private readonly IUserSettingRepository _repository;
     private readonly IIdGenerator _idGenerator;
     private readonly IClock _clock;
+    private readonly IUserConsentDirectory _consents;
 
     /// <summary>Yeni örnek oluşturur.</summary>
     /// <param name="repository">Ayar deposu.</param>
     /// <param name="idGenerator">Kimlik üreteci.</param>
     /// <param name="clock">Saat.</param>
-    public UpdateUserSettingsCommandHandler(IUserSettingRepository repository, IIdGenerator idGenerator, IClock clock)
+    /// <param name="consents">Geçerli amaç bazlı rıza durumu.</param>
+    public UpdateUserSettingsCommandHandler(IUserSettingRepository repository, IIdGenerator idGenerator, IClock clock, IUserConsentDirectory consents)
     {
         _repository = repository;
         _idGenerator = idGenerator;
         _clock = clock;
+        _consents = consents;
     }
 
     /// <summary>Komutu işler.</summary>
@@ -234,7 +246,8 @@ public sealed class UpdateUserSettingsCommandHandler : ICommandHandler<UpdateUse
         }
 
         await _repository.SaveChangesAsync(cancellationToken);
-        return Result<UserSettingsResponse>.Success(setting.ToResponse());
+        var grants = await _consents.GetStudyAsync(command.UserId, cancellationToken);
+        return Result<UserSettingsResponse>.Success(setting.ToResponse() with { ShareStudyDataWithTeacher = setting.ShareStudyDataWithTeacher && grants.Teacher, ShareStudyDataWithParent = setting.ShareStudyDataWithParent && grants.Parent });
     }
 }
 

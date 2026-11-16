@@ -211,3 +211,10 @@ Güncelleme: 2026-11-16
 Öğretmen dersinde seçilen oluşuma gerekçeli erteleme veya iptal talebi açar ve durumunu izler; öğretmen onayı olmadan ders değişmez. Kaynakları kendi profil ve gerçek oturum kapsamında okur. Seri bağlantısında oluşum belirlenmemişse takvimden seçim gerekir.
 
 Güncelleme: 2026-11-17
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Kayıt iki isteğe bağlı çalışma paylaşımı kutusu kapalıyken tamamlanır. Profil → Hesap bilgileri gerçek hesap/silme/iptal/oturum yollarını açar. Gizlilikte öğretmen ve veli rızası ayrı geri alınır; işlem ders/ödev/ödeme yetkilerini değiştirmez.
+
+Güncelleme: 2026-11-17

@@ -276,6 +276,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
               if (mounted) await _load();
             },
           ),
+          _ProfileMenuTile(icon:Icons.manage_accounts_outlined,color:AppColors.primary,title:AppLocalizations.of(context).p21account_title,subtitle:AppLocalizations.of(context).p21account_password,onTap:()=>context.push('/account-info')),
           _ProfileMenuTile(
             icon: Icons.privacy_tip,
             color: AppColors.primary,

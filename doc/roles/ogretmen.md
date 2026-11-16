@@ -295,3 +295,10 @@ Güncelleme: 2026-11-17
 Ders talepleri kutusunda erteleme ve iptal türlerini görür. İptal kabulünde ücret uygulama tercihini açıkça seçer; varsayılan feragattir. Kabul yalnız talebin orijinal oluşumunu etkiler, ret dersi değiştirmez. Mevcut iptal/ücret politikası korunur.
 
 Güncelleme: 2026-11-17
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Daha Fazla → Hesap bilgileri gerçek /me verisini, parola sıfırlama ve cihaz oturumlarını açar. Silme isteği teyit edilir; 30 günlük süre ve iptal sunucu durumundan okunur. Öğrencinin bireysel çalışma verisi yalnız etkin amaç rızasıyla paylaşılır.
+
+Güncelleme: 2026-11-17
