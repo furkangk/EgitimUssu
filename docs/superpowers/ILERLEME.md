@@ -13,13 +13,13 @@
 | Alan | Değer |
 |------|-------|
 | **Aktif program** | **Olgunlaştırma (P15–P29)** — [master](specs/2026-11-13-olgunlastirma-master-design.md). Önceki program kapandı: P01–P10 ✅, P13 ✅ (Task 6b → K-26), P09 5/7 (Task 4/5 → P28); P11, P12, P14 yeni programın dalgalarına yerleştirildi |
-| **Aktif plan** | 🔄 **P21 — Üç rolün bağ ve günlük akışları (mobil)** ([plan](plans/2026-11-13-21-rol-akislari-mobil.md)) — **2/10**. Task0 + Task1 tamam; kullanıcı kalan bütün P21 görevlerini yetkilendirdi. |
-| **Sıradaki görev** | **P21 Task 2 — Öğrenci Velim ve profil girişleri.** Öğrenci veli listesi/onay/ret/kaldır, self davet üreticisi migration ve kendi profil PATCH/mobil form. P21 tamamına kadar sırayla devam; P25/P28 ve fiziksel cihaz ertelemesi sürer. |
+| **Aktif plan** | 🔄 **P21 — Üç rolün bağ ve günlük akışları (mobil)** ([plan](plans/2026-11-13-21-rol-akislari-mobil.md)) — **3/10**. Task0–2 tamam; kullanıcı kalan bütün P21 görevlerini yetkilendirdi. |
+| **Sıradaki görev** | **P21 Task 3 — Veli kodla katılım ve hesap girişleri.** Pending/onaylı/geçmiş ayrımı, çocuk değişiminde geç yanıt koruması, gerçek hata/gizlilik metinleri. P21 tamamına kadar devam; P25/P28 ve fiziksel cihaz ertelemesi sürer. |
 | **Dal** | `feat/p21-rol-akislari` — main `cd02873` sonrası ek onarımlar ve P21 Task0 yerel commitleri var. Merge/push yapılmadı. |
-| **Son commit** | `f777afd` — `feat(students): davet ve kodla katilim akisini tamamla (N-61)`; ardından ayrı docs(ilerleme) kaydı. |
+| **Son commit** | `c4e1f73` — `feat(parents): ogrencinin veli ve profil akisini tamamla`; ardından ayrı docs(ilerleme) kaydı. |
 | **Hafif planlar (🅻)** | P21 Task0 ✅; P22–P29 için önce Task0 (kodu okuyarak Files/Interfaces/Steps ayrıntılandırma), koddan önce plan commit'i ve ayrı ilerleme kaydı. |
 | **Üretim** | **Canlı üretim servisi yok** (kullanıcı, 2026-11-13): önce proje tamamlanacak. Üretim guard'ları (P15 T6) merge'ü bloklamaz; Render üretim servisi yayın kapısında (master §3.2) açılır |
-| **Çalışma ağacı** | T1 commit edildi; yalnız §4.3 platform üretimleri dışarıda. Kapanış Docker **19/1318/219=1556**, başarısız/atlanan0; Flutter743, fatal-infos temiz; Release0/0. Migration yok. Doc-health RED0, mevcut1YELLOW+1BLUE. |
+| **Çalışma ağacı** | T2 commit edildi; yalnız §4.3 platform üretimleri dışarıda. Docker **19/1318/222=1559**, başarısız/atlanan0; Flutter756 + lint sonrası6, fatal-infos temiz; Release0/0. Drift0,172Down; ayrı DB Up/Down/Up ve anonymizer yeşil. Doc-health RED0, mevcut1YELLOW+1BLUE. |
 
 ## 📋 Plan Durumu
 
@@ -70,6 +70,7 @@
 
 | Tarih | Plan / Görev | Commit | Doğrulama |
 |-------|--------------|--------|-----------|
+| 2026-11-16 | P21 Task2 — öğrenci veli yönetimi ve kendi profil formu | `c4e1f73` | Docker19/1318/222=1559,0başarısız/0atlanan; Release0/0; Flutter756 + lint sonrası6/fatal-infos temiz; HTTP2RED/Cubit3RED/PATCH1RED→GREEN; drift0,172Down; ayrı DB Up/Down/Up+anonymizer. |
 | 2026-11-16 | P21 Task1 — gerçek davet/kodla katılım ve öğretmen ilk profil | `f777afd` | Docker19/1318/219=1556,0başarısız/0atlanan; Release0/0; Flutter743/fatal-infos temiz; HTTP2RED/mobil4RED→GREEN; migration yok. |
 | 2026-11-16 | P21 Task 0 — plan ayrıntılandırma ✅ (1/10) | `b31f445` | T1–T9 API/domain/mobil/rota/fake envanteriyle Files/Interfaces/Steps ve kabul/commit adımları yazıldı. Kullanıcı kararları: isteğe bağlı rıza kayıt şartı değil; öğretmen onaylı iptal talebi T6. Başlangıç + Docker kapanış ayrı ayrı **19/1318/216 = 1553**, 0 başarısız/0 atlanan; Release 0/0, tool restore başarılı. Doc health RED0/mevcut1YELLOW+1BLUE; 10 görev yapısı/master linkleri/ek iş geçmişi kontrol edildi. Kod/mobil/migration değişmedi; Flutter ve göç testleri koşulmadı. Merge/push yok. |
 | 2026-11-16 | Kullanıcı öğrenci ders detayı 403 onarımı — P21 ek işi ✅ | `3ba3303` | Öğretmenli/öğretmensiz ders için 2 HTTP regresyonu RED→GREEN; başka kullanıcı ve yazma erişimi reddi korundu. Docker **19 mimari + 1318 birim + 216 integration = 1553**, 0 başarısız/0 atlanan; Release 0/0. iPhone 17 Pro simülatöründe öğrenciyle Matematik detayı açıldı. Mobil kod değişmedi, Flutter tekrar koşulmadı. Doc health yeni bulgu yok. |
@@ -203,6 +204,8 @@
 
 | # | Not | Kaynak görev |
 |---|-----|--------------|
+| 321 | P21 T2 kapanışı | Yeni öğrenci veli listesi IStudentDirectory ile gerçek sahipliği okur; self PATCH öğretmen alanlarını korur. InviterUserId kolon/indeks rename eski kodları korur; göç+anonymizer gerçek ayrı DB testinde. ApiClient PATCH ortak POST retry çekirdeğinde, method anahtar kimliğine dahil. Mobil profil adı JWT yerine sunucu kaydıdır. 409 approve yalnız tekrar okunan Approved ile bilgiye dönüşür. Docker19/1318/222, Flutter756; kanıt /tmp/egitimussu-p21t2-*.log. |
+| 320 | P21 T2 dosya taraması | ApiClient PATCH sunmuyor; POST retry çekirdeği HTTP methodu parametresiyle genişletilir, PATCH idempotency testi eklenir. T1 yeni `student_invitation_flow_test.dart` iki repository sahtesi ekledi; T2 kapsamına alındı. Veli liste authorizer ayrı sınıfta IStudentDirectory ile gerçek sahipliği doğrular; mevcut ParentAuthorizer constructor değişmez. |
 | 319 | ✅ **P21 T1:** `f777afd`. HTTP2RED ve mobil4RED gerçekten görüldü; kapanış Docker19/1318/219,0atlanan, Release0/0, Flutter743/fatal-infos temiz. Veli yenilemesi aynı üreticinin eski kodunu transaction+öğrenci satır kilidiyle iptal eder; retry strategy zorunlu (ilk HTTP500 bunu yakaladı). Eski iki veli kodu yarış testi iki farklı yetkili öğretmenle korundu. Mobil detay yaşayan bağ özetini okuduğundan noSuchMethod fake güncellendi. SharePlus11.0.0 mevcut Gradle/Kotlin uyumuyla sabitlendi. Analize giren üretilmiş iOS checkout’u `/tmp/egitimussu-p21t1-ios-build-cache` içine taşındı; kaynak silinmedi. Kanıt `/tmp/egitimussu-p21t1-*.log`. Şema değişmedi; migration yok. Öğretmenlerim kartları derslerden türemeye devam eder; T8 yetkili öğretmen listesiyle genişletilebilir. | P21 Task1 |
 | 318 | 📝 **P21 tam plan yetkisi:** Kullanıcı kalan bütün P21 görevlerini istedi. T1 dosya taraması `RealStudentMergeIntegrationTests` davet 204 beklentisini de buldu; Files listesine eklendi. `RealParentAccessRevocationTests` eski iki kod varsayımı yenilemeyle çakıştı; yarış fixture’ı iki ayrı yetkili öğretmen kullanacak. Mobil detay cubit’i arşiv bilgisini yaşayan bağ listesinden alacak; plana eklendi. Veli yenileme/iptal mevcut şema üzerinde atomik repository işlemleriyle uygulanacak; migration gerekmediği doğrulanacak. | P21 T1 / kullanıcı kapsamı |
 | 317 | ✅ **P21 Task0 kapanış/devir:** `b31f445`; yalnız plan değişti, T1–T9 henüz uygulanmadı. 10 görevde Files/Interfaces/Steps, kabul/TDD/commit; ortak dosya grupları + tüm ilgili backend/mobil fake envanteri. Başlangıç ve Docker kapanış19/1318/216,0başarısız/0atlanan; Release0/0; tools başarılı; doc-health RED0/mevcut1YELLOW+1BLUE. Flutter/göç koşulmadı. Kanıt `/tmp/egitimussu-p21t0-{baseline,docker,release,tools,doc-health}.log`. Sırada yalnız T1; P25/P28 ve fiziksel cihaz ertelemesi korunur. | P21 Task 0 |
@@ -624,3 +627,5 @@ Başlangıç `83986b8` üzerindeki `StudyDemoBadge|yakında|Yakında|prototip` t
 *Son güncelleme: 2026-11-16 — P21 Task0 tamamlandı (`b31f445`), P21 1/10. Kullanıcı kararları: isteğe bağlı rıza olmadan kayıt; öğretmen onaylı iptal talebi T6. Bu oturum başlangıç ve Docker kapanış19/1318/216=1553, sıfır başarısız/atlanan; Release0/0. Kod/mobil/migration değişmedi, Flutter/göç koşulmadı. Dal feat/p21-rol-akislari; sıradaki yalnız P21 Task1. Merge/push yok; P25/P28 ve fiziksel cihaz ertelemesi sürer.*
 
 *Son güncelleme: 2026-11-16 — P21 T1 tamam (`f777afd`), 2/10. Kullanıcı bütün P21 için yetki verdi; sırada T2. Docker19/1318/219, Flutter743, Release0/0; merge/push yok.*
+
+*Son güncelleme: 2026-11-16 — P21 T2 tamam (`c4e1f73`), 3/10. Sırada T3; kullanıcı bütün P21 için yetki verdi. Merge/push yok.*
