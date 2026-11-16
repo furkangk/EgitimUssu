@@ -81,6 +81,7 @@ class ParentMappers {
         weeklyStudyMinutes: _toInt(study['weeklyStudyMinutes']),
         streakDays: _toInt(study['streakDays']),
         hasData: study['hasData'] as bool? ?? false,
+        isShared: study['isShared'] as bool? ?? false,
       ),
       lessons: LessonSummary(
         completedLessonCount: _toInt(lessons['completedLessonCount']),

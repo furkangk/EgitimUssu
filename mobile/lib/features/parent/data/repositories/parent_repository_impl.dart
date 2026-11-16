@@ -6,6 +6,15 @@ import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart'
 
 class ParentRepositoryImpl implements ParentRepository {
   @override
+  Future<ChildLink> claimInvite(String inviteCode) async =>
+      ParentMappers.childLink(
+        await _apiClient.post(
+          '/api/parents/children/claim-invite',
+          data: {'inviteCode': inviteCode.trim().toUpperCase()},
+          idempotent: true,
+        ),
+      );
+  @override
   Future<List<ChildLink>> listStudentLinks(String studentId) async =>
       (await _apiClient.getList('/api/parents/students/$studentId/links'))
           .map((x) => ParentMappers.childLink(x as Map<String, dynamic>))

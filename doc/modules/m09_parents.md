@@ -366,10 +366,10 @@ M06 [ödev teslim tarihi geçti] → AssignmentMissed event
 > Alt menü: **`ParentBottomNav`** (Ana Sayfa / Çocuklar / Bildirim / Profil).
 
 - `parent_home_page` — **onaylı çocuk seçici** + haftalık KPI/çalışma ve ödeme özeti. P20 T2: `ParentHomeSection` ile `/parent/assignments`, `/parent/payments`, `/parent/lessons` ilgili gerçek dashboard özetini açar; ayrı yazma/liste API eklenmedi. Mesaj ve ortak bildirim merkezi girişleri aktiftir. [Ekran sözleşmesi](../pages/parent.md).
-- `parent_children_page` — bağlı çocuklar + durum rozetleri + "çocuk bağla" bottom-sheet formu.
+- `parent_children_page` — satır içi sekiz karakterli davet kodu kartı, Pending/Approved bağlar ve ayrı Rejected/Revoked geçmişi.
 - `parent_child_detail_page` — seçili çocuğun detaylı gelişimi (çalışma / ders / ödev / ödeme).
 - `parent_notifications_page` — bildirim tercihleri switch'leri + kanal seçimi.
-- `parent_profile_page` — profil + çıkış.
+- `parent_profile_page` — gerçek profil, onaylı çocuk sayısı, hesap/iletişim menüleri ve çıkış.
 
 > `role_selection_page` 'Veli' kartı artık `/register?role=veli`'ye gider (eski "yakında" snackbar kaldırıldı).
 > M08 Study → Parents beslemesi bağlanınca haftalık çalışma dk + streak alanları gerçek veriyle dolacak.
@@ -458,5 +458,12 @@ Mobil pano metrikleri ve profil değerleri dar ekranda sarılır; ortak kartlard
 `GET /api/parents/students/{studentId}/links` yalnız gerçek profil sahibi Student veya Admin içindir. Sahiplik `IStudentDirectory.GetOwnerUserIdAsync` ile kaynaktan doğrulanır; StudentId=UserId varsayımı yoktur. Pending/Approved/Rejected/Revoked geçmişi ve Parents profilinden `parentDisplayName` döner. Profil yoksa ad null kalır.
 
 Mobil [Velim](../pages/student_parents.md) mevcut approve/reject/revoke uçlarını kullanır. İşlemden sonra liste tekrar okunur. 409 onay yanıtında yalnız yeniden okunan bağ Approved ise “zaten onaylanmış” bilgisi gösterilir; diğer durumlar hata olarak kalır. Kodla claim doğrudan Approved, ayrı link talebi Pending akışıdır.
+
+Güncelleme: 2026-11-16
+
+
+## P21 Task 3 — Veli katılımı ve panel
+
+Mobil `claimInvite` mevcut `/api/parents/children/claim-invite` ucuna normalize edilmiş kodla idempotent POST yapar. ParentCubit istek kuşağı/kullanıcı/çocuk doğrulamasıyla eski yanıtları düşürür; bağ listesi yenilenince artık onaylı olmayan seçim temizlenir. 403 ve geçici hatalar boş veri sayılmaz. StudySummary.isShared bağımsız okunur; gizli/erişilemeyen çalışma sayısal sıfır olarak sunulmaz. Yeni backend ucu yoktur.
 
 Güncelleme: 2026-11-16

@@ -11,6 +11,8 @@ class ParentState {
     this.dashboard,
     this.dashboardLoading = false,
     this.prefsSaving = false,
+    this.claiming = false,
+    this.accessDenied = false,
     this.errorMessage,
   });
 
@@ -21,6 +23,7 @@ class ParentState {
   final ChildDashboard? dashboard;
   final bool dashboardLoading;
   final bool prefsSaving;
+  final bool claiming, accessDenied;
   final String? errorMessage;
 
   bool get isLoading => status == ParentStatus.loading;
@@ -30,7 +33,9 @@ class ParentState {
 
   ChildLink? get selectedChild {
     for (final child in children) {
-      if (child.studentId == selectedStudentId) return child;
+      if (child.studentId == selectedStudentId && child.isApproved) {
+        return child;
+      }
     }
     return null;
   }
@@ -43,6 +48,9 @@ class ParentState {
     ChildDashboard? dashboard,
     bool? dashboardLoading,
     bool? prefsSaving,
+    bool? claiming,
+    bool? accessDenied,
+    bool clearSelection = false,
     String? errorMessage,
     bool clearError = false,
     bool clearDashboard = false,
@@ -51,10 +59,14 @@ class ParentState {
       status: status ?? this.status,
       profile: profile ?? this.profile,
       children: children ?? this.children,
-      selectedStudentId: selectedStudentId ?? this.selectedStudentId,
+      selectedStudentId: clearSelection
+          ? null
+          : selectedStudentId ?? this.selectedStudentId,
       dashboard: clearDashboard ? null : (dashboard ?? this.dashboard),
       dashboardLoading: dashboardLoading ?? this.dashboardLoading,
       prefsSaving: prefsSaving ?? this.prefsSaving,
+      claiming: claiming ?? this.claiming,
+      accessDenied: accessDenied ?? this.accessDenied,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }

@@ -120,20 +120,22 @@ Aşağıdaki gruplar ilgili görevde adı geçen arayüz değişirse **tüm** uy
 
 **Doğrulama (2026-11-16):** Başlangıç19/1318/219; imza derlendi, yeni HTTP2RED→GREEN; Cubit3RED ve PATCH retry1RED→GREEN. Kapanış Docker **19 mimari +1318 birim +222 integration =1559**, başarısız/atlanan0. **756 Flutter**; son yalnız süslü parantez lint düzeltmesinden sonra ilgili6 test tekrar yeşil ve `flutter analyze --fatal-infos` temiz. Release0uyarı/0hata, tool restore başarılı. Drift0,172Down; eski davetin kod/üreticisi ayrı DB'de Up/Down/Up + anonymizer ile korundu. Doc-health RED0, mevcut1YELLOW+1BLUE. Kanıt `/tmp/egitimussu-p21t2-{baseline,signature,red,mobile-red,patch-red,docker,release,drift,down,migration-test,flutter-verified,lint-fix-tests,analyze-clean,doc-health-final}.log`.
 
-### Task 3: Veli — kodla katılım ve hesap girişleri (#193, #220, #291)
+### Task 3: Veli — kodla katılım ve hesap girişleri (#193, #220, #291) ✅
 
-**Files:** `mobile/lib/features/parent/{domain/parent_contracts,data/models/parent_models,data/repositories/parent_repository_impl,presentation/cubit/parent_cubit,presentation/cubit/parent_state,presentation/pages/parent_children_page,presentation/pages/parent_home_page,presentation/pages/parent_child_detail_page,presentation/pages/parent_profile_page,presentation/widgets/parent_widgets}.dart`; F-Parent, C-Mobil; yeni `mobile/test/features/parent/{parent_claim_invite,parent_dashboard_race}_test.dart`; mevcut `mobile/test/features/parent/{parent_cubit,parent_home_routes}_test.dart`. C-Doc + `doc/modules/m09_parents.md`, `doc/pages/parent.md`, `doc/roles/veli.md`. Backend endpoint değişmez; gerekirse mevcut `tests/Integration/RealParentAccessRevocationTests.cs` senaryo kanıtı genişler.
+**Files:** T2 yeni `mobile/test/features/parent/student_parents_test.dart` Fake tabanlı ParentRepository uygulaması da yeniden tarandı (yeni claim bu testte çağrılmaz). `mobile/lib/features/parent/{domain/parent_contracts,data/models/parent_models,data/repositories/parent_repository_impl,presentation/cubit/parent_cubit,presentation/cubit/parent_state,presentation/pages/parent_children_page,presentation/pages/parent_home_page,presentation/pages/parent_child_detail_page,presentation/pages/parent_profile_page,presentation/widgets/parent_widgets}.dart`; F-Parent, C-Mobil; yeni `mobile/test/features/parent/{parent_claim_invite,parent_dashboard_race}_test.dart`; mevcut `mobile/test/features/parent/{parent_cubit,parent_home_routes}_test.dart`. C-Doc + `doc/modules/m09_parents.md`, `doc/pages/parent.md`, `doc/roles/veli.md`. Backend endpoint değişmez; gerekirse mevcut `tests/Integration/RealParentAccessRevocationTests.cs` senaryo kanıtı genişler.
 
 **Interfaces:** `ParentRepository.claimInvite(String inviteCode)` → `POST /api/parents/children/claim-invite {inviteCode}` → `ChildLink` (**Approved**). Profil `ensureProfile` + liste/dashboard mevcut. `StudySummary.isShared` JSON'dan okunur; false için “Çalışma verisi görüntülenemiyor” gibi neden uydurmayan metin. ParentCubit yükleme/çocuk seçimi kuşağı: geç yanıt yalnız aynı kullanıcı+çocuk+istek için uygulanır. Pending ayrı satır, Rejected/Revoked geçmiş bölümünde; yalnız Approved çocuk veri paneli açar.
 
 **Steps:**
-- [ ] **Step 1 — İmza:** claim ve isShared alanı, fake davranışları; yeni widget/cubit sözleşmesi derlenir.
-- [ ] **Step 2 — RED:** GUID isteyen form; claim sonrası Pending varsayımı; eski çocuk yanıtının yeni çocuğa yazılması, revoke sonrası eski panel; gerçek 403/500/ağ hatasının sessiz boş panel sanılması; profil girişlerinin rol rotaları.
-- [ ] **Step 3 — GREEN:** Liste üstü **satır içi 8 karakter kod kartı** (kullanıcı onayı); T1 kod widget'ı, tek uçuş + 429/expired/used ayrımı, başarıda liste ve onaylı panel. 403 erişim kapalı durumunu, ağ/500 tekrar deneme durumunu göster.
-- [ ] **Step 4 — Menü:** Mesajlar, bildirim gelen kutusu, bildirim tercihleri, gizlilik, oturumlar, üyelik. `/parent/notifications` tercih ekranıdır; gelen kutusu `/notifications` ile ayrılır. Hesap silme girişi T7'de tamamlanır. C-Mobil.
-- [ ] **Step 5 — Kapanış:** C-Verify/C-Doc; `git commit -m "feat(parents): veli kodla katilim ve panel akisini tamamla"`.
+- [x] **Step 1 — İmza:** claim ve isShared alanı, fake davranışları; yeni widget/cubit sözleşmesi derlenir.
+- [x] **Step 2 — RED:** GUID isteyen form; claim sonrası Pending varsayımı; eski çocuk yanıtının yeni çocuğa yazılması, revoke sonrası eski panel; gerçek 403/500/ağ hatasının sessiz boş panel sanılması; profil girişlerinin rol rotaları.
+- [x] **Step 3 — GREEN:** Liste üstü **satır içi 8 karakter kod kartı** (kullanıcı onayı); T1 kod widget'ı, tek uçuş + 429/expired/used ayrımı, başarıda liste ve onaylı panel. 403 erişim kapalı durumunu, ağ/500 tekrar deneme durumunu göster.
+- [x] **Step 4 — Menü:** Mesajlar, bildirim gelen kutusu, bildirim tercihleri, gizlilik, oturumlar, üyelik. `/parent/notifications` tercih ekranıdır; gelen kutusu `/notifications` ile ayrılır. Hesap silme girişi T7'de tamamlanır. C-Mobil.
+- [x] **Step 5 — Kapanış:** C-Verify/C-Doc; `git commit -m "feat(parents): veli kodla katilim ve panel akisini tamamla"`.
 
 **Kabul:** Veli GUID kullanmadan kodla Approved bağ kurar; geçmiş bağ çocuk paneli açmaz; hızlı çocuk seçiminde başka çocuğun verisi gösterilmez.
+
+**Doğrulama:** 6 davranış ve 1 widget regresyonu RED→GREEN; profil menüleri gerçek router ile doğrulandı. Tam Flutter **764**, fatal-infos temiz; Release 0 uyarı/0 hata; Docker **19 mimari + 1318 birim + 222 integration**, başarısız/atlanan0. Doc health RED0, mevcut1YELLOW+1BLUE.
 
 ### Task 4: Öğretmen takvim işlemleri (N-01 mobil erteleme, #224)
 

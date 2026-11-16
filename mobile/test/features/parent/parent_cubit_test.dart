@@ -106,6 +106,9 @@ ChildLink _child(String studentId, {required String status, String? name}) =>
 
 class _FakeParentRepository implements ParentRepository {
   @override
+  Future<ChildLink> claimInvite(String inviteCode) =>
+      throw UnimplementedError();
+  @override
   Future<List<ChildLink>> listStudentLinks(String studentId) =>
       throw UnimplementedError();
   @override
@@ -153,6 +156,7 @@ class _FakeParentRepository implements ParentRepository {
         weeklyStudyMinutes: 120,
         streakDays: 3,
         hasData: true,
+        isShared: true,
       ),
       lessons: const LessonSummary(
         completedLessonCount: 4,

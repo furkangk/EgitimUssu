@@ -513,3 +513,10 @@ Güncelleme: 2026-11-16
 Mobil Velim, kendi profil formu ve gerçek üyelik girişi tamamlandı. Veli claim/panel iyileştirmeleri Task 3, hesap/silme Task 7 kapsamındadır.
 
 Güncelleme: 2026-11-16
+
+
+## P21 Task 3 — Veli katılımı ve panel
+
+M09 mobil kodla katılım, onaylı/geçmiş bağ ayrımı, çocuk geçişi yarış koruması ve hesap menüleri tamamlandı. Mevcut claim/liste/dashboard uçları kullanılır; yeni endpoint yoktur. Ödeme beyanı T5 ve sohbet başlatma T8 kapsamındadır.
+
+Güncelleme: 2026-11-16

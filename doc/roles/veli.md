@@ -15,7 +15,7 @@ updated: 2026-11-15
 > ödemeleri ve öğretmen etkileşimlerini izlesin.
 >
 > İlgili: [`00_roller_genel_bakis.md`](00_roller_genel_bakis.md) · [`ogrenci.md`](ogrenci.md) · [`ogretmen.md`](ogretmen.md) · [`../modules/m09_parents.md`](../modules/m09_parents.md)
-> **Güncelleme:** 2026-11-15
+> **Güncelleme:** 2026-11-16
 
 
 **Ders hatırlatması (P17 T6):** Gelecek 7 günün her aktif oluşumu için öğretmen, bağlı öğrenci hesabı ve ders tercihi açık onaylı velilere ayrı push planlanır. Genel push/ders tercihi gönderimde uygulanır; veli onayı yeniden denetlenir. İptal/silme eski hatırlatmayı kapatır, erteleme saati/metni yeniler. Başlayan ders veya 30 dakikadan fazla gecikmiş uyarı gönderilmez. Gerçek cihaz FCM doğrulaması Q8/P25 T5'tedir.
@@ -72,7 +72,7 @@ Veli, **kendi verisi üretmeyen**, çoğunlukla diğer modüllerin verisini veli
 
 ### Mobil rota erişimi (P20 T2)
 
-Veli artık `/messages` ve sohbet detayına, `/notifications`, `/settings/notifications`, `/settings/privacy`, `/account/sessions` ve üyelik rotalarına girebilir. Ana sayfadaki mesaj ve zil düğmeleri gelen kutularını açar; ayarlar/üyelik için ek profil girişleri P21'de kalır. `/parent/notifications` eski veli tercih ekranıdır; ortak bildirim gelen kutusu `/notifications` ile ayrıdır.
+Veli artık `/messages` ve sohbet detayına, `/notifications`, `/settings/notifications`, `/settings/privacy`, `/account/sessions` ve üyelik rotalarına girebilir. Ana sayfadaki mesaj ve zil düğmeleri gelen kutularını açar; profilde mesajlar, gelen kutusu, tercihler, gizlilik, oturumlar ve üyelik girişleri vardır. `/parent/notifications` eski veli tercih ekranıdır; ortak bildirim gelen kutusu `/notifications` ile ayrıdır.
 
 Bildirimden `/parent/assignments`, `/parent/payments` veya `/parent/lessons` açılınca onaylı çocuk seçicisi ve ilgili gerçek dashboard özeti gösterilir. Özetler salt okunur; “Ödedim” mobil akışı P21 T5'tedir. Ayrıntılar: [`../pages/parent.md`](../pages/parent.md).
 
@@ -129,7 +129,7 @@ Veli rolü **yapamadıklarıyla** tanımlanır — read-model rolüdür. Arşivl
 
 **Mevcut ✅** (`mobile/lib/features/parent/`, rota grubu `/parent`, `ParentBottomNav`):
 `parent_home_page` (çocuk seçici + haftalık KPI kartları + haftalık çalışma çubuk grafiği + ödeme özeti),
-`parent_children_page` (bağlı çocuklar + durum rozetleri + "çocuk bağla" bottom-sheet), `parent_child_detail_page`
+`parent_children_page` (satır içi davet kodu, etkin bağlar ve geçmiş), `parent_child_detail_page`
 (çalışma/ders/ödev/ödeme detayı), `parent_notifications_page` (bildirim tercihleri + kanal seçimi), `parent_profile_page` (profil + çıkış).
 Rol bazlı yönlendirme uygulandı: `session.roles` 'Parent' içeriyorsa `/parent`.
 
@@ -193,3 +193,10 @@ Premium veli: reklamsız, detaylı gelişim grafikleri, haftalık rapor, çalı�
 ### P19 Task 6 — Her çocuk için haftalık bildirim
 
 Premium ve haftalık gelişim özeti tercihi açık velinin her onaylı çocuğuna ayrı haftalık “özet hazır” bildirimi gelir. Bir çocuğun bildirimi diğerini bastırmaz; hafta Türkiye yerel Pazartesi sınırına göre tekilleşir. Mevcut bildirim metni sabittir, çalışma/ödev ayrıntıları otomatik özete eklenmiş sayılmaz.
+
+
+## P21 Task 3 — Veli katılımı ve panel
+
+Veli GUID girmeden davet koduyla doğrudan Approved bağ kurar. Öğretmenin ayrı bağlama talebi Pending kalır; bu iki yol karıştırılmaz. Geçmiş bağlar panel açmaz. Profilde mesajlar, ortak bildirim gelen kutusu, veli bildirim tercihleri, gizlilik, cihaz oturumları ve üyelik vardır; hesap silme T7’dedir.
+
+Güncelleme: 2026-11-16

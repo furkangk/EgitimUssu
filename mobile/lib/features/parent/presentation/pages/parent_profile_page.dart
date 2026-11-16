@@ -3,7 +3,9 @@ import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.d
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_cubit.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_state.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/widgets/parent_widgets.dart';
+import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -20,7 +22,9 @@ class ParentProfilePage extends StatelessWidget {
     }
 
     final fullName = context.select(
-      (AuthCubit c) => c.state.session?.fullName ?? 'Veli',
+      (AuthCubit c) =>
+          c.state.session?.fullName ??
+          AppLocalizations.of(context).p20parent_role,
     );
     final email = context.select((AuthCubit c) => c.state.session?.email ?? '');
 
@@ -35,32 +39,56 @@ class ParentProfilePage extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: <Widget>[
-              const ParentHeader(title: 'Profil'),
+              ParentHeader(
+                title: AppLocalizations.of(context).p21parent_profile,
+              ),
               const SizedBox(height: 4),
-              _ProfileHeaderCard(fullName: fullName, email: email),
+              BlocBuilder<ParentCubit, ParentState>(
+                builder: (context, state) => _ProfileHeaderCard(
+                  fullName: state.profile?.fullName ?? fullName,
+                  email: email,
+                ),
+              ),
+              BlocBuilder<ParentCubit, ParentState>(
+                builder: (context, state) => state.isLoading
+                    ? const LinearProgressIndicator()
+                    : state.status == ParentStatus.error
+                    ? ErrorStateView(
+                        message:
+                            state.errorMessage ??
+                            AppLocalizations.of(context).p20parent_error,
+                        onRetry: () => context.read<ParentCubit>().load(
+                          userId,
+                          fullName: fullName,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
               const SizedBox(height: 14),
               BlocBuilder<ParentCubit, ParentState>(
                 builder: (context, state) {
                   final profile = state.profile;
                   return ParentCard(
-                    title: 'İletişim',
+                    title: AppLocalizations.of(context).p21parent_contact,
                     icon: Icons.contact_phone_rounded,
                     child: Column(
                       children: <Widget>[
                         _InfoRow(
                           icon: Icons.phone_rounded,
-                          label: 'Telefon',
+                          label: AppLocalizations.of(context).p21_phone,
                           value: profile?.contactPhone ?? '—',
                         ),
                         _InfoRow(
                           icon: Icons.mail_rounded,
-                          label: 'E-posta',
+                          label: AppLocalizations.of(context).p21_email,
                           value: profile?.contactEmail ?? email,
                         ),
                         _InfoRow(
                           icon: Icons.family_restroom_rounded,
-                          label: 'Bağlı çocuk',
-                          value: '${state.children.length}',
+                          label: AppLocalizations.of(
+                            context,
+                          ).p21parent_linkCount,
+                          value: '${state.approvedChildren.length}',
                         ),
                       ],
                     ),
@@ -70,18 +98,43 @@ class ParentProfilePage extends StatelessWidget {
               const SizedBox(height: 14),
               _MenuTile(
                 icon: Icons.notifications_rounded,
-                label: 'Bildirim tercihleri',
+                label: AppLocalizations.of(context).p21_notifications,
                 onTap: () => context.go('/parent/notifications'),
               ),
               _MenuTile(
                 icon: Icons.family_restroom_rounded,
-                label: 'Çocuklarım',
+                label: AppLocalizations.of(context).p21parent_children,
                 onTap: () => context.go('/parent/children'),
+              ),
+              _MenuTile(
+                icon: Icons.chat_bubble,
+                label: AppLocalizations.of(context).p20parent_messages,
+                onTap: () => context.push('/messages'),
+              ),
+              _MenuTile(
+                icon: Icons.inbox,
+                label: AppLocalizations.of(context).p19list_notifications,
+                onTap: () => context.push('/notifications'),
+              ),
+              _MenuTile(
+                icon: Icons.privacy_tip,
+                label: AppLocalizations.of(context).p21_privacy,
+                onTap: () => context.push('/settings/privacy'),
+              ),
+              _MenuTile(
+                icon: Icons.devices,
+                label: AppLocalizations.of(context).p21parent_sessions,
+                onTap: () => context.push('/account/sessions'),
+              ),
+              _MenuTile(
+                icon: Icons.workspace_premium,
+                label: AppLocalizations.of(context).p21_membership,
+                onTap: () => context.push('/membership'),
               ),
               const SizedBox(height: 8),
               _MenuTile(
                 icon: Icons.logout_rounded,
-                label: 'Çıkış yap',
+                label: AppLocalizations.of(context).more_logoutTitle,
                 color: AppColors.accentRed,
                 onTap: () => context.read<AuthCubit>().logout(),
               ),
@@ -132,7 +185,9 @@ class _ProfileHeaderCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  email.isEmpty ? 'Veli hesabı' : email,
+                  email.isEmpty
+                      ? AppLocalizations.of(context).p21parent_account
+                      : email,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -220,11 +275,13 @@ class _MenuTile extends StatelessWidget {
               children: <Widget>[
                 Icon(icon, color: tint, size: 20),
                 const SizedBox(width: 12),
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: color ?? AppColors.textPrimary,
+                Expanded(
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: color ?? AppColors.textPrimary,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),

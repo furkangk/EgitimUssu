@@ -1,26 +1,30 @@
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_shadows.dart';
+import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 /// Veli paneline özgü alt navigasyon. Öğretmen [AppBottomNav]'inden ayrıdır çünkü
 /// veli sekmeleri farklıdır (Ana Sayfa · Çocuklar · Bildirimler · Profil).
 enum ParentNavTab {
-  home(Icons.home_rounded, 'Ana Sayfa', '/parent'),
-  children(Icons.family_restroom_rounded, 'Çocuklar', '/parent/children'),
-  notifications(
-    Icons.notifications_rounded,
-    'Bildirim',
-    '/parent/notifications',
-  ),
-  profile(Icons.person_rounded, 'Profil', '/parent/profile'),
-  none(Icons.circle, '', '');
+  home(Icons.home_rounded, '/parent'),
+  children(Icons.family_restroom_rounded, '/parent/children'),
+  notifications(Icons.notifications_rounded, '/parent/notifications'),
+  profile(Icons.person_rounded, '/parent/profile'),
+  none(Icons.circle, '');
 
-  const ParentNavTab(this.icon, this.label, this.route);
+  const ParentNavTab(this.icon, this.route);
 
   final IconData icon;
-  final String label;
   final String route;
+  String label(BuildContext context) => switch (this) {
+    home => AppLocalizations.of(context).p21parent_navHome,
+    children => AppLocalizations.of(context).p21parent_navChildren,
+    notifications => AppLocalizations.of(context).p21parent_navNotifications,
+    profile => AppLocalizations.of(context).p21parent_profile,
+    none => '',
+  };
 }
 
 class ParentBottomNav extends StatelessWidget {
@@ -70,7 +74,7 @@ class ParentBottomNav extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        tab.label,
+                        tab.label(context),
                         maxLines: 1,
                         style: Theme.of(context).textTheme.labelMedium
                             ?.copyWith(
@@ -279,19 +283,19 @@ class ParentStatusBadge extends StatelessWidget {
     switch (status) {
       case 'Approved':
         color = AppColors.accentGreen;
-        label = 'Onaylı';
+        label = AppLocalizations.of(context).p21_approved;
         break;
       case 'Pending':
         color = AppColors.accentOrange;
-        label = 'Onay bekliyor';
+        label = AppLocalizations.of(context).p21_pending;
         break;
       case 'Rejected':
         color = AppColors.accentRed;
-        label = 'Reddedildi';
+        label = AppLocalizations.of(context).p21_rejected;
         break;
       default:
         color = AppColors.textSecondary;
-        label = 'İptal edildi';
+        label = AppLocalizations.of(context).p21_revoked;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -315,16 +319,6 @@ class ParentWeeklyBars extends StatelessWidget {
   const ParentWeeklyBars({super.key, required this.minutesPerDay});
 
   final List<int> minutesPerDay;
-
-  static const List<String> _labels = <String>[
-    'Pzt',
-    'Sal',
-    'Çar',
-    'Per',
-    'Cum',
-    'Cmt',
-    'Paz',
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -368,7 +362,9 @@ class ParentWeeklyBars extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _labels[index],
+                    DateFormat.E(
+                      Localizations.localeOf(context).toString(),
+                    ).format(DateTime(2024, 1, 1 + index)),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: AppColors.textSecondary,
                       fontSize: 10,
@@ -384,11 +380,5 @@ class ParentWeeklyBars extends StatelessWidget {
   }
 }
 
-String formatMinutes(int minutes) {
-  if (minutes <= 0) return '0 dk';
-  final h = minutes ~/ 60;
-  final m = minutes % 60;
-  if (h == 0) return '$m dk';
-  if (m == 0) return '$h sa';
-  return '$h sa $m dk';
-}
+String formatMinutes(BuildContext context, int minutes) =>
+    AppLocalizations.of(context).p20parent_minutes(minutes);

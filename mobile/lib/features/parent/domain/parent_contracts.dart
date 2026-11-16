@@ -146,12 +146,14 @@ class StudySummary {
     required this.weeklyStudyMinutes,
     required this.streakDays,
     required this.hasData,
+    this.isShared = false,
     this.weeklyBreakdownMinutes = const <int>[],
   });
 
   final int weeklyStudyMinutes;
   final int streakDays;
   final bool hasData;
+  final bool isShared;
 
   /// Pzt→Paz 7 günlük dakika dağılımı (grafik için; API vermezse boş).
   final List<int> weeklyBreakdownMinutes;
@@ -198,6 +200,7 @@ class PaymentSummary {
 }
 
 abstract interface class ParentRepository {
+  Future<ChildLink> claimInvite(String inviteCode);
   Future<List<ChildLink>> listStudentLinks(String studentId);
   Future<ChildLink> approveLink(String linkId);
   Future<ChildLink> rejectLink(String linkId);

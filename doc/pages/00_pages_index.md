@@ -172,3 +172,10 @@ Güncelleme: 2026-11-16
 | Profilimi düzenle | `/student/profile/edit` | Student, sahiplik PATCH formu |
 
 Güncelleme: 2026-11-16
+
+
+## P21 Task 3 — Veli katılımı ve panel
+
+Mevcut `/parent/children`, `/parent/child-detail`, `/parent/profile` ve ana panel güncellendi: satır içi kod, bağlantı geçmişi, gerçek hata/erişim durumları ve hesap menüleri. Yeni rota yoktur; ayrıntılar [veli ekranı](parent.md).
+
+Güncelleme: 2026-11-16

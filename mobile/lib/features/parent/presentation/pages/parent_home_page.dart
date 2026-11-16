@@ -187,12 +187,24 @@ class _HomeContent extends StatelessWidget {
             ),
             const SizedBox(height: 14),
           ],
-          if (state.dashboardLoading || dashboard == null)
+          if (state.dashboardLoading)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: LoadingStateView(
                 message: AppLocalizations.of(context).p20parent_loadingProgress,
               ),
+            )
+          else if (state.accessDenied)
+            EmptyStateView(
+              title: AppLocalizations.of(context).p21parent_accessEnded,
+              subtitle: AppLocalizations.of(context).p21parent_childrenHint,
+            )
+          else if (state.errorMessage != null || dashboard == null)
+            ErrorStateView(
+              message:
+                  state.errorMessage ??
+                  AppLocalizations.of(context).p20parent_error,
+              onRetry: () => cubit.refresh(userId, fullName: fullName),
             )
           else if (section != ParentHomeSection.overview)
             _SectionSummary(dashboard: dashboard, section: section)
@@ -233,7 +245,11 @@ class _ChildSelector extends StatelessWidget {
           final child = children[index];
           final selected = child.studentId == selectedId;
           return ChoiceChip(
-            label: Text(child.displayName),
+            label: Text(
+              child.childDisplayName?.trim().isNotEmpty == true
+                  ? child.childDisplayName!
+                  : AppLocalizations.of(context).finance_ogrenci,
+            ),
             selected: selected,
             onSelected: (_) => onSelect(child.studentId),
             selectedColor: AppColors.primary,
@@ -268,22 +284,24 @@ class _DashboardBody extends StatelessWidget {
       children: <Widget>[
         AdaptiveCardGrid(
           children: <Widget>[
-            ParentStatTile(
-              icon: Icons.timer_rounded,
-              value: AppLocalizations.of(
-                context,
-              ).p20parent_minutes(study.weeklyStudyMinutes),
-              label: AppLocalizations.of(context).p20parent_weeklyStudy,
-              accent: AppColors.primary,
-            ),
-            ParentStatTile(
-              icon: Icons.local_fire_department_rounded,
-              value: AppLocalizations.of(
-                context,
-              ).p20parent_days(study.streakDays),
-              label: AppLocalizations.of(context).p20parent_streak,
-              accent: AppColors.accentOrange,
-            ),
+            if (study.isShared)
+              ParentStatTile(
+                icon: Icons.timer_rounded,
+                value: AppLocalizations.of(
+                  context,
+                ).p20parent_minutes(study.weeklyStudyMinutes),
+                label: AppLocalizations.of(context).p20parent_weeklyStudy,
+                accent: AppColors.primary,
+              ),
+            if (study.isShared)
+              ParentStatTile(
+                icon: Icons.local_fire_department_rounded,
+                value: AppLocalizations.of(
+                  context,
+                ).p20parent_days(study.streakDays),
+                label: AppLocalizations.of(context).p20parent_streak,
+                accent: AppColors.accentOrange,
+              ),
             ParentStatTile(
               icon: Icons.menu_book_rounded,
               value: '${lessons.completedLessonCount}',
@@ -302,16 +320,21 @@ class _DashboardBody extends StatelessWidget {
         ParentCard(
           title: AppLocalizations.of(context).p20parent_weekly,
           icon: Icons.bar_chart_rounded,
-          child: study.hasData && study.weeklyBreakdownMinutes.isNotEmpty
+          child:
+              study.isShared &&
+                  study.hasData &&
+                  study.weeklyBreakdownMinutes.isNotEmpty
               ? ParentWeeklyBars(minutesPerDay: study.weeklyBreakdownMinutes)
               : Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Text(
-                    study.hasData
+                    !study.isShared
+                        ? AppLocalizations.of(context).p21parent_unavailable
+                        : study.hasData
                         ? AppLocalizations.of(
                             context,
                           ).p20parent_studied(study.weeklyStudyMinutes)
-                        : AppLocalizations.of(context).p20parent_notShared,
+                        : AppLocalizations.of(context).p21parent_noStudy,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.textSecondary,
                     ),

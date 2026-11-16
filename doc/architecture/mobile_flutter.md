@@ -683,3 +683,10 @@ Güncelleme: 2026-11-16
 `StudentParentsCubit` listeleme/onay/ret/kaldır ve self daveti yönetir; mutasyon sonrası sunucuyu okur, 409 onay sonucunu doğrular, geciken yüklemeyi kuşak numarasıyla ezer. `/student/parents` ve `/student/profile/edit` Student rotalarıdır. Profil adı güncel StudentRepository kaynağından gelir. ApiClient PATCH, POST ile ortak idempotency/retry çekirdeğini kullanır; anahtar kimliği HTTP methodunu da içerir. Yeni ekranlar tr/en ARB kullanır.
 
 Güncelleme: 2026-11-16
+
+
+## P21 Task 3 — Veli katılımı ve panel
+
+ParentCubit yükleme ve çocuk seçimi istek kuşağı, kullanıcı ve öğrenci kimliğiyle korunur. Liste yenilemede geçersiz seçim ve dashboard temizlenir. Kod claim tek uçuşludur; başarı gerçek bağ listesinden doğrulanır. isShared JSON alanı korunur; 403 erişim kaybı ve ağ/500 yeniden deneme ayrıdır.
+
+Güncelleme: 2026-11-16

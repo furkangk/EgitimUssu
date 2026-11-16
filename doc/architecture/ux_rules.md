@@ -210,3 +210,10 @@ Güncelleme: 2026-11-16
 Veli bağı onay/ret/kaldır eylemleri açık teyit ister. Kod paylaşımı bağ kurma yetkisini verir; ekranda bunun açıklaması ve yenilemenin eski kodu iptal ettiği bilgisi vardır. Geçmiş bağlar gizlenmez, durumları çevrilir. Form mevcut sunucu değerlerini yükler; yazma hatası başarı sayılmaz ve ekranı kapatmaz. Öğrenci üyelik girişi gerçek üyelik ekranına gider; yükleme hatasında sabit Premium/Free rozeti yoktur.
 
 Güncelleme: 2026-11-16
+
+
+## P21 Task 3 — Veli katılımı ve panel
+
+Veli çocuk bağlama satır içi sekiz karakter kod kartıdır. Pending ayrı, Rejected/Revoked geçmiştedir; yalnız Approved panel açar. Çalışma görünmüyorsa neden uydurulmaz. Profilde bildirim tercihleri ve gelen kutusu ayrı etiket/rotalardır. tr/en ekran metinleri ve dar görünüm testleri uygulanır.
+
+Güncelleme: 2026-11-16

@@ -25,7 +25,7 @@ updated: 2026-11-16
 
 Özet rotaları `ParentHomeSection` ile aynı panelin bölümünü gösterir; tekil ödev/ödeme kaydı listesi veya ödeme beyanı ekranı değildir. Mevcut bildirim hedefleri çocuk kimliği taşımadığından ilk onaylı çocuk seçilir; veli seçiciden diğer çocuğa geçebilir. Yeni liste ve işlem akışları P21 kapsamındadır.
 
-Başlıktaki “Mesajlar” `/messages`, zil `/notifications` rotasına gider. Alt menüdeki `/parent/notifications` eski veli bildirim **tercihleri** ekranıdır. Ortak ayarlar/hesap/üyelik rotaları veliye açıktır; ek profil girişleri P21'de kalır. Özetlerde Ana Sayfa sekmesi seçili değildir; dokunulduğunda `/parent` açılır. Ana ekranın sabit metinleri tr/en ARB'dedir.
+Başlıktaki “Mesajlar” `/messages`, zil `/notifications` rotasına gider. Alt menüdeki `/parent/notifications` eski veli bildirim **tercihleri** ekranıdır. Ortak ayarlar/hesap/üyelik rotaları veliye açıktır; profil ekranı mesajlar, gelen kutusu, tercihler, gizlilik, oturumlar ve üyelik girişlerini sunar. Özetlerde Ana Sayfa sekmesi seçili değildir; dokunulduğunda `/parent` açılır. Ana ekranın sabit metinleri tr/en ARB'dedir.
 
 Router rol sınırı sağlar; çocuğun sahipliği, onaylı bağ ve gizlilik sunucu tarafından denetlenir. Ders, ödev veya ödeme yazma yetkisi eklenmez. Gerçek FCM cihaz denemesi Q8/P25'e bağlıdır; burada platform bağımsız bildirim dokunma akışı test edilir.
 
@@ -35,4 +35,11 @@ Güncelleme: 2026-11-16 — P20 Task 2.
 
 ## 16 Kasım 2026 — Ekran onarımı
 
-Ana sayfa metrikleri doğal yükseklik ve uyarlanan sütunlarla çizilir. Profilde değer alanı sarılır. ParentCard içinde Material katmanı sağlanarak seçim kontrollerinin çizim hatası giderilir. Çocuk bağla FAB etiketi ortak temada beyaz/primary kontrastını kullanır.
+Ana sayfa metrikleri doğal yükseklik ve uyarlanan sütunlarla çizilir. Profilde değer alanı sarılır. ParentCard içinde Material katmanı sağlanarak seçim kontrollerinin çizim hatası giderilir. Kodla bağlanma kartı çocuk listesinin üstünde yer alır.
+
+
+## P21 Task 3 — Veli katılımı ve panel
+
+Çocuklar ekranındaki sekiz karakter kod kartı gerçek claim API’sini kullanır; başarılı kod doğrudan Approved bağ oluşturur. Bekleyen bağlar panel açmaz, ret/iptal geçmişi ayrı gösterilir. Çocuk/kullanıcı değişimindeki eski yanıtlar uygulanmaz; 403 erişim kapalı, ağ/500 tekrar deneme durumudur. Çalışma `isShared=false` olduğunda neden varsaymadan “Çalışma verisi görüntülenemiyor” yazılır. Ekranların ve ortak veli bileşenlerinin metinleri tr/en ARB’dedir.
+
+Güncelleme: 2026-11-16
