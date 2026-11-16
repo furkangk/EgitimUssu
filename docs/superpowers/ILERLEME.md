@@ -13,13 +13,13 @@
 | Alan | Değer |
 |------|-------|
 | **Aktif program** | **Olgunlaştırma (P15–P29)** — [master](specs/2026-11-13-olgunlastirma-master-design.md). Önceki program kapandı: P01–P10 ✅, P13 ✅ (Task 6b → K-26), P09 5/7 (Task 4/5 → P28); P11, P12, P14 yeni programın dalgalarına yerleştirildi |
-| **Aktif plan** | 🔄 **P21 — Üç rolün bağ ve günlük akışları (mobil)** ([plan](plans/2026-11-13-21-rol-akislari-mobil.md)) — **7/10**. Task0–6 tamam; kullanıcı kalan bütün P21 görevlerini yetkilendirdi. |
-| **Sıradaki görev** | **P21 Task 7 — Gerçek hesap, silme ve isteğe bağlı rıza.** Kullanıcı bütün P21’i yetkilendirdi; T7–T9 devam. |
+| **Aktif plan** | 🔄 **P21 — Üç rolün bağ ve günlük akışları (mobil)** ([plan](plans/2026-11-13-21-rol-akislari-mobil.md)) — **8/10**. Task0–7 tamam; kullanıcı kalan bütün P21 görevlerini yetkilendirdi. |
+| **Sıradaki görev** | **P21 Task 8 — Sohbet adları ve veli başlatma.** Kullanıcı bütün P21’i yetkilendirdi; T8–T9 devam. |
 | **Dal** | `feat/p21-rol-akislari` — main `cd02873` sonrası ek onarımlar ve P21 Task0 yerel commitleri var. Merge/push yapılmadı. |
-| **Son commit** | `bad72fb` — `feat(scheduling): ogrenci erteleme ve iptal taleplerini tamamla`; ayrı docs(ilerleme) ardından. |
+| **Son commit** | `3ebfe76` — `feat(identity): hesap silme ve istege bagli riza akisini tamamla (N-66)`; ayrı docs(ilerleme) ardından. |
 | **Hafif planlar (🅻)** | P21 Task0 ✅; P22–P29 için önce Task0 (kodu okuyarak Files/Interfaces/Steps ayrıntılandırma), koddan önce plan commit'i ve ayrı ilerleme kaydı. |
 | **Üretim** | **Canlı üretim servisi yok** (kullanıcı, 2026-11-13): önce proje tamamlanacak. Üretim guard'ları (P15 T6) merge'ü bloklamaz; Render üretim servisi yayın kapısında (master §3.2) açılır |
-| **Çalışma ağacı** | T6 commit edildi; platform üretimleri ve doc/_tools/__pycache__ dışarıda. Docker19/1318/232=1569,0başarısız/0atlanan; Flutter807/fatal-infos; Release0/0; drift0/173Down. |
+| **Çalışma ağacı** | T7 commit edildi; platform üretimleri ve doc/_tools/__pycache__ dışarıda. Docker19/1325/242=1586,0başarısız/0atlanan; Flutter837/fatal-infos; Release0/0; drift0/174Down. |
 
 ## 📋 Plan Durumu
 
@@ -50,7 +50,7 @@
 | P18 Veri bütünlüğü ve ödeme 🅳 | 1 | 6/6 | ✅ Bitti (`main` + push: `35818c0`) | T1 xmin409 `164e4a0`; T2 hareket/niyet/rapor `f56ea79`; T3 Currency/tek beyan `c921b3e`; T4 mobil kuruş/tekrar anahtarı `da3f1ee`; T5 gövdeSHA256/422 `fd2864e`; T6 gerçek finans senaryosu `c9aca5d`. N-55’in diğer ayakları P19T6. |
 | P19 Çalışma, ödev, arka plan 🅳 | 1 | 8/8 | ✅ Bitti | T1–T7 ve T8 `31bef13` tamam. #189 Reporting/Notifications birleşimi + Identity ölçümü; gerçek öğrenci haftası, dört kapanış yarış düzeltmesi. Paket kapısı `3a6f4b7`: Pkcs8.0.2/SSH.NET2026.0.0. Son Docker19/1312/214,0atlanan; Flutter342; NuGet76proje0advisory. ✅ `8ed28d3` --no-ff merge ve origin/main push tamam; 220dosyalık farkta yasaklı platform dosyası yok. |
 | P20 Mobil sağlamlaştırma 🅳 | 1 | 6/6 | ✅ Revize kapsam bitti; main+push `cd02873` | T1fc67436/T2 3bc8f3c/T3 61ff3d1/T4 92493fb/T5 2aa0747/T6 f03db7a. Final inceleme eski oturum pending anahtarını silme yarışı3RED→8GREEN; son534Flutter,%39,8326 ve Docker19/1312/214,0atlanan. CihazStep2 kullanıcı#305 ile ertelendi/doğrulanmadı. P21 dalı güncel main’den açıldı. |
-| P21 Rol akışları (mobil) 🅻 | 2 | 7/10 | 🔄 T0–T6 ✅; sıradaki T7 | T6 `bad72fb`: erteleme/öğretmen onaylı iptal, doğru oluşum/oturum/kaynak yetkisi. Docker19/1318/232,Flutter807; kullanıcı kalan P21’in tümünü istedi. |
+| P21 Rol akışları (mobil) 🅻 | 2 | 8/10 | 🔄 T0–T6 ✅; sıradaki T7 | T6 `bad72fb`: erteleme/öğretmen onaylı iptal, doğru oluşum/oturum/kaynak yetkisi. Docker19/1318/232,Flutter807; kullanıcı kalan P21’in tümünü istedi. |<!-- T7: hesap silme/rıza tamam; T8 sırada. -->
 | P22 Sınıflar — backend (M19) 🅻 | 3 | 0/10 | ⚪ Bekliyor | Okul öğretmeni, K-13…K-18, PRD güncellemesi T1 |
 | P23 Sınıflar — mobil 🅻 | 3 | 0/8 | ⚪ Bekliyor | |
 | P24 Ders programı + birleşik takvim 🅻 | 3 | 0/6 | ⚪ Bekliyor | Sessiz saatler, yerel hatırlatıcı |
@@ -70,6 +70,7 @@
 
 | Tarih | Plan / Görev | Commit | Doğrulama |
 |-------|--------------|--------|-----------|
+| 2026-11-17 | P21 / Task 7 — gerçek hesap/silme/iptal üç rolde, isteğe bağlı sürümlü rıza, kapalı paylaşım, kayıt yarışı 409; N-66 ✅, P-05 kısmi | `3ebfe76` | Gerçek RED→GREEN; Docker19/1325/242=1586,0başarısız/0atlanan; Flutter837/fatal-infos; Release0/0; drift0/174Down; ayrı DB Up/Down/Up. DochealthRED0/mevcut1YELLOW+1BLUE. Eski gizlilik fixtureları açık grant ile düzeltildi; yeni silme testleri bekleyen talebi temizler. Hukuk/yayın P27 açık. |
 | 2026-11-17 | P21 Task6 — Öğrenci erteleme/iptal, öğretmen ücret teyidi; orijinal oluşum ve gerçek kaynak oturumu; profil/bağ yetkisi | `bad72fb` | HTTP7 ve mobil RED→GREEN; rollback/çift kabul/tek ücret/ayrı DB UpDownUp. Son Docker19/1318/232,0başarısız/0atlanan (ilk #205 429, tam tekrar geçti); Flutter807/fatal-infos; Release0/0; drift0/173Down; doc-health RED0/mevcut1YELLOW+1BLUE. |
 | 2026-11-17 | P21 Task5 — Veli beyan durumu GET (kendi onaylı bağ + not gizliliği), tüm kayıtların para birimi bazında canlı özeti; mobil Ödedim, öğretmen onay/ret ve yenileme; EUR kuruş tutarı, ücret/arşiv/geri alma, filtre ve idempotent PUT | `105a1ca` | İmza→gerçek HTTP ve mobil RED→GREEN; ücret yenileme yarışı ayrıca RED→GREEN. Docker **19/1318/225**, başarısız/atlanan0; Flutter **795**, fatal-infos temiz, Release0/0. Doc-health RED0/mevcut1YELLOW+1BLUE; migration yok. `/tmp/egitimussu-p21t5-*.log` |
 | 2026-11-17 | P21 Task4 — Tatil/erteleme/talep kutusu ve toplantı açma | `d5645a3` | Flutter779 + son9/fatal-infos; Docker19/1318/222, başarısız/atlanan0; Release0/0; API5RED+DELETE1RED→GREEN, tr/en dar form ve gerçek rota. |
@@ -208,6 +209,8 @@
 
 | # | Not | Kaynak görev |
 |---|-----|--------------|
+| 332 | T7 tam paket: RealStudentWeekScenarioTests eski true/true ayarından yetki bekliyordu. Yeni kural için öğrenci gerçek study-sharing isteğiyle açık rıza verir; senaryonun ödeme/hafta beklentisi korunur. Auth türetilmiş _DeferredAuth register imzası da güncellendi. | P21 Task7 |
+| 331 | P21 T7 Files koddan doğrulandı: Settings Get/Update yanıtları da etkin rızayla maskelenmeli; Shared StudentPrivacy açıklaması ve AuthState kayıt sonrası ayrı paylaşım hatası kapsamda. Kayıt aggregate consent koleksiyonu mevcut SaveChanges ile hesap/e-posta transaction’ını korur, IUserAccountRepository imzası değişmez. | P21 Task7 |
 | 330 | T6 tamam: CalendarOccurrence orijinal anahtarı taşır, görünür startAtUtc yalnız yetkili pencere ipucudur. Kaynak liste/indirme gerçek profil+rol+bağ/oturum kontrol eder; mobil ScheduleId ile kaynak sorgulamaz. Eski migration testi current EF ile seed edilemez; tarihsel SQL gerekir. Docker ilk #205 429 tam tekrarda geçti. | P21 Task6 |
 | 329 | P21 T6 mobil taraması: kaynak widget hata metinleri Cubit içinde de sabit; LessonResourcesCubit ve mevcut testi Files’a eklendi. Takvim linki orijinal anahtara ek görünür tarih ipucu taşır; sunucu takviminden doğrulanmadan talep veya kaynak açılmaz. | P21 Task6 |
 | 328 | P21 T6 Files taraması: T4 changeRequest JSON modeli ve T5 Scheduling test sahtesi eksikti; eklendi. Kind kolonuyla eski migration testinin güncel EF modelinden insert etmesi bozulur; RealLateCancellationChargeTests tarihsel seed SQL ile korunacak. Kaynak sahipliği StudentId değil UserId üzerinden IStudentDirectory ile çözülmeli; mevcut session/read sözleşmesi yeterli. | P21 Task6 |
@@ -572,8 +575,8 @@ Başlangıç `83986b8` üzerindeki `StudyDemoBadge|yakında|Yakında|prototip` t
 
 | Soru | Etkilediği plan | Durum |
 |------|-----------------|-------|
-| P21 T7 — İsteğe bağlı açık rıza kayıt şartı mı? | P21 T7 | ✅ **Kullanıcı 2026-11-16: rıza olmadan hesap açılsın.** Aydınlatma ayrı; isteğe bağlı rıza kapalı başlar. P27/Q10 hukuk onayı açık. |
-| P21 T6 — Öğrenci iptal talebi kapsamda mı? | P21 T6 (T4 gelen kutusu genişler) | ✅ **Kullanıcı 2026-11-16: öğretmen onaylı iptal talebi de eklensin.** Tür/migration/onay/ücret zinciri Task0 planında ayrıntılandırıldı. |
+| P21 T7 — İsteğe bağlı açık rıza kayıt şartı mı? | P21 T7 | ✅ **Kullanıcı 2026-11-16: rıza olmadan hesap açılsın.** Aydınlatma ayrı; isteğe bağlı rıza kapalı başlar. P27/Q10 hukuk onayı açık. |<!-- T7: hesap silme/rıza tamam; T8 sırada. -->
+| P21 T6 — Öğrenci iptal talebi kapsamda mı? | P21 T6 (T4 gelen kutusu genişler) | ✅ **Kullanıcı 2026-11-16: öğretmen onaylı iptal talebi de eklensin.** Tür/migration/onay/ücret zinciri Task0 planında ayrıntılandırıldı. |<!-- T7: hesap silme/rıza tamam; T8 sırada. -->
 | **P20 T6 — Honor 400 Pro cihaz erişimi** | Ertelenmiş cihaz kanıtı; P20/P21 ilerlemesini bloke etmez | ⏸ **Kullanıcı 2026-11-15: cihaz yok, bu adımı atla.** Üç rol turu ve ekran görüntüleri doğrulanmadı; tamamlandı sayılmaz. Otomasyon cihaz kontrolü döngüsünü bırakıp T6 cihaz dışı kapanışını yürütür; ardından P21. Cihaz sağlandığında ayrı doğrulama, Q8/P25 yayın kapıları korunur (#305). |
 | Q1 — iyzico ticari hesabı? (karar K-05) | ~~P09 Task 4~~ → K-25 ile daraltıldı: yalnız ileride **özel ders ücreti tahsilatı** (P29+) | ⏸ Acil değil |
 | Q2 — Nihai fiyat listesi? | P09 Task 3 **kodlandı** — yalnız fiyat değerleri onay bekliyor | ❓ Cevap bekliyor. Seed 6 planı `codex/03_paket_fiyatlandirma.md` §4 **alt sınırıyla** yazıyor (öğretmen 249/2490, öğrenci 99/990, veli 99/990 TRY) ve **yalnız Development'ta** koşuyor; üretimde katalog Admin ucundan (`POST /api/membership/plans`) girilir |
