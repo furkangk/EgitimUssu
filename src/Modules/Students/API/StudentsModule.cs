@@ -29,6 +29,11 @@ public sealed class StudentsModule : ModuleDefinition
         var group = CreateModuleGroup(endpoints);
         group.RequireAuthorization("AuthenticatedUser");
 
+        group.MapPatch("/profiles/{studentId:guid}/self", async (HttpContext context, Guid studentId, UpdateOwnStudentProfileRequest request, ICommandDispatcher dispatcher, CancellationToken ct) =>
+            ToHttpResult(context, await dispatcher.Dispatch(new UpdateOwnStudentProfileCommand(studentId, request.FullName, request.GradeLevel,
+                request.ContactEmail, request.ContactPhone, request.GoalSummary, request.TargetExam, request.DateOfBirth), ct)));
+        group.MapPost("/profiles/{studentId:guid}/self-parent-invite", async (HttpContext context, Guid studentId, ICommandDispatcher dispatcher, CancellationToken ct) =>
+            ToHttpResult(context, await dispatcher.Dispatch(new CreateSelfParentInviteCommand(studentId), ct)));
         group.MapPost("/profiles", CreateStudentProfileAsync)
         .WithSummary("Öğrenci profili oluşturur");
 
@@ -518,3 +523,6 @@ public sealed record CreateStudentProfileRequest(
             DateOfBirth);
     }
 }
+
+public sealed record UpdateOwnStudentProfileRequest(string FullName, string GradeLevel, string? ContactEmail,
+    string? ContactPhone, string? GoalSummary, TargetExam TargetExam = TargetExam.None, DateTime? DateOfBirth = null);

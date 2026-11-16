@@ -101,6 +101,25 @@ class ApiClient {
     _unauthorizedController.close();
   }
 
+  Future<Map<String, dynamic>> patch(
+    String path, {
+    Map<String, dynamic>? data,
+    bool idempotent = false,
+  }) async {
+    try {
+      final response = await _post(
+        path,
+        data,
+        idempotent,
+        null,
+        method: 'PATCH',
+      );
+      return response.data ?? <String, dynamic>{};
+    } on DioException catch (error) {
+      throw ApiException.fromDioException(error);
+    }
+  }
+
   Future<Map<String, dynamic>> post(
     String path, {
     Map<String, dynamic>? data,
@@ -196,14 +215,16 @@ class ApiClient {
     bool idempotent,
     String? idempotencyKey, {
     String? retryIdentity,
+    String method = 'POST',
   }) async {
     if (!idempotent && idempotencyKey == null) {
-      return _dio.post<Map<String, dynamic>>(
+      return _dio.request<Map<String, dynamic>>(
         path,
         data: data,
-        options: data is FormData
-            ? Options(sendTimeout: const Duration(seconds: 120))
-            : null,
+        options: Options(
+          method: method,
+          sendTimeout: data is FormData ? const Duration(seconds: 120) : null,
+        ),
       );
     }
     final generation = _sessionGeneration;
@@ -211,6 +232,7 @@ class ApiClient {
     final identity = jsonEncode([
       subject,
       path,
+      method,
       retryIdentity ?? _canonical(data),
     ]);
     final pending = idempotencyKey == null ? _pendingWrites[identity] : null;
@@ -219,6 +241,7 @@ class ApiClient {
     final original =
         pending?.$2 ?? (data is FormData ? data : jsonDecode(jsonEncode(data)));
     final options = Options(
+      method: method,
       headers: {'Idempotency-Key': key},
       sendTimeout: original is FormData ? const Duration(seconds: 120) : null,
     );
@@ -230,7 +253,7 @@ class ApiClient {
           statusCode: 401,
         );
       }
-      return _dio.post<Map<String, dynamic>>(
+      return _dio.request<Map<String, dynamic>>(
         path,
         data: original is FormData && original.isFinalized
             ? original.clone()

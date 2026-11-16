@@ -86,7 +86,8 @@ public sealed record ChildLinkResponse(
     bool IsPrimaryContact,
     DateTime RequestedOnUtc,
     DateTime? LinkedOnUtc,
-    ChildProgressSummaryResponse? Progress);
+    ChildProgressSummaryResponse? Progress,
+    string? ParentDisplayName = null);
 
 public sealed record ChildProgressSummaryResponse(
     int CompletedLessonCount,
@@ -132,6 +133,7 @@ public sealed record PaymentSummaryResponse(
 
 public interface IParentRepository
 {
+    Task<IReadOnlyCollection<ParentChildLink>> ListLinksForStudentAsync(Guid studentId, CancellationToken cancellationToken);
     Task<ParentProfile?> GetProfileByUserIdAsync(Guid userId, CancellationToken cancellationToken);
 
     Task<ParentChildLink?> GetLinkByIdAsync(Guid linkId, CancellationToken cancellationToken);
@@ -773,5 +775,23 @@ internal static class ParentMappings
             teacherNotes,
             paymentLines,
             snapshot.UpdatedOnUtc);
+    }
+}
+
+public sealed record ListStudentParentLinksQuery(Guid StudentId) : IQuery<Result<IReadOnlyCollection<ChildLinkResponse>>>;
+
+public sealed class ListStudentParentLinksHandler(IParentRepository repository) :
+    IQueryHandler<ListStudentParentLinksQuery, Result<IReadOnlyCollection<ChildLinkResponse>>>
+{
+    public async Task<Result<IReadOnlyCollection<ChildLinkResponse>>> Handle(ListStudentParentLinksQuery query, CancellationToken ct)
+    {
+        var links = await repository.ListLinksForStudentAsync(query.StudentId, ct);
+        var result = new List<ChildLinkResponse>();
+        foreach (var link in links)
+        {
+            var parent = await repository.GetProfileByUserIdAsync(link.ParentUserId, ct);
+            result.Add(link.ToResponse(null) with { ParentDisplayName = parent?.FullName });
+        }
+        return Result<IReadOnlyCollection<ChildLinkResponse>>.Success(result);
     }
 }

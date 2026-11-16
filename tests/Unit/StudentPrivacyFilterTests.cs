@@ -169,6 +169,7 @@ public sealed class StudentPrivacyFilterTests
 
     private sealed class FakeParentRepository : IParentRepository
     {
+        public Task<IReadOnlyCollection<ParentChildLink>> ListLinksForStudentAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
         private readonly ParentChildLink _link;
         private readonly ChildProgressSnapshot _snapshot;
         private readonly Guid _studentUserId;

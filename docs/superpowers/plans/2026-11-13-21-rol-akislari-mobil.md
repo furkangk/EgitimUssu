@@ -92,9 +92,11 @@ Aşağıdaki gruplar ilgili görevde adı geçen arayüz değişirse **tüm** uy
 
 **Doğrulama (2026-11-16):** Backend başlangıç19/1318/216; imza derlendi; HTTP2RED→GREEN, mobil4RED→GREEN. Kapanış Docker **19 mimari +1318 birim +219 integration =1556**, 0 başarısız/0 atlanan. **743 Flutter**, analiz `--fatal-infos` temiz; Release `-warnaserror` 0 uyarı/0 hata, tool restore başarılı. Şema değişmedi, migration yok. Doküman sağlık RED0, mevcut1YELLOW+1BLUE. Kanıt `/tmp/egitimussu-p21t1-{baseline,signature,red,mobile-red,docker,release,flutter-final,analyze-final,doc-health}.log`. Üretilmiş iOS bağımlılık checkout’u analiz kapsamına girdiği için build önbelleği `/tmp/egitimussu-p21t1-ios-build-cache` konumuna taşındı; kaynak/paket dosyaları silinmedi. Yeni cihaz/FCM kanıtı yok.
 
-### Task 2: Öğrenci “Velim” ve profil girişleri (#193)
+### Task 2: Öğrenci “Velim” ve profil girişleri (#193) ✅
 
 **Files:**
+- T2 PATCH taşıma ekleri: `mobile/lib/core/network/api_client.dart`, `mobile/test/core/network/idempotency_key_test.dart` (ApiClient yalnız POST/PUT içeriyor; PATCH aynı idempotency/retry yolu üzerinden eklenir).
+- T2 tarama ekleri: `mobile/test/features/students/student_invitation_flow_test.dart` (T1 yeni StudentRepository ve StudentInvitationRepository sahteleri); `mobile/test/helpers/screen_audit_fixture.dart` içindeki yeni davet sahtesi.
 - `src/Modules/Parents/{API/ParentsModule,Application/ParentFeatures,Application/ParentPolicies,Infrastructure/ParentRepository,Infrastructure/DependencyInjection}.cs`; `src/Modules/Students/{API/StudentsModule,Application/StudentParentInviteFeatures,Domain/StudentsDomainModel,Infrastructure/StudentsDbContext,Infrastructure/ParentInviteDirectory,Infrastructure/StudentParentInviteRepository,Infrastructure/StudentsPersonalDataAnonymizer,Infrastructure/DependencyInjection}.cs`; `src/Modules/Students/Application/StudentProfilePolicies.cs` (mevcut yetki regresyonu), yeni `src/Modules/Students/Application/StudentSelfProfileFeatures.cs`; `src/Shared/Contracts/ParentInviteContract.cs` (yorum; mevcut payload alanları korunur). Yeni `src/Modules/Students/Infrastructure/Migrations/<timestamp>_ParentInviteIssuer{,.Designer}.cs` + `StudentsDbContextModelSnapshot.cs`.
 - Mobil: `mobile/lib/features/parent/{domain/parent_contracts,data/models/parent_models,data/repositories/parent_repository_impl}.dart`; `mobile/lib/features/students/{domain/student_invitation_contracts,data/repositories/student_invitation_repository_impl}.dart` (T1'de yeni); `mobile/lib/features/study/presentation/pages/student_profile_page.dart`.
 - Yeni `mobile/lib/features/parent/presentation/{cubit/student_parents_cubit,pages/student_parents_page}.dart`, `mobile/lib/features/study/presentation/pages/student_profile_edit_page.dart`; gerekirse `mobile/lib/features/students/{domain/student_contracts,data/models/student_model,data/repositories/student_repository_impl}.dart` profil sahiplik alanları için; F-Parent/F-Student/F-ParentsBackend/F-InvitesBackend, C-Mobil.
@@ -108,13 +110,15 @@ Aşağıdaki gruplar ilgili görevde adı geçen arayüz değişirse **tüm** uy
 - Hesap girişi T7'de açılacak üretim `/account-info` rotasına T7'de bağlanır. T2 bitiminde hesap özelliği tamamlandı denmez; profil/ayar/üyelik/Velim işlevleri test edilir.
 
 **Steps:**
-- [ ] **Step 1 — İmza:** Öğrenci link sorgusu, authorizer, repository/sahteler, davet üretici alanı ve mobil metotlar; kayıtlı öğretmen davetlerini dönüştüren migration taslağı.
-- [ ] **Step 2 — RED:** Ayrı profil/user kimlikleriyle Pending görünür→onay→veli dashboard; yabancı öğrenci ve veli listeye erişemez; revoke sonrası dashboard 403; ikinci approve 409; self kod üretimi + veli claim, öğretmensiz öğrenci; kendi-profil PATCH'inde başka kullanıcı/rol reddi ve öğretmen alanlarının korunması; eski kod veri göçü ve anonymizer.
-- [ ] **Step 3 — GREEN:** Sorgu/üretici dönüşümü ve mevcut bağ geçişleri. 409 sonrası yeniden oku: gerçekten Approved ise bilgi ver, aksi durumda hatayı göster. Başarılı işlemden sonra listeyi tazele, kalıcı veri tahmini yapma.
-- [ ] **Step 4 — Mobil:** Velim sayfası, kod paylaşımı, onay/ret/kaldır teyidi; profil düzenleme + bildirim/gizlilik/üyelik rotaları. Üyelik yüklenemediğinde Premium/Free uydurma. C-Mobil ve tüm widget durumları.
-- [ ] **Step 5 — Kapanış:** C-Verify (migration dahil), C-Doc; `git commit -m "feat(parents): ogrencinin veli ve profil akisini tamamla"`.
+- [x] **Step 1 — İmza:** Öğrenci link sorgusu, authorizer, repository/sahteler, davet üretici alanı ve mobil metotlar; kayıtlı öğretmen davetlerini dönüştüren migration taslağı.
+- [x] **Step 2 — RED:** Ayrı profil/user kimlikleriyle Pending görünür→onay→veli dashboard; yabancı öğrenci ve veli listeye erişemez; revoke sonrası dashboard 403; ikinci approve 409; self kod üretimi + veli claim, öğretmensiz öğrenci; kendi-profil PATCH'inde başka kullanıcı/rol reddi ve öğretmen alanlarının korunması; eski kod veri göçü ve anonymizer.
+- [x] **Step 3 — GREEN:** Sorgu/üretici dönüşümü ve mevcut bağ geçişleri. 409 sonrası yeniden oku: gerçekten Approved ise bilgi ver, aksi durumda hatayı göster. Başarılı işlemden sonra listeyi tazele, kalıcı veri tahmini yapma.
+- [x] **Step 4 — Mobil:** Velim sayfası, kod paylaşımı, onay/ret/kaldır teyidi; profil düzenleme + bildirim/gizlilik/üyelik rotaları. Üyelik yüklenemediğinde Premium/Free uydurma. C-Mobil ve tüm widget durumları.
+- [x] **Step 5 — Kapanış:** C-Verify (migration dahil), C-Doc; `git commit -m "feat(parents): ogrencinin veli ve profil akisini tamamla"`.
 
 **Kabul:** Öğrenci Pending veli talebini görüp onaylar/reddeder, Approved bağı kaldırır ve kendi kodunu paylaşır; gerçek profil/ayar/üyelik girişleri çalışır.
+
+**Doğrulama (2026-11-16):** Başlangıç19/1318/219; imza derlendi, yeni HTTP2RED→GREEN; Cubit3RED ve PATCH retry1RED→GREEN. Kapanış Docker **19 mimari +1318 birim +222 integration =1559**, başarısız/atlanan0. **756 Flutter**; son yalnız süslü parantez lint düzeltmesinden sonra ilgili6 test tekrar yeşil ve `flutter analyze --fatal-infos` temiz. Release0uyarı/0hata, tool restore başarılı. Drift0,172Down; eski davetin kod/üreticisi ayrı DB'de Up/Down/Up + anonymizer ile korundu. Doc-health RED0, mevcut1YELLOW+1BLUE. Kanıt `/tmp/egitimussu-p21t2-{baseline,signature,red,mobile-red,patch-red,docker,release,drift,down,migration-test,flutter-verified,lint-fix-tests,analyze-clean,doc-health-final}.log`.
 
 ### Task 3: Veli — kodla katılım ve hesap girişleri (#193, #220, #291)
 

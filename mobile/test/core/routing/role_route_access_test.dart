@@ -47,6 +47,8 @@ void main() {
       '/student/goals-overview',
       '/student/more',
       '/student/profile',
+      '/student/profile/edit',
+      '/student/parents',
       '/student/teacher',
       '/student/assignments',
       '/student/progress',

@@ -49,6 +49,7 @@ public sealed class ParentPrimaryLinkTests
 
     private sealed class FakeRepo : IParentRepository
     {
+        public Task<IReadOnlyCollection<ParentChildLink>> ListLinksForStudentAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
         private readonly ParentChildLink _link;
         private readonly IReadOnlyCollection<ParentChildLink> _approved;
         public FakeRepo(ParentChildLink link, IReadOnlyCollection<ParentChildLink> approved)

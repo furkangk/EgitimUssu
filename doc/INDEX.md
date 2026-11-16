@@ -199,3 +199,12 @@ updated: 2026-11-16
 | [Davetler](pages/student_invitations.md) | `/student-invitations` | Teacher |
 
 Güncelleme: 2026-11-16
+
+## P21 Task 2 ekranları
+
+| Sayfa | Rota | Kapsam |
+|---|---|---|
+| [Velim](pages/student_parents.md) | `/student/parents` | Student, gerçek veli bağları ve davet kodu |
+| Profilimi düzenle | `/student/profile/edit` | Student, sahiplik PATCH formu |
+
+Güncelleme: 2026-11-16

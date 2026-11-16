@@ -146,6 +146,9 @@ void _largeScreen(WidgetTester tester) {
 
 class _Students implements StudentRepository {
   @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
+      throw UnimplementedError();
+  @override
   Future<List<StudentProfile>> listByTeacher(String id) async => [];
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

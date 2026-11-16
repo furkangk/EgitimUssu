@@ -7,6 +7,34 @@ import 'package:egitim_ussu_mobile/features/students/data/models/student_model.d
 import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.dart';
 
 class StudentRepositoryImpl implements StudentRepository {
+  @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) async =>
+      StudentProfileModel.fromJson(
+        await _apiClient.patch(
+          '/api/students/profiles/${profile.id}/self',
+          idempotent: true,
+          data: {
+            'fullName': profile.fullName,
+            'gradeLevel': profile.gradeLevel,
+            'contactEmail': profile.contactEmail,
+            'contactPhone': profile.contactPhone,
+            'goalSummary': profile.goalSummary,
+            'targetExam': [
+              'None',
+              'LGS',
+              'TYT',
+              'AYT',
+              'YDS',
+              'School',
+              'Other',
+            ].indexOf(profile.targetExam),
+            'dateOfBirth': profile.dateOfBirth
+                ?.toIso8601String()
+                .split('T')
+                .first,
+          },
+        ),
+      );
   StudentRepositoryImpl({
     required ApiClient apiClient,
     required AppConfig config,

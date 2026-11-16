@@ -29,6 +29,9 @@ public sealed class ParentsModule : ModuleDefinition
         var group = CreateModuleGroup(endpoints);
         group.RequireAuthorization("AuthenticatedUser");
 
+        group.MapGet("/students/{studentId:guid}/links", async (HttpContext context, Guid studentId, IQueryDispatcher dispatcher, CancellationToken ct) =>
+            ToHttpResult(context, await dispatcher.Dispatch(new ListStudentParentLinksQuery(studentId), ct)));
+
         group.MapPost("/profiles", CreateProfileAsync)
             .WithSummary("Veli profili oluşturur (gerçek Parent kullanıcısı için)");
         group.MapGet("/profiles/{userId:guid}", GetProfileAsync)

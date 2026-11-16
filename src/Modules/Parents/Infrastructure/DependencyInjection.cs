@@ -32,6 +32,8 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<ClaimParentInviteCommand, Result<ChildLinkResponse>>, ClaimParentInviteCommandHandler>();
         services.AddScoped<ICommandHandler<SetParentMembershipTierCommand, Result<ParentProfileResponse>>, SetParentMembershipTierCommandHandler>();
 
+        services.AddScoped<IQueryHandler<ListStudentParentLinksQuery, Result<IReadOnlyCollection<ChildLinkResponse>>>, ListStudentParentLinksHandler>();
+        services.AddScoped<IQueryAuthorizer<ListStudentParentLinksQuery>, StudentParentLinksAuthorizer>();
         // Query handler'ları
         services.AddScoped<IQueryHandler<GetParentProfileQuery, Result<ParentProfileResponse>>, GetParentProfileQueryHandler>();
         services.AddScoped<IQueryHandler<ListChildrenQuery, Result<IReadOnlyCollection<ChildLinkResponse>>>, ListChildrenQueryHandler>();

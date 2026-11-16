@@ -12,6 +12,15 @@ ChildLink _child(String studentId, {required String status, String? name}) =>
     );
 
 class FakeParentRepository implements ParentRepository {
+  @override
+  Future<List<ChildLink>> listStudentLinks(String studentId) async =>
+      children.where((link) => link.studentId == studentId).toList();
+  @override
+  Future<ChildLink> approveLink(String linkId) => throw UnimplementedError();
+  @override
+  Future<ChildLink> rejectLink(String linkId) => throw UnimplementedError();
+  @override
+  Future<ChildLink> revokeLink(String linkId) => throw UnimplementedError();
   FakeParentRepository({required this.children, this.failure});
 
   final List<ChildLink> children;

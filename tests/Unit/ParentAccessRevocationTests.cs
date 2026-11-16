@@ -343,6 +343,7 @@ public sealed class ParentAccessRevocationTests
 
     private sealed class LinkRepository(ParentChildLink link) : IParentRepository
     {
+        public Task<IReadOnlyCollection<ParentChildLink>> ListLinksForStudentAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
         public KnownStudent? KnownStudent { get; init; }
 
         public int SaveCount { get; private set; }

@@ -40,6 +40,9 @@ void main() {
 }
 
 class _Students implements StudentRepository {
+  @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
+      throw UnimplementedError();
   final profile = const StudentProfile(
     id: 'student',
     fullName: 'Gerçek Öğrenci',

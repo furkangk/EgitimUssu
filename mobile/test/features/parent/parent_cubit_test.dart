@@ -93,17 +93,27 @@ void main() {
   });
 }
 
-ChildLink _child(String studentId, {required String status, String? name}) => ChildLink(
-  id: 'link-$studentId',
-  parentUserId: 'veli-1',
-  studentId: studentId,
-  status: status,
-  isPrimaryContact: false,
-  requestedOnUtc: DateTime.utc(2026, 9, 1),
-  childDisplayName: name,
-);
+ChildLink _child(String studentId, {required String status, String? name}) =>
+    ChildLink(
+      id: 'link-$studentId',
+      parentUserId: 'veli-1',
+      studentId: studentId,
+      status: status,
+      isPrimaryContact: false,
+      requestedOnUtc: DateTime.utc(2026, 9, 1),
+      childDisplayName: name,
+    );
 
 class _FakeParentRepository implements ParentRepository {
+  @override
+  Future<List<ChildLink>> listStudentLinks(String studentId) =>
+      throw UnimplementedError();
+  @override
+  Future<ChildLink> approveLink(String linkId) => throw UnimplementedError();
+  @override
+  Future<ChildLink> rejectLink(String linkId) => throw UnimplementedError();
+  @override
+  Future<ChildLink> revokeLink(String linkId) => throw UnimplementedError();
   _FakeParentRepository({required this.children, this.failure});
 
   final List<ChildLink> children;
@@ -124,7 +134,8 @@ class _FakeParentRepository implements ParentRepository {
   }
 
   @override
-  Future<ParentProfile> getProfile(String userId) async => _profile(userId, 'Veli');
+  Future<ParentProfile> getProfile(String userId) async =>
+      _profile(userId, 'Veli');
 
   @override
   Future<List<ChildLink>> listChildren(String parentUserId) async => children;
@@ -138,9 +149,20 @@ class _FakeParentRepository implements ParentRepository {
     return ChildDashboard(
       studentId: studentId,
       linkStatus: 'Approved',
-      study: const StudySummary(weeklyStudyMinutes: 120, streakDays: 3, hasData: true),
-      lessons: const LessonSummary(completedLessonCount: 4, plannedLessonCount: 6),
-      assignments: const AssignmentSummary(totalCount: 5, openCount: 2, completedCount: 3),
+      study: const StudySummary(
+        weeklyStudyMinutes: 120,
+        streakDays: 3,
+        hasData: true,
+      ),
+      lessons: const LessonSummary(
+        completedLessonCount: 4,
+        plannedLessonCount: 6,
+      ),
+      assignments: const AssignmentSummary(
+        totalCount: 5,
+        openCount: 2,
+        completedCount: 3,
+      ),
       payments: const PaymentSummary(
         currency: 'TRY',
         expectedTotal: 1500,

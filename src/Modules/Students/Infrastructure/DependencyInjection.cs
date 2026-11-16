@@ -13,6 +13,11 @@ public static class DependencyInjection
     public static IServiceCollection AddStudentsModule(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddModuleDbContext<StudentsDbContext>(configuration, "Students", StudentsDbContext.SchemaName);
+        services.AddScoped<ICommandHandler<UpdateOwnStudentProfileCommand, Result<StudentProfileResponse>>, StudentSelfProfileHandler>();
+        services.AddScoped<ICommandHandler<CreateSelfParentInviteCommand, Result<ParentInviteResponse>>, StudentSelfProfileHandler>();
+        services.AddScoped<ICommandValidator<UpdateOwnStudentProfileCommand>, UpdateOwnStudentProfileValidator>();
+        services.AddScoped<ICommandAuthorizer<UpdateOwnStudentProfileCommand>, StudentSelfProfileAuthorizer>();
+        services.AddScoped<ICommandAuthorizer<CreateSelfParentInviteCommand>, StudentSelfProfileAuthorizer>();
         services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
         services.AddScoped<ITeacherStudentLinkRepository, TeacherStudentLinkRepository>();
         services.AddScoped<IStudentDirectory, StudentDirectory>();

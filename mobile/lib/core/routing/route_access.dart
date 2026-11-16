@@ -26,6 +26,8 @@ abstract final class RouteAccess {
     '/student/goals-overview': _student,
     '/student/more': _student,
     '/student/profile': _student,
+    '/student/profile/edit': _student,
+    '/student/parents': _student,
     '/student/teacher': _student,
     '/study/timer': _student,
     '/study/test': _student,

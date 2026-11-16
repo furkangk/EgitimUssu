@@ -677,3 +677,9 @@ Web güvenli depolama ilk şifreleme anahtarını oluştururken yarış oluşmam
 Students altında ayrı `StudentInvitationRepository` ve `StudentInvitationsCubit` bulunur; mevcut StudentRepository sorumluluğu genişletilmez. `/student-invitations` Teacher rotasıdır. Yazmalar idempotency anahtarı taşır, tek uçuşlu çalışır, başarı sonrası liste sunucudan tazelenir; geç okuma cevabı mutasyon sonucunu ezmez. Ortak InviteCodeField/Card kod doğrulama, süre, kopyalama ve paylaşımı sağlar. `share_plus: 11.0.0` mevcut Android Gradle 8.9.1/Gradle 8.12 ile uyumlu gereksinimleri nedeniyle sabitlendi ([paket belgesi](https://pub.dev/packages/share_plus/versions/11.0.0)); iPad kaynak dikdörtgeni verilir. Sistem paylaşımı iptali başarı mesajı üretmez.
 
 Güncelleme: 2026-11-16
+
+## P21 Task 2 — Öğrenci veli ve profil akışları
+
+`StudentParentsCubit` listeleme/onay/ret/kaldır ve self daveti yönetir; mutasyon sonrası sunucuyu okur, 409 onay sonucunu doğrular, geciken yüklemeyi kuşak numarasıyla ezer. `/student/parents` ve `/student/profile/edit` Student rotalarıdır. Profil adı güncel StudentRepository kaynağından gelir. ApiClient PATCH, POST ile ortak idempotency/retry çekirdeğini kullanır; anahtar kimliği HTTP methodunu da içerir. Yeni ekranlar tr/en ARB kullanır.
+
+Güncelleme: 2026-11-16

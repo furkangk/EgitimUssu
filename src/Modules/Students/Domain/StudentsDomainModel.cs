@@ -681,11 +681,11 @@ public sealed class StudentParentInvite : AggregateRoot<Guid>
 {
     private StudentParentInvite() { }
 
-    public StudentParentInvite(Guid id, Guid studentId, Guid teacherUserId, string inviteCode, string? childDisplayName, DateTime createdOnUtc, DateTime expiresOnUtc)
+    public StudentParentInvite(Guid id, Guid studentId, Guid inviterUserId, string inviteCode, string? childDisplayName, DateTime createdOnUtc, DateTime expiresOnUtc)
     {
         Id = id;
         StudentId = studentId;
-        TeacherUserId = teacherUserId;
+        InviterUserId = inviterUserId;
         InviteCode = SecureCode.Normalize(inviteCode);
         ChildDisplayName = childDisplayName?.Trim();
         Status = ParentInviteStatus.Pending;
@@ -702,7 +702,7 @@ public sealed class StudentParentInvite : AggregateRoot<Guid>
     public bool IsExpired(DateTime nowUtc) => nowUtc >= ExpiresOnUtc;
 
     public Guid StudentId { get; private set; }
-    public Guid TeacherUserId { get; private set; }
+    public Guid InviterUserId { get; private set; }
     public string InviteCode { get; private set; } = string.Empty;
     public string? ChildDisplayName { get; private set; }
 

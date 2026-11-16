@@ -31,6 +31,7 @@ import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_chi
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_home_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_notifications_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_profile_page.dart';
+import 'package:egitim_ussu_mobile/features/parent/presentation/pages/student_parents_page.dart';
 import 'package:egitim_ussu_mobile/features/payments/domain/payment_contracts.dart';
 import 'package:egitim_ussu_mobile/features/payments/presentation/pages/payment_form_page.dart';
 import 'package:egitim_ussu_mobile/features/payments/presentation/pages/payments_page.dart';
@@ -48,6 +49,7 @@ import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_cal
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_goals_overview_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_home_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_lesson_detail_page.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_profile_edit_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_profile_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_teacher_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_tests_page.dart';
@@ -185,6 +187,14 @@ class AppRouter {
         GoRoute(
           path: '/student/more',
           redirect: (context, state) => '/student/profile',
+        ),
+        GoRoute(
+          path: '/student/parents',
+          builder: (context, state) => const StudentParentsPage(),
+        ),
+        GoRoute(
+          path: '/student/profile/edit',
+          builder: (context, state) => const StudentProfileEditPage(),
         ),
         GoRoute(
           path: '/student/profile',

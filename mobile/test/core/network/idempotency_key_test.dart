@@ -5,9 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers.dart';
 
 void main() {
-  for (final multipart in [false, true]) {
+  for (final method in ['POST', 'PATCH', 'MULTIPART']) {
+    final multipart = method == 'MULTIPART';
     test(
-      'same transport retry key; next operation new key multipart=$multipart',
+      'same transport retry key; next operation new key method=$method',
       () async {
         final adapter = _Adapter();
         final dio = Dio(BaseOptions(baseUrl: 'https://test'))
@@ -21,7 +22,13 @@ void main() {
           dio.close();
         });
         Future<void> send() async {
-          if (multipart) {
+          if (method == 'PATCH') {
+            await client.patch(
+              '/write',
+              data: {'body': 'same'},
+              idempotent: true,
+            );
+          } else if (multipart) {
             await client.postMultipart(
               '/write',
               fields: {'body': 'same'},

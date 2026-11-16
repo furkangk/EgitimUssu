@@ -83,3 +83,11 @@ Güncelleme: 2026-11-16. `GET /api/scheduling/lessons/{id}` öğretmen/Admin oku
 `/student/teacher` üst çubuğundaki Kodla katıl, 8 karakterli kodu mevcut `/api/students/links/claim` ucuna gönderir. Tek uçuş, alan doğrulama ve API hata gösterimi vardır; 410/429 başarı sayılmaz. Başarıdan sonra kanonik öğrenci profili yeniden çözülür. Öğretmen kartları mevcut ders listesinden türemeye devam eder; henüz ders planlanmamış bağın kartı gösterilmez. Metinler tr/en ARB'dir.
 
 Güncelleme: 2026-11-16
+
+## P21 Task 2 — Profil menüsü
+
+Profil adı JWT yerine güncel öğrenci profilinden gösterilir. Profilimi düzenle → `/student/profile/edit`; Velim → `/student/parents`; Üyeliğim → `/membership`; Bildirim tercihleri → `/settings/notifications`; Gizlilik → `/settings/privacy`. Üyelik gerçek MembershipCubit ekranıdır. Hesap/silme girişi Task 7'de açılacaktır.
+
+Profil formu mevcut ad/sınıf/iletişim/hedef/sınav/doğum tarihini yükler, dar sahiplik PATCH'ine gönderir. Tarih YYYY-AA-GG doğrulanır; kaydet tek uçuşlu, hata görünürdür. Dönüşte ana profil sunucudan yenilenir; geç yükleme yanıtı yeni isteğin üzerine yazmaz.
+
+Güncelleme: 2026-11-16

@@ -28,7 +28,8 @@ class ParentNotificationPreferences {
   }) {
     return ParentNotificationPreferences(
       missedAssignment: missedAssignment ?? this.missedAssignment,
-      weeklyProgressSummary: weeklyProgressSummary ?? this.weeklyProgressSummary,
+      weeklyProgressSummary:
+          weeklyProgressSummary ?? this.weeklyProgressSummary,
       lessonReminders: lessonReminders ?? this.lessonReminders,
       testResults: testResults ?? this.testResults,
       payments: payments ?? this.payments,
@@ -77,6 +78,7 @@ class ChildLink {
     required this.isPrimaryContact,
     required this.requestedOnUtc,
     this.childDisplayName,
+    this.parentDisplayName,
     this.relationship,
     this.linkedOnUtc,
     this.progress,
@@ -86,6 +88,7 @@ class ChildLink {
   final String parentUserId;
   final String studentId;
   final String? childDisplayName;
+  final String? parentDisplayName;
   final String? relationship;
   final String status; // Pending | Approved | Rejected | Revoked
   final bool isPrimaryContact;
@@ -195,6 +198,10 @@ class PaymentSummary {
 }
 
 abstract interface class ParentRepository {
+  Future<List<ChildLink>> listStudentLinks(String studentId);
+  Future<ChildLink> approveLink(String linkId);
+  Future<ChildLink> rejectLink(String linkId);
+  Future<ChildLink> revokeLink(String linkId);
   Future<ParentProfile> getProfile(String userId);
 
   Future<ParentProfile> ensureProfile({

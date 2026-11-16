@@ -1,6 +1,6 @@
 ---
 title: "M03 — Öğrenci Profili (Students)"
-summary: "Öğretmenin manuel öğrenci eklemesi uçtan uca çalışır; çoklu öğretmen bağı + free limit + arşivleme + davet/claim var, öğrenci self-register mobil akışı tamamlanmadı"
+summary: "Öğretmenin manuel öğrenci eklemesi uçtan uca çalışır; çoklu öğretmen bağı + free limit + arşivleme + davet/claim var, öğrenci self-register, profil düzenleme ve veli daveti mobilde çalışır"
 tags: [modul, students, profil, veli-bagi, faz-1]
 status: "🟢/🟡"
 authority: code
@@ -11,7 +11,7 @@ updated: 2026-11-16
 
 # 🎓 Öğrenci Profili (Students) Modülü (M03) — Detaylı Tasarım Dokümanı
 
-> **PRD: M03 Öğrenci Profili** · **Faz: 1 (öğretmen tarafı 🟢) / öğrenci self-register 🟡** · **Durum: Öğretmenin manuel öğrenci eklemesi uçtan uca çalışır; çoklu öğretmen bağlantısı (`TeacherStudentLink`), free limit=5, arşivleme, öğrenci bazlı ücret ve davet/kabul akışı eklendi (Dilim C, 2026-07-18); öğrencinin kendi kaydı domain'de var, mobil akışı tamamlanmadı**
+> **PRD: M03 Öğrenci Profili** · **Faz: 1 (öğretmen tarafı 🟢) / öğrenci self-register 🟡** · **Durum: Öğretmenin manuel öğrenci eklemesi uçtan uca çalışır; çoklu öğretmen bağlantısı (`TeacherStudentLink`), free limit=5, arşivleme, öğrenci bazlı ücret ve davet/kabul akışı eklendi (Dilim C, 2026-07-18); öğrencinin kendi kaydı ve profil yönetimi mobilde çalışır**
 >
 > **Amaç:** Bir öğrencinin platformdaki kimlik kartını (ad, sınıf, hedef, branşlar) **iki farklı yoldan** oluşturup yönetmek:
 > (1) **öğretmen manuel ekler** (`TeacherManaged`), (2) **öğrenci kendi kaydolur** (`SelfRegistered`).
@@ -52,8 +52,7 @@ updated: 2026-11-16
 | ContactEmail benzersizlik kontrolü | 🟡 kısmi | `ExistsByContactEmailAsync` repo'da var ama create handler'da kullanılmıyor |
 | Self-register mobil akışı | 🟢 var | `by-user` çözümü + yoksa `SelfRegistered` otomatik oluşturma (`StudentRepository.getByUser`/`createSelfProfile`), öğrenci `study` feature ilk girişinde tetiklenir |
 
-> **Özet:** Öğretmen tarafı (manuel ekle/**güncelle**/listele/getir) **çalışır durumdadır**. Self-register backend'de hazırdır ama
-> **mobil akış ve manuel→gerçek bağlama** tamamlanmamıştır.
+> **Özet:** Öğretmen tarafı (manuel ekle/**güncelle**/listele/getir) **çalışır durumdadır**. Self-register, kendi profil düzenleme ve kodla manuel→gerçek bağlama mobilde çalışır (P21 T1–T2).
 
 ---
 
@@ -472,5 +471,14 @@ Profiller birleştirildi      → StudentProfilesMergedDomainEvent (FromStudentI
 Veli kodu yeniden üretildiğinde aynı öğrenci/üreticinin önceki Pending kodları iptal edilir. Öğrenci profil satır kilidi ve execution strategy içindeki tek transaction, iptal ile yeni kod eklemesini atomik tutar; kod tüketimi koşullu Pending güncellemesiyle yarışır. Farklı üreticilerin kodları birbirini iptal etmez. Şema değişmedi; migration yok. Kullanılmış/iptal edilmiş/süresi geçmiş kod listede paylaşılabilir kod olarak dönmez. Öğrenci claim mevcut sahiplik/birleşme kurallarını kullanır; mobil başarıdan sonra profil kimliğini tekrar çözer.
 
 Mobil `/student-invitations`: mevcut öğrenci seçimi, öğrenci/veli kodu, süre, kopyalama, sistem paylaşımı, yenileme ve teyitli iptal. `/student/teacher` kodla katılım sunar. E-posta gönderildi şeklinde sahte başarı yoktur.
+
+Güncelleme: 2026-11-16
+
+## P21 Task 2 — Öğrencinin kendi profili ve veli daveti
+
+- `PATCH /api/students/profiles/{studentId}/self`: yalnız Student rolündeki gerçek profil sahibi; ad/sınıf/iletişim/hedef/sınav/doğum tarihi güncellenir. Öğretmen notu, aktiflik, branşlar ve kimlikler korunur. Mevcut öğretmen `PUT` yetkisi değişmez.
+- `POST /api/students/profiles/{studentId}/self-parent-invite`: aynı sahiplik; öğretmen bağı gerekmez. Yanıt `id/inviteCode/expiresOnUtc`; yenileme aynı üreticinin bekleyen kodunu iptal eder.
+- `StudentParentInvite.InviterUserId` üreticiyi (öğretmen veya öğrenci) tutar. `ParentInviteIssuer` migration kolon/indeksi yeniden adlandırır; eski kodları ve değerleri korur, Down tersini yapar. Anonimleştirme üreticiyi yeni alanla bulur.
+- Mobil `/student/profile/edit` mevcut sunucu adını ve hedef sınavını yükler; yazma idempotent PATCH'tir. Form hata halinde kapanmaz, çift dokunma tek uçuşludur.
 
 Güncelleme: 2026-11-16

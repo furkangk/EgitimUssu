@@ -163,3 +163,12 @@ Gerçek router üzerinde **57 ürün rotası × 3 görüntü koşulu = 171 senar
 | [Davetler](student_invitations.md) | `/student-invitations` | Teacher |
 
 Güncelleme: 2026-11-16
+
+## P21 Task 2 ekranları
+
+| Sayfa | Rota | Kapsam |
+|---|---|---|
+| [Velim](student_parents.md) | `/student/parents` | Student, gerçek veli bağları ve davet kodu |
+| Profilimi düzenle | `/student/profile/edit` | Student, sahiplik PATCH formu |
+
+Güncelleme: 2026-11-16

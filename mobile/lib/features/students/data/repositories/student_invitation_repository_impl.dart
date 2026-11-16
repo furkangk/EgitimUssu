@@ -2,6 +2,17 @@ import 'package:egitim_ussu_mobile/core/network/api_client.dart';
 import '../../domain/student_invitation_contracts.dart';
 
 class StudentInvitationRepositoryImpl implements StudentInvitationRepository {
+  @override
+  Future<StudentInvitation> createSelfParentInvite(String studentId) async =>
+      StudentInvitation.fromJson(
+        await client.post(
+          '/api/students/profiles/$studentId/self-parent-invite',
+          data: <String, dynamic>{},
+          idempotent: true,
+        ),
+        kind: 'Parent',
+        studentId: studentId,
+      );
   StudentInvitationRepositoryImpl(this.client);
   final ApiClient client;
   @override

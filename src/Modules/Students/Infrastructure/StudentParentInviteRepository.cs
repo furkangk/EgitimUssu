@@ -25,7 +25,7 @@ internal sealed class StudentParentInviteRepository : IStudentParentInviteReposi
             .ToArrayAsync(cancellationToken);
 
     public async Task<IReadOnlyCollection<StudentParentInvite>> ListByTeacherAsync(Guid teacherUserId, CancellationToken cancellationToken)
-        => await _dbContext.StudentParentInvites.AsNoTracking().Where(i => i.TeacherUserId == teacherUserId).ToArrayAsync(cancellationToken);
+        => await _dbContext.StudentParentInvites.AsNoTracking().Where(i => i.InviterUserId == teacherUserId).ToArrayAsync(cancellationToken);
 
     public async Task<bool> TryCancelAsync(Guid inviteId, CancellationToken cancellationToken)
     {
@@ -43,7 +43,7 @@ internal sealed class StudentParentInviteRepository : IStudentParentInviteReposi
         if (!_dbContext.Database.IsRelational())
         {
             foreach (var old in await ListPendingByStudentAsync(invite.StudentId, cancellationToken))
-                if (old.TeacherUserId == invite.TeacherUserId) old.Cancel();
+                if (old.InviterUserId == invite.InviterUserId) old.Cancel();
             await AddAsync(invite, cancellationToken);
             await SaveChangesAsync(cancellationToken);
             return;
@@ -57,7 +57,7 @@ internal sealed class StudentParentInviteRepository : IStudentParentInviteReposi
             await _dbContext.Database.ExecuteSqlInterpolatedAsync(
                 $"SELECT 1 FROM students.student_profiles WHERE \"Id\" = {invite.StudentId} FOR UPDATE", cancellationToken);
             await _dbContext.StudentParentInvites
-                .Where(i => i.StudentId == invite.StudentId && i.TeacherUserId == invite.TeacherUserId && i.Status == ParentInviteStatus.Pending)
+                .Where(i => i.StudentId == invite.StudentId && i.InviterUserId == invite.InviterUserId && i.Status == ParentInviteStatus.Pending)
                 .ExecuteUpdateAsync(s => s.SetProperty(i => i.Status, ParentInviteStatus.Cancelled), cancellationToken);
             await AddAsync(invite, cancellationToken);
             await SaveChangesAsync(cancellationToken);

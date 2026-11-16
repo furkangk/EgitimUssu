@@ -335,6 +335,9 @@ class _SessionRepository implements LessonSessionRepository {
 
 class _StudentRepository implements StudentRepository {
   @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
+      throw UnimplementedError();
+  @override
   Future<List<StudentProfile>> listByTeacher(String teacherUserId) async => [
     const StudentProfile(
       id: 'student-real',
@@ -350,7 +353,12 @@ class _StudentRepository implements StudentRepository {
 
 class _NoteRepository implements AssignmentRepository {
   @override
-  Future<CursorPage<AssignmentItem>> listPage({String? teacherUserId, String? studentId, String? after, int limit = 50}) async => const CursorPage(items: []);
+  Future<CursorPage<AssignmentItem>> listPage({
+    String? teacherUserId,
+    String? studentId,
+    String? after,
+    int limit = 50,
+  }) async => const CursorPage(items: []);
 
   FollowUpAssignment existing = _followUp();
   FollowUpAssignment? saved;

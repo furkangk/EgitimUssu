@@ -47,6 +47,9 @@ void main() {
 
 class _FakeStudentRepository implements StudentRepository {
   @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
+      throw UnimplementedError();
+  @override
   Future<StudentProfile> createStudent(StudentProfile studentProfile) {
     throw UnimplementedError();
   }

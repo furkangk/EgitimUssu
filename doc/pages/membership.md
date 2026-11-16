@@ -10,7 +10,7 @@ code_refs:
   - mobile/lib/features/membership/domain/membership_contracts.dart
   - mobile/lib/features/membership/data/repositories/membership_repository_impl.dart
   - mobile/lib/features/membership/presentation/widgets/membership_widgets.dart
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # Üyelik
@@ -60,8 +60,14 @@ Cubit oturum değiştiğinde `AuthCubit` dinleyicisinden tazelenir
 
 ---
 
-*Sayfa dokümanı | Güncelleme: 2026-11-15*
+*Sayfa dokümanı | Güncelleme: 2026-11-16*
 
 ## P20 T1 — ortak plan yüzeyleri
 
 Mevcut üyelik/iptal/referans davranışları korunur. Paywall’a gidildiğinde işlevsiz satın alma düğmesi ve henüz sunulmayan Premium vaatleri gösterilmez; yalnız gerçek plan kataloğu, deneme ve referans yer alır. Ortak üyelik rozeti/plan kartı sabit metinleri tr/en ARB’den gelir.
+
+## P21 Task 2 — Öğrenci erişimi
+
+Öğrenci Profil → Üyeliğim bu gerçek ekrana gider; `MembershipCubit` sunucu üyeliğini yükler. Yükleme başarısızken Profil sayfasında Premium/Free varsayımı gösterilmez. Satın alma kapsamı P28'dir.
+
+Güncelleme: 2026-11-16

@@ -5,9 +5,40 @@ import 'package:egitim_ussu_mobile/features/parent/data/models/parent_models.dar
 import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart';
 
 class ParentRepositoryImpl implements ParentRepository {
-  ParentRepositoryImpl({required ApiClient apiClient, required AppConfig config})
-    : _apiClient = apiClient,
-      _config = config;
+  @override
+  Future<List<ChildLink>> listStudentLinks(String studentId) async =>
+      (await _apiClient.getList('/api/parents/students/$studentId/links'))
+          .map((x) => ParentMappers.childLink(x as Map<String, dynamic>))
+          .toList();
+  @override
+  Future<ChildLink> approveLink(String linkId) async => ParentMappers.childLink(
+    await _apiClient.post(
+      '/api/parents/children/$linkId/approve',
+      data: <String, dynamic>{},
+      idempotent: true,
+    ),
+  );
+  @override
+  Future<ChildLink> rejectLink(String linkId) async => ParentMappers.childLink(
+    await _apiClient.post(
+      '/api/parents/children/$linkId/reject',
+      data: <String, dynamic>{},
+      idempotent: true,
+    ),
+  );
+  @override
+  Future<ChildLink> revokeLink(String linkId) async => ParentMappers.childLink(
+    await _apiClient.post(
+      '/api/parents/children/$linkId/revoke',
+      data: <String, dynamic>{},
+      idempotent: true,
+    ),
+  );
+  ParentRepositoryImpl({
+    required ApiClient apiClient,
+    required AppConfig config,
+  }) : _apiClient = apiClient,
+       _config = config;
 
   final ApiClient _apiClient;
   final AppConfig _config;

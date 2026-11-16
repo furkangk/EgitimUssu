@@ -299,6 +299,9 @@ Future<void> saveCapture(WidgetTester tester, String name) async {
 }
 
 class _Students implements StudentRepository {
+  @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
+      throw UnimplementedError();
   static const profile = StudentProfile(
     id: 'student',
     fullName: 'Ece Yılmaz',

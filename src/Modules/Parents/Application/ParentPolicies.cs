@@ -1,3 +1,4 @@
+using EgitimUssu.Shared.Contracts;
 using EgitimUssu.Shared.Application;
 using EgitimUssu.Shared.Kernel;
 
@@ -195,5 +196,16 @@ public sealed class ParentAuthorizer :
         }
 
         return Result.Failure(Forbidden);
+    }
+}
+
+public sealed class StudentParentLinksAuthorizer(ICurrentUser user, IStudentDirectory students) : IQueryAuthorizer<ListStudentParentLinksQuery>
+{
+    public async Task<Result> Authorize(ListStudentParentLinksQuery query, CancellationToken ct)
+    {
+        if (user.IsAuthenticated && (user.Roles.Contains("Admin") ||
+            (user.Roles.Contains("Student") && Guid.TryParse(user.UserId, out var id) &&
+             await students.GetOwnerUserIdAsync(query.StudentId, ct) == id))) return Result.Success();
+        return Result.Failure(new("shared.forbidden", "Bu öğrencinin veli bağlarına erişiminiz yok."));
     }
 }

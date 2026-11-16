@@ -185,7 +185,7 @@ Premium öğrenci: reklamsız, geçmiş çalışma kayıtları, haftalık/aylık
 
 ## P20 T1 — gerçek verili mobil görünüm
 
-Çalışma panosu yalnız gerçek seri/çalışma değerlerini gösterir; haftalık demo ödev/ders sayısı yoktur. Performansta hedef takibi yalnız kaydedilmiş net hedefi varsa çıkar; tahmini hedef ve sabit konu puanları kaldırılmıştır. Profilde öğretmenler, mesajlar, hedef ekleme ve çıkış korunur; gerçek akışı olmayan profil düzenleme/veli/bildirim/gizlilik/abonelik satırları P21’e kadar gizlidir. Aylık/üniversite hedef vaatleri ve sahte ders-test/konu ilişkilendirmeleri gösterilmez.
+Çalışma panosu yalnız gerçek seri/çalışma değerlerini gösterir; haftalık demo ödev/ders sayısı yoktur. Performansta hedef takibi yalnız kaydedilmiş net hedefi varsa çıkar; tahmini hedef ve sabit konu puanları kaldırılmıştır. Profilde öğretmenler, mesajlar, hedef ekleme ve çıkış korunur; profil düzenleme/veli/bildirim/gizlilik/üyelik girişleri P21 Task 2 ile gerçek ekranlara bağlanmıştır. Aylık/üniversite hedef vaatleri ve sahte ders-test/konu ilişkilendirmeleri gösterilmez.
 
 ### Öğrenci ders detayı erişimi — 2026-11-16
 
@@ -194,5 +194,13 @@ Güncelleme: 2026-11-16. `GET /api/scheduling/lessons/{id}` öğretmen/Admin oku
 ## P21 T1 — Öğretmenle bağ kurma
 
 Öğretmenlerim → Kodla katıl: öğretmenin paylaştığı 8 karakterli kodu girer. Kod süresi ve rol/sahiplik sunucuda doğrulanır; mevcut self-profil varsa kanonik profil korunarak birleşir. Başarısız/limitli denemede hata görünür ve dialog açık kalır; başarılı katılım sonrası kimlik yeniden sorgulanır.
+
+Güncelleme: 2026-11-16
+
+## P21 Task 2 — Veli ve profil yönetimi
+
+Öğrenci Velim ekranında bekleyen talepleri onaylayabilir/reddedebilir, onaylı velinin erişimini kaldırabilir. Öğretmen bağı olmadan kendisi için süreli tek kullanımlık veli kodu üretip paylaşabilir; kodu kullanan veli doğrudan onaylı bağ kurar. Geçmiş bağlar durumuyla görünür, isim Parents profilinden gelir.
+
+Profilimi düzenle gerçek profil verisini günceller; öğretmenin notunu/branşlarını/aktiflik durumunu değiştirmez. Bildirim, gizlilik ve üyelik girişleri gerçek ekranlara bağlıdır. Hesap silme Task 7'de tamamlanır.
 
 Güncelleme: 2026-11-16

@@ -122,13 +122,21 @@ void main() {
     await pump(tester, const StudentProfilePage());
     for (final text in [
       'Profili düzenle',
-      'Velim',
       'Bildirim ayarları',
       'Gizlilik ve Güvenlik',
       'Aboneliğim',
       'Demo',
     ]) {
       expect(find.text(text), findsNothing, reason: text);
+    }
+    for (final text in [
+      'Profilimi düzenle',
+      'Velim',
+      'Üyeliğim',
+      'Bildirim tercihleri',
+      'Gizlilik',
+    ]) {
+      expect(find.text(text), findsOneWidget);
     }
     expect(find.text('Öğretmenlerim'), findsOneWidget);
     expect(find.text('Çıkış yap'), findsOneWidget);
@@ -144,6 +152,9 @@ void main() {
 }
 
 class _Students implements StudentRepository {
+  @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
+      throw UnimplementedError();
   @override
   Future<StudentProfile?> getByUser(String userId) async =>
       const StudentProfile(

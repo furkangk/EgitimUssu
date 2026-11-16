@@ -501,3 +501,15 @@ Güncelleme: 2026-11-16. `GET /api/scheduling/lessons/{id}` öğretmen/Admin oku
 M03 öğrenci daveti POST'u kod/süre/link kimliği ile 200 döner; veli kodunda süre vardır. Yeni uçlar: `GET /api/students/teachers/{teacherUserId}/invitations`, `POST /api/students/links/{linkId}/cancel-invite`, `POST /api/students/parent-invites/{inviteId}/cancel`. Öğretmen kapsamı, arşiv kontrolü ve tek kazanan kabul/iptal korunur. Ayrıntı: [M03](m03_students.md). M02'nin mevcut profil oluşturma ucu artık mobil ilk profil formundan kullanılır.
 
 Güncelleme: 2026-11-16
+
+## P21 Task 2 — Uç envanteri ekleri
+
+| Modül | Uç | Yetki |
+|---|---|---|
+| M03 | `PATCH /api/students/profiles/{studentId}/self` | Student + profil sahibi |
+| M03 | `POST /api/students/profiles/{studentId}/self-parent-invite` | Student + profil sahibi |
+| M09 | `GET /api/parents/students/{studentId}/links` | Student + profil sahibi / Admin |
+
+Mobil Velim, kendi profil formu ve gerçek üyelik girişi tamamlandı. Veli claim/panel iyileştirmeleri Task 3, hesap/silme Task 7 kapsamındadır.
+
+Güncelleme: 2026-11-16

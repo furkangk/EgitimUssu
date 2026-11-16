@@ -27,6 +27,7 @@ class StudentInvitation {
 }
 
 abstract interface class StudentInvitationRepository {
+  Future<StudentInvitation> createSelfParentInvite(String studentId);
   Future<StudentInvitation> inviteStudent(String teacherId, String studentId);
   Future<StudentInvitation> createParentInvite(
     String teacherId,

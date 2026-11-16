@@ -9,7 +9,7 @@ namespace EgitimUssu.Shared.Contracts;
 public sealed record ParentInviteInfo(Guid InviteId, Guid StudentId, string? ChildDisplayName, Guid InviterUserId, DateTime ExpiresOnUtc);
 
 /// <summary>
-/// Students uygular; Parents tüketir. Veli, öğretmenin ürettiği kodu girerek çocuğuna bağlanır.
+/// Students uygular; Parents tüketir. Veli, öğretmenin veya profil sahibi öğrencinin ürettiği kodu girerek çocuğuna bağlanır.
 /// <para>
 /// <b>A-05 — neden "işaretle" değil "tüket/geri ver":</b> Bağ Parents şemasında, davet Students
 /// şemasında yaşar; ikisi ayrı <c>DbContext</c>'tir ve aralarında kapsayıcı bir transaction yoktur.

@@ -35,6 +35,8 @@ class StudentProfileModel extends StudentProfile {
     super.isActive,
     super.isArchived,
     super.linkStatus,
+    super.targetExam,
+    super.dateOfBirth,
   });
 
   factory StudentProfileModel.fromJson(Map<String, dynamic> json) {
@@ -48,6 +50,8 @@ class StudentProfileModel extends StudentProfile {
       contactPhone: json['contactPhone']?.toString(),
       goalSummary: json['goalSummary']?.toString(),
       levelNotes: json['levelNotes']?.toString(),
+      targetExam: json['targetExam']?.toString() ?? 'None',
+      dateOfBirth: DateTime.tryParse(json['dateOfBirth']?.toString() ?? ''),
       isActive: json['isActive'] as bool? ?? true,
       isArchived: json['isArchived'] as bool? ?? false,
       linkStatus: json['linkStatus'] as String?,

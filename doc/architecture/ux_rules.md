@@ -204,3 +204,9 @@ Finansal metrikler para birimi dahil gösterilir; üç noktayla bilgi kaybı yap
 Davet, mevcut öğrenciyi seçtikten sonra gerçek API koduyla oluşturulur. Kodun süresi gösterilir; paylaşımın kapanması teslim edildi anlamına gelmez. İptal ayrı teyit ister; arşivleme ile karıştırılmaz. Kodla katılım başarısızsa dialog açık kalır. İlk öğretmen formu yalnız alanın gerçek not-found yanıtında açılır; ağ/500 cevabı kullanıcıyı yeni profil oluşturmaya yönlendirmez.
 
 Güncelleme: 2026-11-16
+
+## P21 Task 2 — Veli erişimi ve kendi profil formu
+
+Veli bağı onay/ret/kaldır eylemleri açık teyit ister. Kod paylaşımı bağ kurma yetkisini verir; ekranda bunun açıklaması ve yenilemenin eski kodu iptal ettiği bilgisi vardır. Geçmiş bağlar gizlenmez, durumları çevrilir. Form mevcut sunucu değerlerini yükler; yazma hatası başarı sayılmaz ve ekranı kapatmaz. Öğrenci üyelik girişi gerçek üyelik ekranına gider; yükleme hatasında sabit Premium/Free rozeti yoktur.
+
+Güncelleme: 2026-11-16

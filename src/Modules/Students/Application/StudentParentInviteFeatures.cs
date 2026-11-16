@@ -181,5 +181,5 @@ public sealed class StudentInvitationAuthorizer(
     public async Task<Result> Authorize(CancelStudentInviteCommand command, CancellationToken ct)
         => ForTeacher((await links.GetByIdAsync(command.LinkId, ct))?.TeacherUserId);
     public async Task<Result> Authorize(CancelParentInviteCommand command, CancellationToken ct)
-        => ForTeacher((await parents.GetByIdAsync(command.InviteId, ct))?.TeacherUserId);
+        => ForTeacher((await parents.GetByIdAsync(command.InviteId, ct))?.InviterUserId);
 }

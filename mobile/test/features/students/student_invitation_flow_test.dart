@@ -15,6 +15,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/fake_auth_repository.dart';
 
 class InvitationFake implements StudentInvitationRepository {
+  @override
+  Future<StudentInvitation> createSelfParentInvite(String studentId) =>
+      throw UnimplementedError();
   int creates = 0, reads = 0, claims = 0;
   ApiException? error;
   Completer<StudentInvitation>? pending;
@@ -60,6 +63,9 @@ class InvitationFake implements StudentInvitationRepository {
 }
 
 class StudentsFake implements StudentRepository {
+  @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
+      throw UnimplementedError();
   @override
   Future<List<StudentProfile>> listByTeacher(String teacherId) async => [];
   @override

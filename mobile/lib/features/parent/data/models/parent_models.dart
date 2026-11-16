@@ -10,7 +10,8 @@ class ParentMappers {
   static double _toDouble(dynamic value) =>
       value == null ? 0 : (value as num).toDouble();
 
-  static int _toInt(dynamic value) => value == null ? 0 : (value as num).toInt();
+  static int _toInt(dynamic value) =>
+      value == null ? 0 : (value as num).toInt();
 
   static ParentNotificationPreferences preferences(Map<String, dynamic> json) {
     return ParentNotificationPreferences(
@@ -55,6 +56,7 @@ class ParentMappers {
       studentId: json['studentId'] as String,
       childDisplayName: json['childDisplayName'] as String?,
       relationship: json['relationship'] as String?,
+      parentDisplayName: json['parentDisplayName'] as String?,
       status: json['status'] as String? ?? 'Pending',
       isPrimaryContact: json['isPrimaryContact'] as bool? ?? false,
       requestedOnUtc:

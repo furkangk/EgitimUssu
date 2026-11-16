@@ -210,6 +210,9 @@ FakeAuthRepository registerAuditRepositories(
 
 class _Students implements StudentRepository {
   @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) async =>
+      profile;
+  @override
   Future<StudentProfile> getStudent(String id) async => auditStudent;
   @override
   Future<StudentProfile?> getByUser(String id) async => auditStudent;
@@ -474,6 +477,16 @@ class _Study implements StudyRepository {
 }
 
 class _Invitations implements StudentInvitationRepository {
+  @override
+  Future<StudentInvitation> createSelfParentInvite(String studentId) async =>
+      StudentInvitation(
+        id: 'invite',
+        studentId: studentId,
+        kind: 'Parent',
+        status: 'Pending',
+        code: 'ABCD2345',
+        expiresOnUtc: DateTime.utc(2026, 12),
+      );
   @override
   Future<List<StudentInvitation>> listInvitations(String id) async => [];
   @override

@@ -130,6 +130,9 @@ void main() {
 
 class _Students implements StudentRepository {
   @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
+      throw UnimplementedError();
+  @override
   Future<List<StudentProfile>> listByTeacher(String teacherUserId) async => [];
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

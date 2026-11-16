@@ -27,6 +27,8 @@ class StudentProfile {
     this.isActive = true,
     this.isArchived = false,
     this.linkStatus,
+    this.targetExam = 'None',
+    this.dateOfBirth,
   });
 
   final String id;
@@ -42,6 +44,8 @@ class StudentProfile {
   final bool isActive;
   final bool isArchived;
   final String? linkStatus;
+  final String targetExam;
+  final DateTime? dateOfBirth;
 
   StudentProfile copyWith({
     List<StudentSubjectTarget>? subjects,
@@ -63,11 +67,14 @@ class StudentProfile {
       isActive: isActive ?? this.isActive,
       isArchived: isArchived ?? this.isArchived,
       linkStatus: linkStatus ?? this.linkStatus,
+      targetExam: targetExam,
+      dateOfBirth: dateOfBirth,
     );
   }
 }
 
 abstract interface class StudentRepository {
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile);
   Future<StudentProfile> createStudent(StudentProfile studentProfile);
   Future<StudentProfile> updateStudent(StudentProfile studentProfile);
   Future<StudentProfile> getStudent(String studentId);

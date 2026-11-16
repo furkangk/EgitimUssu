@@ -452,3 +452,11 @@ M06 [ödev teslim tarihi geçti] → AssignmentMissed event
 ## 16 Kasım 2026 — Ekran onarımı
 
 Mobil pano metrikleri ve profil değerleri dar ekranda sarılır; ortak kartlarda Material ve FAB kontrastı düzeltildi. Davet/bağ kurma işlevleri bu ek görsel görevde değişmedi.
+
+## P21 Task 2 — Öğrencinin veli bağları
+
+`GET /api/parents/students/{studentId}/links` yalnız gerçek profil sahibi Student veya Admin içindir. Sahiplik `IStudentDirectory.GetOwnerUserIdAsync` ile kaynaktan doğrulanır; StudentId=UserId varsayımı yoktur. Pending/Approved/Rejected/Revoked geçmişi ve Parents profilinden `parentDisplayName` döner. Profil yoksa ad null kalır.
+
+Mobil [Velim](../pages/student_parents.md) mevcut approve/reject/revoke uçlarını kullanır. İşlemden sonra liste tekrar okunur. 409 onay yanıtında yalnız yeniden okunan bağ Approved ise “zaten onaylanmış” bilgisi gösterilir; diğer durumlar hata olarak kalır. Kodla claim doğrudan Approved, ayrı link talebi Pending akışıdır.
+
+Güncelleme: 2026-11-16
