@@ -564,6 +564,9 @@ class _StudentSection extends StatelessWidget {
           _NoStudentsHint()
         else
           DropdownButtonFormField<StudentProfile>(
+            isExpanded: true,
+            isDense: false,
+            itemHeight: null,
             key: ValueKey<String?>('student-${selectedProfile?.id}'),
             initialValue: selectedProfile,
             decoration: appInputDecoration(
@@ -587,6 +590,9 @@ class _StudentSection extends StatelessWidget {
           AppFieldLabel(text: AppLocalizations.of(context).finance_ders),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
+            isExpanded: true,
+            isDense: false,
+            itemHeight: null,
             key: ValueKey<String>('subj-${selectedProfile!.id}'),
             initialValue: selectedSubject,
             decoration: appInputDecoration(
@@ -785,6 +791,9 @@ class _CurrencyField extends StatelessWidget {
         AppFieldLabel(text: AppLocalizations.of(context).finance_paraBirimi),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
+          isExpanded: true,
+          isDense: false,
+          itemHeight: null,
           initialValue: value,
           decoration: appInputDecoration(
             AppLocalizations.of(context).finance_paraBirimi,
@@ -817,6 +826,9 @@ class _PaymentMethodField extends StatelessWidget {
         AppFieldLabel(text: AppLocalizations.of(context).finance_odemeYontemi),
         const SizedBox(height: 8),
         DropdownButtonFormField<int>(
+          isExpanded: true,
+          isDense: false,
+          itemHeight: null,
           initialValue: value,
           decoration: appInputDecoration(
             AppLocalizations.of(context).finance_odemeYontemiSecin,

@@ -11,7 +11,7 @@ updated: 2026-11-16
 > Her dosya, kodda **var olan** bir Flutter ekranını belgeler (route, dosya, state, veri kaynağı, durum).
 > Kaynak: `mobile/lib/core/routing/app_router.dart` + feature klasörleri.
 > **Yeni ekran eklendiğinde buraya bir satır + ekranın md'si eklenir** (bkz. kökteki `CLAUDE.md`).
-> **Son güncelleme:** 2026-09-05 (P13 Task 7: `device_sessions` sayfa md'si eklendi; `/account/sessions` rotası ve `/more` → "Cihaz oturumları" girişi — M01-4/D-03) · 2026-09-04 (P10 Task 4: `messaging_inbox` + `messaging_chat` sayfa md'leri eklendi; `/messages` ve `/messages/:conversationId` rotaları; giriş noktaları — öğretmen `/more` "Mesajlar", öğretmen öğrenci detayı "Mesaj Gonder", öğrenci `/student/profile` "Mesajlar" ve `/student/teacher` kartında "Mesaj gönder", veli ana sayfa başlık ikonu — D-08) · 2026-09-04 (P09 Task 6: `membership` + `paywall` sayfa md'leri eklendi; `/membership` ve `/membership/paywall` rotaları; `/more` "Uyelik" aktif — D-10/D-15) · 2026-09-04 (P08 Task 5: `progress_overview` + `teacher_reports` sayfa md'leri eklendi; `/student/reports` ve `/teacher/reports` rotaları; `/more` "Raporlar" aktif; veli çocuk detayına gelişim grafikleri) · 2026-09-03 (P05/D-14..D-17: `/settings/notifications` + `/settings/privacy` eklendi; `/more` sahte kartlardan temizlendi; veli ekranlarındaki `mock-parent-user` sentinel'i kaldırıldı) · 2026-09-03 (P04/M06-1: ders detayına "Kaynaklar" sekmesi — 🔴 → 🟡) · 2026-09-03 (P03/D-11: `/notifications` bildirim merkezine dönüştü — sayfa md'si eklendi, 🟡 → 🟢) · 2026-09-02 (P02/D-01, D-02: şifre sıfırlama + e-posta doğrulama ekranları ve `egitimussu://` derin bağlantısı) · 2026-08-20 (kod-drift düzeltmesi: payments_list/students_list rozetleri 🔴→🟡 — gerçek API + demo fallback) · 2026-08-19 (temizlik Geçiş 3 — kod-senkron: eksik `/notifications` ekranı eklendi; ekran envanteri koddan doğrulandı)
+> **Son güncelleme:** 2026-11-16 (57 rota ekran onarımı; ayrıntılar aşağıda) · 2026-09-05 (P13 Task 7: `device_sessions` sayfa md'si eklendi; `/account/sessions` rotası ve `/more` → "Cihaz oturumları" girişi — M01-4/D-03) · 2026-09-04 (P10 Task 4: `messaging_inbox` + `messaging_chat` sayfa md'leri eklendi; `/messages` ve `/messages/:conversationId` rotaları; giriş noktaları — öğretmen `/more` "Mesajlar", öğretmen öğrenci detayı "Mesaj Gonder", öğrenci `/student/profile` "Mesajlar" ve `/student/teacher` kartında "Mesaj gönder", veli ana sayfa başlık ikonu — D-08) · 2026-09-04 (P09 Task 6: `membership` + `paywall` sayfa md'leri eklendi; `/membership` ve `/membership/paywall` rotaları; `/more` "Uyelik" aktif — D-10/D-15) · 2026-09-04 (P08 Task 5: `progress_overview` + `teacher_reports` sayfa md'leri eklendi; `/student/reports` ve `/teacher/reports` rotaları; `/more` "Raporlar" aktif; veli çocuk detayına gelişim grafikleri) · 2026-09-03 (P05/D-14..D-17: `/settings/notifications` + `/settings/privacy` eklendi; `/more` sahte kartlardan temizlendi; veli ekranlarındaki `mock-parent-user` sentinel'i kaldırıldı) · 2026-09-03 (P04/M06-1: ders detayına "Kaynaklar" sekmesi — 🔴 → 🟡) · 2026-09-03 (P03/D-11: `/notifications` bildirim merkezine dönüştü — sayfa md'si eklendi, 🟡 → 🟢) · 2026-09-02 (P02/D-01, D-02: şifre sıfırlama + e-posta doğrulama ekranları ve `egitimussu://` derin bağlantısı) · 2026-08-20 (kod-drift düzeltmesi: payments_list/students_list rozetleri 🔴→🟡 — gerçek API + demo fallback) · 2026-08-19 (temizlik Geçiş 3 — kod-senkron: eksik `/notifications` ekranı eklendi; ekran envanteri koddan doğrulandı)
 
 **Veri durumu:** 🟢 gerçek API'ye bağlı · 🟡 karışık (kısmen demo) · 🔴 tamamen demo/UI.
 
@@ -61,9 +61,9 @@ updated: 2026-11-16
 | Ekran | Route | md | Veri |
 |-------|-------|-----|------|
 | Dersler | `/lesson-sessions` | [lesson_sessions_list](lesson_sessions_list.md) | 🟡 |
-| Ders detayı | `/lesson-sessions/detail` | [lesson_detail](lesson_detail.md) | 🟡 (Kaynaklar sekmesi gerçek API — M06-1 2026-09-03; not/ödev sekmeleri demo) |
+| Ders detayı | `/lesson-sessions/detail` | [lesson_detail](lesson_detail.md) | 🟢 gerçek oluşuma bağlı not/ödev/kaynak/ödeme |
 | Ders notu formu | `/lesson-notes/new` | [lesson_note_form](lesson_note_form.md) | 🟡 gerçek API; tamamlanmış oturumlarda not kaydı, ödev içeren takip güncellemesi kapalı |
-| Ders notu görüntüleme | `/lesson-sessions/detail/note` | [lesson_note_view](lesson_note_view.md) | 🔴 |
+| Ders notu görüntüleme | `/lesson-sessions/detail/note` | [lesson_note_view](lesson_note_view.md) | 🟡 payload görüntüleme; demo fallback yok |
 
 ## Scheduling
 | Ekran | Route | md | Veri |
@@ -151,3 +151,7 @@ updated: 2026-11-16
 Yeni ürün rotası eklenmedi. Program, mevcut `/scheduling` ve `/lesson-sessions` için ortak kabuktur. Öğrenci detayı ve Diğer ekranlarının güncel düzeni ilgili sayfa belgelerinde açıklanır. Görsel kaynak 55 sayfalık EğitimÜssü Ekran Taslakları PDF'idir; örnek içerikler ürün verisine taşınmadı.
 
 Güncelleme: 2026-11-16
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Gerçek router üzerinde **57 ürün rotası × 3 görüntü koşulu = 171 senaryo** tarandı. Misafir, öğretmen, öğrenci ve veli ekranları; 390 dp tr/en ve 320 dp / 1,5× tr. `all_pages_behavior_test.dart` kayıt ilişkileri, eksik payload, ödev kaydı ve para kesilmesini doğrular. Önizleme/redirect alias’ları ayrı ürün sayfası sayılmadı. Yerel görsel rapor `output/page-audit/review.html`; fiziksel cihaz ve tüm sunucu yazma senaryoları bu matrisin kanıtı değildir.

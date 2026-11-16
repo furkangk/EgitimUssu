@@ -29,6 +29,10 @@ class AppTheme {
     return ThemeData(
       colorScheme: colorScheme,
       scaffoldBackgroundColor: background,
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.surface,
+      ),
       fontFamily: 'Inter',
       appBarTheme: AppBarTheme(
         backgroundColor: background,

@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Settings/**
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # ⚙️ Ayarlar ve Güvenlik Modülü (M15) — Detaylı Tasarım Dokümanı
@@ -245,7 +245,7 @@ Güvenlik (Identity):
 
 ---
 
-*Ayarlar ve Güvenlik Modülü (M15) — EğitimÜssü Detaylı Tasarım | Güncelleme: 2026-11-15*
+*Ayarlar ve Güvenlik Modülü (M15) — EğitimÜssü Detaylı Tasarım | Güncelleme: 2026-11-16*
 
 
 ### P19 Task 6 — Toplu bildirim tercihleri
@@ -258,3 +258,7 @@ Güvenlik (Identity):
 SettingsCubit yükleme ve iyimser kayıt/geri alma sonuçlarını SafeEmit üzerinden yayınlar. Ekran kapanmışsa gecikmiş başarı/hata state üretmez; kapanmadan önceki ayar kaydı sunucuda tamamlanabilir.
 
 Güncelleme: 2026-11-15
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Mobil SettingsPanel, seçim/switch kontrollerinin ihtiyaç duyduğu Material katmanını sağlar; API sözleşmesi değişmedi.

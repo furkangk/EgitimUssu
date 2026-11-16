@@ -17,7 +17,7 @@ updated: 2026-11-16
 > **Otorite:** Bir widget kodda varsa **kod doğruluk kaynağıdır** (sınıf adı, parametreler buradan alınır). Token
 > değerleri → [`design_system.md`](design_system.md). Karmaşık widget'ın derin tasarımı kendi dosyasındadır (ör. tab → [`../tab_widget.md`](../tab_widget.md)).
 >
-> **Güncelleme:** 2026-10-16 (dar ekran ve %200 metin ölçeği: dropdown uzun seçenekleri satıra sarar, hata kartında tekrar düğmesi ayrı satırdadır, boş durum kısa alanda kaydırılabilir).
+> **Güncelleme:** 2026-11-16 (dar ekran ve %200 metin ölçeği: dropdown uzun seçenekleri satıra sarar, hata kartında tekrar düğmesi ayrı satırdadır, boş durum kısa alanda kaydırılabilir).
 
 ---
 
@@ -217,3 +217,7 @@ kullanılıyor — `shared/`'a taşıma adayı.)
 Güncelleme: 2026-11-16
 
 `ErrorStateView.retryLabel` isteğe bağlıdır; eski çağrılarda Türkçe varsayılan korunur, Program ekranı tr/en ARB etiketini geçirir. Boş filtre ortak `EmptyStateView`, ilk yükleme hatası tekrar denenebilir hata kartı kullanır.
+
+## 16 Kasım 2026 — Ekran onarımı
+
+`AdaptiveCardGrid`: küçük kart gruplarının sütun sayısını kullanılabilir genişlik ve sistem yazı ölçeğinden hesaplar. Varsayılan `maxColumns=2`, `minCardWidth=140`, `spacing=12`; satırlar doğal içerik yüksekliğinde eşitlenir. Sabit `childAspectRatio` kullanmaz. Uzun/sayfalı listeler için değil, metrik ve hızlı eylem grupları içindir.

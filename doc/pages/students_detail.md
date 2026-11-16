@@ -13,7 +13,7 @@ updated: 2026-11-16
 # Öğrenci Detayı (`/students/:studentId`)
 
 > **Feature:** `students` · **Dosya:** `mobile/lib/features/students/presentation/pages/student_detail_page.dart`
-> **State:** Stateful (tab seçimi) + `StudentDetailCubit`/`StudentDetailState` · **Veri:** ⚠️ Demo'ya düşebilen gerçek bağlantı · **Güncelleme:** 2026-11-15
+> **State:** Stateful (tab seçimi) + `StudentDetailCubit`/`StudentDetailState` · **Veri:** ⚠️ Demo'ya düşebilen gerçek bağlantı · **Güncelleme:** 2026-11-16
 
 ## Amaç
 Bir öğrencinin profili + sekmeli görünüm: Genel / Dersler / Performans / Ödemeler.
@@ -53,3 +53,9 @@ Genel ve Ödemeler sekmesindeki metrikler PaymentRecord int kuruşlarını para 
 Yeni Ders / Ödeme Ekle / Mesaj Gönder profil kartının hemen altına, sekmelerin üstüne taşındı; her sekmede erişilebilir. Yeni Ders mevcut öğrenci seçili formu, Ödeme Ekle mevcut finans ekranını, Mesaj Gönder gerçek sohbet açma işlemini kullanır. Normal ekranda ikon üstte/metin altta üç sütun; dar ekranda veya büyük yazıda alt alta. Ödeme kaydı yoksa tutar alanı boş bırakılmak yerine `—` gösterir; varsayılan para birimi uydurulmaz.
 
 Güncelleme: 2026-11-16
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Özet metrikleri `AdaptiveCardGrid` ile doğal yükseklikte dizilir. Para tutarı ve para birimi üç noktayla kesilmez; dar ekran/büyük yazıda sütun sayısı azalır.
+
+Detay sekmeleri büyük yazıda yatay kayar; etiketler kesilmez.

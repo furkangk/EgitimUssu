@@ -20,6 +20,7 @@ Future<LessonSession> completeScheduledSession(
       subject: session.subject,
       status: session.status,
       plannedStartAtUtc: session.plannedStartAtUtc,
+      occurrenceStartAtUtc: session.occurrenceStartAtUtc,
       actualStartAtUtc: session.actualStartAtUtc ?? lesson.startAtUtc,
       actualEndAtUtc: session.actualEndAtUtc ?? lesson.endAtUtc,
       topicTitle: session.topicTitle,

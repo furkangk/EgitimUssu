@@ -11,6 +11,7 @@ import 'package:egitim_ussu_mobile/features/study/presentation/study_format.dart
 import 'package:egitim_ussu_mobile/features/study/presentation/widgets/student_bottom_nav.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/widgets/study_tab_widgets.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -158,17 +159,7 @@ class _StatGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      // Bugünkü çalışma kutusu (ilerleme çubuğu + hedef etiketi) diğerlerinden
-      // ~30px daha uzun; uniform ızgara en zengin kutuya sığmalı, yoksa
-      // RenderFlex taşması olur. 1.28 kutu iç yüksekliğini ~113px içeriğe
-      // pay bırakacak şekilde ayarlar.
-      childAspectRatio: 1.28,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
+    return AdaptiveCardGrid(
       children: <Widget>[
         StudyStatTile(
           icon: Icons.local_fire_department_rounded,
@@ -255,13 +246,7 @@ class _QuickAccessGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      childAspectRatio: 1.6,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
+    return AdaptiveCardGrid(
       children: <Widget>[
         StudyQuickAccessCard(
           icon: Icons.menu_book_rounded,

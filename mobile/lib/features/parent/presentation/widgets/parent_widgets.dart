@@ -8,7 +8,11 @@ import 'package:go_router/go_router.dart';
 enum ParentNavTab {
   home(Icons.home_rounded, 'Ana Sayfa', '/parent'),
   children(Icons.family_restroom_rounded, 'Çocuklar', '/parent/children'),
-  notifications(Icons.notifications_rounded, 'Bildirim', '/parent/notifications'),
+  notifications(
+    Icons.notifications_rounded,
+    'Bildirim',
+    '/parent/notifications',
+  ),
   profile(Icons.person_rounded, 'Profil', '/parent/profile'),
   none(Icons.circle, '', '');
 
@@ -68,15 +72,16 @@ class ParentBottomNav extends StatelessWidget {
                       child: Text(
                         tab.label,
                         maxLines: 1,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: selected
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
-                          fontWeight: selected
-                              ? FontWeight.w800
-                              : FontWeight.w600,
-                          fontSize: 11,
-                        ),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: selected
+                                  ? AppColors.primary
+                                  : AppColors.textSecondary,
+                              fontWeight: selected
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              fontSize: 11,
+                            ),
                       ),
                     ),
                   ],
@@ -171,29 +176,32 @@ class ParentCard extends StatelessWidget {
         border: Border.all(color: AppColors.border),
         boxShadow: AppShadows.soft,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          if (title != null) ...<Widget>[
-            Row(
-              children: <Widget>[
-                if (icon != null) ...<Widget>[
-                  Icon(icon, size: 18, color: iconColor ?? AppColors.primary),
-                  const SizedBox(width: 8),
-                ],
-                Text(
-                  title!,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w800,
+      child: Material(
+        color: Colors.transparent,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            if (title != null) ...<Widget>[
+              Row(
+                children: <Widget>[
+                  if (icon != null) ...<Widget>[
+                    Icon(icon, size: 18, color: iconColor ?? AppColors.primary),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(
+                    title!,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            child,
           ],
-          child,
-        ],
+        ),
       ),
     );
   }
@@ -353,10 +361,7 @@ class ParentWeeklyBars extends StatelessWidget {
                       gradient: const LinearGradient(
                         begin: Alignment.bottomCenter,
                         end: Alignment.topCenter,
-                        colors: <Color>[
-                          AppColors.primary,
-                          AppColors.secondary,
-                        ],
+                        colors: <Color>[AppColors.primary, AppColors.secondary],
                       ),
                       borderRadius: BorderRadius.circular(6),
                     ),

@@ -9,7 +9,7 @@ code_refs:
   - mobile/lib/features/parent/presentation/cubit/parent_cubit.dart
   - mobile/lib/core/routing/route_access.dart
   - mobile/lib/core/push/push_route_mapping.dart
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # Veli ana sayfası ve özetleri
@@ -31,4 +31,8 @@ Router rol sınırı sağlar; çocuğun sahipliği, onaylı bağ ve gizlilik sun
 
 İlgili: [M09](../modules/m09_parents.md), [veli rolü](../roles/veli.md), [rota matrisi](../architecture/mobile_flutter.md#6-yönlendirme--go_router), [bildirim merkezi](notifications.md).
 
-Güncelleme: 2026-11-15 — P20 Task 2.
+Güncelleme: 2026-11-16 — P20 Task 2.
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Ana sayfa metrikleri doğal yükseklik ve uyarlanan sütunlarla çizilir. Profilde değer alanı sarılır. ParentCard içinde Material katmanı sağlanarak seçim kontrollerinin çizim hatası giderilir. Çocuk bağla FAB etiketi ortak temada beyaz/primary kontrastını kullanır.

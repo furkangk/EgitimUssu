@@ -81,3 +81,27 @@ Güncelleme: 2026-11-16
 **P21 devri:** Taslak O15 Ödevler girişi, O03 hızlı işlemler ve K-30'un beşli menü/Program görünümü bu ek işte uygulandı. T4'ün tatil, erteleme ve toplantı bağlantısı işleri açık; Task0 plan ayrıntılandırması ve diğer görevler tamamlandı sayılmaz.
 
 **Doğrulama:** 546 Flutter testi ve `flutter analyze --fatal-infos` temiz; Release derlemesi 0 uyarı/0 hata; Docker ile 19 mimari + 1312 birim + 214 integration testi, 0 başarısız/0 atlanan. Gerçek widget görüntüleri tr/en ve 320/390 genişlikte incelendi; karşılaştırma raporu `output/design-review/review.html` (yerel, gitignore). Fiziksel cihazda tüm akışlar doğrulanmadı.
+
+## 16 Kasım 2026 — Tüm sayfalarda yerleşim onarımı ✅
+
+Kullanıcının “bozuk sayfaların hepsini düzelt” talebi: mevcut üç rol ve kimlik ekranlarında genişletilmiş görsel/etkileşim taraması. Önceki dört ekranla sınırlı değildir. Yeni ürün akışları veya ertelenmiş yayın/ödeme entegrasyonu bu görsel onarımın kapsamı değildir.
+
+**Files:** İnceleme: `mobile/lib/features/*/presentation/pages/*.dart`, bağlı widget'lar ve ortak `mobile/lib/shared/widgets/*.dart`; gerçek rota kaydı `mobile/lib/core/routing/app_router.dart`. Regresyon matrisi `mobile/test/shared/all_pages_layout_test.dart`, test verisi `mobile/test/helpers/screen_audit_fixture.dart`. Kanıtlanan sorunların dosyaları onarım öncesi burada kaydedilir. İlgili `doc/pages/*.md`, `doc/architecture/{widgets,ux_rules,accessibility}.md`, `docs/superpowers/ILERLEME.md`.
+
+**Interfaces:** Üretim depo/API sözleşmeleri korunur; test verisi yalnız testte kullanılır. Ekranlar gerçek tema/font/yerelleştirmeyle çizilir.
+
+**Steps:** Tüm ürün rotalarını envanterle; dolu veriyle normal/dar/büyük yazı ekran testlerini çalıştırıp hataları kırmızı gör; hata kaynaklarını düzelt; görüntüleri incele; menü/sekme/form erişimini doğrula; tam Flutter ve Docker testlerini çalıştır; doküman ve ilerleme kaydını güncelle.
+
+**Kırmızı testle doğrulanan onarım dosyaları:** `mobile/lib/features/dashboard/presentation/pages/dashboard_page.dart`, `mobile/lib/features/assignments/presentation/pages/assignments_page.dart`, `mobile/lib/features/study/presentation/widgets/study_tab_widgets.dart`, `mobile/lib/features/study/presentation/pages/student_teacher_page.dart`, `mobile/lib/features/study/presentation/pages/study_timer_page.dart`, `mobile/lib/features/study/presentation/pages/subject_catalog_page.dart`, `mobile/lib/features/lesson_sessions/presentation/pages/lesson_detail_page.dart`, `mobile/lib/features/payments/presentation/pages/payment_form_page.dart`, `mobile/lib/features/parent/presentation/pages/parent_profile_page.dart`, `mobile/lib/features/settings/presentation/widgets/settings_widgets.dart`, `mobile/lib/features/parent/presentation/widgets/parent_widgets.dart`.
+
+**Görsel turda ek doğrulanan kapsam:** `mobile/lib/core/theme/app_theme.dart`, `mobile/lib/features/auth/presentation/pages/welcome_page.dart`, `mobile/lib/features/lesson_sessions/presentation/pages/{lesson_detail_page,lesson_note_view_page}.dart`, `mobile/lib/features/assignments/presentation/pages/assignment_follow_up_page.dart`, `mobile/lib/l10n/app_{tr,en}.arb`; `mobile/test/shared/all_pages_behavior_test.dart`. Açılış fallback açıklaması üstteki metinle çakışıyor, bazı FAB etiketleri arka planla aynı renk. Ders detayında sabit örnek not/ödev/ödemeler, kozmetik not kaydetme ve demo oturum bağlantısı bulundu. Gerçek ders oluşumuna ait kayıtlar okunacak; not/ödev mevcut tamamlanmış oturum kimliğiyle açılacak. Boş/eksik bağlantı örnek içerik üretmeyecek.
+
+**Ek yerleşim dosyaları:** `mobile/lib/shared/widgets/adaptive_card_grid.dart`, `mobile/lib/features/study/presentation/pages/{student_home_page,student_tests_page,student_lesson_detail_page}.dart`, `mobile/lib/features/parent/presentation/pages/parent_home_page.dart`; son görsel turda para birimi kesilen metrik için `mobile/lib/features/students/presentation/pages/student_detail_page.dart`. Kaynak kart düzeni korunarak metin sarması ve dar ekranda sütun sayısı uyarlanır.
+
+**Son kod incelemesi — oluşum sözleşmesi:** Sunucu yanıtı zaten `occurrenceStartAtUtc` taşır; mobil model bunu düşürüyordu. `mobile/lib/features/lesson_sessions/domain/{lesson_session_contracts,scheduled_session_completion}.dart`, `data/models/lesson_session_model.dart`, `data/repositories/lesson_session_repository_impl.dart` kapsama eklendi. Geriye uyumlu isteğe bağlı model alanı korunur; repository metot imzaları/backend değişmez. Ertelenmiş dersin orijinal anahtar eşleşmesi ve JSON dönüşümü kırmızı testle doğrulanır.
+
+**Doküman kapsamı:** `doc/modules/{00_genel_bakis,m05_lesson_sessions,m06_assignments,m07_payments,m08_study,m09_parents,m15_settings}.md`, `doc/architecture/mobile_flutter.md` ve yukarıda listelenen sayfa/mimari belgeleri.
+
+**Doğrulama:** İlk yerleşim ve davranış regresyonları gerçek RED→GREEN. Son **729 Flutter testi**, fatal-infos temiz. **57 rota × 3 koşul = 171 görünüm** gerçek Inter fontuyla çizdirildi; başlangıç/orta/son kaydırma konumları kontrol edildi. Son oluşum JSON/erteleme regresyonları dahil 12 davranış testi yeşil. Docker **19 mimari + 1312 birim + 214 integration**, 0 başarısız/0 atlanan; Release derlemesi 0 uyarı/0 hata. Doc health yeni bulgu yok (mevcut 1 YELLOW + 1 BLUE). Yerel rapor `output/page-audit/review.html`; fiziksel cihaz turu yapılmadı. P21 Task0/diğer görevler açık kalır.
+
+**Commit:** `fix(mobile): tum ekranlarda yerlesim ve ders baglantilarini onar`.

@@ -9,6 +9,7 @@ import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contrac
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/cubit/scheduling_cubit.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/widgets/lesson_form_sheet.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_bottom_nav.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
 import 'package:flutter/material.dart';
@@ -238,111 +239,98 @@ class _SummaryCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Row(
+    return AdaptiveCardGrid(
       children: <Widget>[
-        Expanded(
-          child: SizedBox(
-            height: 142,
-            child: _DashboardCard(
-              color: AppColors.primary,
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        _DashboardCard(
+          color: AppColors.primary,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
                 children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      _SoftIcon(
-                        icon: Icons.local_fire_department_rounded,
-                        color: AppColors.amber,
-                        background: Colors.white.withValues(alpha: 0.16),
-                        size: 38,
-                        iconSize: 19,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          l10n.dashboard_dailyStreak,
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.92),
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                              ),
-                        ),
-                      ),
-                    ],
+                  _SoftIcon(
+                    icon: Icons.local_fire_department_rounded,
+                    color: AppColors.amber,
+                    background: Colors.white.withValues(alpha: 0.16),
+                    size: 38,
+                    iconSize: 19,
                   ),
-                  const Spacer(),
-                  Text(
-                    l10n.dashboard_dayCount(streakCount),
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.dashboard_dailyStreak,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 ],
               ),
-            ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.dashboard_dayCount(streakCount),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: SizedBox(
-            height: 142,
-            child: _DashboardCard(
-              color: AppColors.card,
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+
+        _DashboardCard(
+          color: AppColors.card,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
                 children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      _SoftIcon(
-                        icon: Icons.schedule_rounded,
-                        color: AppColors.primary,
-                        background: AppColors.primaryLight,
-                        size: 38,
-                        iconSize: 19,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          l10n.dashboard_todayLessonsTitle,
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(
-                                color: AppColors.textPrimary,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                              ),
-                        ),
-                      ),
-                    ],
+                  _SoftIcon(
+                    icon: Icons.schedule_rounded,
+                    color: AppColors.primary,
+                    background: AppColors.primaryLight,
+                    size: 38,
+                    iconSize: 19,
                   ),
-                  const Spacer(),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        '$todayLessonCount',
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w800,
-                            ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.dashboard_todayLessonsTitle,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.dashboard_totalDuration(_durationLabel(l10n)),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ],
               ),
-            ),
+              const SizedBox(height: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    '$todayLessonCount',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.dashboard_totalDuration(_durationLabel(l10n)),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ],
@@ -491,7 +479,12 @@ class _LessonsSection extends StatelessWidget {
           })
           .map(
             (l) => _LessonCardData(
-              dateLabel: _dateLabel(l.startAtUtc.toLocal(), now, l10n, dateLocale),
+              dateLabel: _dateLabel(
+                l.startAtUtc.toLocal(),
+                now,
+                l10n,
+                dateLocale,
+              ),
               subject: l.title,
               timeRange: l.timeRange,
               isOnline: l.isOnline,
@@ -514,7 +507,7 @@ class _LessonsSection extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 172,
+      height: 172 + (MediaQuery.textScalerOf(context).scale(14) - 14) * 8,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
@@ -610,7 +603,7 @@ class _LessonCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 172,
+        width: 172 + (MediaQuery.textScalerOf(context).scale(14) - 14) * 8,
         decoration: BoxDecoration(
           color: cardColor,
           borderRadius: BorderRadius.circular(20),
@@ -621,7 +614,9 @@ class _LessonCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
               children: <Widget>[
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -641,7 +636,6 @@ class _LessonCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Spacer(),
                 _LessonStatusPill(badge: statusBadge),
               ],
             ),
@@ -726,7 +720,10 @@ class _StatusBadge {
 /// Ana sayfa ders karti icin durum rozetini cozer. Her ders icin bir rozet
 /// doner: Tamamlandi / Iptal / Taslak / (planli ve saati gecmisse) Bekliyor /
 /// (gelecek planli) Planlandi.
-_StatusBadge _dashboardStatusBadge(_LessonCardData data, AppLocalizations l10n) {
+_StatusBadge _dashboardStatusBadge(
+  _LessonCardData data,
+  AppLocalizations l10n,
+) {
   switch (data.status) {
     case 'Completed':
       return _StatusBadge(
@@ -909,7 +906,8 @@ class _ActivityRow extends StatelessWidget {
 
   String _descriptionFor(DashboardActivityKind kind, AppLocalizations l10n) {
     return switch (kind) {
-      DashboardActivityKind.lessonPlanned => l10n.dashboard_activityLessonPlanned,
+      DashboardActivityKind.lessonPlanned =>
+        l10n.dashboard_activityLessonPlanned,
       DashboardActivityKind.paymentReceived =>
         l10n.dashboard_activityPaymentReceived,
       DashboardActivityKind.paymentAdded => l10n.dashboard_activityPaymentAdded,

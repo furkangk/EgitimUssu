@@ -18,14 +18,14 @@ code_refs:
   - mobile/lib/features/study/presentation/pages/study_history_page.dart
   - mobile/lib/features/study/presentation/pages/achievements_page.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # 📱 Öğrenci — Bireysel Çalışma Ekranları (M08 `study` feature)
 
 > **Feature:** `mobile/lib/features/study/` (`data` / `domain` / `presentation`) · **Backend:** `/api/study` (bkz. [`../modules/m08_study.md`](../modules/m08_study.md))
 > **Rol:** Öğrenci (`Student`). Rol bazlı `redirect` öğrenciyi `/student-home`'a yönlendirir. Öğrenci StudentId'si M03 `by-user` ile çözülür; profil yoksa `SelfRegistered` olarak oluşturulur.
-> **Veri:** 🟢 gerçek API. **Güncelleme:** 2026-11-15
+> **Veri:** 🟢 gerçek API. **Güncelleme:** 2026-11-16
 
 ---
 
@@ -56,7 +56,7 @@ updated: 2026-11-15
 - Teknik modül → [`../modules/m08_study.md`](../modules/m08_study.md) · Rol → [`../roles/ogrenci.md`](../roles/ogrenci.md)
 
 ---
-*Öğrenci Bireysel Çalışma Ekranları | Güncelleme: 2026-11-15 (M04-2/M08-1: özel ders çakışması uyarısı) · 2026-08-19*
+*Öğrenci Bireysel Çalışma Ekranları | Güncelleme: 2026-11-16 (M04-2/M08-1: özel ders çakışması uyarısı) · 2026-08-19*
 
 ## P19 Task 7 — Geçmiş ve not sayfaları
 
@@ -69,3 +69,7 @@ updated: 2026-11-15
 Yukarıdaki beş ekran ve ortak sekme widget’larının sabit kullanıcı metinleri tr/en ARB’ye taşınmıştır; `localization_test` tüm Study feature’ını taşınmış saymadan bu dosyaları tek tek korur. `StudyDemoBadge`, `StudyComingSoonCard` ve demo haftalık sayaç fabrikaları kaldırılmıştır. Genel ders/katalog/geçmiş ekranları bu görevde yeniden uygulanmamıştır.
 
 P20 T1 inceleme regresyonu: rozet sayısı (`study_badgesEarned`) ve kısa "Ay" başlığı (`study_month`) da tr/en ARB’den gelir. Tarayıcı enterpolasyon sonrası kalan `/` işaretini rota sanmaz ve iki harfli başlıkları denetler; gerçek rota/URL ve gerekçeli teknik literal istisnaları korunur.
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Çalışma ana sayfası, performans metrikleri/deneme kartları ve ders detayı hızlı eylemleri ortak `AdaptiveCardGrid` kullanır. Grafik alanı yazı ölçeğine uyarlanır. Bölüm başlıkları, öğretmen branşı, kronometre ders çipleri ve katalog konu çipleri dar alanda sarılır.

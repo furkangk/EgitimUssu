@@ -12,6 +12,7 @@ import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.da
 import 'package:egitim_ussu_mobile/features/students/presentation/cubit/student_detail_cubit.dart';
 import 'package:egitim_ussu_mobile/features/students/presentation/cubit/student_detail_state.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -643,42 +644,45 @@ class _StudentDetailTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 42,
+      height: 24 + MediaQuery.textScalerOf(context).scale(18),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: AppColors.tabBackground,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
-      child: Row(
-        children: List<Widget>.generate(tabs.length, (index) {
-          final selected = selectedIndex == index;
-          return Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onChanged(index),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.primary : Colors.transparent,
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Text(
-                  tabs[index],
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                    color: selected ? Colors.white : AppColors.textSecondary,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: List<Widget>.generate(tabs.length, (index) {
+            final selected = selectedIndex == index;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onChanged(index),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: selected ? AppColors.primary : Colors.transparent,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Text(
+                    tabs[index],
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                      color: selected ? Colors.white : AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        }),
+            );
+          }),
+        ),
       ),
     );
   }
@@ -771,54 +775,39 @@ class _OverviewTab extends StatelessWidget {
 
     return Column(
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _MetricCard(
-                label: AppLocalizations.of(context).finance_ders,
-                value: lessons.length.toString(),
-                caption: AppLocalizations.of(context).finance_toplamKayit,
-                color: AppColors.accentBlue,
-              ),
+        AdaptiveCardGrid(
+          children: [
+            _MetricCard(
+              label: AppLocalizations.of(context).finance_ders,
+              value: lessons.length.toString(),
+              caption: AppLocalizations.of(context).finance_toplamKayit,
+              color: AppColors.accentBlue,
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _MetricCard(
-                label: AppLocalizations.of(context).finance_odeme,
-                value: outstanding,
-                caption: AppLocalizations.of(context).finance_bekleyen,
-                color: payments.any((p) => p.outstandingAmount > 0)
-                    ? AppColors.amber
-                    : AppColors.accentGreen,
-              ),
+            _MetricCard(
+              label: AppLocalizations.of(context).finance_odeme,
+              value: outstanding,
+              caption: AppLocalizations.of(context).finance_bekleyen,
+              color: payments.any((p) => p.outstandingAmount > 0)
+                  ? AppColors.amber
+                  : AppColors.accentGreen,
             ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _MetricCard(
-                label: AppLocalizations.of(context).finance_hedef,
-                value: student.subjects.length.toString(),
-                caption: AppLocalizations.of(context).finance_dersHedefi,
-                color: AppColors.accentTeal,
-              ),
+            _MetricCard(
+              label: AppLocalizations.of(context).finance_hedef,
+              value: student.subjects.length.toString(),
+              caption: AppLocalizations.of(context).finance_dersHedefi,
+              color: AppColors.accentTeal,
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _MetricCard(
-                label: AppLocalizations.of(context).finance_durum,
-                value: payments.any((p) => p.outstandingAmount > 0)
-                    ? AppLocalizations.of(context).finance_takip
-                    : AppLocalizations.of(context).finance_temiz,
-                caption: payments.any((p) => p.outstandingAmount > 0)
-                    ? AppLocalizations.of(context).finance_odemeVar
-                    : AppLocalizations.of(context).finance_borcsuz,
-                color: payments.any((p) => p.outstandingAmount > 0)
-                    ? AppColors.accentRed
-                    : AppColors.accentGreen,
-              ),
+            _MetricCard(
+              label: AppLocalizations.of(context).finance_durum,
+              value: payments.any((p) => p.outstandingAmount > 0)
+                  ? AppLocalizations.of(context).finance_takip
+                  : AppLocalizations.of(context).finance_temiz,
+              caption: payments.any((p) => p.outstandingAmount > 0)
+                  ? AppLocalizations.of(context).finance_odemeVar
+                  : AppLocalizations.of(context).finance_borcsuz,
+              color: payments.any((p) => p.outstandingAmount > 0)
+                  ? AppColors.accentRed
+                  : AppColors.accentGreen,
             ),
           ],
         ),
@@ -1088,8 +1077,6 @@ class _MetricCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               color: color,
               fontWeight: FontWeight.w900,

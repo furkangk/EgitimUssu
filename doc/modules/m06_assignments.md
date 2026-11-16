@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Assignments/**
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # 📝 Ödev, Not & Kaynak (M06) — Detaylı Tasarım Dokümanı
@@ -169,7 +169,7 @@ Teslimler ayrı aggregate yerine Assignment'ın `(AssignmentId, Number)` anahtar
 ## 3. API Sözleşmesi
 
 > Tüm endpoint'ler `RequireAuthorization("AuthenticatedUser")`; `Result<T>` döner.
-> Route prefix: `/api/assignments`. Mobilde not + ödev **tek "follow-up" ekranında** birleşir.
+> Route prefix: `/api/assignments`. Mobilde not formu ve ödev formu aynı follow-up API’sini kullanır.
 
 ### 3.1 ✅ Mevcut Endpoint'ler
 
@@ -293,7 +293,7 @@ POST /assignments/{id}/complete
 |-------|-------|----------|
 | `/assignments` | `AssignmentsPage` | Öğretmenin tüm ödevleri; filtre (Tümü/Bekleyen/Devam/Tamamlanan), özet kartı, shimmer yükleme. **Karta dokununca değerlendirme alt sayfası** (puan kaydırıcısı 0–100 + geri bildirim); ödev onaylı değilse önce `approve`, sonra `grade` çağrılır (M06-4). Puanlanmış ödevde puan rozeti görünür |
 | `/student/assignments` | `StudentAssignmentsPage` | Öğrencinin kendi ödevleri; çözüm yükleme + tamamlama, **puan rozeti + öğretmen geri bildirimi** (M06-4) |
-| `/assignments/new`, `/assignments/:lessonSessionId` | `AssignmentFollowUpPage` | Ders takibi: ders notu (özet + işlenen konular + öneriler) + çoklu ödev formu |
+| `/assignments/new`, `/assignments/:lessonSessionId` | `AssignmentFollowUpPage` | Tamamlanmış ders seçimi + çoklu ödev formu; mevcut not alanları korunur |
 | `/lesson-notes/new` | `LessonNoteFormPage` | Gerçek tamamlanmış oturum/öğrenci seçimi; not API’ye kaydedilir. Mevcut konu/öneri/görünürlük korunur; ödev içeren takipte kayıt engellenir. Hata sonrası tekrar deneme girilen metni korur. Detay: [`lesson_note_form`](../pages/lesson_note_form.md) |
 | `/lesson-sessions/detail/note` | `LessonNoteViewPage` | Not görüntüleme |
 
@@ -360,7 +360,7 @@ POST /assignments/{id}/complete
 
 ---
 
-*Ödev, Not & Kaynak (M06) — Detaylı Tasarım | Güncelleme: 2026-11-15 (mobil ders notu formu mevcut API’ye bağlandı; gerçek oturum seçimi, kayıt hataları, metadata/ödev koruması) · 2026-09-04 (P08 Task 4 / M14-4: `IStudentAssignmentDigestDirectory` sözleşmesi eklendi — bir dönemdeki toplam/tamamlanan ödev sayısı Reporting'in PDF raporuna açıldı; dönem ölçütü teslim tarihi, yoksa oluşturulma tarihi, tamamlanmış = `Completed`+`Approved`) · 2026-09-04 (P06/M06-3: `AssignmentDueScanner` — 24 saat kala "teslime az kaldı", vade geçince "teslim edilmedi", ödev başına bir kez; iki M11 tüketicisi (öğrenci + Premium veli). P06/M06-4: `Assignment.Grade` 0–100 + `POST /{id}/grade` + `Score`/`GradedOnUtc`; mobilde öğretmen değerlendirme alt sayfası ve öğrenci puan rozeti) · 2026-09-03 (P04/M06-1: `LessonResource` aggregate + 4 uç + mobil `LessonResourcesSection`; P04/C-02: ödev teslimi ortak `IFileStorage`'a taşındı — `AttachSubmission` + `Attachment*` alanları + `GetAssignmentAttachmentQuery`; `IAssignmentFileStorage`/`LocalAssignmentFileStorage` silindi; göç: `scripts/migrate-assignment-files.sh`) · 2026-09-02 (F-03: öğrenci teslimi + öğrenci görünümü uçları kodda; dosya depolama P04'e etiketlendi) · 2026-08-19 (kod-senkron: API endpoint sayısı 3→8 düzeltildi — complete/submission/attachment/approve/return kodda; "tamamla endpoint'i eksik" iddiaları kapatıldı) · 2026-07-19 (Veli V-F: `IStudentNotesDirectory` — veliye görünür öğretmen notları yalnız `LessonNoteVisibility ∈ {Student, StudentAndParent}`; `Private` asla; Shared.Contracts) · 2026-07-18 (Dilim B: not görünürlüğü B-05 + ödev onay/geri gönder + geri bildirim T-06.7/8)*
+*Ödev, Not & Kaynak (M06) — Detaylı Tasarım | Güncelleme: 2026-11-16 (mobil ders notu formu mevcut API’ye bağlandı; gerçek oturum seçimi, kayıt hataları, metadata/ödev koruması) · 2026-09-04 (P08 Task 4 / M14-4: `IStudentAssignmentDigestDirectory` sözleşmesi eklendi — bir dönemdeki toplam/tamamlanan ödev sayısı Reporting'in PDF raporuna açıldı; dönem ölçütü teslim tarihi, yoksa oluşturulma tarihi, tamamlanmış = `Completed`+`Approved`) · 2026-09-04 (P06/M06-3: `AssignmentDueScanner` — 24 saat kala "teslime az kaldı", vade geçince "teslim edilmedi", ödev başına bir kez; iki M11 tüketicisi (öğrenci + Premium veli). P06/M06-4: `Assignment.Grade` 0–100 + `POST /{id}/grade` + `Score`/`GradedOnUtc`; mobilde öğretmen değerlendirme alt sayfası ve öğrenci puan rozeti) · 2026-09-03 (P04/M06-1: `LessonResource` aggregate + 4 uç + mobil `LessonResourcesSection`; P04/C-02: ödev teslimi ortak `IFileStorage`'a taşındı — `AttachSubmission` + `Attachment*` alanları + `GetAssignmentAttachmentQuery`; `IAssignmentFileStorage`/`LocalAssignmentFileStorage` silindi; göç: `scripts/migrate-assignment-files.sh`) · 2026-09-02 (F-03: öğrenci teslimi + öğrenci görünümü uçları kodda; dosya depolama P04'e etiketlendi) · 2026-08-19 (kod-senkron: API endpoint sayısı 3→8 düzeltildi — complete/submission/attachment/approve/return kodda; "tamamla endpoint'i eksik" iddiaları kapatıldı) · 2026-07-19 (Veli V-F: `IStudentNotesDirectory` — veliye görünür öğretmen notları yalnız `LessonNoteVisibility ∈ {Student, StudentAndParent}`; `Private` asla; Shared.Contracts) · 2026-07-18 (Dilim B: not görünürlüğü B-05 + ödev onay/geri gönder + geri bildirim T-06.7/8)*
 
 *Güncelleme: 2026-11-15 — P18 Task 1: xmin iyimser eşzamanlılık koruması ve 409 sözleşmesi.*
 
@@ -395,3 +395,7 @@ Mobil öğretmen ve öğrenci listeleri 50'lik sayfalarda sonsuz kaydırır; kı
 LessonResourcesCubit kapanıştan sonra yükleme/kayıt/arşiv sonuçlarını state’e göndermez; ekleme tamamlanırken ekran kapanmışsa yeni liste tazelemesi başlamaz. ApiClient dosya ve multipart gönderimleri, idempotent tekrar dahil, deneme başına 120 saniye gönderim süresi kullanır; JSON isteklerinin 15 saniyelik varsayılanı değişmez.
 
 Güncelleme: 2026-11-15
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Ders detayı follow-up verisini doğru oluşumun gerçek oturum kimliğiyle okur. Yeni ödev formu boş/demo kimliğe POST yapmaz; yükleme başarısızsa kayıt kapalıdır. Ödev içeren takip yeniden oluşturulmaz; mevcut ödevler gösterilir. Yerel dosya yolunun attachmentUrl olarak gönderilmesi kaldırıldı, paylaşım mevcut Kaynaklar akışındadır.

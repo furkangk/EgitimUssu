@@ -1,13 +1,18 @@
+import 'package:egitim_ussu_mobile/core/di/injector.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/assignments/domain/assignment_contracts.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/cubit/assignment_follow_up_cubit.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/cubit/assignment_follow_up_state.dart';
+import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:egitim_ussu_mobile/features/lesson_sessions/domain/lesson_session_contracts.dart';
+import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.dart';
+import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_primary_button.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/form_fields.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 class AssignmentFormContext {
   const AssignmentFormContext({
@@ -45,7 +50,6 @@ class _AssignmentEntry {
   final TextEditingController descriptionController;
   final TextEditingController dueDateController;
   DateTime? selectedDueDate;
-  PlatformFile? selectedFile;
 
   void dispose() {
     titleController.dispose();
@@ -57,11 +61,97 @@ class _AssignmentEntry {
 class _AssignmentFollowUpPageState extends State<AssignmentFollowUpPage> {
   final _formKey = GlobalKey<FormState>();
   final List<_AssignmentEntry> _assignments = [];
+  List<LessonSession> _sessions = [];
+  Map<String, String> _names = {};
+  String? _sessionId;
+  FollowUpAssignment? _existing;
+  bool _loading = true;
+  bool _failed = false;
+  int _request = 0;
+  bool _saved = false;
+
+  bool get _canSave =>
+      !_loading &&
+      !_failed &&
+      !_saved &&
+      _existing != null &&
+      _existing!.assignments.isEmpty;
+
+  Future<void> _loadOptions() async {
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final teacherId = context.read<AuthCubit>().state.session?.userId;
+      if (teacherId == null) throw StateError('No teacher');
+      final results = await Future.wait<Object>([
+        injector<LessonSessionRepository>().listTeacherSessions(teacherId),
+        injector<StudentRepository>().listByTeacher(teacherId),
+      ]);
+      if (!mounted) return;
+      final sessions = (results[0] as List<LessonSession>)
+          .where(
+            (s) =>
+                s.teacherUserId == teacherId &&
+                s.status == 'Completed' &&
+                s.id.isNotEmpty,
+          )
+          .toList();
+      final selected = widget.lessonSessionId.isEmpty
+          ? sessions.firstOrNull
+          : sessions.where((s) => s.id == widget.lessonSessionId).firstOrNull;
+      setState(() {
+        _sessions = sessions;
+        _names = {
+          for (final student in results[1] as List<StudentProfile>)
+            student.id: student.fullName,
+        };
+        _sessionId = selected?.id;
+        _loading = false;
+      });
+      if (selected != null) await _selectSession(selected.id);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _failed = true;
+        });
+      }
+    }
+  }
+
+  Future<void> _selectSession(String id) async {
+    final request = ++_request;
+    setState(() {
+      _sessionId = id;
+      _existing = null;
+      _loading = true;
+      _failed = false;
+      _saved = false;
+    });
+    try {
+      final existing = await injector<AssignmentRepository>().getFollowUp(id);
+      if (!mounted || request != _request) return;
+      setState(() {
+        _existing = existing;
+        _loading = false;
+      });
+    } catch (_) {
+      if (mounted && request == _request) {
+        setState(() {
+          _loading = false;
+          _failed = true;
+        });
+      }
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     _assignments.add(_AssignmentEntry());
+    _loadOptions();
   }
 
   @override
@@ -84,11 +174,14 @@ class _AssignmentFollowUpPageState extends State<AssignmentFollowUpPage> {
               if (state.successMessage != null) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: const Text('Ders takibi kaydedildi.'),
+                    content: Text(
+                      AppLocalizations.of(context).audit_assignmentSaved,
+                    ),
                     backgroundColor: AppColors.accentGreen,
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
+                setState(() => _saved = true);
                 if (context.canPop()) context.pop();
               }
               if (state.errorMessage != null) {
@@ -119,39 +212,130 @@ class _AssignmentFollowUpPageState extends State<AssignmentFollowUpPage> {
                       child: ListView(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
                         children: <Widget>[
-                          if (widget.initialContext != null)
-                            _ContextCard(ctx: widget.initialContext!),
-                          const SizedBox(height: 16),
-                          _SectionHeader(
-                            icon: Icons.assignment_rounded,
-                            title: 'Ödevler',
-                            trailing: Text(
-                              '${_assignments.length} ödev',
-                              style: Theme.of(context).textTheme.labelMedium
-                                  ?.copyWith(
-                                    color: AppColors.textSecondary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                          if (_loading) const LinearProgressIndicator(),
+                          if (_failed) ...[
+                            Text(AppLocalizations.of(context).audit_loadError),
+                            TextButton(
+                              onPressed: _loadOptions,
+                              child: Text(
+                                AppLocalizations.of(context).audit_retry,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 12),
-                          ...List<Widget>.generate(_assignments.length, (i) {
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 14),
-                              child: _AssignmentEntryCard(
-                                index: i,
-                                entry: _assignments[i],
-                                canRemove: _assignments.length > 1,
-                                onRemove: () => _removeAssignment(i),
-                                onPickDate: () => _pickDueDate(i),
-                                onPickFile: () => _pickFile(i),
-                                onClearFile: () => setState(
-                                  () => _assignments[i].selectedFile = null,
+                          ],
+                          if (!_loading && _sessions.isEmpty)
+                            Text(AppLocalizations.of(context).audit_noSessions),
+                          if (_sessions.isNotEmpty)
+                            DropdownButtonFormField<String>(
+                              key: ValueKey(_sessionId),
+                              initialValue: _sessionId,
+                              isExpanded: true,
+                              isDense: false,
+                              itemHeight: null,
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(
+                                  context,
+                                ).audit_selectSession,
+                              ),
+                              items: _sessions
+                                  .map(
+                                    (session) => DropdownMenuItem(
+                                      value: session.id,
+                                      child: Text(_sessionLabel(session)),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged:
+                                  _loading ||
+                                      state.isSaving ||
+                                      (widget.initialContext?.lockSelection ==
+                                              true &&
+                                          widget.lessonSessionId.isNotEmpty)
+                                  ? null
+                                  : (id) {
+                                      if (id != null) _selectSession(id);
+                                    },
+                              validator: (id) => id == null
+                                  ? AppLocalizations.of(
+                                      context,
+                                    ).audit_selectSession
+                                  : null,
+                            ),
+                          if (_existing?.assignments.isNotEmpty == true)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 16),
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).audit_existingAssignments,
+                              ),
+                            ),
+                          if (_saved)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 16),
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).audit_assignmentSaved,
+                              ),
+                            ),
+                          if (_existing?.assignments.isNotEmpty == true)
+                            ..._existing!.assignments.map(
+                              (assignment) => Card(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        assignment.title,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleSmall,
+                                      ),
+                                      if (assignment.description.isNotEmpty)
+                                        Text(assignment.description),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            );
-                          }),
-                          _AddAssignmentButton(onTap: _addAssignment),
+                            ),
+                          if (_existing?.assignments.isNotEmpty != true &&
+                              !_saved) ...[
+                            const SizedBox(height: 16),
+                            _SectionHeader(
+                              icon: Icons.assignment_rounded,
+                              title: AppLocalizations.of(
+                                context,
+                              ).audit_assignments,
+                              trailing: Text(
+                                '${_assignments.length}',
+                                style: Theme.of(context).textTheme.labelMedium
+                                    ?.copyWith(
+                                      color: AppColors.textSecondary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            ...List<Widget>.generate(_assignments.length, (i) {
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 14),
+                                child: _AssignmentEntryCard(
+                                  index: i,
+                                  entry: _assignments[i],
+                                  canRemove: _assignments.length > 1,
+                                  onRemove: () => _removeAssignment(i),
+                                  onPickDate: () => _pickDueDate(i),
+                                ),
+                              );
+                            }),
+                            _AddAssignmentButton(onTap: _addAssignment),
+                          ],
+                          const SizedBox(height: 12),
+                          Text(
+                            AppLocalizations.of(context).audit_resourcesHint,
+                          ),
                         ],
                       ),
                     ),
@@ -176,9 +360,11 @@ class _AssignmentFollowUpPageState extends State<AssignmentFollowUpPage> {
                     MediaQuery.of(context).padding.bottom + 12,
                   ),
                   child: AppPrimaryButton(
-                    label: 'Takibi Kaydet',
+                    label: AppLocalizations.of(context).common_save,
                     isLoading: state.isSaving,
-                    onPressed: () => _save(context),
+                    onPressed: _canSave && !state.isSaving
+                        ? () => _save(context)
+                        : null,
                   ),
                 );
               },
@@ -207,25 +393,15 @@ class _AssignmentFollowUpPageState extends State<AssignmentFollowUpPage> {
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: DateTime(now.year + 2),
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     setState(() {
       entry.selectedDueDate = picked;
       entry.dueDateController.text = _formatDate(picked);
     });
   }
 
-  Future<void> _pickFile(int index) async {
-    final result = await FilePicker.platform.pickFiles(
-      allowMultiple: false,
-      type: FileType.custom,
-      allowedExtensions: const <String>['pdf', 'doc', 'docx', 'jpg', 'png'],
-    );
-    if (result == null || result.files.isEmpty) return;
-    setState(() => _assignments[index].selectedFile = result.files.first);
-  }
-
   void _save(BuildContext context) {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!_canSave || !(_formKey.currentState?.validate() ?? false)) return;
 
     final hasValidAssignment = _assignments.any(
       (e) => e.titleController.text.trim().isNotEmpty,
@@ -233,7 +409,7 @@ class _AssignmentFollowUpPageState extends State<AssignmentFollowUpPage> {
     if (!hasValidAssignment) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('En az bir ödev başlığı giriniz.'),
+          content: Text(AppLocalizations.of(context).audit_assignmentRequired),
           backgroundColor: AppColors.accentRed,
           behavior: SnackBarBehavior.floating,
         ),
@@ -248,39 +424,33 @@ class _AssignmentFollowUpPageState extends State<AssignmentFollowUpPage> {
             title: e.titleController.text.trim(),
             description: e.descriptionController.text.trim(),
             dueDateUtc: e.selectedDueDate?.toUtc(),
-            attachmentUrl: e.selectedFile?.path ?? e.selectedFile?.name,
           ),
         )
         .toList();
 
     context.read<AssignmentFollowUpCubit>().save(
       FollowUpAssignment(
-        lessonSessionId: widget.lessonSessionId,
-        summary: '',
-        coveredTopics: '',
-        recommendations: '',
+        lessonSessionId: _sessionId!,
+        summary: _existing!.summary,
+        coveredTopics: _existing!.coveredTopics,
+        recommendations: _existing!.recommendations,
+        visibility: _existing!.visibility,
         assignments: assignmentItems,
       ),
     );
   }
 
-  String _formatDate(DateTime date) {
-    const months = <String>[
-      'Ocak',
-      'Şubat',
-      'Mart',
-      'Nisan',
-      'Mayıs',
-      'Haziran',
-      'Temmuz',
-      'Ağustos',
-      'Eylül',
-      'Ekim',
-      'Kasım',
-      'Aralık',
-    ];
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
+  String _sessionLabel(LessonSession session) {
+    final date = session.plannedStartAtUtc;
+    final dateLabel = date == null
+        ? ''
+        : ' · ${DateFormat.yMd(Localizations.localeOf(context).toString()).add_Hm().format(date.toLocal())}';
+    return '${_names[session.studentId] ?? session.studentId} · ${session.subject}$dateLabel';
   }
+
+  String _formatDate(DateTime date) => DateFormat.yMMMMd(
+    Localizations.localeOf(context).toString(),
+  ).format(date);
 }
 
 class _TopBar extends StatelessWidget {
@@ -301,69 +471,11 @@ class _TopBar extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              'Ödev Ver',
+              AppLocalizations.of(context).audit_assignTitle,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w800,
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ContextCard extends StatelessWidget {
-  const _ContextCard({required this.ctx});
-
-  final AssignmentFormContext ctx;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: <Widget>[
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(Icons.person_rounded, color: AppColors.primary),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  ctx.studentName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  ctx.lessonName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
             ),
           ),
         ],
@@ -411,8 +523,6 @@ class _AssignmentEntryCard extends StatelessWidget {
     required this.canRemove,
     required this.onRemove,
     required this.onPickDate,
-    required this.onPickFile,
-    required this.onClearFile,
   });
 
   final int index;
@@ -420,12 +530,9 @@ class _AssignmentEntryCard extends StatelessWidget {
   final bool canRemove;
   final VoidCallback onRemove;
   final VoidCallback onPickDate;
-  final VoidCallback onPickFile;
-  final VoidCallback onClearFile;
 
   @override
   Widget build(BuildContext context) {
-    final file = entry.selectedFile;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -457,7 +564,7 @@ class _AssignmentEntryCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Ödev ${index + 1}',
+                  '${AppLocalizations.of(context).audit_assignment} ${index + 1}',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w800,
@@ -481,20 +588,20 @@ class _AssignmentEntryCard extends StatelessWidget {
           const SizedBox(height: 14),
           AppTextField(
             controller: entry.titleController,
-            labelText: 'Başlık',
-            hintText: 'Ödev başlığı',
+            labelText: AppLocalizations.of(context).audit_assignmentHeading,
+            hintText: AppLocalizations.of(context).audit_assignmentHint,
             textCapitalization: TextCapitalization.sentences,
             validator: index == 0
                 ? (v) => (v == null || v.trim().isEmpty)
-                      ? 'İlk ödev başlığı zorunlu.'
+                      ? AppLocalizations.of(context).audit_assignmentRequired
                       : null
                 : null,
           ),
           const SizedBox(height: 12),
           AppTextField(
             controller: entry.descriptionController,
-            labelText: 'Açıklama',
-            hintText: 'Ödev detayları (isteğe bağlı)',
+            labelText: AppLocalizations.of(context).audit_description,
+            hintText: AppLocalizations.of(context).audit_descriptionHint,
             minLines: 2,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
@@ -502,105 +609,13 @@ class _AssignmentEntryCard extends StatelessWidget {
           const SizedBox(height: 12),
           AppTextField(
             controller: entry.dueDateController,
-            labelText: 'Son Teslim Tarihi',
-            hintText: 'Tarih seç (isteğe bağlı)',
+            labelText: AppLocalizations.of(context).audit_dueDate,
+            hintText: AppLocalizations.of(context).audit_dateHint,
             readOnly: true,
             onTap: onPickDate,
             suffixIcon: const Icon(Icons.event_rounded),
           ),
-          const SizedBox(height: 12),
-          _FilePicker(file: file, onPick: onPickFile, onClear: onClearFile),
         ],
-      ),
-    );
-  }
-}
-
-class _FilePicker extends StatelessWidget {
-  const _FilePicker({
-    required this.file,
-    required this.onPick,
-    required this.onClear,
-  });
-
-  final PlatformFile? file;
-  final VoidCallback onPick;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onPick,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.background,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color:
-                    (file == null
-                            ? AppColors.accentBlue
-                            : AppColors.accentGreen)
-                        .withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                file == null ? Icons.attach_file_rounded : Icons.check_rounded,
-                size: 20,
-                color: file == null
-                    ? AppColors.accentBlue
-                    : AppColors.accentGreen,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    file?.name ?? 'Dosya Ekle',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (file == null)
-                    Text(
-                      'PDF, Word veya görsel',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    )
-                  else
-                    Text(
-                      '${(file!.size / 1024).ceil()} KB',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (file != null)
-              IconButton(
-                onPressed: onClear,
-                icon: const Icon(Icons.close_rounded, size: 18),
-                color: AppColors.textSecondary,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-              ),
-          ],
-        ),
       ),
     );
   }
@@ -633,7 +648,7 @@ class _AddAssignmentButton extends StatelessWidget {
             Icon(Icons.add_rounded, color: AppColors.accentBlue, size: 20),
             const SizedBox(width: 8),
             Text(
-              'Ödev Ekle',
+              AppLocalizations.of(context).audit_addAssignment,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: AppColors.accentBlue,
                 fontWeight: FontWeight.w800,

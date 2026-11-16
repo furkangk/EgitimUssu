@@ -7,6 +7,7 @@ class LessonSession {
     required this.subject,
     required this.status,
     this.plannedStartAtUtc,
+    this.occurrenceStartAtUtc,
     this.topicTitle,
     this.coveredContent,
     this.teacherNotes,
@@ -26,6 +27,9 @@ class LessonSession {
   final String subject;
   final String status;
   final DateTime? plannedStartAtUtc;
+
+  /// Serinin orijinal oluşum anahtarı; ertelemede planlı başlangıçtan farklıdır.
+  final DateTime? occurrenceStartAtUtc;
   final String? topicTitle;
   final String? coveredContent;
   final String? teacherNotes;

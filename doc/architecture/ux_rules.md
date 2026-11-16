@@ -11,7 +11,7 @@ updated: 2026-11-16
 > **Kapsam:** Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları.
 > Token değerleri → [`design_system.md`](design_system.md). Widget kataloğu → [`widgets.md`](widgets.md).
 >
-> **Güncelleme:** 2026-11-15
+> **Güncelleme:** 2026-11-16
 
 ---
 
@@ -194,3 +194,7 @@ Güncelleme: 2026-11-15
 Öğrenci detayının üç hızlı eylemi sekmelerin üstündedir. Dar alanda/büyük yazıda düğmeler dikey dizilir ve tam etiketleri okunur. Diğer'de mevcut Ödevler ekranına doğrudan giriş vardır. Font uygulamaya gömülüdür; internet veya sistem fontuna bağlı görünüm yoktur.
 
 Güncelleme: 2026-11-16
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Finansal metrikler para birimi dahil gösterilir; üç noktayla bilgi kaybı yapılmaz. Eksik ders/not payload’ı örnek içerik üretmez. Kaydedilemeyen takipte mevcut ödevler ve neden gösterilir; yüklenmemiş yerel dosya paylaşıldı sayılmaz.

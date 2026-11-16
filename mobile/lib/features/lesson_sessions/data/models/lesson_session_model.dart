@@ -14,6 +14,7 @@ class LessonSessionModel extends LessonSession {
     super.actualStartAtUtc,
     super.actualEndAtUtc,
     super.plannedStartAtUtc,
+    super.occurrenceStartAtUtc,
     super.durationMinutes,
     super.attendanceStatus,
     super.meetingUrl,
@@ -35,6 +36,7 @@ class LessonSessionModel extends LessonSession {
       actualStartAtUtc: _parseDate(json['actualStartAtUtc']),
       actualEndAtUtc: _parseDate(json['actualEndAtUtc']),
       plannedStartAtUtc: _parseDate(json['plannedStartAtUtc']),
+      occurrenceStartAtUtc: _parseDate(json['occurrenceStartAtUtc']),
       durationMinutes: json['durationMinutes'] as int?,
       attendanceStatus: json['attendanceStatus']?.toString(),
       meetingUrl: json['meetingUrl']?.toString(),
@@ -104,6 +106,7 @@ class LessonSessionModel extends LessonSession {
       'actualStartAtUtc': actualStartAtUtc?.toIso8601String(),
       'actualEndAtUtc': actualEndAtUtc?.toIso8601String(),
       'plannedStartAtUtc': plannedStartAtUtc?.toIso8601String(),
+      'occurrenceStartAtUtc': occurrenceStartAtUtc?.toIso8601String(),
       'durationMinutes': durationMinutes,
       'attendanceStatus': attendanceStatus,
     };

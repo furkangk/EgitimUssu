@@ -9,7 +9,7 @@ code_refs:
   - mobile/lib/features/assignments/presentation/pages/student_assignments_page.dart
   - mobile/lib/features/assignments/presentation/cubit/assignments_list_cubit.dart
   - mobile/lib/features/assignments/data/repositories/assignment_repository_impl.dart
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # Ödev listeleri (`/assignments`, `/student/assignments`)
@@ -26,4 +26,8 @@ updated: 2026-11-15
 
 [Modül sözleşmesi](../modules/m06_assignments.md) · [Ders sonrası takip formu](assignment_follow_up.md) · [UX kuralları](../architecture/ux_rules.md)
 
-*Güncelleme: 2026-11-15 — P19 Task 7.*
+*Güncelleme: 2026-11-16 — P19 Task 7.*
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Ödev satırındaki son teslim etiketi mevcut yatay alanı aşmadan sarılır. 320 dp / 1,5× yazı ve uzun başlıkla doğrulandı.

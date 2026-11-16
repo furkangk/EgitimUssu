@@ -97,6 +97,7 @@ class LessonSessionRepositoryImpl implements LessonSessionRepository {
           actualStartAtUtc: lessonSession.actualStartAtUtc,
           actualEndAtUtc: lessonSession.actualEndAtUtc,
           plannedStartAtUtc: lessonSession.plannedStartAtUtc,
+          occurrenceStartAtUtc: lessonSession.occurrenceStartAtUtc,
           durationMinutes:
               lessonSession.actualStartAtUtc == null ||
                   lessonSession.actualEndAtUtc == null
@@ -163,6 +164,7 @@ class LessonSessionRepositoryImpl implements LessonSessionRepository {
       actualStartAtUtc: lessonSession.actualStartAtUtc,
       actualEndAtUtc: lessonSession.actualEndAtUtc,
       plannedStartAtUtc: lessonSession.plannedStartAtUtc,
+      occurrenceStartAtUtc: lessonSession.occurrenceStartAtUtc,
       durationMinutes: lessonSession.durationMinutes,
       attendanceStatus: lessonSession.attendanceStatus,
     );

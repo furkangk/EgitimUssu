@@ -48,7 +48,8 @@ class _StudentTeacherPageState extends State<StudentTeacherPage> {
     });
     try {
       final session = context.read<AuthCubit>().state.session;
-      final studentId = _studentId ??
+      final studentId =
+          _studentId ??
           await StudentScope.resolve(
             userId: session?.userId ?? '',
             fullName: session?.fullName ?? '',
@@ -74,22 +75,28 @@ class _StudentTeacherPageState extends State<StudentTeacherPage> {
   /// Derslerdeki benzersiz [LessonSchedule.teacherUserId] kümesinden öğretmen
   /// profillerini paralel çeker. Profili alınamayan öğretmen atlanır (dersler yine
   /// gösterilir), sonuç ada göre sıralanır.
-  Future<List<TeacherProfile>> _loadTeachers(List<LessonSchedule> lessons) async {
+  Future<List<TeacherProfile>> _loadTeachers(
+    List<LessonSchedule> lessons,
+  ) async {
     final List<String> userIds = lessons
         .map((LessonSchedule l) => l.teacherUserId)
         .where((String id) => id.isNotEmpty)
         .toSet()
         .toList();
     final List<TeacherProfile> result = <TeacherProfile>[];
-    await Future.wait(userIds.map((String id) async {
-      try {
-        result.add(await _teacherRepo.getProfile(id));
-      } on ApiException {
-        // Profili alınamayan öğretmeni sessizce atla.
-      }
-    }));
-    result.sort((TeacherProfile a, TeacherProfile b) =>
-        a.fullName.toLowerCase().compareTo(b.fullName.toLowerCase()));
+    await Future.wait(
+      userIds.map((String id) async {
+        try {
+          result.add(await _teacherRepo.getProfile(id));
+        } on ApiException {
+          // Profili alınamayan öğretmeni sessizce atla.
+        }
+      }),
+    );
+    result.sort(
+      (TeacherProfile a, TeacherProfile b) =>
+          a.fullName.toLowerCase().compareTo(b.fullName.toLowerCase()),
+    );
     return result;
   }
 
@@ -101,8 +108,8 @@ class _StudentTeacherPageState extends State<StudentTeacherPage> {
       body: _loading
           ? const LoadingStateView(message: 'Öğretmenlerin yükleniyor...')
           : _error != null
-              ? ErrorStateView(message: _error!, onRetry: _load)
-              : _content(),
+          ? ErrorStateView(message: _error!, onRetry: _load)
+          : _content(),
     );
   }
 
@@ -114,11 +121,14 @@ class _StudentTeacherPageState extends State<StudentTeacherPage> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: <Widget>[
           if (_teachers.isNotEmpty) ...<Widget>[
-            Text('${_teachers.length} öğretmenle çalışıyorsun',
-                style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              '${_teachers.length} öğretmenle çalışıyorsun',
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: 14),
           ],
           if (_teachers.isEmpty)
@@ -128,10 +138,12 @@ class _StudentTeacherPageState extends State<StudentTeacherPage> {
                   'Bir öğretmen seninle ders planladığında bilgileri burada görünecek.',
             )
           else
-            ..._teachers.map((TeacherProfile t) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _TeacherCard(teacher: t, studentId: _studentId ?? ''),
-                )),
+            ..._teachers.map(
+              (TeacherProfile t) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _TeacherCard(teacher: t, studentId: _studentId ?? ''),
+              ),
+            ),
         ],
       ),
     );
@@ -172,17 +184,17 @@ class _TeacherCardState extends State<_TeacherCard> {
   }
 
   String _formatLabel(String format) => switch (format) {
-        'InPerson' => 'Yüz yüze',
-        'Online' => 'Online',
-        _ => 'Online + Yüz yüze',
-      };
+    'InPerson' => 'Yüz yüze',
+    'Online' => 'Online',
+    _ => 'Online + Yüz yüze',
+  };
 
   String _currencySymbol(String currency) => switch (currency.toUpperCase()) {
-        'TRY' => '₺',
-        'USD' => '\$',
-        'EUR' => '€',
-        _ => currency,
-      };
+    'TRY' => '₺',
+    'USD' => '\$',
+    'EUR' => '€',
+    _ => currency,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -206,9 +218,7 @@ class _TeacherCardState extends State<_TeacherCard> {
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeInOut,
             alignment: Alignment.topCenter,
-            child: _expanded
-                ? _body()
-                : const SizedBox(width: double.infinity),
+            child: _expanded ? _body() : const SizedBox(width: double.infinity),
           ),
         ],
       ),
@@ -257,17 +267,23 @@ class _TeacherCardState extends State<_TeacherCard> {
             const SizedBox(height: 14),
             const Divider(height: 1, color: AppColors.divider),
             const SizedBox(height: 12),
-            const Text('Hakkında',
-                style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                    color: AppColors.textPrimary)),
+            const Text(
+              'Hakkında',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
+                color: AppColors.textPrimary,
+              ),
+            ),
             const SizedBox(height: 5),
-            Text(teacher.biography!.trim(),
-                style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                    height: 1.5)),
+            Text(
+              teacher.biography!.trim(),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+                height: 1.5,
+              ),
+            ),
           ],
         ],
       ),
@@ -278,8 +294,8 @@ class _TeacherCardState extends State<_TeacherCard> {
   Widget _header() {
     final String headline =
         (teacher.headline != null && teacher.headline!.trim().isNotEmpty)
-            ? teacher.headline!.trim()
-            : teacher.subject;
+        ? teacher.headline!.trim()
+        : teacher.subject;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
@@ -302,36 +318,47 @@ class _TeacherCardState extends State<_TeacherCard> {
                 Row(
                   children: <Widget>[
                     Flexible(
-                      child: Text(teacher.fullName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 18,
-                              color: Colors.white)),
+                      child: Text(
+                        teacher.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 18,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                     if (teacher.isVerified) ...<Widget>[
                       const SizedBox(width: 6),
-                      const Icon(Icons.verified_rounded,
-                          color: Colors.white, size: 18),
+                      const Icon(
+                        Icons.verified_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                     ],
                   ],
                 ),
                 if (headline.trim().isNotEmpty) ...<Widget>[
                   const SizedBox(height: 3),
-                  Text(headline,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12.5,
-                          height: 1.3)),
+                  Text(
+                    headline,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12.5,
+                      height: 1.3,
+                    ),
+                  ),
                 ],
                 if (teacher.subject.trim().isNotEmpty) ...<Widget>[
                   const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(999),
@@ -339,14 +366,22 @@ class _TeacherCardState extends State<_TeacherCard> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        const Icon(Icons.menu_book_rounded,
-                            color: Colors.white, size: 13),
+                        const Icon(
+                          Icons.menu_book_rounded,
+                          color: Colors.white,
+                          size: 13,
+                        ),
                         const SizedBox(width: 5),
-                        Text(teacher.subject,
+                        Flexible(
+                          child: Text(
+                            teacher.subject,
                             style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700)),
+                              color: Colors.white,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -368,8 +403,11 @@ class _TeacherCardState extends State<_TeacherCard> {
               turns: _expanded ? 0.5 : 0.0,
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeInOut,
-              child: const Icon(Icons.keyboard_arrow_down_rounded,
-                  color: Colors.white, size: 22),
+              child: const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: Colors.white,
+                size: 22,
+              ),
             ),
           ),
         ],
@@ -434,11 +472,14 @@ class _TeacherCardState extends State<_TeacherCard> {
           if (location.trim().isNotEmpty)
             Expanded(
               child: _TeacherMeta(
-                  icon: Icons.location_on_rounded, label: location),
+                icon: Icons.location_on_rounded,
+                label: location,
+              ),
             ),
           _TeacherMeta(
-              icon: Icons.cast_for_education_rounded,
-              label: _formatLabel(teacher.lessonFormat)),
+            icon: Icons.cast_for_education_rounded,
+            label: _formatLabel(teacher.lessonFormat),
+          ),
         ],
       ),
     );
@@ -448,13 +489,21 @@ class _TeacherCardState extends State<_TeacherCard> {
     final String? photo = teacher.profilePhotoUrl;
     final Widget inner = (photo != null && photo.isNotEmpty)
         ? ClipOval(
-            child: Image.network(photo,
-                width: 56, height: 56, fit: BoxFit.cover))
-        : Text(_initials,
+            child: Image.network(
+              photo,
+              width: 56,
+              height: 56,
+              fit: BoxFit.cover,
+            ),
+          )
+        : Text(
+            _initials,
             style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                fontSize: 20));
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: 20,
+            ),
+          );
     return Container(
       width: 56,
       height: 56,
@@ -462,7 +511,10 @@ class _TeacherCardState extends State<_TeacherCard> {
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.16),
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 2),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.55),
+          width: 2,
+        ),
       ),
       child: inner,
     );
@@ -497,18 +549,23 @@ class _TeacherStat extends StatelessWidget {
           child: Icon(icon, color: color, size: 19),
         ),
         const SizedBox(height: 8),
-        Text(value,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 14,
-                color: AppColors.textPrimary)),
+        Text(
+          value,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 14,
+            color: AppColors.textPrimary,
+          ),
+        ),
         const SizedBox(height: 2),
-        Text(label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+        ),
       ],
     );
   }
@@ -539,13 +596,16 @@ class _TeacherMeta extends StatelessWidget {
         Icon(icon, size: 15, color: AppColors.textSecondary),
         const SizedBox(width: 6),
         Flexible(
-          child: Text(label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                  fontSize: 12.5,
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w600)),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 12.5,
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       ],
     );

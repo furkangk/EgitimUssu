@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Study/**
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # 📚 M08 — Bireysel Çalışma (Study) Modülü — Detaylı Tasarım Dokümanı
@@ -530,7 +530,7 @@ PRD §Faz 2: "Öğrenci kendi çalışmalarını öğretmen olmadan takip eder."
 
 ---
 
-*M08 Bireysel Çalışma (Study) Modülü — Detaylı Tasarım | Faz 2 | Durum: 🟢 Uçtan uca | Güncelleme: 2026-11-15 (P16 Task 5 / N-11: `StudyPlanCompletionReader` yerel gün — aralık yerel günlerin UTC karşılığıyla süzülür, tarih seans başlangıcının yerel günü) · 2026-11-14 (P16 Task 1 / K-19: yerel gün hesapları `ILocalCalendar` üzerine taşındı, `StudyLocalTime.StreakDate` → `StudyDay`; davranış aynı). Önceki: 2026-10-16 (test sonucu düzenlemede gönderilmeyen ceza böleni korunur). Önceki: 2026-09-04 (P06/M08-1: bireysel plan ↔ özel ders çakışma uyarısı — `ConflictsWithLesson` + mobil etiket) · 2026-08-19 (kod-senkron: API 38 endpoint doğrulandı — seans 13 + test/deneme 7 + hedef/streak/dashboard 5 + paylaşım GET/PUT 2 + katalog 7 + not 4; §3.4'e GET /sharing eklendi). Önceki not — Ç-06: `StudySession.LessonId` (plana bağ) + `/sessions/start`·`/manual` `lessonId`/`subjectId`/`topicId`; `IStudyPlanCompletionReader` yayını (tamamlanmış+LessonId'li seanslardan completion); `AddLessonIdToStudySession` migration · Veli V-F: `IStudyDigestDirectory` — veli paneli için son 7 gün çalışma dk + streak + ders dağılımı canlı okuması; Shared.Contracts)*
+*M08 Bireysel Çalışma (Study) Modülü — Detaylı Tasarım | Faz 2 | Durum: 🟢 Uçtan uca | Güncelleme: 2026-11-16 (P16 Task 5 / N-11: `StudyPlanCompletionReader` yerel gün — aralık yerel günlerin UTC karşılığıyla süzülür, tarih seans başlangıcının yerel günü) · 2026-11-14 (P16 Task 1 / K-19: yerel gün hesapları `ILocalCalendar` üzerine taşındı, `StudyLocalTime.StreakDate` → `StudyDay`; davranış aynı). Önceki: 2026-10-16 (test sonucu düzenlemede gönderilmeyen ceza böleni korunur). Önceki: 2026-09-04 (P06/M08-1: bireysel plan ↔ özel ders çakışma uyarısı — `ConflictsWithLesson` + mobil etiket) · 2026-08-19 (kod-senkron: API 38 endpoint doğrulandı — seans 13 + test/deneme 7 + hedef/streak/dashboard 5 + paylaşım GET/PUT 2 + katalog 7 + not 4; §3.4'e GET /sharing eklendi). Önceki not — Ç-06: `StudySession.LessonId` (plana bağ) + `/sessions/start`·`/manual` `lessonId`/`subjectId`/`topicId`; `IStudyPlanCompletionReader` yayını (tamamlanmış+LessonId'li seanslardan completion); `AddLessonIdToStudySession` migration · Veli V-F: `IStudyDigestDirectory` — veli paneli için son 7 gün çalışma dk + streak + ders dağılımı canlı okuması; Shared.Contracts)*
 
 <!-- Ö-B: MockExam (çok dersli deneme) + ExamPenalty (sınav tipine göre net böleni) eklendi; hedef sınav M03 TargetExam'de. -->
 <!-- Ö-D: Free/Premium kapıları (§4.7) — MembershipTier + MembershipGate; tier kaynağı P09 Task 2'den beri IEntitlementDirectory; Free geçmiş 30 gün, hedef net/puan Premium (study.premium_required → 402). -->
@@ -579,3 +579,7 @@ Deneme bileşeni değişikliği/silmesi ve TotalNet yazımı, outbox ile aynı t
 ## P20 T1 — mobil sahte veri temizliği
 
 Mobil ana sayfadaki sabit haftalık sayaçlar, tahmini net hedefi ve sabit konu puanları kaldırıldı. Hedef takibi yalnız gerçek hedefle gösterilir. Öğrenci profilindeki yer tutucu eylemler ve gerçek ders bağı bulunmayan test/konu listeleri gizlendi; mevcut gerçek çalışma, deneme, katalog, hedef, rozet ve gelişim akışları korunur. Ödev okuma hatası hata/tekrar deneme sunar.
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Mobil çalışma/performans/ders detayı kartları, kronometre ve katalog çipleri dar ekran/büyük yazıya uyarlanmıştır. Backend ve Study sözleşmeleri değişmedi.

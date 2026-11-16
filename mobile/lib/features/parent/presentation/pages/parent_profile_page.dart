@@ -126,9 +126,9 @@ class _ProfileHeaderCard extends StatelessWidget {
               children: <Widget>[
                 Text(
                   fullName,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -167,15 +167,17 @@ class _InfoRow extends StatelessWidget {
           const SizedBox(width: 10),
           Text(
             label,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
           ),
-          const Spacer(),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -225,7 +227,7 @@ class _MenuTile extends StatelessWidget {
                     color: color ?? AppColors.textPrimary,
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 12),
                 const Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 15,

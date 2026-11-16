@@ -154,7 +154,7 @@ class _AssignmentsPageState extends State<AssignmentsPage> {
                   onLoadMore: _cubit.loadMore,
                   builder: (controller) => ListView(
                     controller: controller,
-                  physics: const AlwaysScrollableScrollPhysics(),
+                    physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.fromLTRB(16, 10, 16, 20),
                     children: <Widget>[
                       AppPageHeader(
@@ -458,13 +458,15 @@ class _AssignmentTile extends StatelessWidget {
                           color: AppColors.textSecondary,
                         ),
                         SizedBox(width: 4),
-                        Text(
-                          dueText,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: AppColors.textSecondary,
-                                fontWeight: FontWeight.w600,
-                              ),
+                        Flexible(
+                          child: Text(
+                            dueText,
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: AppColors.textSecondary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
                         ),
                       ],
                     ),
