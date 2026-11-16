@@ -1403,5 +1403,99 @@
   "audit_dueDate": "Son teslim tarihi",
   "audit_dateHint": "Tarih seç (isteğe bağlı)",
   "audit_addAssignment": "Ödev ekle",
-  "audit_resourcesHint": "Dosyaları ders detayındaki Kaynaklar sekmesinden paylaşabilirsiniz."
+  "audit_resourcesHint": "Dosyaları ders detayındaki Kaynaklar sekmesinden paylaşabilirsiniz.",
+  "p21_invitations": "Davetler",
+  "p21_invitationHelp": "Önce mevcut bir öğrenciyi seç, sonra öğrenci veya veli kodu oluştur. İlk öğrenci için manuel kayıt aç.",
+  "p21_student": "Öğrenci",
+  "p21_parent": "Veli",
+  "p21_createCode": "Kod oluştur",
+  "p21_join": "Kodla katıl",
+  "p21_inviteCode": "Davet kodu",
+  "p21_codeInvalid": "8 karakterli davet kodunu gir.",
+  "p21_copy": "Kopyala",
+  "p21_share": "Kodu paylaş",
+  "p21_renew": "Yenile",
+  "p21_cancelInvite": "Daveti iptal et",
+  "p21_cancelQuestion": "Bu davet kodu artık kullanılamayacak. Devam edilsin mi?",
+  "p21_emptyInvites": "Henüz davet yok",
+  "p21_selectStudent": "Öğrenci seç",
+  "p21_pending": "Bekliyor",
+  "p21_linked": "Bağlandı",
+  "p21_cancelled": "İptal edildi",
+  "p21_expired": "Süresi doldu",
+  "p21_rejected": "Reddedildi",
+  "p21_shareError": "Paylaşım açılamadı. Kodu kopyalayabilirsin.",
+  "p21_copied": "Kod kopyalandı",
+  "p21_claimSuccess": "Öğretmen bağlantın kuruldu.",
+  "p21_createProfile": "Öğretmen profilini oluştur",
+  "p21_required": "Bu alan zorunlu.",
+  "p21_invalidNumber": "Geçerli bir sayı gir.",
+  "p21_currency": "Para birimi",
+  "p21_format": "Ders biçimi",
+  "p21_years": "Deneyim (yıl)",
+  "p21_expires": "Geçerlilik: {date}",
+  "@p21_expires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "p21_text0": "Henüz öğrenci yok",
+  "p21_text1": "Yeni öğrenci ekle butonuna tıklayarak başla.",
+  "p21_text2": "Arama sonucuna uygun öğrenci kaydı görünmüyor.",
+  "p21_text3": "Yeni Öğrenci Ekle",
+  "p21_text4": "Hedef bilgisi daha açık olmalı.",
+  "p21_text5": "Seviye bilgisi zorunlu.",
+  "p21_text6": "Seviye bilgisi çok kısa.",
+  "p21_text7": "Telefon en az 10 rakam olmalı.",
+  "p21_text8": "Öğrenci adı zorunlu.",
+  "p21_text9": "Ad ve soyad birlikte girilmeli.",
+  "p21_text10": "Ders bilgisi zorunlu.",
+  "p21_text11": "Ders bilgisi çok kısa.",
+  "p21_text12": "Öğrenciler yüklenemedi",
+  "p21_text13": "Davet Gönder",
+  "p21_text14": "Öğrenciyi Kaydet",
+  "p21_text15": "Davet gönder",
+  "p21_text16": "Yeni öğrenci ekle",
+  "p21_text17": "Öğrenci veya veliyi uygulamaya davet et.",
+  "p21_text18": "Öğrencinin temel bilgilerini hemen kaydet.",
+  "p21_text19": "Manuel Ekle",
+  "p21_text20": "Öğrenci adı soyadı",
+  "p21_text21": "Sınıf / seviye",
+  "p21_text22": "9. Sınıf",
+  "p21_text23": "İletişim e-postası",
+  "p21_text24": "İletişim telefonu",
+  "p21_text25": "LGS matematik netini 15+ yapmak",
+  "p21_text26": "Temel konularda tekrar gerekiyor",
+  "p21_text27": "Öğrenci ara",
+  "p21_text28": "Öğretmenlerin yükleniyor...",
+  "p21_text29": "Henüz öğretmenin yok",
+  "p21_text30": "Bir öğretmen seninle ders planladığında bilgileri burada görünecek.",
+  "p21_text31": "Mesaj gönder",
+  "p21_text32": "Saatlik",
+  "p21_recordCount": "{count} kayıt",
+  "@p21_recordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p21_teacherCount": "{count} öğretmenle çalışıyorsun",
+  "@p21_teacherCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p21_experienceYears": "{count} yıl",
+  "@p21_experienceYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

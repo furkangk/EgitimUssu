@@ -37,6 +37,13 @@ class StudentDetailCubit extends Cubit<StudentDetailState> {
     try {
       final student = await _studentRepository.getStudent(studentId);
       if (isClosed) return;
+      final links = await _studentRepository.listByTeacher(teacherUserId);
+      if (isClosed) return;
+      final summary = links.where((s) => s.id == studentId).firstOrNull;
+      final scopedStudent = student.copyWith(
+        isArchived: summary == null || summary.isArchived,
+        linkStatus: summary?.linkStatus,
+      );
       final lessons = await _schedulingRepository.listTeacherLessons(
         teacherUserId: teacherUserId,
       );
@@ -48,7 +55,7 @@ class StudentDetailCubit extends Cubit<StudentDetailState> {
       emit(
         state.copyWith(
           isLoading: false,
-          student: student,
+          student: scopedStudent,
           lessons: lessons
               .where((lesson) => lesson.studentId == studentId)
               .toList(),
@@ -73,7 +80,7 @@ class StudentDetailCubit extends Cubit<StudentDetailState> {
       emit(
         state.copyWith(
           isSaving: false,
-          student: saved,
+          student: saved.copyWith(isArchived: state.student?.isArchived ?? true, linkStatus: state.student?.linkStatus),
           successMessage: 'studentDetail_studentUpdated',
           clearMessages: true,
         ),
@@ -147,7 +154,7 @@ class StudentDetailCubit extends Cubit<StudentDetailState> {
   /// Bağ **onay bekler**; bu yüzden profil hemen değişmez, yalnız bilgi mesajı verilir.
   Future<void> linkParent(String parentUserId) async {
     final current = state.student;
-    if (isClosed || current == null) return;
+    if (isClosed || current == null || current.isArchived || state.isSaving) return;
     emit(state.copyWith(isSaving: true, clearMessages: true));
     try {
       await _studentRepository.linkParent(

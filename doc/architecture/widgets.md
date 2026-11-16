@@ -206,9 +206,9 @@ kullanılıyor — `shared/`'a taşıma adayı.)
 |---|---|---|---|---|
 | Sayfalı liste sınırı | `PagedListBoundary` @ `paged_list_boundary.dart` | `builder(ScrollController), hasMore, isLoading, onLoadMore, errorMessage?` | Alt240px'de devam; kısa sayfa görünümü doldurur; hata otomatik istek döngüsü başlatmaz, tr/en yeniden deneme düğmesi verir. Son sayfada istek yok; controller dispose edilir. İstek tekilliği/cursor/geç yanıt kontrolü sahibi cubit veya ekran state'idir. | 🟢 |
 
-*Güncelleme: 2026-11-15 — P19 Task 7.*
+*Güncelleme: 2026-11-16 — P19 Task 7.*
 
-*Güncelleme: 2026-11-15 — P20 Task 3: StaleDataBanner.*
+*Güncelleme: 2026-11-16 — P20 Task 3: StaleDataBanner.*
 
 ## 16 Kasım 2026 — Program ve tipografi
 
@@ -221,3 +221,12 @@ Güncelleme: 2026-11-16
 ## 16 Kasım 2026 — Ekran onarımı
 
 `AdaptiveCardGrid`: küçük kart gruplarının sütun sayısını kullanılabilir genişlik ve sistem yazı ölçeğinden hesaplar. Varsayılan `maxColumns=2`, `minCardWidth=140`, `spacing=12`; satırlar doğal içerik yüksekliğinde eşitlenir. Sabit `childAspectRatio` kullanmaz. Uzun/sayfalı listeler için değil, metrik ve hızlı eylem grupları içindir.
+
+## P21 T1 — Davet bileşenleri
+
+| Bileşen | Durum | Sözleşme |
+|---|---|---|
+| `InviteCodeField` | 🟢 | Controller + enabled; 8 karakter, karışan harf/rakam reddi, tr/en doğrulama. |
+| `InviteCodeCard` | 🟢 | Gerçek code + expiresOnUtc; yerel tarih, kopyala, sistem paylaşımı, iPad kaynak alanı; paylaşım iptalinde sahte başarı yok. |
+
+Güncelleme: 2026-11-16

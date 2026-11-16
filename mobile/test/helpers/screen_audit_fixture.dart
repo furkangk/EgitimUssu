@@ -18,6 +18,7 @@ import 'package:egitim_ussu_mobile/features/reporting/domain/reporting_contracts
 import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contracts.dart';
 import 'package:egitim_ussu_mobile/features/settings/domain/settings_contracts.dart';
 import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.dart';
+import 'package:egitim_ussu_mobile/features/students/domain/student_invitation_contracts.dart';
 import 'package:egitim_ussu_mobile/features/study/domain/study_contracts.dart';
 import 'package:egitim_ussu_mobile/features/teacher_profile/domain/teacher_profile_contracts.dart';
 
@@ -168,6 +169,7 @@ FakeAuthRepository registerAuditRepositories(
         : FakeAuthRepository.defaultSession(fullName: auditName, roles: [role]),
   );
   injector.registerSingleton<AuthRepository>(auth);
+  injector.registerSingleton<StudentInvitationRepository>(_Invitations());
   injector.registerSingleton<StudentRepository>(_Students());
   injector.registerSingleton<TeacherRepository>(_Teachers());
   injector.registerSingleton<StudyRepository>(_Study());
@@ -469,4 +471,11 @@ class _Study implements StudyRepository {
   );
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+class _Invitations implements StudentInvitationRepository {
+  @override
+  Future<List<StudentInvitation>> listInvitations(String id) async => [];
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

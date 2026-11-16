@@ -37,8 +37,10 @@ import 'package:egitim_ussu_mobile/features/scheduling/data/repositories/schedul
 import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contracts.dart';
 import 'package:egitim_ussu_mobile/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:egitim_ussu_mobile/features/settings/domain/settings_contracts.dart';
+import 'package:egitim_ussu_mobile/features/students/data/repositories/student_invitation_repository_impl.dart';
 import 'package:egitim_ussu_mobile/features/students/data/repositories/student_repository_impl.dart';
 import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.dart';
+import 'package:egitim_ussu_mobile/features/students/domain/student_invitation_contracts.dart';
 import 'package:egitim_ussu_mobile/features/study/data/repositories/study_repository_impl.dart';
 import 'package:egitim_ussu_mobile/features/study/domain/study_contracts.dart';
 import 'package:egitim_ussu_mobile/features/teacher_profile/data/repositories/teacher_repository_impl.dart';
@@ -115,6 +117,9 @@ Future<void> configureDependencies({bool firebaseAvailable = false}) async {
         apiClient: injector<ApiClient>(),
         config: injector<AppConfig>(),
       ),
+    )
+    ..registerLazySingleton<StudentInvitationRepository>(
+      () => StudentInvitationRepositoryImpl(injector<ApiClient>()),
     )
     ..registerLazySingleton<StudentRepository>(
       () => StudentRepositoryImpl(

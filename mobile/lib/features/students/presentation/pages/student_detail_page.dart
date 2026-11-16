@@ -844,7 +844,7 @@ class _OverviewTab extends StatelessWidget {
           onRemove: onRemoveSubject,
         ),
         const SizedBox(height: 16),
-        _ParentLinkCard(onLinkParent: onLinkParent),
+        if (!student.isArchived) _ParentLinkCard(onLinkParent: onLinkParent),
       ],
     );
   }

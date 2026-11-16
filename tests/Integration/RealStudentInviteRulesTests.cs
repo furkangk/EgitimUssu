@@ -62,7 +62,7 @@ public sealed class RealStudentInviteRulesTests(ContainerFixture fixture)
 
         // Açık davet (hedefsiz): link kimliği sızsa bile kod olmadan yanıtlanamaz.
         var openProfile = await ReadIdAsync(await CreateProfileAsync(teacher, null, teacherId, null, origin: 1));
-        Assert.Equal(HttpStatusCode.NoContent, (await InviteAsync(teacher, teacherId, openProfile, target: null)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await InviteAsync(teacher, teacherId, openProfile, target: null)).StatusCode);
         var (openLinkId, openCode) = await ReadLinkAsync(factory, teacherId, openProfile);
 
         var blindAccept = await stranger.PostAsJsonAsync($"/api/students/links/{openLinkId}/accept", new { inviteCode = "ZZZZ9999" });
@@ -86,7 +86,7 @@ public sealed class RealStudentInviteRulesTests(ContainerFixture fixture)
 
         // Hedefli davet: kodu bilen başka öğrenci kabul edemez (403, kod korunur).
         var targetedProfile = await ReadIdAsync(await CreateProfileAsync(teacher, null, teacherId, null, origin: 1));
-        Assert.Equal(HttpStatusCode.NoContent, (await InviteAsync(teacher, teacherId, targetedProfile, target: Guid.NewGuid())).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await InviteAsync(teacher, teacherId, targetedProfile, target: Guid.NewGuid())).StatusCode);
         var (targetedLinkId, targetedCode) = await ReadLinkAsync(factory, teacherId, targetedProfile);
         var notForMe = await stranger.PostAsJsonAsync($"/api/students/links/{targetedLinkId}/accept", new { inviteCode = targetedCode });
         Assert.Equal(HttpStatusCode.Forbidden, notForMe.StatusCode);

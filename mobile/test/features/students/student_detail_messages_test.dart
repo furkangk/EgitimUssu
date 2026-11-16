@@ -50,6 +50,10 @@ class _Students implements StudentRepository {
   @override
   Future<StudentProfile> getStudent(String studentId) async => profile;
   @override
+  Future<List<StudentProfile>> listByTeacher(String teacherId) async => [
+    profile,
+  ];
+  @override
   Future<StudentProfile> updateStudent(StudentProfile studentProfile) async =>
       studentProfile;
   @override

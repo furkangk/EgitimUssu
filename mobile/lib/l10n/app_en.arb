@@ -1282,5 +1282,99 @@
   "audit_dueDate": "Due date",
   "audit_dateHint": "Select a date (optional)",
   "audit_addAssignment": "Add assignment",
-  "audit_resourcesHint": "Share files using the Resources tab in lesson details."
+  "audit_resourcesHint": "Share files using the Resources tab in lesson details.",
+  "p21_invitations": "Invitations",
+  "p21_invitationHelp": "Select an existing student, then create a student or parent code. Add your first student manually.",
+  "p21_student": "Student",
+  "p21_parent": "Parent",
+  "p21_createCode": "Create code",
+  "p21_join": "Join with code",
+  "p21_inviteCode": "Invitation code",
+  "p21_codeInvalid": "Enter the 8-character invitation code.",
+  "p21_copy": "Copy",
+  "p21_share": "Share code",
+  "p21_renew": "Renew",
+  "p21_cancelInvite": "Cancel invitation",
+  "p21_cancelQuestion": "This invitation code will no longer work. Continue?",
+  "p21_emptyInvites": "No invitations yet",
+  "p21_selectStudent": "Select student",
+  "p21_pending": "Pending",
+  "p21_linked": "Linked",
+  "p21_cancelled": "Cancelled",
+  "p21_expired": "Expired",
+  "p21_rejected": "Rejected",
+  "p21_shareError": "Sharing could not open. You can copy the code.",
+  "p21_copied": "Code copied",
+  "p21_claimSuccess": "You are now connected to your teacher.",
+  "p21_createProfile": "Create your teacher profile",
+  "p21_required": "This field is required.",
+  "p21_invalidNumber": "Enter a valid number.",
+  "p21_currency": "Currency",
+  "p21_format": "Lesson format",
+  "p21_years": "Experience (years)",
+  "p21_expires": "Expires: {date}",
+  "@p21_expires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "p21_text0": "No students yet",
+  "p21_text1": "Start by adding a student.",
+  "p21_text2": "No students match your search.",
+  "p21_text3": "Add student",
+  "p21_text4": "Please describe the goal more clearly.",
+  "p21_text5": "Grade is required.",
+  "p21_text6": "Grade is too short.",
+  "p21_text7": "Phone must contain at least 10 digits.",
+  "p21_text8": "Student name is required.",
+  "p21_text9": "Enter first and last name.",
+  "p21_text10": "Subject is required.",
+  "p21_text11": "Subject is too short.",
+  "p21_text12": "Could not load students",
+  "p21_text13": "Invitations",
+  "p21_text14": "Save student",
+  "p21_text15": "Invitations",
+  "p21_text16": "Add student",
+  "p21_text17": "Invite a student or parent to the app.",
+  "p21_text18": "Save the student’s basic details.",
+  "p21_text19": "Add manually",
+  "p21_text20": "Student full name",
+  "p21_text21": "Grade / level",
+  "p21_text22": "Grade 9",
+  "p21_text23": "Contact email",
+  "p21_text24": "Contact phone",
+  "p21_text25": "Improve mathematics exam results",
+  "p21_text26": "Review of fundamentals needed",
+  "p21_text27": "Search students",
+  "p21_text28": "Loading your teachers...",
+  "p21_text29": "No teachers yet",
+  "p21_text30": "Your teacher’s details appear here after they schedule a lesson.",
+  "p21_text31": "Send message",
+  "p21_text32": "Hourly",
+  "p21_recordCount": "{count} records",
+  "@p21_recordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p21_teacherCount": "You study with {count} teachers",
+  "@p21_teacherCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p21_experienceYears": "{count} years",
+  "@p21_experienceYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

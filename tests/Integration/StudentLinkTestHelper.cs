@@ -16,8 +16,7 @@ internal static class StudentLinkTestHelper
 {
     /// <summary>
     /// Öğretmenin açtığı <paramref name="studentId"/> profiline öğrenciyi davet eder ve öğrenci kodu girer.
-    /// Sonuç: profil öğrencinin, bağ <c>Linked</c>. Davet kodu bugün hiçbir API yanıtında yok (Öğrenilenler #184)
-    /// — test onu salt-okunur DB'den alır.
+    /// Sonuç: profil öğrencinin, bağ <c>Linked</c>. Davet kodu gerçek API yanıtından alınır.
     /// </summary>
     public static async Task LinkStudentAccountAsync(
         WebApplicationFactory<Program> factory,
@@ -29,15 +28,9 @@ internal static class StudentLinkTestHelper
     {
         var invite = await teacher.PostAsJsonAsync(
             $"/api/students/teachers/{teacherUserId}/students/{studentId}/invite", new { targetUserId = studentUserId });
-        Assert.Equal(HttpStatusCode.NoContent, invite.StatusCode);
-
-        string inviteCode;
-        await using (var scope = factory.Services.CreateAsyncScope())
-        {
-            var link = await scope.ServiceProvider.GetRequiredService<StudentsDbContext>().TeacherStudentLinks.AsNoTracking()
-                .SingleAsync(x => x.TeacherUserId == teacherUserId && x.StudentId == studentId);
-            inviteCode = link.InviteCode!;
-        }
+        Assert.Equal(HttpStatusCode.OK, invite.StatusCode);
+        var payload = await invite.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        var inviteCode = payload.GetProperty("inviteCode").GetString()!;
 
         var claim = await student.PostAsJsonAsync("/api/students/links/claim", new { inviteCode });
         Assert.Equal(HttpStatusCode.NoContent, claim.StatusCode);

@@ -59,3 +59,9 @@ Güncelleme: 2026-11-16
 Özet metrikleri `AdaptiveCardGrid` ile doğal yükseklikte dizilir. Para tutarı ve para birimi üç noktayla kesilmez; dar ekran/büyük yazıda sütun sayısı azalır.
 
 Detay sekmeleri büyük yazıda yatay kayar; etiketler kesilmez.
+
+## P21 T1 — Yaşayan bağ
+
+Detay cubit'i öğretmenin yaşayan bağ listesindeki özeti de okur. Öğrenci bu listede yoksa veya bağ arşivliyse Veli bağla girişi gösterilmez. Profilin `isActive` durumu ile öğretmen bağının `isArchived` durumu birbirinin yerine kullanılmaz.
+
+Güncelleme: 2026-11-16

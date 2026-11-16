@@ -62,7 +62,7 @@ updated: 2026-11-16
 
 `/study/history` seans/deneme sekmeleri bağımsız50'lik cursor sayfalarıyla sonsuz kaydırır; haftalık toplam ayrı summary ucundan gelir. `/study/notes` oluşturulma zamanına göre notları sayfalar; düzenleme cursor anahtarını oynatmaz. Kısa ilk sayfa görünümü doldurur, devam hatası aynı cursor ile tekrar denenir. Yenileme/yeniden yükleme önceki istekleri geçersiz kılar. Bu iki ekranın sabit metinleri tr/en ARB, tarih/gün adları mevcut locale ile biçimlenir. Performans gibi tam geçmiş kullanan diğer ekranların repository adaptörleri tüm sayfaları okuyarak eski hesap anlamını korur.
 
-*Güncelleme: 2026-11-15 — P19 Task 7.*
+*Güncelleme: 2026-11-16 — P19 Task 7.*
 
 ## P20 T1 — yerelleştirme ve gerçek veri
 
@@ -77,3 +77,9 @@ P20 T1 inceleme regresyonu: rozet sayısı (`study_badgesEarned`) ve kısa "Ay" 
 ### Öğrenci ders detayı erişimi — 2026-11-16
 
 Güncelleme: 2026-11-16. `GET /api/scheduling/lessons/{id}` öğretmen/Admin okumasına ek olarak Student rolündeki gerçek profil sahibine açıktır. Sahiplik `IStudentDirectory.GetOwnerUserIdAsync(lesson.StudentId)` ile doğrulanır; kullanıcı ve profil kimlikleri eşit varsayılmaz. Öğretmenin planladığı ders ve öğrencinin kendi çalışma dersi aynı detay yolundan açılır. Diğer öğrenciler, veli ve yabancı öğretmen bu uçtan okuyamaz. Bu okuma izni öğretmen iptal/silme/güncelleme yetkilerini değiştirmez.
+
+## P21 T1 — Öğretmen koduyla katılım
+
+`/student/teacher` üst çubuğundaki Kodla katıl, 8 karakterli kodu mevcut `/api/students/links/claim` ucuna gönderir. Tek uçuş, alan doğrulama ve API hata gösterimi vardır; 410/429 başarı sayılmaz. Başarıdan sonra kanonik öğrenci profili yeniden çözülür. Öğretmen kartları mevcut ders listesinden türemeye devam eder; henüz ders planlanmamış bağın kartı gösterilmez. Metinler tr/en ARB'dir.
+
+Güncelleme: 2026-11-16

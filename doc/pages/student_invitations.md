@@ -1,0 +1,20 @@
+---
+title: "Davetler"
+summary: "Öğretmenin gerçek öğrenci/veli kodlarını oluşturduğu, paylaştığı ve yönettiği ekran"
+tags: [sayfa, students, davet]
+status: "🟢"
+authority: code
+code_refs:
+  - mobile/lib/features/students/presentation/pages/student_invitations_page.dart
+updated: 2026-11-16
+---
+
+# Davetler (`/student-invitations`)
+
+Yalnız Teacher rolü. Öğrenciler sayfasından açılır. Öğrenci seçimi öğretmenin yaşayan bağlarından gelir; boş seçimde Kod oluştur pasiftir. Öğrenci/veli ayrımı vardır. `StudentInvitationRepository` gerçek create/list/cancel uçlarını kullanır; mutasyonlar idempotent ve tek uçuşludur. Başarı sonrası liste yeniden okunur; hata görünür kalır.
+
+Kartta öğrenci, davet türü, durum, kullanılabilir kod ve yerel süre bulunur. Kod kopyalanabilir veya sistem paylaşımı açılır. Yenileme eski kodu geçersiz kılar; iptal teyitlidir. Kullanılmış kod tekrar gösterilmez. Öğrenci kabulü ayrı `/student/teacher` ekranındaki Kodla katıl akışıdır.
+
+[M03 sözleşmeleri](../modules/m03_students.md) · [Öğrenci listesi](students_list.md)
+
+Güncelleme: 2026-11-16

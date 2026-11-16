@@ -25,6 +25,8 @@ class StudentProfile {
     this.goalSummary,
     this.levelNotes,
     this.isActive = true,
+    this.isArchived = false,
+    this.linkStatus,
   });
 
   final String id;
@@ -38,10 +40,14 @@ class StudentProfile {
   final String? levelNotes;
   final List<StudentSubjectTarget> subjects;
   final bool isActive;
+  final bool isArchived;
+  final String? linkStatus;
 
   StudentProfile copyWith({
     List<StudentSubjectTarget>? subjects,
     bool? isActive,
+    bool? isArchived,
+    String? linkStatus,
   }) {
     return StudentProfile(
       id: id,
@@ -55,6 +61,8 @@ class StudentProfile {
       goalSummary: goalSummary,
       levelNotes: levelNotes,
       isActive: isActive ?? this.isActive,
+      isArchived: isArchived ?? this.isArchived,
+      linkStatus: linkStatus ?? this.linkStatus,
     );
   }
 }

@@ -56,6 +56,19 @@ public sealed class StudentsModule : ModuleDefinition
         group.MapPost("/teachers/{teacherUserId:guid}/students/{studentId:guid}/invite", InviteStudentAsync)
         .WithSummary("Öğrenciyi gerçek kullanıcı hesabına bağlanmaya davet eder");
 
+        group.MapGet("/teachers/{teacherUserId:guid}/invitations", async (HttpContext context, Guid teacherUserId, IQueryDispatcher dispatcher, CancellationToken ct) =>
+            ToHttpResult(context, await dispatcher.Dispatch(new ListStudentInvitationsQuery(teacherUserId), ct)));
+        group.MapPost("/links/{linkId:guid}/cancel-invite", async (HttpContext context, Guid linkId, ICommandDispatcher dispatcher, CancellationToken ct) =>
+        {
+            var result = await dispatcher.Dispatch(new CancelStudentInviteCommand(linkId), ct);
+            return result.IsSuccess ? Results.NoContent() : MapLinkError(context, result);
+        });
+        group.MapPost("/parent-invites/{inviteId:guid}/cancel", async (HttpContext context, Guid inviteId, ICommandDispatcher dispatcher, CancellationToken ct) =>
+        {
+            var result = await dispatcher.Dispatch(new CancelParentInviteCommand(inviteId), ct);
+            return result.IsSuccess ? Results.NoContent() : MapLinkError(context, result);
+        });
+
         group.MapPost("/links/{linkId:guid}/accept", AcceptLinkAsync)
         .WithSummary("Öğretmen davetini kabul eder (öğrenci)");
 
@@ -279,7 +292,7 @@ public sealed class StudentsModule : ModuleDefinition
         var result = await dispatcher.Dispatch(
             new InviteStudentCommand(teacherUserId, studentId, request.TargetUserId),
             cancellationToken);
-        return result.IsSuccess ? Results.NoContent() : MapLinkError(context, result);
+        return result.IsSuccess ? Results.Ok(result.Value) : MapLinkError(context, result);
     }
 
     /// <summary>

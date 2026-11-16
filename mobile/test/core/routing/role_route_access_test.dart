@@ -21,6 +21,7 @@ void main() {
       '/teacher-profile',
       '/teacher/reports',
       '/students',
+      '/student-invitations',
       '/students/child',
       '/scheduling',
       '/lesson-sessions',

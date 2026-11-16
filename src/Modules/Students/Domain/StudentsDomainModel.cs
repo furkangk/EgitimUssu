@@ -480,6 +480,18 @@ public sealed class TeacherStudentLink : AggregateRoot<Guid>, IVersioned
     /// <summary>Davetin süresi dolmuş mu? Süre bilgisi olmayan davet (göç öncesi) dolmuş sayılmaz.</summary>
     /// <param name="nowUtc">Şu an.</param>
     /// <returns>Dolmuşsa <c>true</c>.</returns>
+    public Result CancelInvite(DateTime nowUtc)
+    {
+        if (Status != TeacherStudentLinkStatus.InviteSent)
+            return Result.Failure(StudentErrors.InvalidLinkTransition);
+        Status = TeacherStudentLinkStatus.Manual;
+        InviteCode = null;
+        InviteTargetUserId = null;
+        InviteExpiresOnUtc = null;
+        UpdatedOnUtc = nowUtc;
+        return Result.Success();
+    }
+
     public bool IsInviteExpired(DateTime nowUtc) => InviteExpiresOnUtc is { } expires && nowUtc >= expires;
 
     /// <summary>
@@ -718,6 +730,13 @@ public sealed class StudentParentInvite : AggregateRoot<Guid>
         StudentId = canonicalStudentId;
     }
 
+    public bool Cancel()
+    {
+        if (Status != ParentInviteStatus.Pending) return false;
+        Status = ParentInviteStatus.Cancelled;
+        return true;
+    }
+
     public void Claim(Guid parentUserId, DateTime nowUtc)
     {
         if (Status != ParentInviteStatus.Pending)
@@ -752,5 +771,6 @@ public sealed class StudentParentInvite : AggregateRoot<Guid>
 public enum ParentInviteStatus
 {
     Pending = 1,
-    Claimed = 2
+    Claimed = 2,
+    Cancelled = 3
 }

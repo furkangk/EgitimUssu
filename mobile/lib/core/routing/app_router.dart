@@ -41,6 +41,7 @@ import 'package:egitim_ussu_mobile/features/scheduling/presentation/pages/schedu
 import 'package:egitim_ussu_mobile/features/settings/presentation/pages/notification_settings_page.dart';
 import 'package:egitim_ussu_mobile/features/settings/presentation/pages/privacy_settings_page.dart';
 import 'package:egitim_ussu_mobile/features/students/presentation/pages/student_detail_page.dart';
+import 'package:egitim_ussu_mobile/features/students/presentation/pages/student_invitations_page.dart';
 import 'package:egitim_ussu_mobile/features/students/presentation/pages/students_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/achievements_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_calendar_page.dart';
@@ -337,6 +338,10 @@ class AppRouter {
         GoRoute(
           path: '/students',
           builder: (context, state) => const StudentsPage(),
+        ),
+        GoRoute(
+          path: '/student-invitations',
+          builder: (context, state) => const StudentInvitationsPage(),
         ),
         GoRoute(
           path: '/students/:studentId',

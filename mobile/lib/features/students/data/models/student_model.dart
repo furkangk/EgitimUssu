@@ -33,6 +33,8 @@ class StudentProfileModel extends StudentProfile {
     super.goalSummary,
     super.levelNotes,
     super.isActive,
+    super.isArchived,
+    super.linkStatus,
   });
 
   factory StudentProfileModel.fromJson(Map<String, dynamic> json) {
@@ -47,6 +49,8 @@ class StudentProfileModel extends StudentProfile {
       goalSummary: json['goalSummary']?.toString(),
       levelNotes: json['levelNotes']?.toString(),
       isActive: json['isActive'] as bool? ?? true,
+      isArchived: json['isArchived'] as bool? ?? false,
+      linkStatus: json['linkStatus'] as String?,
       subjects: ((json['subjects'] as List<dynamic>? ?? <dynamic>[]))
           .whereType<Map<String, dynamic>>()
           .map(StudentSubjectTargetModel.fromJson)
@@ -61,6 +65,8 @@ class StudentProfileModel extends StudentProfile {
       gradeLevel: json['gradeLevel']?.toString() ?? '',
       origin: json['origin']?.toString() ?? 'TeacherManaged',
       isActive: json['isActive'] as bool? ?? true,
+      isArchived: json['isArchived'] as bool? ?? false,
+      linkStatus: json['linkStatus'] as String?,
       subjects: const <StudentSubjectTargetModel>[],
     );
   }

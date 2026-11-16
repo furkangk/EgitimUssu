@@ -3,7 +3,7 @@ title: "Kapsamlı Proje İncelemesi — 2026-11-13 (N serisi)"
 summary: "P01–P13 main'e merge edildikten sonra tüm projenin koda karşı incelemesi: mantık hataları, rol bazlı eksik özellikler, profesyonellik açıkları"
 tags: [denetim, mantik-hatasi, guvenlik, urun, mobil, operasyon]
 authority: derived
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # 🔎 Kapsamlı Proje İncelemesi — 2026-11-13
@@ -115,7 +115,7 @@ Hemen arkasından: **N-41** arka plan işleri kendi kirasını yenileyemediği i
 | ID | Şiddet | Bulgu | Konum | Senaryo → yanlış sonuç | Öneri | Güven |
 |----|--------|-------|-------|------------------------|-------|-------|
 | N-60 | 🟠 Yüksek | Öğretmen takviminde üretimde sahte etkinlikler | `scheduling/presentation/pages/scheduling_page.dart:43,2023-2056` (`_seedEvents`, mock bayrağından bağımsız) | Her öğretmen bu hafta Perşembe "Tatil / Musait Degil" (tüm gün), "Ödev Hatırlatması" (`student-2`), "Ödeme Hatırlatması" (`student-1`) görür | Seed kaldırıldı; gerçek kaynağı olmayan etkinlikler gizli | ✅ (P20 T1) |
-| N-61 | 🟠 Yüksek | Öğrenci/veli davet formu sahte başarı veriyor | `students/presentation/pages/students_page.dart:508-517` | "Davet Gönder" API çağırmadan "öğrenci daveti hazırlandı" deyip kapanır | Backend'deki `/invite` + `/parent-invite`'a bağla veya gizle | ✔ |
+| N-61 ✅ (P21 T1) | 🟠 Yüksek | Öğrenci/veli davet formu sahte başarı veriyor | `students/presentation/pages/students_page.dart:508-517` | "Davet Gönder" API çağırmadan "öğrenci daveti hazırlandı" deyip kapanır | Backend'deki `/invite` + `/parent-invite`'a bağla veya gizle | ✔ |
 | N-62 ✅ (P20 T2) | 🟠 Yüksek | Veli mesajlara, bildirimlere, ayarlara giremiyor | `core/routing/app_router.dart:135-138` (`isParent && !onParentArea → /parent`) · `parent_home_page.dart:50` | Veli "Mesajlar"a basınca ana sayfaya atılır. Aynı kural `/notifications`, `/settings/*`, `/account/sessions`, `/membership`'i de kapatır; `/messages/{id}` push'u da ana sayfaya düşer | ✅ (P20 T2): tam rota şablonlu rol matrisi, veli mesaj/zil girişleri | ✔ |
 | N-63 ✅ (P15 T7) | 🟠 Yüksek | Ağ hatasında oturum siliniyor | `core/network/token_refresh_interceptor.dart:38-45` · `auth_repository_impl.dart:165` | Refresh'teki timeout/çevrimdışılık da `_onUnauthorized()`'a gider. Token 60 dk → bir saat sonra metroda uygulamayı açan kullanıcı açıklamasız çıkışa atılır | Yalnız refresh 400/401 dönerse çıkış; ağ hatasını ekrana ilet | ✔ |
 | N-64 ✅ (P18 T4) | 🟠 Yüksek | Para `double`, ayrıştırma hatalı | `payments/.../payment_form_page.dart:361-362,474` · `collect_payment_sheet.dart:192` | "750,50" reddedilir; "1.500" **1,5 TL** olarak kaydedilir | TR `NumberFormat` ile ayrıştır, kuruş (`int`) taşı | ◐ |
@@ -147,7 +147,7 @@ Hemen arkasından: **N-41** arka plan işleri kendi kirasını yenileyemediği i
 | D-14 (hesap bilgileri) | ✅ | `account_info_page` sahte veri → N-66 |
 | D-20 (Türkçe yazım 188→0) | ✅ | İstemci API fallback ve öğrenci detay mesajları ARB; tarama lib/core dahil korur ✅ (P20 T1); diğer N-72 ayakları ✅ (P20 T5) |
 | E-07 (KVKK hesap silme) | ✅ | Backend var, mobilde arayüz yok → N-66 |
-| B-06 (öğretmen davet) `roles/ogretmen.md` | ✅ | Mobil form sahte → N-61 |
+| B-06 (öğretmen davet) `roles/ogretmen.md` | ✅ | ✅ P21 T1: gerçek davet kodu/liste/yenile/iptal ve öğrenci claim |
 | K2 filtresi (oturum listesi) | ✅ | Öğrenci/veli için yanlış kimlik → N-12 |
 | `AuthorizationCoverageTests` | yeşil | Yalnız authorizer'ın **varlığına** bakıyor, sahiplik kontrolüne bakmıyor; N-21/N-22'deki authorizer'lar testi geçiyor; integration event handler'larını ve modüller arası yazma portlarını kapsamıyor; yüklenemeyen assembly'yi sessizce atlıyor (`:123`) → **✅ (P15 T9)**: yüklenemeyen/eksik/kısmen yüklenen assembly ve host'a kayıtlı ama taranmamış modül artık **test hatası**; sahiplik `RealCrossTenantAccessTests` (iki öğretmen/öğrenci/veli, gerçek Postgres: yazamaz + okuyamaz, iptal edilen veli göremez) ile; event handler/port kuralı senaryo testlerinde (otomatik ücret: aynı paket). Kapsama testinin kendisi bilinçli olarak varlık denetimi kalır (sınırı sınıf açıklamasında) |
 
@@ -161,7 +161,7 @@ Hemen arkasından: **N-41** arka plan işleri kendi kirasını yenileyemediği i
 
 | # | Özellik | Neden | Kod durumu | Efor |
 |---|---------|-------|------------|------|
-| 1 | Davetin gerçekten çalışması (öğrenci + veli) | Öğrenci/veli kazanımının tek kanalı | Backend var (`/invite`, `/links/claim`, `/parent-invite`), mobil sahte (N-61) | S |
+| 1 | Davetin gerçekten çalışması (öğrenci + veli) | Öğrenci/veli kazanımının tek kanalı | ✅ P21 T1: gerçek kod yanıtı, davet yönetimi ve öğrenci claim | S |
 | 2 | Oluşum bazlı ders + iptal politikası ("X saatten az kala iptal ücretli") | Özel ders öğretmeninin en çok yaşadığı anlaşmazlık | `IsChargeable` alanı var, tüketen yok (N-15) | M |
 | 3 | Tatil bloğu, ders erteleme, öğrenci erteleme talebine kabul/ret | Takvimin günlük gerçekliği | Backend var, mobil yok | M |
 | 4 | Velinin "ödedim" beyanını onay/ret, öğrenci bazlı ücret, arşivden çıkarma | Ödeme mutabakatı yarım | Backend var, mobil yok | M |
@@ -290,3 +290,5 @@ Güncelleme: 2026-11-15 — P17 T6: N-06 kapandı; oluşum/alıcı bazlı 7 gün
 *Güncelleme: 2026-11-15 — P20 Task 3: N-68/69/70 kapandı; kullanıcı kapsamlı transport yedeği, kalıcı eski veri uyarısı, gün dilimli takvim anahtarı, sunucu logout ve yerel oturum/cache/cubit temizliği; geç yanıt ve 401 tekrar izolasyonu.*
 
 Güncelleme: 2026-11-15 — P20 Task 5 / N-72.
+
+Güncelleme: 2026-11-16 — N-61 P21 T1 ile kapandı.

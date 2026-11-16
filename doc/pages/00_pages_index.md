@@ -155,3 +155,11 @@ Güncelleme: 2026-11-16
 ## 16 Kasım 2026 — Ekran onarımı
 
 Gerçek router üzerinde **57 ürün rotası × 3 görüntü koşulu = 171 senaryo** tarandı. Misafir, öğretmen, öğrenci ve veli ekranları; 390 dp tr/en ve 320 dp / 1,5× tr. `all_pages_behavior_test.dart` kayıt ilişkileri, eksik payload, ödev kaydı ve para kesilmesini doğrular. Önizleme/redirect alias’ları ayrı ürün sayfası sayılmadı. Yerel görsel rapor `output/page-audit/review.html`; fiziksel cihaz ve tüm sunucu yazma senaryoları bu matrisin kanıtı değildir.
+
+## P21 T1 — Davetler
+
+| Sayfa | Rota | Rol |
+|---|---|---|
+| [Davetler](student_invitations.md) | `/student-invitations` | Teacher |
+
+Güncelleme: 2026-11-16

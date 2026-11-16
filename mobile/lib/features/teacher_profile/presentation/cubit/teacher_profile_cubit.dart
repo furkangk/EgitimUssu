@@ -13,18 +13,37 @@ class TeacherProfileCubit extends Cubit<TeacherProfileState> {
     return TeacherProfileCubit(injector<TeacherRepository>());
   }
 
+  int _loadGeneration = 0;
+
   Future<void> load(String userId) async {
     if (isClosed) return;
-    emit(state.copyWith(isLoading: true, clearMessages: true));
+    final generation = ++_loadGeneration;
+    emit(
+      state.copyWith(
+        isLoading: true,
+        needsCreation: false,
+        clearMessages: true,
+      ),
+    );
     try {
       final profile = await _repository.getProfile(userId);
-      if (isClosed) return;
+      if (isClosed || generation != _loadGeneration) return;
       emit(
         state.copyWith(isLoading: false, profile: profile, clearMessages: true),
       );
     } on ApiException catch (error) {
       if (isClosed) return;
-      emit(state.copyWith(isLoading: false, errorMessage: error.message));
+      if (generation != _loadGeneration) return;
+      final missing =
+          error.statusCode == 404 && error.code == 'teachers.profile_not_found';
+      emit(
+        state.copyWith(
+          isLoading: false,
+          needsCreation: missing,
+          errorMessage: missing ? null : error.message,
+          clearMessages: true,
+        ),
+      );
     }
   }
 
@@ -55,6 +74,9 @@ class TeacherProfileCubit extends Cubit<TeacherProfileState> {
     String successMessage = 'Öğretmen profili kaydedildi.',
   }) async {
     if (isClosed) return;
+    if (state.isSaving || (state.profile == null && !state.needsCreation)) {
+      return;
+    }
     emit(state.copyWith(isSaving: true, clearMessages: true));
     try {
       final current = state.profile;
@@ -65,6 +87,7 @@ class TeacherProfileCubit extends Cubit<TeacherProfileState> {
       emit(
         state.copyWith(
           isSaving: false,
+          needsCreation: false,
           profile: saved,
           successMessage: successMessage,
         ),

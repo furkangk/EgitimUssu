@@ -91,7 +91,9 @@ public sealed class SetTeacherStudentRateCommandHandler : ICommandHandler<SetTea
     }
 }
 
-public sealed record InviteStudentCommand(Guid TeacherUserId, Guid StudentId, Guid? TargetUserId) : ICommand<Result>;
+public sealed record InviteStudentCommand(Guid TeacherUserId, Guid StudentId, Guid? TargetUserId) : ICommand<Result<StudentInviteResponse>>;
+
+public sealed record StudentInviteResponse(Guid LinkId, Guid StudentId, string InviteCode, DateTime ExpiresOnUtc, string Status);
 
 /// <summary>P15 / N-22: Link kimliğiyle davet kabulü — davet kodu kanıttır (link kimliği tek başına yetmez).</summary>
 public sealed record AcceptTeacherStudentLinkCommand(Guid LinkId, Guid AcceptingUserId, string InviteCode) : ICommand<Result>;
@@ -99,7 +101,7 @@ public sealed record AcceptTeacherStudentLinkCommand(Guid LinkId, Guid Accepting
 /// <summary>P15 / N-22: Link kimliğiyle davet reddi — kabulle aynı kanıtı ister.</summary>
 public sealed record RejectTeacherStudentLinkCommand(Guid LinkId, Guid RejectingUserId, string InviteCode) : ICommand<Result>;
 
-public sealed class InviteStudentCommandHandler : ICommandHandler<InviteStudentCommand, Result>
+public sealed class InviteStudentCommandHandler : ICommandHandler<InviteStudentCommand, Result<StudentInviteResponse>>
 {
     private static readonly Error NotFound = new("students.link_not_found", "Ogrenci baglantisi bulunamadi.");
     private readonly ITeacherStudentLinkRepository _repository;
@@ -113,24 +115,18 @@ public sealed class InviteStudentCommandHandler : ICommandHandler<InviteStudentC
         _clock = clock;
     }
 
-    public async Task<Result> Handle(InviteStudentCommand command, CancellationToken cancellationToken)
+    public async Task<Result<StudentInviteResponse>> Handle(InviteStudentCommand command, CancellationToken cancellationToken)
     {
         var link = await _repository.GetByTeacherAndStudentAsync(command.TeacherUserId, command.StudentId, cancellationToken);
-        if (link is null)
-        {
-            return Result.Failure(NotFound);
-        }
-
+        if (link is null) return Result<StudentInviteResponse>.Failure(NotFound);
+        if (link.IsArchived) return Result<StudentInviteResponse>.Failure(new Error("shared.forbidden", "Arşivli öğrenciye davet gönderilemez."));
         var now = _clock.UtcNow;
         var marked = link.MarkInviteSent(_codes.NewCode(), command.TargetUserId, now.AddDays(InvitePolicy.ExpiryDays), now);
-        if (marked.IsFailure)
-        {
-            return marked;
-        }
-
+        if (marked.IsFailure) return Result<StudentInviteResponse>.Failure(marked.Error);
         await _repository.SaveChangesAsync(cancellationToken);
-        return Result.Success();
+        return Result<StudentInviteResponse>.Success(new(link.Id, link.StudentId, link.InviteCode!, link.InviteExpiresOnUtc!.Value, link.Status.ToString()));
     }
+
 }
 
 /// <summary>

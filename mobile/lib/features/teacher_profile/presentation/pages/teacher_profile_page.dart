@@ -9,6 +9,7 @@ import 'package:egitim_ussu_mobile/features/teacher_profile/domain/teacher_profi
 import 'package:egitim_ussu_mobile/features/teacher_profile/presentation/cubit/teacher_profile_cubit.dart';
 import 'package:egitim_ussu_mobile/features/teacher_profile/presentation/cubit/teacher_profile_state.dart';
 import 'package:egitim_ussu_mobile/features/teacher_profile/presentation/widgets/availability_editor.dart';
+import 'package:egitim_ussu_mobile/features/teacher_profile/presentation/widgets/teacher_profile_form.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -103,6 +104,14 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
             return const Scaffold(
               backgroundColor: AppColors.background,
               body: SafeArea(child: _ShimmerProfile()),
+            );
+          }
+          if (state.needsCreation && !_profilePopulated) {
+            return Scaffold(
+              appBar: AppBar(
+                title: Text(AppLocalizations.of(context).p21_createProfile),
+              ),
+              body: TeacherProfileForm(saving: state.isSaving),
             );
           }
           if (!_profilePopulated) {

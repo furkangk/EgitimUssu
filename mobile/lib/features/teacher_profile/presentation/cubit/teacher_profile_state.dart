@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 
 class TeacherProfileState extends Equatable {
   const TeacherProfileState({
+    this.needsCreation = false,
     this.isLoading = false,
     this.isSaving = false,
     this.profile,
@@ -10,6 +11,7 @@ class TeacherProfileState extends Equatable {
     this.successMessage,
   });
 
+  final bool needsCreation;
   final bool isLoading;
   final bool isSaving;
   final TeacherProfile? profile;
@@ -17,6 +19,7 @@ class TeacherProfileState extends Equatable {
   final String? successMessage;
 
   TeacherProfileState copyWith({
+    bool? needsCreation,
     bool? isLoading,
     bool? isSaving,
     TeacherProfile? profile,
@@ -25,6 +28,7 @@ class TeacherProfileState extends Equatable {
     bool clearMessages = false,
   }) {
     return TeacherProfileState(
+      needsCreation: needsCreation ?? this.needsCreation,
       isLoading: isLoading ?? this.isLoading,
       isSaving: isSaving ?? this.isSaving,
       profile: profile ?? this.profile,
@@ -39,6 +43,7 @@ class TeacherProfileState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
+    needsCreation,
     isLoading,
     isSaving,
     profile,

@@ -156,13 +156,13 @@ Türkçe karaktersiz yazım ("Cikis yap", "Odeme hatirlatmalari") ürünün öze
 
 *UX Kuralları | Güncelleme: 2026-11-16 (hata sonrası kayıt tekrarında form verisini koruma) · 2026-09-05 (P13 Task 6 / D-19+D-20: §8 metin dili ve yazım kuralı — eksiksiz Türkçe, ARB'den metin, otomatik denetim) · 2026-06-27*
 
-*Güncelleme: 2026-11-15 — P18 T4 mobil para ve idempotency.*
+*Güncelleme: 2026-11-16 — P18 T4 mobil para ve idempotency.*
 
 ### Cursor ile liste devamı (P19 Task 7)
 
 Ödev, çalışma geçmişi/notlar ve bildirim merkezinde ilk sayfa50kayıttır; aşağı kaydırınca devam eder. Kısa ilk sayfa görünümü doldurur. Devam hatası yüklenmiş satırları silmez, yeniden deneme aynı cursor'u kullanır; hata varken otomatik tekrar döngüsü kurulmaz. Yenileme/filtre değişimi cursor'u ve istek neslini sıfırlar; gecikmiş eski sonuç atılır. Öğretmen ödev özet/filtre sayıları yalnız yüklenen kayıtlar içindir ve bu kapsam etiketle görünürdür. Genel öğretmen panelinin toplamı ise bütün sayfalardan gelir.
 
-*Güncelleme: 2026-11-15 — P19 Task 7.*
+*Güncelleme: 2026-11-16 — P19 Task 7.*
 
 ## P20 T1 — gerçek veri ve kullanılabilir eylem
 
@@ -172,20 +172,20 @@ Gerçek kaynağı olmayan kullanıcı sayısı, puan, hedef ve konu hâkimiyeti 
 
 Bağlantı kurulamadığında son kaydedilen veri kullanılıyorsa uygulama kökünde `StaleDataBanner` görünür; kayıt tarihi/saati yerel biçimde, metin tr/en ARB'den gelir. Uyarı liste/detay/form tüketicilerinin tamamını kapsar; en eski kullanılan kaydın zamanı gösterilir. İlgili sorgular başarıyla tazelenince veya çıkışta kapanır; yalnız ekran değiştirmek eski veri bilgisini gizlemez. HTTP 403/500, iptal veya sertifika hatası önbellek başarısı gibi gösterilmez. Çıkış/hesap değişimi bildirim rozetini, üyelik/premium kararını ve kişisel önbelleği temizler.
 
-*Güncelleme: 2026-11-15 — P20 Task 3.*
+*Güncelleme: 2026-11-16 — P20 Task 3.*
 
 ## P20 Task 4 — Ön plan tazeleme
 
 Ön plan push yalnız ilgili veriyi tazeler, kullanıcıyı başka ekrana götürmez. Görünür sohbet 10sn aralıkla ve push geldiğinde güncellenir; mevcut geçmiş/taslaklar korunur, tazeleme ekranı yükleme görünümüne döndürmez. Ekran üstüne başka rota açılması veya uygulamanın arka plana geçmesi poll’u durdurur. Dönüşte anında tazelenir; çıkışta önceki oturum verisi yeniden gösterilmez.
 
-Güncelleme: 2026-11-15
+Güncelleme: 2026-11-16
 
 
 ### P20 Task 5 — Yaşam döngüsü ve gönderim süresi
 
 Ekran kapandıktan sonra tamamlanan işlemler o ekranın durumunu güncellemez. PDF indirmesi sürerken rapordan çıkıldıysa uygulama sonradan dosya görüntüleyiciyi açmaz. Oturum geri yükleme bir istisnayla sonuçlandığında yükleniyor ekranında kalınmaz; giriş durumuna geçilir. Dosya/form gönderiminde her deneme en fazla 120 saniye gönderim süresi kullanır; bu toplam işlem süresi değildir (bağlantı, yanıt ve izinli tekrarlar ayrıdır).
 
-Güncelleme: 2026-11-15
+Güncelleme: 2026-11-16
 
 ## 16 Kasım 2026 — Taslak incelemesi düzeltmeleri
 
@@ -198,3 +198,9 @@ Güncelleme: 2026-11-16
 ## 16 Kasım 2026 — Ekran onarımı
 
 Finansal metrikler para birimi dahil gösterilir; üç noktayla bilgi kaybı yapılmaz. Eksik ders/not payload’ı örnek içerik üretmez. Kaydedilemeyen takipte mevcut ödevler ve neden gösterilir; yüklenmemiş yerel dosya paylaşıldı sayılmaz.
+
+## P21 T1 — Davet ve profil oluşturma
+
+Davet, mevcut öğrenciyi seçtikten sonra gerçek API koduyla oluşturulur. Kodun süresi gösterilir; paylaşımın kapanması teslim edildi anlamına gelmez. İptal ayrı teyit ister; arşivleme ile karıştırılmaz. Kodla katılım başarısızsa dialog açık kalır. İlk öğretmen formu yalnız alanın gerçek not-found yanıtında açılır; ağ/500 cevabı kullanıcıyı yeni profil oluşturmaya yönlendirmez.
+
+Güncelleme: 2026-11-16

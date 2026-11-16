@@ -4,6 +4,7 @@ import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.d
 import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.dart';
 import 'package:egitim_ussu_mobile/features/students/presentation/cubit/students_cubit.dart';
 import 'package:egitim_ussu_mobile/features/students/presentation/cubit/students_state.dart';
+import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_bottom_nav.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/form_fields.dart';
@@ -54,7 +55,7 @@ class _StudentsPageState extends State<StudentsPage> {
     final session = context.select((AuthCubit c) => c.state.session);
     final teacherName = session?.fullName.trim().isNotEmpty == true
         ? session!.fullName
-        : 'Öğretmen';
+        : AppLocalizations.of(context).auth_roleTeacher;
 
     return BlocProvider<StudentsCubit>.value(
       value: _cubit,
@@ -102,29 +103,39 @@ class _StudentsPageState extends State<StudentsPage> {
                   return Future<void>.value();
                 },
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 116),
+                  padding: EdgeInsets.fromLTRB(16, 10, 16, 116),
                   children: <Widget>[
                     AppPageHeader(title: teacherName),
-                    const SizedBox(height: 20),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () => context.push('/student-invitations'),
+                        icon: Icon(Icons.mail_outline),
+                        label: Text(
+                          AppLocalizations.of(context).p21_invitations,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 20),
                     _SearchField(
                       controller: _searchController,
                       onChanged: (v) => setState(() => _query = v),
                     ),
-                    const SizedBox(height: 18),
+                    SizedBox(height: 18),
                     Row(
                       children: <Widget>[
                         Text(
-                          'Öğrenciler',
+                          AppLocalizations.of(context).nav_students,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(
                                 color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w800,
                               ),
                         ),
-                        const Spacer(),
+                        Spacer(),
                         if (!state.isLoading)
                           Container(
-                            padding: const EdgeInsets.symmetric(
+                            padding: EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 8,
                             ),
@@ -134,7 +145,9 @@ class _StudentsPageState extends State<StudentsPage> {
                               border: Border.all(color: AppColors.skyBorder),
                             ),
                             child: Text(
-                              '${filtered.length} kayıt',
+                              AppLocalizations.of(
+                                context,
+                              ).p21_recordCount(filtered.length),
                               style: Theme.of(context).textTheme.labelMedium
                                   ?.copyWith(
                                     color: AppColors.primary,
@@ -144,7 +157,7 @@ class _StudentsPageState extends State<StudentsPage> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14),
                     if (state.isLoading)
                       _ShimmerList()
                     else if (state.errorMessage != null &&
@@ -162,14 +175,16 @@ class _StudentsPageState extends State<StudentsPage> {
                       )
                     else if (filtered.isEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(top: 24),
+                        padding: EdgeInsets.only(top: 24),
                         child: EmptyStateView(
                           title: _query.isEmpty
-                              ? 'Henüz öğrenci yok'
-                              : 'Öğrenci bulunamadı',
+                              ? AppLocalizations.of(context).p21_text0
+                              : AppLocalizations.of(
+                                  context,
+                                ).finance_ogrenciBulunamadi,
                           subtitle: _query.isEmpty
-                              ? 'Yeni öğrenci ekle butonuna tıklayarak başla.'
-                              : 'Arama sonucuna uygun öğrenci kaydı görünmüyor.',
+                              ? AppLocalizations.of(context).p21_text1
+                              : AppLocalizations.of(context).p21_text2,
                         ),
                       )
                     else
@@ -191,9 +206,7 @@ class _StudentsPageState extends State<StudentsPage> {
                 ),
               ),
             ),
-            bottomNavigationBar: const AppBottomNav(
-              current: AppNavTab.students,
-            ),
+            bottomNavigationBar: AppBottomNav(current: AppNavTab.students),
             floatingActionButton: FloatingActionButton.extended(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -201,8 +214,8 @@ class _StudentsPageState extends State<StudentsPage> {
                 context,
                 teacherUserId: session?.userId ?? '',
               ),
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Yeni Öğrenci Ekle'),
+              icon: Icon(Icons.add_rounded),
+              label: Text(AppLocalizations.of(context).p21_text3),
             ),
           );
         },
@@ -235,45 +248,51 @@ class _StudentsPageState extends State<StudentsPage> {
     _cubit.addStudent(profile);
   }
 
-  static String? _validateEmail(String? value) {
+  static String? _validateEmail(BuildContext context, String? value) {
     if (value == null || value.trim().isEmpty) return null;
     final email = value.trim();
     if (!email.contains('@') || !email.contains('.')) {
-      return 'Geçerli bir e-posta gir.';
+      return AppLocalizations.of(context).common_invalidEmail;
     }
     return null;
   }
 
-  static String? _validateGoal(String? value) {
+  static String? _validateGoal(BuildContext context, String? value) {
     if (value == null || value.trim().isEmpty) return null;
-    if (value.trim().length < 5) return 'Hedef bilgisi daha açık olmalı.';
+    if (value.trim().length < 5) return AppLocalizations.of(context).p21_text4;
     return null;
   }
 
-  static String? _validateGradeLevel(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Seviye bilgisi zorunlu.';
-    if (value.trim().length < 2) return 'Seviye bilgisi çok kısa.';
+  static String? _validateGradeLevel(BuildContext context, String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return AppLocalizations.of(context).p21_text5;
+    }
+    if (value.trim().length < 2) return AppLocalizations.of(context).p21_text6;
     return null;
   }
 
-  static String? _validatePhone(String? value) {
+  static String? _validatePhone(BuildContext context, String? value) {
     if (value == null || value.trim().isEmpty) return null;
     final digitsOnly = value.replaceAll(RegExp(r'[^0-9]'), '');
-    if (digitsOnly.length < 10) return 'Telefon en az 10 rakam olmalı.';
+    if (digitsOnly.length < 10) return AppLocalizations.of(context).p21_text7;
     return null;
   }
 
-  static String? _validateStudentName(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Öğrenci adı zorunlu.';
+  static String? _validateStudentName(BuildContext context, String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return AppLocalizations.of(context).p21_text8;
+    }
     if (value.trim().split(RegExp(r'\s+')).length < 2) {
-      return 'Ad ve soyad birlikte girilmeli.';
+      return AppLocalizations.of(context).p21_text9;
     }
     return null;
   }
 
-  static String? _validateSubject(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Ders bilgisi zorunlu.';
-    if (value.trim().length < 3) return 'Ders bilgisi çok kısa.';
+  static String? _validateSubject(BuildContext context, String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return AppLocalizations.of(context).p21_text10;
+    }
+    if (value.trim().length < 3) return AppLocalizations.of(context).p21_text11;
     return null;
   }
 }
@@ -284,13 +303,13 @@ class _ShimmerList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: const Color(0xFFEEF4FB),
+      baseColor: Color(0xFFEEF4FB),
       highlightColor: Colors.white,
       child: Column(
         children: List<Widget>.generate(
           5,
           (_) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: EdgeInsets.only(bottom: 12),
             child: Container(
               height: 86,
               decoration: BoxDecoration(
@@ -317,7 +336,7 @@ class _ErrorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
@@ -330,15 +349,15 @@ class _ErrorCard extends StatelessWidget {
             size: 36,
             color: AppColors.accentRed,
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Text(
-            'Öğrenciler yüklenemedi',
+            AppLocalizations.of(context).p21_text12,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           Text(
             message,
             textAlign: TextAlign.center,
@@ -346,8 +365,8 @@ class _ErrorCard extends StatelessWidget {
               context,
             ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
           ),
-          const SizedBox(height: 14),
-          TextButton(onPressed: onRetry, child: const Text('Tekrar Dene')),
+          SizedBox(height: 14),
+          TextButton(onPressed: onRetry, child: Text('Tekrar Dene')),
         ],
       ),
     );
@@ -367,20 +386,16 @@ class _AddStudentSheet extends StatefulWidget {
 
 class _AddStudentSheetState extends State<_AddStudentSheet> {
   final _manualFormKey = GlobalKey<FormState>();
-  final _inviteFormKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _gradeController = TextEditingController();
   final _goalController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
-  final _subjectController = TextEditingController(text: 'Matematik');
-  final _targetController = TextEditingController(text: 'Temel');
+  final _subjectController = TextEditingController();
+  final _targetController = TextEditingController();
   final _levelNotesController = TextEditingController();
-  final _inviteEmailController = TextEditingController();
-  final _inviteMessageController = TextEditingController();
 
   int _selectedTab = 0;
-  String _inviteRole = 'Öğrenci';
 
   @override
   void dispose() {
@@ -392,8 +407,6 @@ class _AddStudentSheetState extends State<_AddStudentSheet> {
     _subjectController.dispose();
     _targetController.dispose();
     _levelNotesController.dispose();
-    _inviteEmailController.dispose();
-    _inviteMessageController.dispose();
     super.dispose();
   }
 
@@ -406,7 +419,7 @@ class _AddStudentSheetState extends State<_AddStudentSheet> {
     return SizedBox(
       height: media.size.height - media.padding.top,
       child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         child: Scaffold(
           backgroundColor: AppColors.background,
           // Scaffold klavye acilinca govdeyi kucultur, CTA cubugunu klavyenin
@@ -417,35 +430,26 @@ class _AddStudentSheetState extends State<_AddStudentSheet> {
                 isInvite: isInvite,
                 onClose: () => Navigator.of(context).maybePop(),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: EdgeInsets.symmetric(horizontal: 20),
                 child: _StudentAddTabs(
                   selectedIndex: _selectedTab,
                   onChanged: (index) => setState(() => _selectedTab = index),
                 ),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  padding: EdgeInsets.fromLTRB(20, 0, 20, 24),
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 180),
+                    duration: Duration(milliseconds: 180),
                     switchInCurve: Curves.easeOut,
                     switchOutCurve: Curves.easeIn,
                     child: isInvite
-                        ? _InviteStudentForm(
-                            key: const ValueKey<String>('invite'),
-                            formKey: _inviteFormKey,
-                            role: _inviteRole,
-                            onRoleChanged: (value) => setState(
-                              () => _inviteRole = value ?? _inviteRole,
-                            ),
-                            emailController: _inviteEmailController,
-                            messageController: _inviteMessageController,
-                          )
+                        ? Text(AppLocalizations.of(context).p21_invitationHelp)
                         : _ManualAddForm(
-                            key: const ValueKey<String>('manual'),
+                            key: ValueKey<String>('manual'),
                             formKey: _manualFormKey,
                             nameController: _nameController,
                             gradeController: _gradeController,
@@ -462,7 +466,9 @@ class _AddStudentSheetState extends State<_AddStudentSheet> {
             ],
           ),
           bottomNavigationBar: _SubmitBar(
-            label: isInvite ? 'Davet Gönder' : 'Öğrenciyi Kaydet',
+            label: isInvite
+                ? AppLocalizations.of(context).p21_text13
+                : AppLocalizations.of(context).p21_text14,
             icon: isInvite ? Icons.send_rounded : Icons.check_rounded,
             onPressed: isInvite ? _submitInvite : _submitManual,
           ),
@@ -497,7 +503,7 @@ class _AddStudentSheetState extends State<_AddStudentSheet> {
           StudentSubjectTarget(
             subject: _subjectController.text.trim(),
             targetLevel: _targetController.text.trim().isEmpty
-                ? 'Temel'
+                ? AppLocalizations.of(context).membership_basic
                 : _targetController.text.trim(),
           ),
         ],
@@ -506,19 +512,9 @@ class _AddStudentSheetState extends State<_AddStudentSheet> {
   }
 
   void _submitInvite() {
-    if (!(_inviteFormKey.currentState?.validate() ?? false)) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${_inviteRole.toLowerCase()} daveti hazırlandı.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    final router = GoRouter.of(context);
     Navigator.of(context).pop();
-  }
-
-  String? _validateInviteEmail(String? value) {
-    if (value == null || value.trim().isEmpty) return 'E-posta zorunlu.';
-    return _StudentsPageState._validateEmail(value);
+    router.push('/student-invitations');
   }
 }
 
@@ -536,8 +532,8 @@ class _PremiumSheetHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 14, 14, 22),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.fromLTRB(20, 14, 14, 22),
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: <Color>[AppColors.primary, AppColors.primaryDark],
           begin: Alignment.topLeft,
@@ -554,11 +550,11 @@ class _PremiumSheetHeader extends StatelessWidget {
               label: 'Kapat',
               child: Material(
                 color: Colors.white.withValues(alpha: 0.16),
-                shape: const CircleBorder(),
+                shape: CircleBorder(),
                 child: InkWell(
-                  customBorder: const CircleBorder(),
+                  customBorder: CircleBorder(),
                   onTap: onClose,
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.all(8),
                     child: Icon(
                       Icons.close_rounded,
@@ -570,7 +566,7 @@ class _PremiumSheetHeader extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Row(
             children: <Widget>[
               Container(
@@ -588,23 +584,25 @@ class _PremiumSheetHeader extends StatelessWidget {
                   size: 26,
                 ),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      isInvite ? 'Davet gönder' : 'Yeni öğrenci ekle',
+                      isInvite
+                          ? AppLocalizations.of(context).p21_text15
+                          : AppLocalizations.of(context).p21_text16,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4),
                     Text(
                       isInvite
-                          ? 'Öğrenci veya veliyi uygulamaya davet et.'
-                          : 'Öğrencinin temel bilgilerini hemen kaydet.',
+                          ? AppLocalizations.of(context).p21_text17
+                          : AppLocalizations.of(context).p21_text18,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Colors.white.withValues(alpha: 0.72),
                       ),
@@ -635,7 +633,7 @@ class _SubmitBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.divider)),
         boxShadow: AppShadows.soft,
@@ -643,7 +641,7 @@ class _SubmitBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+          padding: EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
@@ -651,7 +649,7 @@ class _SubmitBar extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(52),
+                minimumSize: Size.fromHeight(52),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -677,10 +675,13 @@ class _StudentAddTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const labels = <String>['Manuel Ekle', 'Davet Gönder'];
+    final labels = <String>[
+      AppLocalizations.of(context).p21_text19,
+      AppLocalizations.of(context).p21_text13,
+    ];
     return Container(
       height: 42,
-      padding: const EdgeInsets.all(4),
+      padding: EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: AppColors.tabBackground,
         borderRadius: BorderRadius.circular(14),
@@ -693,7 +694,7 @@ class _StudentAddTabs extends StatelessWidget {
               onTap: () => onChanged(index),
               behavior: HitTestBehavior.opaque,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
+                duration: Duration(milliseconds: 180),
                 curve: Curves.easeOut,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
@@ -749,64 +750,70 @@ class _ManualAddForm extends StatelessWidget {
         children: <Widget>[
           AppTextField(
             controller: nameController,
-            labelText: 'Öğrenci adı soyadı',
+            labelText: AppLocalizations.of(context).p21_text20,
             textCapitalization: TextCapitalization.words,
-            validator: _StudentsPageState._validateStudentName,
+            validator: (value) =>
+                _StudentsPageState._validateStudentName(context, value),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           AppTextField(
             controller: gradeController,
-            labelText: 'Sınıf / seviye',
-            hintText: '9. Sınıf',
-            validator: _StudentsPageState._validateGradeLevel,
+            labelText: AppLocalizations.of(context).p21_text21,
+            hintText: AppLocalizations.of(context).p21_text22,
+            validator: (value) =>
+                _StudentsPageState._validateGradeLevel(context, value),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Row(
             children: <Widget>[
               Expanded(
                 child: AppTextField(
                   controller: subjectController,
-                  labelText: 'Ders',
-                  validator: _StudentsPageState._validateSubject,
+                  labelText: AppLocalizations.of(context).finance_ders,
+                  validator: (value) =>
+                      _StudentsPageState._validateSubject(context, value),
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10),
               Expanded(
                 child: AppTextField(
                   controller: targetController,
                   labelText: 'Hedef seviye',
-                  hintText: 'Temel',
+                  hintText: AppLocalizations.of(context).membership_basic,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           AppTextField(
             controller: emailController,
-            labelText: 'İletişim e-postası',
+            labelText: AppLocalizations.of(context).p21_text23,
             keyboardType: TextInputType.emailAddress,
-            validator: _StudentsPageState._validateEmail,
+            validator: (value) =>
+                _StudentsPageState._validateEmail(context, value),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           AppTextField(
             controller: phoneController,
-            labelText: 'İletişim telefonu',
+            labelText: AppLocalizations.of(context).p21_text24,
             keyboardType: TextInputType.phone,
-            validator: _StudentsPageState._validatePhone,
+            validator: (value) =>
+                _StudentsPageState._validatePhone(context, value),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           AppTextField(
             controller: goalController,
-            labelText: 'Hedef',
-            hintText: 'LGS matematik netini 15+ yapmak',
+            labelText: AppLocalizations.of(context).finance_hedef,
+            hintText: AppLocalizations.of(context).p21_text25,
             maxLength: 120,
-            validator: _StudentsPageState._validateGoal,
+            validator: (value) =>
+                _StudentsPageState._validateGoal(context, value),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           AppTextField(
             controller: levelNotesController,
             labelText: 'Seviye notu',
-            hintText: 'Temel konularda tekrar gerekiyor',
+            hintText: AppLocalizations.of(context).p21_text26,
             minLines: 2,
             maxLines: 3,
           ),
@@ -815,71 +822,6 @@ class _ManualAddForm extends StatelessWidget {
     );
   }
 }
-
-class _InviteStudentForm extends StatelessWidget {
-  const _InviteStudentForm({
-    super.key,
-    required this.formKey,
-    required this.role,
-    required this.onRoleChanged,
-    required this.emailController,
-    required this.messageController,
-  });
-
-  final GlobalKey<FormState> formKey;
-  final String role;
-  final ValueChanged<String?> onRoleChanged;
-  final TextEditingController emailController;
-  final TextEditingController messageController;
-
-  @override
-  Widget build(BuildContext context) {
-    final sheetState = context.findAncestorStateOfType<_AddStudentSheetState>();
-    return Form(
-      key: formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          const AppFieldLabel(text: 'Davet tipi'),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
-            initialValue: role,
-            decoration: appInputDecoration('Davet tipi seç'),
-            items: const <DropdownMenuItem<String>>[
-              DropdownMenuItem<String>(
-                value: 'Öğrenci',
-                child: Text('Öğrenci daveti'),
-              ),
-              DropdownMenuItem<String>(
-                value: 'Veli',
-                child: Text('Veli daveti'),
-              ),
-            ],
-            onChanged: onRoleChanged,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: emailController,
-            labelText: 'E-posta',
-            keyboardType: TextInputType.emailAddress,
-            validator: sheetState?._validateInviteEmail,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: messageController,
-            labelText: 'Davet notu',
-            hintText: 'Merhaba, ders takibi için EğitimÜssü davetin hazır.',
-            minLines: 3,
-            maxLines: 4,
-            maxLength: 180,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Sayfa bileşenleri ────────────────────────────────────────────────────────
 
 class _SearchField extends StatelessWidget {
   const _SearchField({required this.controller, required this.onChanged});
@@ -893,25 +835,22 @@ class _SearchField extends StatelessWidget {
       controller: controller,
       onChanged: onChanged,
       decoration: InputDecoration(
-        hintText: 'Öğrenci ara',
-        prefixIcon: const Icon(Icons.search_rounded),
+        hintText: AppLocalizations.of(context).p21_text27,
+        prefixIcon: Icon(Icons.search_rounded),
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: AppColors.skyBorder),
+          borderSide: BorderSide(color: AppColors.skyBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: AppColors.skyBorder),
+          borderSide: BorderSide(color: AppColors.skyBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: AppColors.primary),
+          borderSide: BorderSide(color: AppColors.primary),
         ),
       ),
     );
@@ -933,7 +872,7 @@ class _StudentCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(22),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
@@ -943,7 +882,7 @@ class _StudentCard extends StatelessWidget {
         child: Row(
           children: <Widget>[
             _StudentAvatar(name: student.fullName, accent: accent),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -957,7 +896,7 @@ class _StudentCard extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     student.gradeLevel,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -968,15 +907,12 @@ class _StudentCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color:
                         (isActive
@@ -997,7 +933,7 @@ class _StudentCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Icon(
               Icons.chevron_right_rounded,
               color: AppColors.textSecondary.withValues(alpha: 0.88),
