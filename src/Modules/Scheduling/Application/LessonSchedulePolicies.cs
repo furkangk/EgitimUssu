@@ -50,15 +50,18 @@ public sealed class LessonScheduleCommandAuthorizer :
     private readonly ICurrentUser _currentUser;
     private readonly ILessonScheduleRepository _repository;
     private readonly ITeacherStudentAccess _access;
+    private readonly IStudentDirectory _studentDirectory;
 
     public LessonScheduleCommandAuthorizer(
         ICurrentUser currentUser,
         ILessonScheduleRepository repository,
-        ITeacherStudentAccess access)
+        ITeacherStudentAccess access,
+        IStudentDirectory studentDirectory)
     {
         _currentUser = currentUser;
         _repository = repository;
         _access = access;
+        _studentDirectory = studentDirectory;
     }
 
     // P15 T2 / N-08: öğrencinin takvimine yazan uçlar (oluştur/güncelle/ertele) yaşayan özel ders bağı ister.
@@ -101,9 +104,20 @@ public sealed class LessonScheduleCommandAuthorizer :
     public async Task<Result> Authorize(GetLessonScheduleByIdQuery query, CancellationToken cancellationToken)
     {
         var lesson = await _repository.GetByIdAsync(query.LessonId, cancellationToken);
-        return lesson is null
-            ? Result.Failure(NotFound)
-            : (CanManageTeacher(lesson.TeacherUserId) ? Result.Success() : Result.Failure(Forbidden));
+        if (lesson is null)
+            return Result.Failure(NotFound);
+
+        if (CanManageTeacher(lesson.TeacherUserId))
+            return Result.Success();
+
+        // Detail uses the same profile ownership as the student's lesson list.
+        // This read permission does not grant any teacher mutation permissions.
+        if (_currentUser.IsAuthenticated && _currentUser.Roles.Contains("Student") &&
+            Guid.TryParse(_currentUser.UserId, out var userId) &&
+            await _studentDirectory.GetOwnerUserIdAsync(lesson.StudentId, cancellationToken) == userId)
+            return Result.Success();
+
+        return Result.Failure(Forbidden);
     }
 
     public Task<Result> Authorize(ListLessonSchedulesForTeacherQuery query, CancellationToken cancellationToken)

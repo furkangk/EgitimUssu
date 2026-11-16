@@ -73,3 +73,7 @@ P20 T1 inceleme regresyonu: rozet sayısı (`study_badgesEarned`) ve kısa "Ay" 
 ## 16 Kasım 2026 — Ekran onarımı
 
 Çalışma ana sayfası, performans metrikleri/deneme kartları ve ders detayı hızlı eylemleri ortak `AdaptiveCardGrid` kullanır. Grafik alanı yazı ölçeğine uyarlanır. Bölüm başlıkları, öğretmen branşı, kronometre ders çipleri ve katalog konu çipleri dar alanda sarılır.
+
+### Öğrenci ders detayı erişimi — 2026-11-16
+
+Güncelleme: 2026-11-16. `GET /api/scheduling/lessons/{id}` öğretmen/Admin okumasına ek olarak Student rolündeki gerçek profil sahibine açıktır. Sahiplik `IStudentDirectory.GetOwnerUserIdAsync(lesson.StudentId)` ile doğrulanır; kullanıcı ve profil kimlikleri eşit varsayılmaz. Öğretmenin planladığı ders ve öğrencinin kendi çalışma dersi aynı detay yolundan açılır. Diğer öğrenciler, veli ve yabancı öğretmen bu uçtan okuyamaz. Bu okuma izni öğretmen iptal/silme/güncelleme yetkilerini değiştirmez.

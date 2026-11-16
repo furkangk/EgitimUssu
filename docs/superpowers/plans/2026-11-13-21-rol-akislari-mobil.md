@@ -138,3 +138,19 @@ Kullanıcı ekranları kendimin kontrol etmesini istedi; macOS uygulamasında gi
 **Son doğrulama:** 732 Flutter testi, fatal-infos temiz. Release 0 uyarı/0 hata. Docker tam paket 19 mimari + 1318 birim + 214 integration = 1551 test; 0 başarısız, 0 atlanan, exit 0. Başlangıçtaki bilinen DispatcherCacheTests aralıklı hatası sonraki tam koşumda yok; 4 eski integration fixture StudentId=UserId varsayımı düzeltilerek tümü geçti. Doc health yeni bulgu yok (mevcut 1 YELLOW + 1 BLUE).
 
 **16 Kasım takip — emülatörde başlatma:** `/Applications/Xcode.app/Contents/Applications/DeviceHub.app` üzerinden kayıtlı iPhone 17 Pro (iOS 26.5, `118838E4-6161-49B7-B8D4-53C8D55E6FB2`) açıldı. `XCODE_XCCONFIG_FILE=/tmp/egitimussu-live-ios.xcconfig` (`IPHONEOS_DEPLOYMENT_TARGET = 15.0`) ile `flutter run -d 118838E4-6161-49B7-B8D4-53C8D55E6FB2 --no-pub --dart-define=API_BASE_URL=http://127.0.0.1:5296` başarılı; açılış ekranı Device Hub içinde görüldü. API Healthy. Uygulama/emülatör açık bırakıldı; otomatik Podfile.lock değişikliği geri alındı. Üretim kodu değişmedi, test paketleri tekrarlanmadı; fiziksel cihaz kanıtı değildir.
+
+## 16 Kasım 2026 — Öğrenci ders detayında 403 onarımı ✅
+
+Kullanıcı iPhone simülatöründe öğrenci ders kartına dokunduğunda detay açılamadığını bildirdi; gerçek UI “Bu işlemi yapma yetkiniz yok” ile doğrulandı. Liste öğrencinin profil sahipliğine bakarken tek ders GET yalnız öğretmen/Admin kabul ediyor.
+
+**Files:** `src/Modules/Scheduling/Application/LessonSchedulePolicies.cs`, `tests/Integration/RealCrossTenantAccessTests.cs`, `doc/modules/{m04_scheduling,00_genel_bakis}.md`, `doc/pages/study_student.md`, `doc/roles/ogrenci.md`, `docs/superpowers/ILERLEME.md`. Constructor adı tarandı; Release derlemesi `WriteEndpointLinkAuthorizationTests` içindeki hedef türden çıkarılan `new(...)` çağrısını ortaya çıkardı.
+
+**Interfaces:** Var olan `IStudentDirectory.GetOwnerUserIdAsync` eklenir. Yalnız GET okuma yetkisi Student rolü + dersin gerçek StudentProfile sahibine açılır; başka öğrenci, veli, yabancı öğretmen ve anonim ret; öğretmen yazma uçları değişmez. Hem öğretmenli hem öğretmensiz ders için geçerli. HTTP yolu/gövdesi değişmez.
+
+**Steps:** Derlenen constructor imzası; gerçek Postgres HTTP pozitif/negatif ve salt okuma regresyonu RED; en küçük yetki düzeltmesi GREEN; Release/Docker tam paket; yerel API yeniden başlatıp iPhone simülatöründe ders detayını aç; aynı commit belgeler ve ayrı ilerleme kaydı. P21 Task0 başlamaz.
+
+**Files eklemesi:** `tests/Unit/WriteEndpointLinkAuthorizationTests.cs` hedef türden çıkarılan kurucusuna mevcut `FakeStudentDirectory` geçirilir; öğretmen yazma regresyonları korunur.
+
+**Doğrulama:** Öğretmenli/öğretmensiz ders için 2 gerçek Postgres HTTP regresyonu 403 RED→200 GREEN; yabancı öğrenci/öğretmen, veli ve anonim erişimi ile öğrenci iptal/silme reddi korundu. Release `-warnaserror` 0 uyarı/0 hata; Docker tam paket **19 mimari + 1318 birim + 216 integration = 1553**, 0 başarısız/0 atlanan, exit 0. Yerel API yeni Release ile yeniden başlatıldı, öğrenci hesabıyla iPhone 17 Pro simülatöründe 9 Kasım Matematik ders detayı açıldı ve açık bırakıldı. Mobil kod değişmediği için Flutter paketleri tekrar çalıştırılmadı. Doc health yeni bulgu yok (mevcut 1 YELLOW + 1 BLUE).
+
+**Commit:** `fix(scheduling): ogrencinin kendi ders detayini acmasini sagla`.

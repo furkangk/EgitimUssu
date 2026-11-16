@@ -355,7 +355,7 @@ public sealed class WriteEndpointLinkAuthorizationTests
         private ITeacherStudentAccess Access => new TeacherStudentAccess(_context);
 
         public LessonScheduleCommandAuthorizer Scheduling(ICurrentUser user, LessonSchedule? lesson = null)
-            => new(user, new SingleLessonRepository(lesson), Access);
+            => new(user, new SingleLessonRepository(lesson), Access, new FakeStudentDirectory());
 
         public PaymentRecordAuthorizer Payments(ICurrentUser user, PaymentRecord? record = null)
             => new(user, new SinglePaymentRepository(record), new FakeRequestEntityCache(), Access);
