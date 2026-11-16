@@ -1591,5 +1591,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "p21chat_deleted": "Deleted account",
+  "p21chat_ended": "This relationship has ended. You can read the history but cannot send new messages.",
+  "p21chat_readOnly": "Read only",
+  "p21chat_messageTeacher": "Message teacher",
+  "p21chat_chooseTeacher": "Choose teacher",
+  "p21chat_noTeacher": "No teacher is available for messaging."
 }

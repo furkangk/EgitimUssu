@@ -1712,5 +1712,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "p21chat_deleted": "Silinmiş hesap",
+  "p21chat_ended": "İlişki sona erdi. Geçmişi okuyabilirsiniz; yeni mesaj gönderilemez.",
+  "p21chat_readOnly": "Salt okunur",
+  "p21chat_messageTeacher": "Öğretmene mesaj",
+  "p21chat_chooseTeacher": "Öğretmen seç",
+  "p21chat_noTeacher": "Mesajlaşabileceğiniz öğretmen bulunamadı."
 }

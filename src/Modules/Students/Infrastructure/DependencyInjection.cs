@@ -12,6 +12,9 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddStudentsModule(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddScoped<IStudentTeacherListReader, StudentTeacherListReader>();
+        services.AddScoped<IQueryHandler<ListStudentTeachersQuery, Result<IReadOnlyList<StudentTeacherResponse>>>, ListStudentTeachersQueryHandler>();
+        services.AddScoped<IQueryAuthorizer<ListStudentTeachersQuery>, ListStudentTeachersAuthorizer>();
         services.AddModuleDbContext<StudentsDbContext>(configuration, "Students", StudentsDbContext.SchemaName);
         services.AddScoped<ICommandHandler<UpdateOwnStudentProfileCommand, Result<StudentProfileResponse>>, StudentSelfProfileHandler>();
         services.AddScoped<ICommandHandler<CreateSelfParentInviteCommand, Result<ParentInviteResponse>>, StudentSelfProfileHandler>();

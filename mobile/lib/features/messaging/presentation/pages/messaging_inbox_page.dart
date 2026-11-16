@@ -102,10 +102,9 @@ class _InboxView extends StatelessWidget {
                         final row = state.conversations[index];
                         return ConversationTile(
                           conversation: row,
-                          title: conversationTitleFor(
-                            row.counterpartRole,
-                            AppLocalizations.of(context),
-                          ),
+                          title:
+                              row.counterpartDisplayName ??
+                              AppLocalizations.of(context).p21chat_deleted,
                           onTap: () async {
                             await context.push(
                               '$kMessagingInboxRoute/${row.id}',

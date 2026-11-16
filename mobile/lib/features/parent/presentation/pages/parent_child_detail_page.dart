@@ -1,5 +1,6 @@
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:egitim_ussu_mobile/features/messaging/presentation/widgets/teacher_conversation_picker.dart';
 import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_cubit.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_state.dart';
@@ -100,6 +101,8 @@ class _DetailBody extends StatelessWidget {
             color: AppColors.textPrimary,
           ),
         ),
+        const SizedBox(height: 16),
+        TeacherConversationPicker(studentId: studentId),
         const SizedBox(height: 16),
         ParentCard(
           title: AppLocalizations.of(context).p21parent_study,

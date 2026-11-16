@@ -239,9 +239,10 @@ Aşağıdaki gruplar ilgili görevde adı geçen arayüz değişirse **tüm** uy
 
 **Doğrulama (2026-11-17):** Gerçek davranış RED→GREEN; Docker 19 mimari + 1325 birim + 242 integration = 1586, başarısız/atlanan 0; Flutter 837, fatal-infos temiz; Release 0/0; drift 0, 174 Down; ayrı PostgreSQL veritabanında Up/Down/Up. Doc health RED0 (mevcut 1YELLOW/1BLUE).
 
-### Task 8: Sohbet adları ve velinin sohbet başlatması (#198)
+### Task 8 ✅: Sohbet adları ve velinin sohbet başlatması (#198)
 
 **Files:**
+- Kod doğrulama eki: `src/Modules/Messaging/API/MessagingModule.cs`, `src/Modules/Messaging/Application/MessagingPolicies.cs`: katılımcıya özel GET `/conversations/{id}` eksik; yeni GetConversationQuery handler/authorizer/DI. Mobil getConversation yükleme/poll sırasında güncel ad ve izni okur; kuşak ve izin revizyonu bayat yanıtı engeller. F-Messaging tek temel fake, türevler onu kullanır; backend handler kurucuları MessagingAccessTests/MessagingRelationshipTests ve geniş taramada bulunan `tests/Unit/MessagePagingTests.cs` içindedir.
 - `src/Modules/Messaging/{Application/MessagingFeatures,Infrastructure/DependencyInjection}.cs`; yeni `src/Shared/Contracts/UserDisplayNameContract.cs`, `src/Modules/Identity/Infrastructure/UserDisplayNameDirectory.cs` + Identity DI; yeni `src/Modules/Students/Application/StudentTeacherDirectoryFeatures.cs`, `src/Modules/Students/{API/StudentsModule,Infrastructure/DependencyInjection,Infrastructure/TeacherStudentLinkRepository}.cs`; yeni dar `IStudentTeacherListReader` arayüzü aynı Application dosyasında, uygulaması yeni `src/Modules/Students/Infrastructure/StudentTeacherListReader.cs` (mevcut ITeacherStudentLinkRepository imzası değişmez). Var olan `IStudentDirectory` genişletilmeden yeni toplu ad okuma sözleşmesi kullanılır.
 - `mobile/lib/features/messaging/{domain/messaging_contracts,data/repositories/messaging_repository_impl,presentation/cubit/chat_cubit,presentation/cubit/conversations_cubit,presentation/pages/chat_page,presentation/pages/messaging_inbox_page,presentation/widgets/messaging_widgets,presentation/open_conversation_action}.dart`; `mobile/lib/features/parent/presentation/pages/parent_child_detail_page.dart`; yeni `mobile/lib/features/messaging/presentation/widgets/teacher_conversation_picker.dart`; F-Messaging/C-Mobil.
 - Yeni `tests/Integration/RealConversationDisplayTests.cs`, `mobile/test/features/messaging/conversation_identity_test.dart`; mevcut `tests/Unit/{MessagingRelationship,MessagingAccess}Tests.cs`, `tests/Unit/MessagingSupport.cs`, `tests/Integration/RealMessagingChainTests.cs`; mevcut chat/inbox/poll testleri.
@@ -253,12 +254,14 @@ Aşağıdaki gruplar ilgili görevde adı geçen arayüz değişirse **tüm** uy
 - Mobil summary/detail `isReadOnly` zaten backend'de var, artık okunur; `canSend = !isBlocked && !isReadOnly`. İlişki sonlanması 403 `messaging.relationship_ended`, engelden ayrı. Satır/başlık ad+baş harf+rol; salt-okunur rozet ve composer yerine bilgi kutusu. P20 görünür sohbet poll/push/kuşak ve taslak koruması sürer.
 
 **Steps:**
-- [ ] **Step 1 — İmza:** Toplu ad sözleşmesi ve DI, response alanları, yetkili öğretmen query/DTO, mobil JSON/fake kurucuları.
-- [ ] **Step 2 — RED:** Üç rolde doğru karşı ad/rol, aynı öğretmende iki çocuk, silinmiş hesap, N+1 olmadan toplu okuma; onaylı veli başlatır, revoked/başka çocuk/bağsız öğretmen reddedilir; readOnly composer ve yarışta 403, geç poll yanıtı eski adı/izinleri geri getirmez.
-- [ ] **Step 3 — GREEN:** Kaynak sözleşmelerinden ad/öğretmen listesi, yetki testleri; avatar/ad/rol/rozet, çocuk detayından öğretmen seç ve sohbet aç, salt-okunur bilgi kutusu. Başarı olmadan route açma.
-- [ ] **Step 4 — Kapanış:** Gerçek PG/Redis mesaj zinciri + C-Verify/C-Doc; `git commit -m "feat(messaging): sohbet adlari ve veli baslatma akisini tamamla"`.
+- [x] **Step 1 — İmza:** Toplu ad sözleşmesi ve DI, response alanları, yetkili öğretmen query/DTO, mobil JSON/fake kurucuları.
+- [x] **Step 2 — RED:** Üç rolde doğru karşı ad/rol, aynı öğretmende iki çocuk, silinmiş hesap, N+1 olmadan toplu okuma; onaylı veli başlatır, revoked/başka çocuk/bağsız öğretmen reddedilir; readOnly composer ve yarışta 403, geç poll yanıtı eski adı/izinleri geri getirmez.
+- [x] **Step 3 — GREEN:** Kaynak sözleşmelerinden ad/öğretmen listesi, yetki testleri; avatar/ad/rol/rozet, çocuk detayından öğretmen seç ve sohbet aç, salt-okunur bilgi kutusu. Başarı olmadan route açma.
+- [x] **Step 4 — Kapanış:** Gerçek PG/Redis mesaj zinciri + C-Verify/C-Doc; `git commit -m "feat(messaging): sohbet adlari ve veli baslatma akisini tamamla"`.
 
 **Kabul:** Gelen kutusu ve sohbet başlığında gerçek karşı ad/rol vardır; onaylı veli çocuğunun öğretmeniyle sohbet başlatır; ilişki bittiğinde geçmiş okunur, yazılamaz.
+
+**Doğrulama (2026-11-17):** Backend imza Release0/0 → gerçek ad null RED → GREEN; mobil 3 davranış RED → GREEN. Docker 19/1325/243=1587,0başarısız/0atlanan; Flutter848, fatal-infos temiz; Release warnaserror/no-incremental0/0; dochealthRED0/mevcut1YELLOW+1BLUE. Göç yok. Toplu ad okuması, üç rol, iki çocuk, yabancı/iptal/arşiv, silinmiş hesap, gecikmiş poll, 403 ve tr/en320px kanıtlandı.
 
 ### Task 9: Kapanış — iki bağ yolu ve üç rol senaryosu
 

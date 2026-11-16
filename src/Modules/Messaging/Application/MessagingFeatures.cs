@@ -1,5 +1,6 @@
 using EgitimUssu.Modules.Messaging.Domain;
 using EgitimUssu.Shared.Application;
+using EgitimUssu.Shared.Contracts;
 using EgitimUssu.Shared.Kernel;
 
 namespace EgitimUssu.Modules.Messaging.Application;
@@ -88,6 +89,8 @@ public interface IMessagingRepository
 /// P15 T5 / K-28: İlişki (özel ders bağı / veli bağı) bitti — gönderim kapalı, geçmiş okunur. Engelden ayrıdır:
 /// katılımcılar kaldıramaz, ilişki yeniden kurulursa kendiliğinden <c>false</c> olur. Saklanmaz, istek anında hesaplanır.
 /// </param>
+/// <param name="TeacherDisplayName">Öğretmen adı; kapatılmış hesapta null.</param>
+/// <param name="CounterpartDisplayName">Öğrenci/veli adı; kapatılmış hesapta null.</param>
 public sealed record ConversationResponse(
     Guid Id,
     Guid TeacherUserId,
@@ -98,7 +101,7 @@ public sealed record ConversationResponse(
     string? LastMessagePreview,
     bool IsBlocked,
     bool BlockedByMe,
-    bool IsReadOnly);
+    bool IsReadOnly, string? TeacherDisplayName = null, string? CounterpartDisplayName = null);
 
 /// <summary>Gelen kutusu satırı — sohbet görünümü + okunmamış sayısı.</summary>
 /// <param name="Id">Sohbet kimliği.</param>
@@ -110,6 +113,7 @@ public sealed record ConversationResponse(
 /// <param name="UnreadCount">Okunmamış mesaj sayısı.</param>
 /// <param name="IsBlocked">Taraflardan biri engellemiş — gönderim kapalı.</param>
 /// <param name="IsReadOnly">P15 T5 / K-28: İlişki bitti — gönderim kapalı, geçmiş okunur (bkz. <see cref="ConversationResponse.IsReadOnly"/>).</param>
+/// <param name="CounterpartDisplayName">İsteği yapana göre karşı ad.</param>
 public sealed record ConversationSummaryResponse(
     Guid Id,
     Guid CounterpartUserId,
@@ -119,7 +123,7 @@ public sealed record ConversationSummaryResponse(
     string? LastMessagePreview,
     int UnreadCount,
     bool IsBlocked,
-    bool IsReadOnly);
+    bool IsReadOnly, string? CounterpartDisplayName = null);
 
 /// <summary>Tek mesajın istemciye giden görünümü.</summary>
 /// <param name="Id">Mesaj kimliği.</param>
@@ -260,6 +264,7 @@ public sealed record DeleteMessageCommand(Guid MessageId) : ICommand<Result>;
 public sealed class OpenConversationCommandHandler
     : ICommandHandler<OpenConversationCommand, Result<ConversationResponse>>
 {
+    private readonly IUserDisplayNameDirectory _names;
     private readonly ICurrentUser _currentUser;
     private readonly IMessagingRepository _repository;
     private readonly IConversationRelationshipPolicy _relationshipPolicy;
@@ -272,13 +277,16 @@ public sealed class OpenConversationCommandHandler
     /// <param name="relationshipPolicy">İlişki kapısı.</param>
     /// <param name="clock">Saat.</param>
     /// <param name="idGenerator">Kimlik üreteci.</param>
+    /// <param name="names">Toplu görünen ad kaynağı.</param>
     public OpenConversationCommandHandler(
+        IUserDisplayNameDirectory names,
         ICurrentUser currentUser,
         IMessagingRepository repository,
         IConversationRelationshipPolicy relationshipPolicy,
         IClock clock,
         IIdGenerator idGenerator)
     {
+        _names = names;
         _currentUser = currentUser;
         _repository = repository;
         _relationshipPolicy = relationshipPolicy;
@@ -350,7 +358,7 @@ public sealed class OpenConversationCommandHandler
             // Arayan normalize edilmiş üçlünün bir tarafıdır; başkasının sohbetine buradan ulaşılamaz.
             var isActive = await _relationshipPolicy.IsActiveAsync(existing, cancellationToken);
             return Result<ConversationResponse>.Success(
-                MessagingResponseFactory.From(existing, callerUserId, isReadOnly: !isActive));
+                await ConversationNames.Enrich(MessagingResponseFactory.From(existing, callerUserId, isReadOnly: !isActive), _names, cancellationToken));
         }
 
         var allowed = await _relationshipPolicy.EnsureAllowedAsync(
@@ -368,7 +376,7 @@ public sealed class OpenConversationCommandHandler
         await _repository.SaveChangesAsync(cancellationToken);
 
         return Result<ConversationResponse>.Success(
-            MessagingResponseFactory.From(candidate, callerUserId, isReadOnly: false));
+            await ConversationNames.Enrich(MessagingResponseFactory.From(candidate, callerUserId, isReadOnly: false), _names, cancellationToken));
     }
 }
 
@@ -376,6 +384,7 @@ public sealed class OpenConversationCommandHandler
 public sealed class ListConversationsQueryHandler
     : IQueryHandler<ListConversationsQuery, Result<IReadOnlyList<ConversationSummaryResponse>>>
 {
+    private readonly IUserDisplayNameDirectory _names;
     private readonly ICurrentUser _currentUser;
     private readonly IMessagingRepository _repository;
     private readonly IConversationRelationshipPolicy _relationshipPolicy;
@@ -384,9 +393,12 @@ public sealed class ListConversationsQueryHandler
     /// <param name="currentUser">Oturumdaki kullanıcı.</param>
     /// <param name="repository">Depo.</param>
     /// <param name="relationshipPolicy">İlişki kapısı (salt-okunur işareti için).</param>
+    /// <param name="names">Toplu görünen ad kaynağı.</param>
     public ListConversationsQueryHandler(
+        IUserDisplayNameDirectory names,
         ICurrentUser currentUser, IMessagingRepository repository, IConversationRelationshipPolicy relationshipPolicy)
     {
+        _names = names;
         _currentUser = currentUser;
         _repository = repository;
         _relationshipPolicy = relationshipPolicy;
@@ -412,8 +424,9 @@ public sealed class ListConversationsQueryHandler
         var active = await _relationshipPolicy.GetActiveStatesAsync(
             rows.Select(row => row.Conversation).ToArray(), cancellationToken);
 
+        var names = await _names.GetManyAsync(rows.SelectMany(row => new[] { row.Conversation.TeacherUserId, row.Conversation.CounterpartUserId }).Distinct().ToArray(), cancellationToken);
         return Result<IReadOnlyList<ConversationSummaryResponse>>.Success(
-            rows.Select(row => MessagingResponseFactory.From(row, userId, isReadOnly: !active[row.Conversation.Id]))
+            rows.Select(row => { var response = MessagingResponseFactory.From(row, userId, isReadOnly: !active[row.Conversation.Id]); return response with { CounterpartDisplayName = names.GetValueOrDefault(response.CounterpartUserId) }; })
                 .ToArray());
     }
 }
@@ -605,6 +618,7 @@ public sealed class MarkConversationReadCommandHandler
 public sealed class SetConversationBlockCommandHandler
     : ICommandHandler<SetConversationBlockCommand, Result<ConversationResponse>>
 {
+    private readonly IUserDisplayNameDirectory _names;
     private readonly ICurrentUser _currentUser;
     private readonly IMessagingRepository _repository;
     private readonly IConversationRelationshipPolicy _relationshipPolicy;
@@ -615,12 +629,15 @@ public sealed class SetConversationBlockCommandHandler
     /// <param name="repository">Depo.</param>
     /// <param name="relationshipPolicy">İlişki kapısı (yanıttaki salt-okunur işareti için).</param>
     /// <param name="clock">Saat.</param>
+    /// <param name="names">Toplu görünen ad kaynağı.</param>
     public SetConversationBlockCommandHandler(
+        IUserDisplayNameDirectory names,
         ICurrentUser currentUser,
         IMessagingRepository repository,
         IConversationRelationshipPolicy relationshipPolicy,
         IClock clock)
     {
+        _names = names;
         _currentUser = currentUser;
         _repository = repository;
         _relationshipPolicy = relationshipPolicy;
@@ -657,7 +674,7 @@ public sealed class SetConversationBlockCommandHandler
         await _repository.SaveChangesAsync(cancellationToken);
         var isActive = await _relationshipPolicy.IsActiveAsync(conversation, cancellationToken);
         return Result<ConversationResponse>.Success(
-            MessagingResponseFactory.From(conversation, userId, isReadOnly: !isActive));
+            await ConversationNames.Enrich(MessagingResponseFactory.From(conversation, userId, isReadOnly: !isActive), _names, cancellationToken));
     }
 }
 
@@ -712,5 +729,27 @@ public sealed class DeleteMessageCommandHandler : ICommandHandler<DeleteMessageC
         await _repository.SaveChangesAsync(cancellationToken);
 
         return Result.Success();
+    }
+}
+
+public sealed record GetConversationQuery(Guid ConversationId) : IQuery<Result<ConversationResponse>>;
+public sealed class GetConversationQueryHandler(ICurrentUser current, IMessagingRepository repository, IConversationRelationshipPolicy relationships, IUserDisplayNameDirectory names) : IQueryHandler<GetConversationQuery, Result<ConversationResponse>>
+{
+    public async Task<Result<ConversationResponse>> Handle(GetConversationQuery query, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(current.UserId, out var id)) return Result<ConversationResponse>.Failure(MessagingApplicationErrors.Forbidden);
+        var conversation = await repository.GetConversationAsync(query.ConversationId, cancellationToken);
+        if (conversation is null) return Result<ConversationResponse>.Failure(MessagingErrors.ConversationNotFound);
+        if (!conversation.HasParticipant(id)) return Result<ConversationResponse>.Failure(MessagingErrors.NotParticipant);
+        var active = await relationships.IsActiveAsync(conversation, cancellationToken);
+        return Result<ConversationResponse>.Success(await ConversationNames.Enrich(MessagingResponseFactory.From(conversation, id, !active), names, cancellationToken));
+    }
+}
+internal static class ConversationNames
+{
+    public static async Task<ConversationResponse> Enrich(ConversationResponse response, IUserDisplayNameDirectory directory, CancellationToken ct)
+    {
+        var names = await directory.GetManyAsync([response.TeacherUserId, response.CounterpartUserId], ct);
+        return response with { TeacherDisplayName = names.GetValueOrDefault(response.TeacherUserId), CounterpartDisplayName = names.GetValueOrDefault(response.CounterpartUserId) };
     }
 }

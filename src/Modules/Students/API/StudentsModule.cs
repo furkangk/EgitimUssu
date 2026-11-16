@@ -29,6 +29,8 @@ public sealed class StudentsModule : ModuleDefinition
         var group = CreateModuleGroup(endpoints);
         group.RequireAuthorization("AuthenticatedUser");
 
+        group.MapGet("/profiles/{studentId:guid}/teachers", async (HttpContext context, Guid studentId, IQueryDispatcher dispatcher, CancellationToken ct) =>
+            ToHttpResult(context, await dispatcher.Dispatch(new ListStudentTeachersQuery(studentId), ct)));
         group.MapPatch("/profiles/{studentId:guid}/self", async (HttpContext context, Guid studentId, UpdateOwnStudentProfileRequest request, ICommandDispatcher dispatcher, CancellationToken ct) =>
             ToHttpResult(context, await dispatcher.Dispatch(new UpdateOwnStudentProfileCommand(studentId, request.FullName, request.GradeLevel,
                 request.ContactEmail, request.ContactPhone, request.GoalSummary, request.TargetExam, request.DateOfBirth), ct)));

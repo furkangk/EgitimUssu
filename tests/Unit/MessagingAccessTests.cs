@@ -318,7 +318,7 @@ public sealed class MessagingAccessTests
         public void ApproveParent() => Parents.Approved.Add((ParentUserId, StudentId));
 
         public Task<Result<ConversationResponse>> OpenAsync(Guid counterpartUserId, string role, Guid studentId)
-            => new OpenConversationCommandHandler(
+            => new OpenConversationCommandHandler(new MessagingNames(),
                     CurrentUser(), Repository, Policy(), new MessagingClock(Now), new MessagingIdGenerator(NewConversationId))
                 .Handle(new OpenConversationCommand(counterpartUserId, role, studentId), CancellationToken.None);
 
@@ -333,7 +333,7 @@ public sealed class MessagingAccessTests
                 .Handle(new ListMessagesQuery(conversationId, beforeUtc, take), CancellationToken.None);
 
         public Task<Result<ConversationResponse>> BlockAsync(Guid conversationId, bool blocked)
-            => new SetConversationBlockCommandHandler(CurrentUser(), Repository, Policy(), new MessagingClock(Now))
+            => new SetConversationBlockCommandHandler(new MessagingNames(), CurrentUser(), Repository, Policy(), new MessagingClock(Now))
                 .Handle(new SetConversationBlockCommand(conversationId, blocked), CancellationToken.None);
 
         public Task<Result> DeleteAsync(Guid messageId)

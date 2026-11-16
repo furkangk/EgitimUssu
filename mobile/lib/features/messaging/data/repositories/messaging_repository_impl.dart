@@ -8,6 +8,25 @@ class MessagingRepositoryImpl implements MessagingRepository {
 
   final ApiClient _apiClient;
 
+  @override
+  Future<ConversationDetail> getConversation(String id) async =>
+      _detail(await _apiClient.get('$_base/conversations/$id'));
+  @override
+  Future<List<StudentTeacher>> listStudentTeachers(String studentId) async {
+    final rows = await _apiClient.getList(
+      '/api/students/profiles/$studentId/teachers',
+    );
+    return rows
+        .whereType<Map<String, dynamic>>()
+        .map(
+          (j) => StudentTeacher(
+            '${j['teacherUserId']}',
+            _stringOrNull(j['displayName']),
+          ),
+        )
+        .toList();
+  }
+
   static const String _base = '/api/messaging';
 
   static int _int(dynamic value) =>
@@ -38,6 +57,8 @@ class MessagingRepositoryImpl implements MessagingRepository {
         lastMessagePreview: _stringOrNull(json['lastMessagePreview']),
         unreadCount: _int(json['unreadCount']),
         isBlocked: json['isBlocked'] as bool? ?? false,
+        isReadOnly: json['isReadOnly'] as bool? ?? false,
+        counterpartDisplayName: _stringOrNull(json['counterpartDisplayName']),
       );
 
   static ConversationDetail _detail(Map<String, dynamic> json) =>
@@ -50,7 +71,10 @@ class MessagingRepositoryImpl implements MessagingRepository {
         lastMessageOnUtc: _date(json['lastMessageOnUtc']),
         lastMessagePreview: _stringOrNull(json['lastMessagePreview']),
         isBlocked: json['isBlocked'] as bool? ?? false,
+        isReadOnly: json['isReadOnly'] as bool? ?? false,
+        counterpartDisplayName: _stringOrNull(json['counterpartDisplayName']),
         blockedByMe: json['blockedByMe'] as bool? ?? false,
+        teacherDisplayName: _stringOrNull(json['teacherDisplayName']),
       );
 
   static ChatMessage _message(Map<String, dynamic> json) => ChatMessage(

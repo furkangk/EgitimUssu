@@ -11,11 +11,13 @@ class MessagingHeader extends StatelessWidget {
     required this.title,
     super.key,
     this.subtitle,
+    this.avatarName,
     this.trailing,
   });
 
   final String title;
   final String? subtitle;
+  final String? avatarName;
   final Widget? trailing;
 
   @override
@@ -47,6 +49,10 @@ class MessagingHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
+          if (avatarName != null) ...[
+            CircleAvatar(radius: 18, child: Text(initialsOf(avatarName!))),
+            const SizedBox(width: 8),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,6 +155,15 @@ class ConversationTile extends StatelessWidget {
                           ),
                         ],
                       ),
+                      Text(switch (conversation.counterpartRole) {
+                        kParticipantRoleTeacher => AppLocalizations.of(
+                          context,
+                        ).chat_teacher,
+                        kParticipantRoleParent => AppLocalizations.of(
+                          context,
+                        ).chat_parent,
+                        _ => AppLocalizations.of(context).chat_student,
+                      }),
                       const SizedBox(height: 4),
                       Row(
                         children: [
@@ -171,6 +186,15 @@ class ConversationTile extends StatelessWidget {
                                   ),
                             ),
                           ),
+                          if (conversation.isReadOnly) ...[
+                            const SizedBox(width: 8),
+                            Tooltip(
+                              message: AppLocalizations.of(
+                                context,
+                              ).p21chat_readOnly,
+                              child: const Icon(Icons.lock_outline, size: 16),
+                            ),
+                          ],
                           if (conversation.isBlocked) ...[
                             const SizedBox(width: 8),
                             const Icon(

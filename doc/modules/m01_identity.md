@@ -431,3 +431,14 @@ Web güvenli depolama ilk şifreleme anahtarını oluştururken yarış oluşmam
 Yeni `GET/POST /api/identity/consents` yalnız hesabın kendisine açıktır (Admin başkası adına rıza veremez). Kayıt `documentType/purpose/version/decision/channel` ve sunucu `recordedOnUtc` taşır. Sürüm `v0-taslak`; aydınlatma `privacy_notice/account_notice/acknowledged`, ayrı amaçlar `study_sharing/study_teacher|study_parent/granted|withdrawn`; kanallar api/mobile. Geçersiz eşleşme 400, yabancı kullanıcı 403. Kayıt DTO’sunda opsiyonel noticeVersion/shareWithTeacher/shareWithParent/channel vardır; iki seçim kapalıyken kayıt başarılıdır. Hesap, rıza ve doğrulama e-postası aynı Identity SaveChanges transaction’ında yazılır. Eski istemci sürüm göndermezse sahte gösterim/rıza kaydı üretilmez. NormalizedEmail benzersizliğinin yalnız doğru constraint ihlali identity.duplicate_email/409 olur; diğer DB hataları saklanmaz. `/me` gerçek createdOnUtc döner. Hesap silmede consent kayıtları da temizlenir.
 
 Güncelleme: 2026-11-17
+
+
+## P21 T8 — Sohbet kimliği ve veli başlatma
+
+Güncelleme: 2026-11-17
+
+Sohbet listesi gerçek karşı adı ve rolü gösterir. Identity `IUserDisplayNameDirectory` yalnız görünen adları toplu okur; kapatılmış hesap için null döner ve mobil bunu yerelleştirir. E-posta/telefon paylaşılmaz. Yetkili GET `/api/messaging/conversations/{id}` katılımcı denetiminden sonra teacher/counterpart adlarını ve güncel `isReadOnly` durumunu döner; kimlik alanlarının anlamı değişmedi. Gelen kutusunda sayfa başına tek ad sorgusu vardır.
+
+GET `/api/students/profiles/{studentId}/teachers` yalnız profil sahibi, onaylı veli veya Admin içindir. Yaşayan Private bağlar listelenir (arşivsiz Linked veya öğretmenin kendi TeacherManaged profilindeki Manual/InviteSent); genel öğretmen araması değildir. Veli çocuk detayında öğretmeni seçer; mevcut sohbet açma yanıtı başarılı olduktan sonra navigasyon yapılır. Aynı öğretmenle iki çocuk ayrı sohbet bağlamıdır.
+
+Mobil sohbet yüklemesi ve görünürlük poll'u ayrıntıyı yeniler. İlişki bitince geçmiş kalır, composer gizlenir ve açıklama görünür; 403 `messaging.relationship_ended` gönderimi/yeniden denemeyi hemen kapatır. Bekleyen mesaj metni ve composer taslağı korunur. Kuşak ve izin revizyonu gecikmiş poll'un daha yeni engeli/kimliği geri almasını önler. Dar görünüm ve tr/en üç rol widget testleri vardır. Şikayet/moderasyon P12, fiziksel cihaz/FCM yayın öncesi doğrulama olarak açıktır.

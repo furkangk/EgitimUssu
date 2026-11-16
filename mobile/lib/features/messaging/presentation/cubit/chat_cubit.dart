@@ -24,6 +24,7 @@ class ChatState {
     this.hasMore = false,
     this.isLoadingMore = false,
     this.errorMessage,
+    this.relationshipEnded = false,
   });
 
   final ChatStatus status;
@@ -37,13 +38,19 @@ class ChatState {
   final bool hasMore;
   final bool isLoadingMore;
   final String? errorMessage;
+  final bool relationshipEnded;
 
   bool get isLoading => status == ChatStatus.loading;
 
   bool get isEmpty => status == ChatStatus.loaded && messages.isEmpty;
 
   /// Engel **çift yönlüdür**: kim koyarsa koysun gönderim kapanır.
-  bool get canSend => !(conversation?.isBlocked ?? false);
+  bool get canSend =>
+      status == ChatStatus.loaded &&
+      conversation != null &&
+      !conversation!.isBlocked &&
+      !conversation!.isReadOnly &&
+      !relationshipEnded;
 
   /// Engeli yalnız koyan taraf kaldırabilir; karşı tarafın engeli için düğme gösterilmez.
   bool get canUnblock =>
@@ -59,8 +66,10 @@ class ChatState {
     bool? isLoadingMore,
     String? errorMessage,
     bool clearError = false,
+    bool? relationshipEnded,
   }) {
     return ChatState(
+      relationshipEnded: relationshipEnded ?? this.relationshipEnded,
       status: status ?? this.status,
       conversationId: conversationId ?? this.conversationId,
       conversation: conversation ?? this.conversation,
@@ -108,6 +117,8 @@ class ChatCubit extends Cubit<ChatState> with SafeEmit<ChatState> {
   bool _refreshing = false;
   bool _refreshAgain = false;
   int _generation = 0;
+  int _detailRevision = 0;
+  bool _blocking = false;
   bool get _currentSession =>
       !isClosed &&
       (_eventBus == null ||
@@ -144,7 +155,10 @@ class ChatCubit extends Cubit<ChatState> with SafeEmit<ChatState> {
     _refreshing = true;
     final generation = _generation;
     final id = state.conversationId;
+    final revision = _detailRevision;
     try {
+      final detail = await _repository.getConversation(id);
+      if (!_current(generation) || !_active) return;
       final known = state.messages
           .where((m) => !m.isPending)
           .map((m) => m.id)
@@ -172,7 +186,18 @@ class ChatCubit extends Cubit<ChatState> with SafeEmit<ChatState> {
       }
       final rows = merged.values.toList()
         ..sort((a, b) => b.sentOnUtc.compareTo(a.sentOnUtc));
-      safeEmit(state.copyWith(status: ChatStatus.loaded, messages: rows));
+      safeEmit(
+        state.copyWith(
+          status: ChatStatus.loaded,
+          messages: rows,
+          conversation: revision == _detailRevision && !_blocking
+              ? detail
+              : null,
+          relationshipEnded: revision == _detailRevision && !_blocking
+              ? detail.isReadOnly
+              : null,
+        ),
+      );
       await markRead();
     } catch (error) {
       // A transient background refresh must not discard the visible conversation.
@@ -213,17 +238,19 @@ class ChatCubit extends Cubit<ChatState> with SafeEmit<ChatState> {
     if (!_currentSession) return;
     final generation = ++_generation;
     _pageSize = take;
+    _pendingBodies.clear();
     safeEmit(
-      state.copyWith(
+      ChatState(
         status: ChatStatus.loading,
         conversationId: conversationId,
         conversation: detail,
         messages: const <ChatMessage>[],
-        clearError: true,
       ),
     );
 
     try {
+      final freshDetail = await _repository.getConversation(conversationId);
+      if (!_current(generation)) return;
       final rows = await _repository.messages(
         conversationId: conversationId,
         take: take,
@@ -232,6 +259,8 @@ class ChatCubit extends Cubit<ChatState> with SafeEmit<ChatState> {
       safeEmit(
         state.copyWith(
           status: ChatStatus.loaded,
+          conversation: freshDetail,
+          relationshipEnded: freshDetail.isReadOnly,
           messages: rows,
           hasMore: rows.length >= take,
         ),
@@ -289,7 +318,9 @@ class ChatCubit extends Cubit<ChatState> with SafeEmit<ChatState> {
       );
     } on ApiException catch (error) {
       if (!_current(generation)) return;
-      safeEmit(state.copyWith(isLoadingMore: false, errorMessage: error.message));
+      safeEmit(
+        state.copyWith(isLoadingMore: false, errorMessage: error.message),
+      );
     }
   }
 
@@ -330,7 +361,7 @@ class ChatCubit extends Cubit<ChatState> with SafeEmit<ChatState> {
   /// Başarısız mesajı aynı metinle yeniden gönderir; listede kopya bırakmaz.
   Future<void> retry(String messageId) async {
     final body = _pendingBodies[messageId];
-    if (!_currentSession || body == null) {
+    if (!_currentSession || body == null || !state.canSend) {
       return;
     }
 
@@ -374,16 +405,27 @@ class ChatCubit extends Cubit<ChatState> with SafeEmit<ChatState> {
   /// Sohbeti engeller / engeli kaldırır.
   Future<void> setBlocked(bool blocked) async {
     final generation = _generation;
-    if (!_currentSession) return;
+    if (!_currentSession || _blocking) return;
+    _blocking = true;
+    _detailRevision++;
     try {
       final detail = blocked
           ? await _repository.block(state.conversationId)
           : await _repository.unblock(state.conversationId);
       if (!_current(generation)) return;
-      safeEmit(state.copyWith(conversation: detail, clearError: true));
+      safeEmit(
+        state.copyWith(
+          conversation: detail,
+          relationshipEnded: detail.isReadOnly,
+          clearError: true,
+        ),
+      );
     } on ApiException catch (error) {
       if (!_current(generation)) return;
       safeEmit(state.copyWith(errorMessage: error.message));
+    } finally {
+      _blocking = false;
+      _detailRevision++;
     }
   }
 
@@ -413,6 +455,10 @@ class ChatCubit extends Cubit<ChatState> with SafeEmit<ChatState> {
       );
     } on ApiException catch (error) {
       if (!_current(generation)) return;
+      if (error.code == 'messaging.relationship_ended') {
+        _detailRevision++;
+        safeEmit(state.copyWith(relationshipEnded: true));
+      }
       safeEmit(
         state.copyWith(
           messages: _replace(

@@ -14,6 +14,7 @@ public static class DependencyInjection
     {
         services.AddModuleDbContext<IdentityDbContext>(configuration, "Identity", IdentityDbContext.SchemaName);
         services.AddScoped<IUserAccountRepository, UserAccountRepository>();
+        services.AddScoped<EgitimUssu.Shared.Contracts.IUserDisplayNameDirectory, UserDisplayNameDirectory>();
         services.AddScoped<IConsentRepository, ConsentRepository>();
         services.AddScoped<EgitimUssu.Shared.Contracts.IUserConsentDirectory, UserConsentDirectory>();
         services.AddScoped<ICommandHandler<RecordConsentCommand, Result<ConsentResponse>>, RecordConsentHandler>();

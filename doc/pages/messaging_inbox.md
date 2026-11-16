@@ -10,7 +10,7 @@ code_refs:
   - mobile/lib/features/messaging/domain/messaging_contracts.dart
   - mobile/lib/features/messaging/data/repositories/messaging_repository_impl.dart
   - mobile/lib/features/messaging/presentation/widgets/messaging_widgets.dart
-updated: 2026-11-15
+updated: 2026-11-17
 ---
 
 # Mesajlar (Gelen Kutusu)
@@ -48,7 +48,7 @@ updated: 2026-11-15
 
 | Eksik | Neden | Nerede gelecek |
 |-------|-------|----------------|
-| Karşı tarafın **adı** ve fotoğrafı | `GET /conversations` yalnız `counterpartUserId` döner; ad alanı sunucuda yok. Uydurma ad yazmak yerine rol etiketi ("Öğrenci"/"Veli"/"Öğretmen") gösterilir | M16 sonraki turu |
+| Karşı tarafın adı | ✅ P21 T8: gerçek ad/baş harf/rol; kapatılmış hesap yerelleştirilir | Fotoğraf ayrı kapsam |
 | Sayfalama (sonsuz scroll) | Gelen kutusu tek seferde 50 satır çeker; bu sayının aşılması beklenmiyor | ihtiyaç doğarsa |
 | Sohbet arama / filtre | — | ihtiyaç doğarsa |
 | Sohbet susturma | Uç yok; bildirim tercihi M15'te | — |
@@ -57,10 +57,21 @@ updated: 2026-11-15
 
 > İlgili: sohbet ekranı → [`messaging_chat.md`](messaging_chat.md) · modül → [`../modules/m16_messaging.md`](../modules/m16_messaging.md)
 
-*Mesajlar (Gelen Kutusu) | Güncelleme: 2026-11-15 (P10 Task 4 — D-08)*
+*Mesajlar (Gelen Kutusu) | Güncelleme: 2026-11-17 (P10 Task 4 — D-08)*
 
 ## P20 Task 4 — Ön plan tazeleme
 
 Ön planda mesaj bildirimi geldiğinde açık gelen kutusu ve okunmamış toplamı yetkili API’den yeniden okunur. Tek uçuş ve bir bekleyen yenileme push yığınlarını birleştirir. Hesap değişiminde ekranın cubit’i yeniden oluşturulur; eski yanıtlar uygulanmaz. Sohbetten dönüş ve elle yenileme korunur. Ekran/ortak mesaj widget metinleri tr/en ARB’dedir.
 
 Güncelleme: 2026-11-15
+
+
+## P21 T8 — Sohbet kimliği ve veli başlatma
+
+Güncelleme: 2026-11-17
+
+Sohbet listesi gerçek karşı adı ve rolü gösterir. Identity `IUserDisplayNameDirectory` yalnız görünen adları toplu okur; kapatılmış hesap için null döner ve mobil bunu yerelleştirir. E-posta/telefon paylaşılmaz. Yetkili GET `/api/messaging/conversations/{id}` katılımcı denetiminden sonra teacher/counterpart adlarını ve güncel `isReadOnly` durumunu döner; kimlik alanlarının anlamı değişmedi. Gelen kutusunda sayfa başına tek ad sorgusu vardır.
+
+GET `/api/students/profiles/{studentId}/teachers` yalnız profil sahibi, onaylı veli veya Admin içindir. Yaşayan Private bağlar listelenir (arşivsiz Linked veya öğretmenin kendi TeacherManaged profilindeki Manual/InviteSent); genel öğretmen araması değildir. Veli çocuk detayında öğretmeni seçer; mevcut sohbet açma yanıtı başarılı olduktan sonra navigasyon yapılır. Aynı öğretmenle iki çocuk ayrı sohbet bağlamıdır.
+
+Mobil sohbet yüklemesi ve görünürlük poll'u ayrıntıyı yeniler. İlişki bitince geçmiş kalır, composer gizlenir ve açıklama görünür; 403 `messaging.relationship_ended` gönderimi/yeniden denemeyi hemen kapatır. Bekleyen mesaj metni ve composer taslağı korunur. Kuşak ve izin revizyonu gecikmiş poll'un daha yeni engeli/kimliği geri almasını önler. Dar görünüm ve tr/en üç rol widget testleri vardır. Şikayet/moderasyon P12, fiziksel cihaz/FCM yayın öncesi doğrulama olarak açıktır.
