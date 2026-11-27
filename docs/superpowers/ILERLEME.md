@@ -14,9 +14,9 @@
 |------|-------|
 | **Aktif program** | **Olgunlaştırma (P15–P29)** — [master](specs/2026-11-13-olgunlastirma-master-design.md). Önceki program kapandı: P01–P10 ✅, P13 ✅ (Task 6b → K-26), P09 5/7 (Task 4/5 → P28); P11, P12, P14 yeni programın dalgalarına yerleştirildi |
 | **Aktif plan** | ✅ **P21 — Üç rolün bağ ve günlük akışları (mobil)** ([plan](plans/2026-11-13-21-rol-akislari-mobil.md)) — **10/10**, Task0–9 tamamlandı. |
-| **Sıradaki görev** | **P22 Task0 — Sınıflar backend planını koddan ayrıntılandırma** ([plan](plans/2026-11-13-22-siniflar-backend.md)). P22 başlamadı; P21 için merge/push talimatı verilmedi. |
-| **Dal** | `feat/p21-rol-akislari` — main `cd02873` sonrası ek onarımlar ve P21 Task0 yerel commitleri var. Merge/push yapılmadı. |
-| **Son commit** | `0731d2e` — `test(flows): uc rolun gunluk akisini dogrula (P21)`; ayrı docs(ilerleme) ardından. |
+| **Sıradaki görev** | **P22 Task0 Step3–4** — ayrıntılı plan taslağı `3795720` ile commit'li; bağımsız inceleme + backend C-Verify/Docker + doc-health ve ilerleme kaydı kaldı ([plan](plans/2026-11-13-22-siniflar-backend.md)). |
+| **Dal** | `feat/p22-siniflar` — 2026-11-27 kullanıcı talimatıyla P21 + rol başlığı yeniden tasarımı `--no-ff` ile `main`'e merge edildi ve push'landı. |
+| **Son commit** | `bc44ae9` — `feat(mobile): rol basligi 1D, S2 alt menu, Calisma C7 ve Kronometre K6` ([plan](plans/2026-11-26-rol-basligi-ve-ogrenci-ekranlari.md)); flutter analyze --fatal-infos temiz, flutter test **988/988**. Backend değişmedi, Docker koşulmadı. |
 | **Hafif planlar (🅻)** | P21 Task0 ✅; P22–P29 için önce Task0 (kodu okuyarak Files/Interfaces/Steps ayrıntılandırma), koddan önce plan commit'i ve ayrı ilerleme kaydı. |
 | **Üretim** | **Canlı üretim servisi yok** (kullanıcı, 2026-11-13): önce proje tamamlanacak. Üretim guard'ları (P15 T6) merge'ü bloklamaz; Render üretim servisi yayın kapısında (master §3.2) açılır |
 | **Çalışma ağacı** | P21 görevleri commit edildi. Platform üretimleri ve doc/_tools/__pycache__ dışarıda. Son Docker **19/1325/245 = 1589**, **0 başarısız/0 atlanan**; Flutter **851**, fatal-infos temiz; Release **0 uyarı/0 hata**. T9 migration yok. |
@@ -50,7 +50,7 @@
 | P18 Veri bütünlüğü ve ödeme 🅳 | 1 | 6/6 | ✅ Bitti (`main` + push: `35818c0`) | T1 xmin409 `164e4a0`; T2 hareket/niyet/rapor `f56ea79`; T3 Currency/tek beyan `c921b3e`; T4 mobil kuruş/tekrar anahtarı `da3f1ee`; T5 gövdeSHA256/422 `fd2864e`; T6 gerçek finans senaryosu `c9aca5d`. N-55’in diğer ayakları P19T6. |
 | P19 Çalışma, ödev, arka plan 🅳 | 1 | 8/8 | ✅ Bitti | T1–T7 ve T8 `31bef13` tamam. #189 Reporting/Notifications birleşimi + Identity ölçümü; gerçek öğrenci haftası, dört kapanış yarış düzeltmesi. Paket kapısı `3a6f4b7`: Pkcs8.0.2/SSH.NET2026.0.0. Son Docker19/1312/214,0atlanan; Flutter342; NuGet76proje0advisory. ✅ `8ed28d3` --no-ff merge ve origin/main push tamam; 220dosyalık farkta yasaklı platform dosyası yok. |
 | P20 Mobil sağlamlaştırma 🅳 | 1 | 6/6 | ✅ Revize kapsam bitti; main+push `cd02873` | T1fc67436/T2 3bc8f3c/T3 61ff3d1/T4 92493fb/T5 2aa0747/T6 f03db7a. Final inceleme eski oturum pending anahtarını silme yarışı3RED→8GREEN; son534Flutter,%39,8326 ve Docker19/1312/214,0atlanan. CihazStep2 kullanıcı#305 ile ertelendi/doğrulanmadı. P21 dalı güncel main’den açıldı. |
-| P21 Rol akışları (mobil) 🅻 | 2 | **10/10** | ✅ T0–T9 tamam | Son görev `0731d2e`: iki bağ yolu, üç rol, tek tahsilat ve erişim iptali; kayıt→giriş rol düzeltmesi. Docker19/1325/245=1589, Flutter851; yerel gerçek API + web Release turu geçti. Dal feat/p21-rol-akislari, merge/push yok. |
+| P21 Rol akışları (mobil) 🅻 | 2 | **10/10** | ✅ T0–T9 tamam | Son görev `0731d2e`: iki bağ yolu, üç rol, tek tahsilat ve erişim iptali; kayıt→giriş rol düzeltmesi. Docker19/1325/245=1589, Flutter851; yerel gerçek API + web Release turu geçti. Dal feat/p21-rol-akislari; 2026-11-27 feat/p22-siniflar üzerinden main+push. |
 | P22 Sınıflar — backend (M19) 🅻 | 3 | 0/10 | ⚪ Bekliyor | Okul öğretmeni, K-13…K-18, PRD güncellemesi T1 |
 | P23 Sınıflar — mobil 🅻 | 3 | 0/8 | ⚪ Bekliyor | |
 | P24 Ders programı + birleşik takvim 🅻 | 3 | 0/6 | ⚪ Bekliyor | Sessiz saatler, yerel hatırlatıcı |
