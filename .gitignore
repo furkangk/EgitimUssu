@@ -87,3 +87,6 @@ doc/.obsidian/snippets/
 
 # E-05: yerel veritabani yedekleri (scripts/backup-db.sh varsayilan cikti dizini)
 /backups/
+
+# Python bytecode (doc/_tools)
+__pycache__/
