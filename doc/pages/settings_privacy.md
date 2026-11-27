@@ -59,3 +59,5 @@ SettingsPanel seçim kontrollerine Material atası sağlar. Gizlilik ve oturum s
 İki bağımsız çalışma paylaşımı anahtarı etkin sunucu değerini gösterir; kapatmak rızayı geri alır. Metin/sürüm bağlantıları okunabilir taslakları açar. Yazım sırasında kontroller kilitlenir; hata sonrası sunucudan etkin değer okunur, bilinmeyen durumda paylaşım açıkmış gibi gösterilmez. PrivacyLevel ve oturum politikası mevcut kontrolleri yerelleştirilmiştir.
 
 Güncelleme: 2026-11-17
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

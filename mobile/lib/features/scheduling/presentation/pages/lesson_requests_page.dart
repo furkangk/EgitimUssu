@@ -1,4 +1,5 @@
 import 'package:egitim_ussu_mobile/core/di/injector.dart';
+import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
@@ -21,8 +22,8 @@ class LessonRequestsPage extends StatelessWidget {
     return BlocProvider(
       create: (_) =>
           LessonRequestsCubit(injector<SchedulingRepository>())..load(teacher),
+      // Program kabugu (TeacherProgramShell) basligi cizer: burada yalniz govde.
       child: Scaffold(
-        appBar: AppBar(title: Text(l.p21schedule_requests)),
         body: BlocBuilder<LessonRequestsCubit, LessonRequestsState>(
           builder: (context, state) {
             final cubit = context.read<LessonRequestsCubit>();
@@ -31,6 +32,15 @@ class LessonRequestsPage extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  Text(
+                    l.p21schedule_requests,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   if (state.loading || state.saving)
                     const LinearProgressIndicator(),
                   if (state.error != null)

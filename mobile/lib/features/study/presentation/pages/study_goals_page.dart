@@ -4,6 +4,7 @@ import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/study/domain/study_contracts.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_primary_button.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/premium_lock.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 
@@ -105,61 +106,87 @@ class _StudyGoalsPageState extends State<StudyGoalsPage> {
   }
 
   void _snack(String m, {bool success = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(m),
-      backgroundColor: success ? AppColors.accentGreen : AppColors.error,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(m),
+        backgroundColor: success ? AppColors.accentGreen : AppColors.error,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Hedefler & Paylaşım')),
+    return RoleScaffold(
+      semanticTitle: 'Hedefler & Paylaşım',
       body: _loading
           ? const LoadingStateView()
           : _error != null
-              ? ErrorStateView(message: _error!, onRetry: _load)
-              : ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    const _SectionTitle('Çalışma hedefleri'),
-                    _field(_daily, 'Günlük hedef (dakika)', number: true),
-                    _field(_weekly, 'Haftalık hedef (dakika, opsiyonel)', number: true),
-                    // P09 Task 6: Hedef net/puan takibi sunucuda Premium'a kapalı
-                    // (`study.premium_required`, 402). Free kullanıcı alanı görsün
-                    // ama dolduramasın — kaydedince 402 yemek yerine kilidi önden görür.
-                    PremiumLock(
-                      message:
-                          'Hedef net takibi Premium üyeliğe özeldir. Günlük ve '
-                          'haftalık süre hedefleri ücretsiz üyelikte de çalışır.',
-                      child: _field(
-                        _targetNet,
-                        'Hedef net (opsiyonel)',
-                        number: true,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const SizedBox(height: 12),
-                    AppPrimaryButton(label: 'Hedefleri kaydet', isLoading: _saving, onPressed: _saveGoals),
-                    const SizedBox(height: 28),
-                    const _SectionTitle('Veli ile paylaşım'),
-                    _switch('Çalışma sürem', _sharing.shareStudyWithParent,
-                        (v) => _updateSharing(_copy(studyParent: v))),
-                    _switch('Deneme sonuçlarım', _sharing.shareTestsWithParent,
-                        (v) => _updateSharing(_copy(testsParent: v))),
-                    const SizedBox(height: 20),
-                    const _SectionTitle('Öğretmen ile paylaşım'),
-                    _switch('Çalışma sürem', _sharing.shareStudyWithTeacher,
-                        (v) => _updateSharing(_copy(studyTeacher: v))),
-                    _switch('Deneme sonuçlarım', _sharing.shareTestsWithTeacher,
-                        (v) => _updateSharing(_copy(testsTeacher: v))),
-                  ],
+          ? ErrorStateView(message: _error!, onRetry: _load)
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                const _SectionTitle('Çalışma hedefleri'),
+                _field(_daily, 'Günlük hedef (dakika)', number: true),
+                _field(
+                  _weekly,
+                  'Haftalık hedef (dakika, opsiyonel)',
+                  number: true,
                 ),
+                // P09 Task 6: Hedef net/puan takibi sunucuda Premium'a kapalı
+                // (`study.premium_required`, 402). Free kullanıcı alanı görsün
+                // ama dolduramasın — kaydedince 402 yemek yerine kilidi önden görür.
+                PremiumLock(
+                  message:
+                      'Hedef net takibi Premium üyeliğe özeldir. Günlük ve '
+                      'haftalık süre hedefleri ücretsiz üyelikte de çalışır.',
+                  child: _field(
+                    _targetNet,
+                    'Hedef net (opsiyonel)',
+                    number: true,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const SizedBox(height: 12),
+                AppPrimaryButton(
+                  label: 'Hedefleri kaydet',
+                  isLoading: _saving,
+                  onPressed: _saveGoals,
+                ),
+                const SizedBox(height: 28),
+                const _SectionTitle('Veli ile paylaşım'),
+                _switch(
+                  'Çalışma sürem',
+                  _sharing.shareStudyWithParent,
+                  (v) => _updateSharing(_copy(studyParent: v)),
+                ),
+                _switch(
+                  'Deneme sonuçlarım',
+                  _sharing.shareTestsWithParent,
+                  (v) => _updateSharing(_copy(testsParent: v)),
+                ),
+                const SizedBox(height: 20),
+                const _SectionTitle('Öğretmen ile paylaşım'),
+                _switch(
+                  'Çalışma sürem',
+                  _sharing.shareStudyWithTeacher,
+                  (v) => _updateSharing(_copy(studyTeacher: v)),
+                ),
+                _switch(
+                  'Deneme sonuçlarım',
+                  _sharing.shareTestsWithTeacher,
+                  (v) => _updateSharing(_copy(testsTeacher: v)),
+                ),
+              ],
+            ),
     );
   }
 
-  StudySharing _copy({bool? studyParent, bool? testsParent, bool? studyTeacher, bool? testsTeacher}) {
+  StudySharing _copy({
+    bool? studyParent,
+    bool? testsParent,
+    bool? studyTeacher,
+    bool? testsTeacher,
+  }) {
     return StudySharing(
       shareStudyWithParent: studyParent ?? _sharing.shareStudyWithParent,
       shareTestsWithParent: testsParent ?? _sharing.shareTestsWithParent,
@@ -176,7 +203,10 @@ class _StudyGoalsPageState extends State<StudyGoalsPage> {
         keyboardType: number
             ? const TextInputType.numberWithOptions(decimal: true)
             : TextInputType.text,
-        decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+        ),
       ),
     );
   }
@@ -196,9 +226,14 @@ class _SectionTitle extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Text(text,
-            style: const TextStyle(
-                fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textPrimary,
+      ),
+    ),
+  );
 }

@@ -19,3 +19,5 @@ Veli panelindeki `DeclarePaidSheet` seçilen kaydın kalan tutarını önerir; p
 İlgili: [Ödemeler](payments_list.md), [Veli paneli](parent.md), [M07](../modules/m07_payments.md).
 
 Güncelleme: 2026-11-17
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

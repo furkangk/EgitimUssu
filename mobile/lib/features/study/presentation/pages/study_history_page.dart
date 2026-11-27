@@ -6,6 +6,7 @@ import 'package:egitim_ussu_mobile/features/study/presentation/study_format.dart
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_primary_button.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/paged_list_boundary.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -138,28 +139,33 @@ class _StudyHistoryPageState extends State<StudyHistoryPage> {
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 3,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: Text(AppLocalizations.of(context).p19list_history),
-          bottom: TabBar(
-            tabs: [
-              Tab(text: AppLocalizations.of(context).p19list_sessions),
-              Tab(text: AppLocalizations.of(context).p19list_tests),
-              Tab(text: AppLocalizations.of(context).p19list_weekly),
-            ],
-          ),
-        ),
+      child: RoleScaffold(
+        semanticTitle: AppLocalizations.of(context).p19list_history,
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _openManualSheet,
           icon: Icon(Icons.add),
           label: Text(AppLocalizations.of(context).p19list_manualSession),
         ),
-        body: _loading
-            ? LoadingStateView()
-            : _error != null
-            ? ErrorStateView(message: _error!, onRetry: _load)
-            : TabBarView(children: [_sessionsTab(), _testsTab(), _weeklyTab()]),
+        body: Column(
+          children: <Widget>[
+            TabBar(
+              tabs: [
+                Tab(text: AppLocalizations.of(context).p19list_sessions),
+                Tab(text: AppLocalizations.of(context).p19list_tests),
+                Tab(text: AppLocalizations.of(context).p19list_weekly),
+              ],
+            ),
+            Expanded(
+              child: _loading
+                  ? LoadingStateView()
+                  : _error != null
+                  ? ErrorStateView(message: _error!, onRetry: _load)
+                  : TabBarView(
+                      children: [_sessionsTab(), _testsTab(), _weeklyTab()],
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -178,7 +184,7 @@ class _StudyHistoryPageState extends State<StudyHistoryPage> {
       onLoadMore: () => _loadMore(true),
       builder: (controller) => ListView.builder(
         controller: controller,
-                  physics: const AlwaysScrollableScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.all(16),
         itemCount: _sessions.length,
         itemBuilder: (context, i) {
@@ -250,7 +256,7 @@ class _StudyHistoryPageState extends State<StudyHistoryPage> {
       onLoadMore: () => _loadMore(false),
       builder: (controller) => ListView.builder(
         controller: controller,
-                  physics: const AlwaysScrollableScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.all(16),
         itemCount: _tests.length,
         itemBuilder: (context, i) {

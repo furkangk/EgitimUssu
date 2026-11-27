@@ -18,3 +18,5 @@ Kartta öğrenci, davet türü, durum, kullanılabilir kod ve yerel süre bulunu
 [M03 sözleşmeleri](../modules/m03_students.md) · [Öğrenci listesi](students_list.md)
 
 Güncelleme: 2026-11-16
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

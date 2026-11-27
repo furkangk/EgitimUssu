@@ -8,6 +8,7 @@ import 'package:egitim_ussu_mobile/features/notifications/domain/notification_co
 import 'package:egitim_ussu_mobile/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,7 +153,13 @@ void main() {
   ) async {
     final app = await pumpParent(tester, '/students');
     expect(app.router.state.uri.path, '/parent');
-    expect(find.text('Merhaba, Test'), findsOneWidget);
+    expect(find.byType(RoleHeader), findsOneWidget);
+    expect(
+      find.text(FakeAuthRepository.defaultSession().fullName),
+      findsWidgets,
+    );
+    expect(find.text('Veli'), findsWidgets);
+    expect(find.byType(AppBar), findsNothing);
   });
   testWidgets(
     'parent summary with no approved child offers linking instead of data',

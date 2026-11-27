@@ -5,6 +5,7 @@ import 'package:egitim_ussu_mobile/features/students/domain/student_invitation_c
 import 'package:egitim_ussu_mobile/features/study/presentation/student_scope.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/invite_code_card.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -82,8 +83,8 @@ class _StudentParentsPageState extends State<StudentParentsPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.p21_myParents)),
+    return RoleScaffold(
+      semanticTitle: l.p21_myParents,
       body: _error != null
           ? ErrorStateView(message: _error!, onRetry: _load)
           : _cubit == null

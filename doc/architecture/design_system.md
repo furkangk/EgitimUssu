@@ -15,7 +15,7 @@ updated: 2026-11-16
 > **Platform uygulamaları:** Flutter → [`mobile_flutter.md`](mobile_flutter.md) §11-12 (Dart `app_colors.dart` vb.) ·
 > Angular → [`web_angular.md`](web_angular.md) (Tailwind `theme.extend`). Çelişki halinde **bu dosya esastır.**
 >
-> **Güncelleme:** 2026-06-28
+> **Güncelleme:** 2026-11-26 (rol başlığı/alt menü renkleri; K6 kronometre `textBody`/`skyDashed`) · 2026-06-28
 
 ---
 
@@ -70,6 +70,19 @@ Faz 0.6 hedefi olan "UI tasarım sistemi ve bileşen kütüphanesi" doğrultusun
 | `skyBorder` | `#D7E7F8` | `0xFFD7E7F8` | Mavi tonlu yumuşak kart/chip kenarlığı |
 | `tabBackground` | `#F3F5F8` | `0xFFF3F5F8` | Segment/tab track zemini |
 | `purple` | `#8B5CF6` | `0xFF8B5CF6` | Ödevlerde mor aksan |
+| `headerPill` | `#163E66` | `0xFF163E66` | Rol başlığı hap ve eylem düğmesi zemini |
+| `headerPillText` | `#DCE6F2` | `0xFFDCE6F2` | Başlık hap yazısı; avatar siluet zemini |
+| `avatarSilhouette` | `#8FA6C1` | `0xFF8FA6C1` | Avatar siluet figürü |
+| `amberInk` | `#2A1A00` | `0xFF2A1A00` | Amber rozet üzerindeki yazı |
+| `navInactive` | `#6B7686` | `0xFF6B7686` | Alt menü pasif sekme |
+| `navBorder` | `#ECEFF3` | `0xFFECEFF3` | Alt menü üst çizgisi |
+| `successText` / `warningText` | `#127A5B` / `#9A5B00` | `0xFF127A5B` / `0xFF9A5B00` | Durum rozeti/hap yazıları |
+| `tealText` / `tealSurface` | `#13706F` / `#E3F5F5` | `0xFF13706F` / `0xFFE3F5F5` | Turkuaz hap yazı / zemin |
+| `purpleText` / `purpleSurface` | `#6B3FD8` / `#F1EBFE` | `0xFF6B3FD8` / `0xFFF1EBFE` | Mor hap yazı / zemin |
+| `infoText` | `#1E63C7` | `0xFF1E63C7` | Bilgi rozeti yazısı |
+| `dashedBorder` | `#C7CDD6` | `0xFFC7CDD6` | Kesik çizgili kenar |
+| `textBody` | `#4B5563` | `0xFF4B5563` | Kronometre (K6): seçili olmayan segment yazısı, "Kaldığın yerden" etiketi, Vazgeç |
+| `skyDashed` | `#9CB4CF` | `0xFF9CB4CF` | Kronometre (K6): "Unuttuğun bir çalışmayı ekle" kesik kenarı |
 
 **Semantik durum renkleri (hata/aciliyet):** Aciliyet-kademeli kartlar (geciken ödev/ödeme) ve uyarı alanları için.
 Her durumun rolleri: `accent` (metin/ikon/chip) · `surface` (en açık kart zemini) · `surfaceStrong` (avatar/chip zemini) · `border`.
@@ -164,7 +177,7 @@ Tüm kart/sheet/panel **bu tek token'ı** kullanır; ekran başına ayrı `BoxSh
 
 ---
 
-*Tasarım Sistemi | Güncelleme: 2026-11-16*
+*Tasarım Sistemi | Güncelleme: 2026-11-26*
 
 ## 16 Kasım 2026 — PDF taslaklarıyla hizalama
 

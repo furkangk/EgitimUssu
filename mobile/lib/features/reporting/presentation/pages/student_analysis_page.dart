@@ -2,6 +2,7 @@ import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/cubit/student_report_cubit.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/widgets/report_charts.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/premium_lock.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,9 +25,8 @@ class StudentAnalysisPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (studentId.isEmpty) {
-      return Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(title: Text(title)),
+      return RoleScaffold(
+        semanticTitle: title,
         body: const EmptyStateView(
           title: 'Öğrenci seçilmedi',
           subtitle: 'Analiz için bir öğrenci kimliği gerekiyor.',
@@ -36,10 +36,10 @@ class StudentAnalysisPage extends StatelessWidget {
 
     return BlocProvider<StudentReportCubit>(
       create: (_) => StudentReportCubit.create()..load(studentId),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(title: Text(title)),
+      child: RoleScaffold(
+        semanticTitle: title,
         body: SafeArea(
+          top: false,
           child: BlocConsumer<StudentReportCubit, StudentReportState>(
             listenWhen: (previous, current) =>
                 previous.reportStatus != current.reportStatus,

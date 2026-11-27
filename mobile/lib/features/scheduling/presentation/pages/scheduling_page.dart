@@ -9,7 +9,7 @@ import 'package:egitim_ussu_mobile/features/scheduling/presentation/widgets/less
 import 'package:egitim_ussu_mobile/features/students/presentation/cubit/students_cubit.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_bottom_nav.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/teacher_program_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -111,101 +111,101 @@ class _SchedulingPageState extends State<SchedulingPage> {
       _CalendarView.month => _monthYearLabel(context, _visibleDate),
     };
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        onPressed: _showCreateSheet,
-        icon: const Icon(Icons.add_rounded),
-        label: Text(AppLocalizations.of(context).lessonSessions_add),
-      ),
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: <Widget>[
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    if (!widget.embedded)
-                      AppPageHeader(
-                        title: teacherName,
-                        subtitle: AppLocalizations.of(
-                          context,
-                        ).scheduling_calendar,
+    final fab = FloatingActionButton.extended(
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.white,
+      onPressed: _showCreateSheet,
+      icon: const Icon(Icons.add_rounded),
+      label: Text(AppLocalizations.of(context).lessonSessions_add),
+    );
+    final body = SafeArea(
+      top: false,
+      child: CustomScrollView(
+        slivers: <Widget>[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: _showTimeOff,
+                        icon: const Icon(Icons.beach_access),
+                        label: Text(
+                          AppLocalizations.of(context).p21schedule_timeOff,
+                        ),
                       ),
-                    if (!widget.embedded) const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: _showTimeOff,
-                          icon: const Icon(Icons.beach_access),
-                          label: Text(
-                            AppLocalizations.of(context).p21schedule_timeOff,
-                          ),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: () async {
-                            await context.push('/lesson-requests');
-                            if (context.mounted) {
-                              final id = _authSessionOrNull(context)?.userId;
-                              if (id != null) await _schedulingCubit.load(id);
-                            }
-                          },
-                          icon: const Icon(Icons.inbox),
-                          label: Text(
-                            AppLocalizations.of(context).p21schedule_requests,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (_schedulingCubit.state.isLoading)
-                      const LinearProgressIndicator(),
-                    if (_schedulingCubit.state.errorMessage != null)
-                      TextButton(
-                        onPressed: () {
-                          final id = _authSessionOrNull(context)?.userId;
-                          if (id != null) _schedulingCubit.load(id);
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          await context.push('/lesson-requests');
+                          if (context.mounted) {
+                            final id = _authSessionOrNull(context)?.userId;
+                            if (id != null) await _schedulingCubit.load(id);
+                          }
                         },
-                        child: Text(
-                          AppLocalizations.of(context).p21schedule_refresh,
+                        icon: const Icon(Icons.inbox),
+                        label: Text(
+                          AppLocalizations.of(context).p21schedule_requests,
                         ),
                       ),
-                    _ViewSwitcher(
-                      value: _view,
-                      onChanged: (value) => setState(() => _view = value),
-                    ),
-                    const SizedBox(height: 14),
-                    _DateNavigator(
-                      label: title,
-                      onPrevious: () => _moveVisibleDate(-1),
-                      onToday: () {
-                        setState(() {
-                          final now = DateTime.now();
-                          _visibleDate = DateTime(now.year, now.month, now.day);
-                        });
-                        _ensureWindow();
+                    ],
+                  ),
+                  if (_schedulingCubit.state.isLoading)
+                    const LinearProgressIndicator(),
+                  if (_schedulingCubit.state.errorMessage != null)
+                    TextButton(
+                      onPressed: () {
+                        final id = _authSessionOrNull(context)?.userId;
+                        if (id != null) _schedulingCubit.load(id);
                       },
-                      onNext: () => _moveVisibleDate(1),
+                      child: Text(
+                        AppLocalizations.of(context).p21schedule_refresh,
+                      ),
                     ),
-                    const SizedBox(height: 16),
-                  ],
-                ),
+                  _ViewSwitcher(
+                    value: _view,
+                    onChanged: (value) => setState(() => _view = value),
+                  ),
+                  const SizedBox(height: 14),
+                  _DateNavigator(
+                    label: title,
+                    onPrevious: () => _moveVisibleDate(-1),
+                    onToday: () {
+                      setState(() {
+                        final now = DateTime.now();
+                        _visibleDate = DateTime(now.year, now.month, now.day);
+                      });
+                      _ensureWindow();
+                    },
+                    onNext: () => _moveVisibleDate(1),
+                  ),
+                  const SizedBox(height: 16),
+                ],
               ),
             ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
-              sliver: SliverToBoxAdapter(child: _buildCurrentView()),
-            ),
-          ],
-        ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
+            sliver: SliverToBoxAdapter(child: _buildCurrentView()),
+          ),
+        ],
       ),
-      bottomNavigationBar: widget.embedded
-          ? null
-          : const AppBottomNav(current: AppNavTab.schedule),
+    );
+    if (widget.embedded) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        floatingActionButton: fab,
+        body: body,
+      );
+    }
+    return RoleScaffold(
+      semanticTitle: teacherName,
+      floatingActionButton: fab,
+      bottomNavigationBar: const AppBottomNav(current: AppNavTab.schedule),
+      body: body,
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:egitim_ussu_mobile/features/messaging/presentation/cubit/chat_cu
 import 'package:egitim_ussu_mobile/features/messaging/presentation/pages/messaging_inbox_page.dart';
 import 'package:egitim_ussu_mobile/features/messaging/presentation/widgets/messaging_widgets.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -32,14 +33,9 @@ class ChatPage extends StatelessWidget {
     final userId = context.select((AuthCubit c) => c.state.session?.userId);
 
     if (userId == null) {
-      return Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: SessionRequiredView(
-            title: AppLocalizations.of(context).chat_title,
-            subtitle: AppLocalizations.of(context).chat_signIn,
-          ),
-        ),
+      return SessionRequiredView(
+        title: AppLocalizations.of(context).chat_title,
+        subtitle: AppLocalizations.of(context).chat_signIn,
       );
     }
 
@@ -118,9 +114,10 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).chat_title,
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
             BlocBuilder<ChatCubit, ChatState>(

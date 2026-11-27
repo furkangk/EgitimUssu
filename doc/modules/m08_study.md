@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Study/**
-updated: 2026-11-16
+updated: 2026-11-26
 ---
 
 # 📚 M08 — Bireysel Çalışma (Study) Modülü — Detaylı Tasarım Dokümanı
@@ -464,9 +464,9 @@ RegisterStudyDay → seri devam/kırılma → StreakMilestoneReached / StreakBro
 > Feature klasörü: `mobile/lib/features/study/` (`data` / `domain` / `presentation`).
 
 - `study_dashboard` — bugünkü çalışma, haftalık özet kartı, streak göstergesi, son test, aktif hedef.
-- `study_timer` — konu seç → başlat / mola / devam / bitir; canlı kronometre + mola sayacı; seans sonu özet + not.
+- `study_timer` — konu seç → başlat / mola / devam / bitir; canlı kronometre + mola sayacı; seans sonu özet + not. **K6 (2026-11-26):** iki sekme — Kronometre (Programdan/Serbest/Elle gir hazırlığı, "Kaldığın yerden devam et", hedef süre) ve Kayıtlarım (son tamamlanmış seanslar + unutulan çalışmayı `POST …/sessions/manual` ile ekleme); ayrıntı [`../pages/study_student.md`](../pages/study_student.md). Aktif seans K6: 60 çentikli hedef kadranı, yuvarlak Mola ver / Bitir (molada yalnız Devam et), × → onay sayfası olmadan `discard` yok, özet → "Kayıtlarıma git". Hedef süre sunucuda tutulmaz; mobil cihazda `krono_target_<sessionId>` olarak saklar (yeniden açılışta geri yüklenir, tamamla/iptalde silinir).
 - `study_history` — geçmiş seanslar listesi + haftalık süre grafiği + konu dağılımı (pasta/çubuk).
-- `manual_session` — kronometresiz geçmiş çalışma girişi.
+- `manual_session` — kronometresiz geçmiş çalışma girişi (`study_history` ve K6 ile kronometrenin Kayıtlarım sekmesi; aynı uç).
 - `test_entry` — deneme/test girişi (doğru/yanlış/boş → net otomatik).
 - `test_performance` — konu/ders bazlı net trend grafiği (artış/azalış).
 - `goals_streak` — günlük/haftalık hedef belirleme, streak ve kişisel rekor, motivasyon.
@@ -583,3 +583,5 @@ Mobil ana sayfadaki sabit haftalık sayaçlar, tahmini net hedefi ve sabit konu 
 ## 16 Kasım 2026 — Ekran onarımı
 
 Mobil çalışma/performans/ders detayı kartları, kronometre ve katalog çipleri dar ekran/büyük yazıya uyarlanmıştır. Backend ve Study sözleşmeleri değişmedi.
+
+*Güncelleme: 2026-11-26 — K6: kronometre Kronometre/Kayıtlarım sekmeleri; manuel seans Kayıtlarım'dan da eklenir; aktif seans kadranı, onaylı iptal, özet ve cihazda saklanan hedef süre (backend değişmedi).*

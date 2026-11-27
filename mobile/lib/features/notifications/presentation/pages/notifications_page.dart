@@ -9,6 +9,7 @@ import 'package:egitim_ussu_mobile/features/notifications/presentation/cubit/not
 import 'package:egitim_ussu_mobile/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/paged_list_boundary.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,9 +28,10 @@ class NotificationsPage extends StatelessWidget {
     final userId = context.select((AuthCubit c) => c.state.session?.userId);
 
     if (userId == null) {
-      return Scaffold(
-        backgroundColor: AppColors.background,
+      return RoleScaffold(
+        semanticTitle: AppLocalizations.of(context).p19list_notifications,
         body: SafeArea(
+          top: false,
           child: EmptyStateView(
             title: AppLocalizations.of(context).p19list_noNotification,
             subtitle: AppLocalizations.of(context).p19list_signInNotifications,
@@ -60,12 +62,13 @@ class _NotificationsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).p19list_notifications,
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            _Header(),
+            _UnreadLine(),
             _FilterTabs(),
             Expanded(
               child:
@@ -125,72 +128,33 @@ class _NotificationsView extends StatelessWidget {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header();
+class _UnreadLine extends StatelessWidget {
+  const _UnreadLine();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.border)),
-      ),
-      child: Row(
-        children: [
-          InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => Navigator.of(context).pop(),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Icon(
-                Icons.arrow_back_rounded,
-                color: AppColors.primary,
-                size: 20,
+    return BlocBuilder<NotificationCenterCubit, NotificationCenterState>(
+      buildWhen: (previous, current) =>
+          previous.unreadCount != current.unreadCount,
+      builder: (context, state) {
+        if (state.unreadCount == 0) {
+          return SizedBox.shrink();
+        }
+        return Padding(
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              AppLocalizations.of(
+                context,
+              ).p19list_unreadCount(state.unreadCount.toString()),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
               ),
             ),
           ),
-          SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppLocalizations.of(context).p19list_notifications,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                BlocBuilder<NotificationCenterCubit, NotificationCenterState>(
-                  buildWhen: (previous, current) =>
-                      previous.unreadCount != current.unreadCount,
-                  builder: (context, state) {
-                    if (state.unreadCount == 0) {
-                      return SizedBox.shrink();
-                    }
-                    return Text(
-                      AppLocalizations.of(
-                        context,
-                      ).p19list_unreadCount(state.unreadCount.toString()),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-          Icon(Icons.notifications_rounded, color: AppColors.primary, size: 24),
-        ],
-      ),
+        );
+      },
     );
   }
 }

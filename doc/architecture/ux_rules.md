@@ -3,7 +3,7 @@ title: "UX Kuralları"
 summary: "Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları; rol bazlı öncelikler"
 tags: [mimari, ux, navigasyon]
 authority: derived
-updated: 2026-11-17
+updated: 2026-11-27
 ---
 
 # 📐 UX Kuralları — EğitimÜssü
@@ -11,13 +11,13 @@ updated: 2026-11-17
 > **Kapsam:** Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları.
 > Token değerleri → [`design_system.md`](design_system.md). Widget kataloğu → [`widgets.md`](widgets.md).
 >
-> **Güncelleme:** 2026-11-17
+> **Güncelleme:** 2026-11-27
 
 ---
 
 ### Oluşum iptali (P17 T5)
 
-Tekrarlı derste iptal önce kapsam seçimi (varsayılan yalnız bu ders), ardından neden ve ücretsiz iptal seçimiyle onaylanır. Başarılı Scheduling yanıtı yalnız kapsam içindeki satırların durumuna uygulanır; serinin çapa zamanı diğer haftalara kopyalanmaz. Hata başarıya çevrilmez. Ders detayı geri dönüşte değişiklik sonucu verir ve kaynak liste yenilenir. Yeni iptal metinleri tr/en ARB’dedir.
+Tekrarlı derste iptal önce kapsam seçimi (varsayılan yalnız bu ders), ardından neden ve ücretsiz iptal seçimiyle onaylanır. Başarılı Scheduling yanıtı yalnız kapsam içindeki satırların durumuna uygulanır; serinin çapa zamanı diğer haftalara kopyalanmaz. Hata başarıya çevrilmez. Ders detayından dönüşte kaynak liste her zaman yenilenir (detay pop sonucu taşımaz). Yeni iptal metinleri tr/en ARB’dedir.
 
 
 ## 1. Rol Bazlı UX İlkeleri
@@ -34,9 +34,9 @@ Her rol için öncelik farklıdır — ekran tasarımı bunu yansıtır:
 
 ## 2. Navigasyon Kuralları
 
-- **Bottom Navigation:** Maksimum 5 sekme. Aktif sekme `primary (#082B4F)`, pasif `textSecondary (#6B7280)`.
+- **Bottom Navigation:** Maksimum 5 sekme. Aktif sekme `primary (#082B4F)` (dolu ikon + üstte çizgi, arka plan hapı yok), pasif `navInactive`; ayrıntı §Alt menü (S2).
 - **Stack derinliği:** 3 seviyeyi geçme — Ana → Liste → Detay.
-- **Geri butonu:** Her iç ekranda sol üstte. Başlık metni `h3 (18px, w700)`.
+- **Başlık ve geri:** Giriş/kayıt dışındaki her ekran `RoleScaffold` ile ortak lacivert rol başlığını (1D) çizer; itilen (alt) ekranlarda da `AppBar` yoktur. **Uygulama içi geri düğmesi yoktur** — geri dönüş yalnız sistem geri tuşu/hareketiyle olur. Sayfa adı görünür metin değil `semanticTitle`'dır (ekran okuyucu); AppBar eylemleri başlıktaki en fazla 2 `RoleHeaderAction`'a, `TabBar` gibi `bottom` öğeleri gövdenin üstüne taşınır. Program kabuğundaki alt sayfalar (`/payment-declarations`, `/lesson-requests`) başlığı kabuktan alır. **Sistem geri asla engellenmez:** başlıklı ekranlarda `PopScope(canPop: false)`/`WillPopScope` kullanılmaz — iOS'ta `canPop: false` kenardan kaydırmayı kapatır ve geri düğmesi olmadığından kullanıcı ekranda kalır. Ekrandan çağırana bilgi taşımak gerekiyorsa pop sonucu yerine çağıran `await context.push(...)` sonrasında kendini yeniler (örn. Ders Detayı → dersler listesi/pano/takvim, Kronometre → Çalışma ana sayfası). Yalnız işlem sürerken kısa süreli diyalog kilidi (örn. kodla katıl diyaloğunda `canPop: !saving`) istisnadır. Başlıktaki zil (`/notifications`), veli Mesajlar (`/messages`) ve öğretmen avatarı (`/teacher-profile`) hedef ekran zaten açıksa aynı sayfanın ikinci kopyasını itmez. Durum çubuğu: `RoleScaffold` lacivert başlıkta açık ikon verir; uygulama kökü (`MaterialApp.builder`) koyu ikonu varsayılan yapar, böylece başlıksız açık zeminli ekranlarda (giriş/karşılama/kayıt, tam ekran formlar) ikonlar görünür kalır.
 - **Modal / Bottom Sheet:** Yıkıcı işlemler (silme, iptal) modal'da onaylanır. Sheet üst köşe radius: 24.
 - **Tab geçişi:** Sekme değişiminde scroll pozisyonu sıfırlanmaz.
 - **Deep link:** Kayıtlı rota, rol izin tablosuna göre açılır. Yetkisiz alan rolün ana ekranına döner; bilinmeyen adres “Sayfa bulunamadı” ve ana sayfa düğmesi gösterir.
@@ -154,7 +154,7 @@ Türkçe karaktersiz yazım ("Cikis yap", "Odeme hatirlatmalari") ürünün öze
 
 ---
 
-*UX Kuralları | Güncelleme: 2026-11-17 (hata sonrası kayıt tekrarında form verisini koruma) · 2026-09-05 (P13 Task 6 / D-19+D-20: §8 metin dili ve yazım kuralı — eksiksiz Türkçe, ARB'den metin, otomatik denetim) · 2026-06-27*
+*UX Kuralları | Güncelleme: 2026-11-27 (sistem geri asla engellenmez; başlık düğmeleri aynı ekranı tekrar itmez; kök durum çubuğu koyu) · 2026-11-17 (hata sonrası kayıt tekrarında form verisini koruma) · 2026-09-05 (P13 Task 6 / D-19+D-20: §8 metin dili ve yazım kuralı — eksiksiz Türkçe, ARB'den metin, otomatik denetim) · 2026-06-27*
 
 *Güncelleme: 2026-11-16 — P18 T4 mobil para ve idempotency.*
 
@@ -262,3 +262,16 @@ Güncelleme: 2026-11-17
 Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
 
 Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
+
+
+## Alt menü — seçili sekme kuralı (S2)
+
+Güncelleme: 2026-11-26
+
+Üç rolün alt menüsü ortak `S2NavBar`'dır: düz beyaz çubuk, üstte 1px çizgi, tüm etiketler görünür (11px). Seçili sekme dolu ikon + `primary` + 700 ağırlık + üstte 28×2px çizgi ile belirtilir; diğerleri çizgi ikon + `navInactive` + 500. Hap, gölge, yüzen buton yoktur. Seçili sekmeye dokunmak hiçbir şey yapmaz; diğerleri `context.go` ile gider. Sekme setleri sabittir (öğretmen 5, öğrenci 4, veli 4).
+
+Güncelleme: 2026-11-26 — itilen ekranlarda başlık/geri kuralı (Task 3).
+
+Güncelleme: 2026-11-27 — Bottom Navigation maddesi S2'ye hizalandı.
+
+Güncelleme: 2026-11-27 — Son inceleme düzeltmeleri: sistem geri engellenmez (Ders Detayı `PopScope` kaldırıldı, çağıranlar dönüşte yenilenir), başlık düğmeleri aynı ekranı ikinci kez itmez, kök durum çubuğu stili koyu.

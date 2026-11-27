@@ -34,3 +34,5 @@ updated: 2026-11-16
 ## 16 Kasım 2026 — Ekran onarımı
 
 Yerel dosya yolunu URL gibi gönderen ek alanı kaldırıldı. Dosya paylaşımı ders detayındaki mevcut **Kaynaklar** akışındadır; ödev formu yüklenmemiş dosyayı paylaşılmış göstermez. Seçenekler dar ekranda sarılır; yeni metinler tr/en ARB’den gelir.
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

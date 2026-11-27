@@ -9,6 +9,7 @@ import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.da
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_primary_button.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/form_fields.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -166,9 +167,10 @@ class _AssignmentFollowUpPageState extends State<AssignmentFollowUpPage> {
   Widget build(BuildContext context) {
     return BlocProvider<AssignmentFollowUpCubit>(
       create: (_) => AssignmentFollowUpCubit.create(),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+      child: RoleScaffold(
+        semanticTitle: AppLocalizations.of(context).audit_assignTitle,
         body: SafeArea(
+          top: false,
           child: BlocConsumer<AssignmentFollowUpCubit, AssignmentFollowUpState>(
             listener: (context, state) {
               if (state.successMessage != null) {
@@ -197,15 +199,6 @@ class _AssignmentFollowUpPageState extends State<AssignmentFollowUpPage> {
             builder: (context, state) {
               return Column(
                 children: <Widget>[
-                  _TopBar(
-                    onBack: () {
-                      if (context.canPop()) {
-                        context.pop();
-                      } else {
-                        context.go('/dashboard');
-                      }
-                    },
-                  ),
                   Expanded(
                     child: Form(
                       key: _formKey,
@@ -451,37 +444,6 @@ class _AssignmentFollowUpPageState extends State<AssignmentFollowUpPage> {
   String _formatDate(DateTime date) => DateFormat.yMMMMd(
     Localizations.localeOf(context).toString(),
   ).format(date);
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.onBack});
-
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 16, 4),
-      child: Row(
-        children: <Widget>[
-          IconButton(
-            onPressed: onBack,
-            icon: const Icon(Icons.arrow_back_rounded),
-            color: AppColors.textPrimary,
-          ),
-          Expanded(
-            child: Text(
-              AppLocalizations.of(context).audit_assignTitle,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _SectionHeader extends StatelessWidget {

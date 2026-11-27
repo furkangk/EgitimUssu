@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_shadows.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -33,8 +34,8 @@ class LessonNoteViewPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final note = payload;
     if (note == null) {
-      return Scaffold(
-        appBar: AppBar(title: Text(l10n.lessonDetail_note)),
+      return RoleScaffold(
+        semanticTitle: l10n.lessonDetail_note,
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -44,14 +45,10 @@ class LessonNoteViewPage extends StatelessWidget {
       );
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        title: Text(l10n.lessonDetail_note),
-      ),
+    return RoleScaffold(
+      semanticTitle: l10n.lessonDetail_note,
       body: SafeArea(
+        top: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: <Widget>[

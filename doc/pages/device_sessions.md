@@ -69,3 +69,5 @@ birikir; hepsi gösterilseydi kullanıcı tek cihazını onlarca oturum olarak g
 > [sayfa indeksi](00_pages_index.md)
 
 *Cihaz Oturumları | Güncelleme: 2026-09-05 (P13 Task 7 / M01-4+D-03: ilk sürüm)*
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

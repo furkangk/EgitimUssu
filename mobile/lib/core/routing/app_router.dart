@@ -379,6 +379,12 @@ class AppRouter {
           branches: [
             StatefulShellBranch(
               routes: [
+                // Ilk rota dalin varsayilan konumudur: Takvim sekmesi buraya doner.
+                GoRoute(
+                  path: '/scheduling',
+                  builder: (context, state) =>
+                      const SchedulingPage(embedded: true),
+                ),
                 GoRoute(
                   path: '/payment-declarations',
                   builder: (context, state) => const PaymentDeclarationsPage(),
@@ -386,11 +392,6 @@ class AppRouter {
                 GoRoute(
                   path: '/lesson-requests',
                   builder: (context, state) => const LessonRequestsPage(),
-                ),
-                GoRoute(
-                  path: '/scheduling',
-                  builder: (context, state) =>
-                      const SchedulingPage(embedded: true),
                 ),
               ],
             ),

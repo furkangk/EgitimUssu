@@ -9,7 +9,7 @@ code_refs:
   - mobile/lib/features/parent/presentation/cubit/parent_cubit.dart
   - mobile/lib/core/routing/route_access.dart
   - mobile/lib/core/push/push_route_mapping.dart
-updated: 2026-11-17
+updated: 2026-11-26
 ---
 
 # Veli ana sayfası ve özetleri
@@ -25,13 +25,13 @@ updated: 2026-11-17
 
 Özet rotaları `ParentHomeSection` ile aynı panelin bölümünü gösterir; ödeme bölümü canlı özet ve son 20 kayıt üzerinden beyan akışını içerir; ödev/ders bölümleri özet düzeyindedir. Mevcut bildirim hedefleri çocuk kimliği taşımadığından ilk onaylı çocuk seçilir; veli seçiciden diğer çocuğa geçebilir. Yeni liste ve işlem akışları P21 kapsamındadır.
 
-Başlıktaki “Mesajlar” `/messages`, zil `/notifications` rotasına gider. Alt menüdeki `/parent/notifications` eski veli bildirim **tercihleri** ekranıdır. Ortak ayarlar/hesap/üyelik rotaları veliye açıktır; profil ekranı mesajlar, gelen kutusu, tercihler, gizlilik, oturumlar ve üyelik girişlerini sunar. Özetlerde Ana Sayfa sekmesi seçili değildir; dokunulduğunda `/parent` açılır. Ana ekranın sabit metinleri tr/en ARB'dedir.
+Veli ekranları `RoleScaffold` (lacivert rol başlığı) kullanır; eski `ParentHeader` kaldırıldı. Sayfa adı görünür başlık olarak yazılmaz (yalnız ekran okuyucu için `semanticTitle`). Başlıkta ad + “Veli” hapı, sağda “Mesajlar” (`RoleHeader` kendisi ekler) ve zil bulunur; itilen veli sayfalarında AppBar/geri düğmesi yoktur, sistem geri çalışır. Başlıktaki “Mesajlar” `/messages`, zil `/notifications` rotasına gider. Alt menüdeki `/parent/notifications` eski veli bildirim **tercihleri** ekranıdır. Ortak ayarlar/hesap/üyelik rotaları veliye açıktır; profil ekranı mesajlar, gelen kutusu, tercihler, gizlilik, oturumlar ve üyelik girişlerini sunar. Özetlerde Ana Sayfa sekmesi seçili değildir; dokunulduğunda `/parent` açılır. Ana ekranın sabit metinleri tr/en ARB'dedir.
 
 Router rol sınırı sağlar; çocuğun sahipliği, onaylı bağ ve gizlilik sunucu tarafından denetlenir. Ders, ödev veya ödeme yazma yetkisi eklenmez. Gerçek FCM cihaz denemesi Q8/P25'e bağlıdır; burada platform bağımsız bildirim dokunma akışı test edilir.
 
 İlgili: [M09](../modules/m09_parents.md), [veli rolü](../roles/veli.md), [rota matrisi](../architecture/mobile_flutter.md#6-yönlendirme--go_router), [bildirim merkezi](notifications.md).
 
-Güncelleme: 2026-11-17 — P20 Task 2.
+Güncelleme: 2026-11-26 — RoleScaffold geçişi.
 
 ## 16 Kasım 2026 — Ekran onarımı
 

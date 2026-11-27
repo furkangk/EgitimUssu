@@ -7,7 +7,7 @@ authority: code
 code_refs:
   - mobile/lib/features/parent/presentation/pages/student_parents_page.dart
   - mobile/lib/features/parent/presentation/cubit/student_parents_cubit.dart
-updated: 2026-11-16
+updated: 2026-11-26
 ---
 
 # Velim (`/student/parents`)
@@ -20,4 +20,4 @@ Bekleyen bağ onay/ret, onaylı bağ erişim kaldırma için teyit ister. Başar
 
 Uçlar: `GET /api/parents/students/{studentId}/links`, mevcut `children/{linkId}/approve|reject|revoke`, `POST /api/students/profiles/{studentId}/self-parent-invite`.
 
-Güncelleme: 2026-11-16
+Güncelleme: 2026-11-26 — AppBar yerine `RoleScaffold` (geri düğmesi yok, sistem geri).

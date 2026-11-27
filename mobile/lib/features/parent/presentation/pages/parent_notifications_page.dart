@@ -4,6 +4,8 @@ import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart'
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_cubit.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_state.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/widgets/parent_widgets.dart';
+import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -26,17 +28,26 @@ class ParentNotificationsPage extends StatelessWidget {
 
     return BlocProvider<ParentCubit>(
       create: (_) => ParentCubit.create()..load(userId, fullName: fullName),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+      child: RoleScaffold(
+        semanticTitle: AppLocalizations.of(context).p21parent_prefsTitle,
         bottomNavigationBar: const ParentBottomNav(
           current: ParentNavTab.notifications,
         ),
         body: SafeArea(
+          top: false,
           child: Column(
             children: <Widget>[
-              const ParentHeader(
-                title: 'Bildirim tercihleri',
-                subtitle: 'Hangi durumlarda haberdar olmak istersiniz?',
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    AppLocalizations.of(context).p21parent_prefsHint,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
               ),
               Expanded(
                 child: BlocBuilder<ParentCubit, ParentState>(

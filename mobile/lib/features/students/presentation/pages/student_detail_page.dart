@@ -13,6 +13,8 @@ import 'package:egitim_ussu_mobile/features/students/presentation/cubit/student_
 import 'package:egitim_ussu_mobile/features/students/presentation/cubit/student_detail_state.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -86,67 +88,40 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
           final student = state.student;
 
           if (state.isLoading && student == null) {
-            return Scaffold(
-              backgroundColor: AppColors.background,
-              body: SafeArea(
-                child: Column(
-                  children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                      child: _TopBar(onBack: () => context.pop()),
-                    ),
-                    const Expanded(
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+            return RoleScaffold(
+              semanticTitle: AppLocalizations.of(context).finance_ogrenciDetayi,
+              body: const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
               ),
             );
           }
 
           if (student == null) {
-            return Scaffold(
-              backgroundColor: AppColors.background,
-              body: SafeArea(
-                child: Column(
-                  children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                      child: _TopBar(onBack: () => context.pop()),
-                    ),
-                    Expanded(
-                      child: EmptyStateView(
-                        title: AppLocalizations.of(
-                          context,
-                        ).finance_ogrenciBulunamadi,
-                        subtitle:
-                            state.errorMessage ??
-                            AppLocalizations.of(
-                              context,
-                            ).finance_lutfenYenidenDeneyin,
-                      ),
-                    ),
-                  ],
-                ),
+            return RoleScaffold(
+              semanticTitle: AppLocalizations.of(context).finance_ogrenciDetayi,
+              body: EmptyStateView(
+                title: AppLocalizations.of(context).finance_ogrenciBulunamadi,
+                subtitle:
+                    state.errorMessage ??
+                    AppLocalizations.of(context).finance_lutfenYenidenDeneyin,
               ),
             );
           }
 
-          return Scaffold(
-            backgroundColor: AppColors.background,
+          return RoleScaffold(
+            semanticTitle: AppLocalizations.of(context).finance_ogrenciDetayi,
+            actions: <RoleHeaderAction>[
+              RoleHeaderAction(
+                icon: Icons.more_horiz_rounded,
+                tooltip: AppLocalizations.of(context).rolehdr_more,
+                onPressed: () => _showMoreMenu(context, student),
+              ),
+            ],
             body: SafeArea(
+              top: false,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                 children: <Widget>[
-                  _TopBar(
-                    onBack: () => context.pop(),
-                    onMore: () => _showMoreMenu(context, student),
-                  ),
-                  const SizedBox(height: 12),
                   _ProfileHero(student: student),
                   ListTile(
                     title: Text(AppLocalizations.of(context).p21pay_rate),
@@ -564,59 +539,6 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
         teacherUserId: teacherUserId,
       );
     }
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.onBack, this.onMore});
-
-  final VoidCallback onBack;
-  final VoidCallback? onMore;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        _RoundIconButton(icon: Icons.arrow_back_rounded, onTap: onBack),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            AppLocalizations.of(context).finance_ogrenciDetayi,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        _RoundIconButton(icon: Icons.more_horiz_rounded, onTap: onMore),
-      ],
-    );
-  }
-}
-
-class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({required this.icon, this.onTap});
-
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-          boxShadow: AppShadows.soft,
-        ),
-        child: Icon(icon, color: AppColors.textPrimary),
-      ),
-    );
   }
 }
 

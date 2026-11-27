@@ -14,7 +14,7 @@ import 'package:egitim_ussu_mobile/features/students/presentation/cubit/students
 import 'package:egitim_ussu_mobile/features/students/presentation/cubit/students_state.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_bottom_nav.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/teacher_program_shell.dart';
 import 'package:flutter/material.dart';
@@ -114,87 +114,86 @@ class _LessonSessionsPageState extends State<LessonSessionsPage> {
               );
             });
           }
-          return Scaffold(
-            backgroundColor: AppColors.background,
-            body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: Column(
-                  children: <Widget>[
-                    if (!widget.embedded)
-                      AppPageHeader(
-                        title: teacherName,
-                        subtitle: AppLocalizations.of(
-                          context,
-                        ).lessonSessions_title,
-                      ),
-                    if (!widget.embedded) const SizedBox(height: 12),
-                    _EgitimUssuTabBar(
-                      tabs: _tabs,
-                      selectedIndex: _selectedTab,
-                      onChanged: (index) =>
-                          setState(() => _selectedTab = index),
-                    ),
-                    const SizedBox(height: 16),
-                    Expanded(
-                      child: BlocConsumer<SchedulingCubit, SchedulingState>(
-                        listenWhen: (prev, curr) =>
-                            prev.successMessage != curr.successMessage ||
-                            prev.errorMessage != curr.errorMessage,
-                        listener: (context, schedulingState) {
-                          final message =
-                              schedulingState.errorMessage ??
-                              schedulingState.successMessage;
-                          if (message == null) return;
-                          ScaffoldMessenger.of(context)
-                            ..hideCurrentSnackBar()
-                            ..showSnackBar(
-                              SnackBar(
-                                content: Text(message),
-                                behavior: SnackBarBehavior.floating,
-                                backgroundColor:
-                                    schedulingState.errorMessage != null
-                                    ? AppColors.accentRed
-                                    : AppColors.accentGreen,
-                              ),
-                            );
-                        },
-                        builder: (context, schedulingState) =>
-                            BlocBuilder<StudentsCubit, StudentsState>(
-                              builder: (context, studentsState) =>
-                                  AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 180),
-                                    switchInCurve: Curves.easeOut,
-                                    switchOutCurve: Curves.easeOut,
-                                    child: KeyedSubtree(
-                                      key: ValueKey<int>(_selectedTab),
-                                      child: _buildContent(
-                                        context,
-                                        schedulingState,
-                                        studentsState,
-                                      ),
+          final body = SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Column(
+                children: <Widget>[
+                  _EgitimUssuTabBar(
+                    tabs: _tabs,
+                    selectedIndex: _selectedTab,
+                    onChanged: (index) => setState(() => _selectedTab = index),
+                  ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: BlocConsumer<SchedulingCubit, SchedulingState>(
+                      listenWhen: (prev, curr) =>
+                          prev.successMessage != curr.successMessage ||
+                          prev.errorMessage != curr.errorMessage,
+                      listener: (context, schedulingState) {
+                        final message =
+                            schedulingState.errorMessage ??
+                            schedulingState.successMessage;
+                        if (message == null) return;
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(message),
+                              behavior: SnackBarBehavior.floating,
+                              backgroundColor:
+                                  schedulingState.errorMessage != null
+                                  ? AppColors.accentRed
+                                  : AppColors.accentGreen,
+                            ),
+                          );
+                      },
+                      builder: (context, schedulingState) =>
+                          BlocBuilder<StudentsCubit, StudentsState>(
+                            builder: (context, studentsState) =>
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 180),
+                                  switchInCurve: Curves.easeOut,
+                                  switchOutCurve: Curves.easeOut,
+                                  child: KeyedSubtree(
+                                    key: ValueKey<int>(_selectedTab),
+                                    child: _buildContent(
+                                      context,
+                                      schedulingState,
+                                      studentsState,
                                     ),
                                   ),
-                            ),
-                      ),
+                                ),
+                          ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            floatingActionButton: FloatingActionButton.extended(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              onPressed: () => _showCreateLessonSheet(
-                context: ctx,
-                teacherUserId: teacherUserId,
-              ),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(AppLocalizations.of(context).lessonSessions_add),
+          );
+          final fab = FloatingActionButton.extended(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            onPressed: () => _showCreateLessonSheet(
+              context: ctx,
+              teacherUserId: teacherUserId,
             ),
-            bottomNavigationBar: widget.embedded
-                ? null
-                : const AppBottomNav(current: AppNavTab.lessons),
+            icon: const Icon(Icons.add_rounded),
+            label: Text(AppLocalizations.of(context).lessonSessions_add),
+          );
+          if (widget.embedded) {
+            return Scaffold(
+              backgroundColor: AppColors.background,
+              floatingActionButton: fab,
+              body: body,
+            );
+          }
+          return RoleScaffold(
+            semanticTitle: teacherName,
+            floatingActionButton: fab,
+            bottomNavigationBar: const AppBottomNav(current: AppNavTab.lessons),
+            body: body,
           );
         },
       ),
@@ -527,7 +526,9 @@ class _DateGroupedLessonsView extends StatelessWidget {
   }
 
   Future<void> _openDetail(BuildContext context, _LessonCardData lesson) async {
-    final changed = await context.push<bool>(
+    // Detay sistem geri hareketini engellemez, sonuc tasimaz: donuste her
+    // zaman tazelenir.
+    await context.push<void>(
       '/lesson-sessions/detail',
       extra: LessonDetailPayload(
         studentName: lesson.student,
@@ -544,7 +545,7 @@ class _DateGroupedLessonsView extends StatelessWidget {
         lesson: lesson.lesson,
       ),
     );
-    if (changed == true && context.mounted) {
+    if (context.mounted) {
       final teacherUserId =
           context.read<AuthCubit>().state.session?.userId ?? '';
       await context.read<SchedulingCubit>().loadForCalendar(teacherUserId);
@@ -583,7 +584,9 @@ class _LessonListView extends StatelessWidget {
   }
 
   Future<void> _openDetail(BuildContext context, _LessonCardData lesson) async {
-    final changed = await context.push<bool>(
+    // Detay sistem geri hareketini engellemez, sonuc tasimaz: donuste her
+    // zaman tazelenir.
+    await context.push<void>(
       '/lesson-sessions/detail',
       extra: LessonDetailPayload(
         studentName: lesson.student,
@@ -600,7 +603,7 @@ class _LessonListView extends StatelessWidget {
         lesson: lesson.lesson,
       ),
     );
-    if (changed == true && context.mounted) {
+    if (context.mounted) {
       final teacherUserId =
           context.read<AuthCubit>().state.session?.userId ?? '';
       await context.read<SchedulingCubit>().loadForCalendar(teacherUserId);

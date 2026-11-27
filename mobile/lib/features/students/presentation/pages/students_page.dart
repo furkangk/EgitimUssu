@@ -6,8 +6,8 @@ import 'package:egitim_ussu_mobile/features/students/presentation/cubit/students
 import 'package:egitim_ussu_mobile/features/students/presentation/cubit/students_state.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_bottom_nav.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/form_fields.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -88,9 +88,10 @@ class _StudentsPageState extends State<StudentsPage> {
                 s.gradeLevel.toLowerCase().contains(q);
           }).toList();
 
-          return Scaffold(
-            backgroundColor: AppColors.background,
+          return RoleScaffold(
+            semanticTitle: teacherName,
             body: SafeArea(
+              top: false,
               child: RefreshIndicator(
                 color: AppColors.primary,
                 onRefresh: () {
@@ -103,9 +104,8 @@ class _StudentsPageState extends State<StudentsPage> {
                   return Future<void>.value();
                 },
                 child: ListView(
-                  padding: EdgeInsets.fromLTRB(16, 10, 16, 116),
+                  padding: EdgeInsets.fromLTRB(16, 12, 16, 116),
                   children: <Widget>[
-                    AppPageHeader(title: teacherName),
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton.icon(

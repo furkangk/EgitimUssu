@@ -7,13 +7,13 @@ authority: code
 code_refs:
   - mobile/lib/features/lesson_sessions/presentation/pages/lesson_detail_page.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-11-17
+updated: 2026-11-27
 ---
 
 # Ders Detayı (`/lesson-sessions/detail`)
 
 > **Feature:** `lesson_sessions` · **Dosya:** `mobile/lib/features/lesson_sessions/presentation/pages/lesson_detail_page.dart`
-> **State:** Stateful (tab) · **Veri:** Gerçek ders oluşumuna bağlı kayıtlar · **Güncelleme:** 2026-11-17
+> **State:** Stateful (tab) · **Veri:** Gerçek ders oluşumuna bağlı kayıtlar · **Güncelleme:** 2026-11-27
 
 ## Amaç
 Tek dersin detayı; sekmeler: **Ders Notu / Ödevler / Kaynaklar / Ödeme**. Ders meta verisi, ekler, ilgili ödevler, ödeme durumu.
@@ -36,9 +36,9 @@ Tek dersin detayı; sekmeler: **Ders Notu / Ödevler / Kaynaklar / Ödeme**. Der
 - **Dersi Düzenle:** Payload'da tam `lesson` (LessonSchedule) varsa — yani dersler listesinden açıldıysa — ortak **`LessonFormSheet` edit modu** açılır ve `SchedulingCubit.updateLesson` ile **kalıcı** olarak günceller (`PUT /api/scheduling/lessons/{id}`). Edit modunda öğrenci salt-okunur, konu serbest metin, tekrar seçimi gizli; tarih/saat seçicileri + format + online toplantı linki vardır. Kaydedince detay kartı güncel derse göre yenilenir.
 - **Kaynak ders yoksa:** düzenleme kapalıdır; yerel sahte başarı üretilmez. Payload tamamen yoksa örnek öğrenci/ders yerine kayıt bulunamadı açıklaması gösterilir.
 - **Durum rozeti:** Başlık kartında (`_HeroCard`) dersin durumu **her zaman** gösterilir: **Planlandı** (mavi) · **Bekliyor** (amber — başlama saati geçmiş planlı ders) · **Tamamlandı** (yeşil) · **İptal edildi** (kırmızı) · **Taslak** (gri). Durum bilinmiyorsa (payload'da `lessonStatus` yoksa) rozet gizlenir.
-- **Dersi Tamamla (P17 T4, K-21):** Tam `lesson` ve `Planned` durumunda görünür. Ortak `completeScheduledSession`, orijinal oluşum anahtarıyla `POST /api/lesson-sessions/from-schedule` çağırır; dönen oturumu `/api/lesson-sessions/{id}/complete` ile tamamlar. Mevcut konu/not/yoklama korunur; Unknown katılım Attended olur, boş gerçek saatler planlı başlangıç/bitişle doldurulur. İşlem sürerken buton kilitlenir. Başarıda yerel durum `Completed`, geri dönüş `true` olur; takvim durumu outbox tesliminde eşitlenir. Aynı yardımcı ders kartında da kullanılır.
-- **Dersi Başlat / Dersi İptal Et (P17 T5):** Başlat, orijinal oluşumdan oturum türetip `/start` çağırır. İptal doğrudan Scheduling `/lessons/{id}/cancel` yolundadır: tekrarlı derste kapsam, sonra enum neden + ücretsiz iptal seçimi + açıklama sorulur. İptalde oturum türetilmez; mevcut oturum outbox tüketicisiyle kapanır. İşlem boyunca düğmeler kilitlidir, başarıda durum Cancelled ve `_didChange=true`; hata varsa formun kaynak durumu korunur. Yeni metinler `cancellation_*` tr/en ARB’dedir.
-- **Kaynağı tazeleme:** Detayda kalıcı bir değişiklik (tamamlama veya kalıcı düzenleme) olursa `_didChange` işaretlenir ve geri dönülürken `PopScope` ile pop sonucu `true` döndürülür. Kaynak ekranlar (dersler listesi → `SchedulingCubit.loadForCalendar`, ana sayfa → `DashboardCubit.load`) bu sonucu bekleyip **otomatik yenilenir**. Değişiklik yoksa (yalnızca görüntüleme) yenileme yapılmaz.
+- **Dersi Tamamla (P17 T4, K-21):** Tam `lesson` ve `Planned` durumunda görünür. Ortak `completeScheduledSession`, orijinal oluşum anahtarıyla `POST /api/lesson-sessions/from-schedule` çağırır; dönen oturumu `/api/lesson-sessions/{id}/complete` ile tamamlar. Mevcut konu/not/yoklama korunur; Unknown katılım Attended olur, boş gerçek saatler planlı başlangıç/bitişle doldurulur. İşlem sürerken buton kilitlenir. Başarıda yerel durum `Completed` olur; takvim durumu outbox tesliminde eşitlenir. Aynı yardımcı ders kartında da kullanılır.
+- **Dersi Başlat / Dersi İptal Et (P17 T5):** Başlat, orijinal oluşumdan oturum türetip `/start` çağırır. İptal doğrudan Scheduling `/lessons/{id}/cancel` yolundadır: tekrarlı derste kapsam, sonra enum neden + ücretsiz iptal seçimi + açıklama sorulur. İptalde oturum türetilmez; mevcut oturum outbox tüketicisiyle kapanır. İşlem boyunca düğmeler kilitlidir, başarıda durum Cancelled; hata varsa formun kaynak durumu korunur. Yeni metinler `cancellation_*` tr/en ARB’dedir.
+- **Kaynağı tazeleme (2026-11-27):** Detay sistem geri hareketini **engellemez** (`PopScope` yok; iOS kenardan kaydırma tek çıkış yolu) ve pop sonucu taşımaz. Kaynak ekranlar (dersler listesi → `SchedulingCubit.loadForCalendar`, ana sayfa → `DashboardCubit.load`, takvim → `SchedulingCubit.load`) `await context.push(...)` dönüşünde **her zaman yenilenir**.
 
 ## Yerelleştirme (P17 T3)
 Detay ekranının başlıkları, düğmeleri, durumları, diyalogları ve boş/hata durumları `lessonDetail_*` ARB anahtarlarından Türkçe/İngilizce okunur. Tarih biçimleme `intl.DateFormat` ile uygulamanın dilini izler. Sabit örnek not/ödev/ödeme içeriği kaldırıldı.
@@ -68,3 +68,7 @@ Oturum JSON modelinde `occurrenceStartAtUtc` korunur. Eşleştirme bu orijinal a
 Dersi ertele aksiyonu tekrarlı derste Single/ThisAndFuture/All kapsamını sorar. Tarih/saat ve isteğe bağlı not kaydedilir; teacher_conflict aşılamaz, yalnız time_off_conflict teyitle yeniden gönderilebilir. Başarıda detay kapanır ve çağıran listeyi yeniden okur. Toplantı kartına dokunma http/https bağlantıyı harici uygulamada açar; başarısızlık görünürdür. Kopyala düğmesi ve uzun basma bağlantıyı kopyalar. Kimlik bilgisi içeren veya farklı şemalı URL açılmaz.
 
 Güncelleme: 2026-11-17
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*
+
+*Güncelleme: 2026-11-27 — `PopScope(canPop: false)` kaldırıldı (iOS'ta kenardan kaydırma kapanıyordu); `_didChange` yok, çağıranlar dönüşte koşulsuz yenilenir.*

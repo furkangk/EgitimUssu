@@ -7,6 +7,7 @@ import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.d
 import 'package:egitim_ussu_mobile/features/study/presentation/student_scope.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/paged_list_boundary.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -140,11 +141,8 @@ class _StudentAssignmentsPageState extends State<StudentAssignmentsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context).p19list_myAssignments),
-      ),
+    return RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).p19list_myAssignments,
       body: _loading
           ? LoadingStateView(
               message: AppLocalizations.of(context).p19list_loading,

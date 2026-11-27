@@ -1260,7 +1260,6 @@
   },
   "route_notFound": "Sayfa bulunamadı",
   "route_backHome": "Ana sayfaya dön",
-  "p20parent_weeklyHint": "Çocuğunuzun bu haftaki gelişimi",
   "p20parent_loading": "Veli paneli yükleniyor...",
   "p20parent_error": "Bir hata oluştu.",
   "p20parent_empty": "Henüz onaylı çocuk yok",
@@ -1540,6 +1539,8 @@
   "p21parent_noStudy": "Henüz çalışma verisi yok.",
   "p21parent_accessEnded": "Bu çocuğun verilerine erişim kapalı.",
   "p21parent_profile": "Profil",
+  "p21parent_prefsTitle": "Bildirim tercihleri",
+  "p21parent_prefsHint": "Hangi durumlarda haberdar olmak istersiniz?",
   "p21parent_contact": "İletişim",
   "p21parent_linkCount": "Onaylı çocuk",
   "p21parent_account": "Veli hesabı",
@@ -1718,5 +1719,266 @@
   "p21chat_readOnly": "Salt okunur",
   "p21chat_messageTeacher": "Öğretmene mesaj",
   "p21chat_chooseTeacher": "Öğretmen seç",
-  "p21chat_noTeacher": "Mesajlaşabileceğiniz öğretmen bulunamadı."
+  "p21chat_noTeacher": "Mesajlaşabileceğiniz öğretmen bulunamadı.",
+  "rolehdr_teacher": "Öğretmen",
+  "rolehdr_student": "Öğrenci",
+  "rolehdr_parent": "Veli",
+  "rolehdr_grade": "{grade}. sınıf",
+  "@rolehdr_grade": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "rolehdr_children": "{count} çocuk",
+  "@rolehdr_children": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rolehdr_back": "Geri",
+  "rolehdr_notifications": "Bildirimler",
+  "rolehdr_messages": "Mesajlar",
+  "rolehdr_more": "Daha fazla",
+  "rolehdr_profile": "Profil",
+  "stuhome_thisWeek": "Bu hafta {total}",
+  "@stuhome_thisWeek": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "stuhome_streak": "{days} gün seri",
+  "@stuhome_streak": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_today": "Bugün",
+  "stuhome_todayOfGoal": "{done} / {goal} dk",
+  "@stuhome_todayOfGoal": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_todayOnly": "{done} dk",
+  "@stuhome_todayOnly": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_start": "Çalışmaya başla",
+  "stuhome_lesson": "Ders",
+  "stuhome_assignment": "Ödev",
+  "stuhome_tomorrow": "Yarın",
+  "stuhome_noDue": "teslim tarihi yok",
+  "stuhome_dueToday": "teslim bugün",
+  "stuhome_dueTomorrow": "teslim yarın",
+  "stuhome_dueOn": "teslim {date}",
+  "@stuhome_dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stuhome_privateLesson": "Özel ders",
+  "stuhome_online": "Online",
+  "stuhome_inPerson": "Yüz yüze",
+  "stuhome_hoursMinutes": "{h} sa {m} dk",
+  "@stuhome_hoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_hours": "{h} sa",
+  "@stuhome_hours": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_minutes": "{m} dk",
+  "@stuhome_minutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_mon": "Pzt",
+  "stuhome_tue": "Sal",
+  "stuhome_wed": "Çar",
+  "stuhome_thu": "Per",
+  "stuhome_fri": "Cum",
+  "stuhome_sat": "Cmt",
+  "stuhome_sun": "Paz",
+  "krono_title": "Çalışma kronometresi",
+  "krono_tabStopwatch": "Kronometre",
+  "krono_tabRecords": "Kayıtlarım",
+  "krono_resume": "Kaldığın yerden devam et",
+  "krono_srcProgram": "Programdan",
+  "krono_srcFree": "Serbest",
+  "krono_srcManual": "Elle gir",
+  "krono_freeTitle": "Serbest çalışma",
+  "krono_freeHint": "Ders ve konu seçmeden başla. Süre genel çalışmana eklenir.",
+  "krono_topicsOf": "{subject} konuları",
+  "@krono_topicsOf": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_noProgram": "Önümüzdeki günlerde programında ders yok. Serbest başlayabilir ya da dersi elle girebilirsin.",
+  "krono_subject": "Ders",
+  "krono_subjectHint": "Örn. Matematik",
+  "krono_topic": "Konu",
+  "krono_optional": "(isteğe bağlı)",
+  "krono_topicHint": "Örn. Türev",
+  "krono_target": "Hedef süre",
+  "krono_minutes": "{n} dk",
+  "@krono_minutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_decrease": "5 dakika azalt",
+  "krono_increase": "5 dakika artır",
+  "krono_start": "Çalışmayı başlat",
+  "krono_privateLesson": "Özel ders",
+  "krono_ownPlan": "Kendi planın",
+  "krono_today": "Bugün",
+  "krono_tomorrow": "Yarın",
+  "krono_yesterday": "Dün",
+  "krono_addForgotten": "Unuttuğun bir çalışmayı ekle",
+  "krono_addTitle": "Geçmişe süre ekle",
+  "krono_date": "Tarih",
+  "krono_duration": "Süre",
+  "krono_cancel": "Vazgeç",
+  "krono_add": "Ekle",
+  "krono_added": "{n} dk eklendi",
+  "@krono_added": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_subjectRequired": "Ders adını yaz.",
+  "krono_addFailed": "Çalışma eklenemedi. Tekrar dene.",
+  "krono_sourceStopwatch": "Kronometre",
+  "krono_sourceManual": "Elle eklendi",
+  "krono_recordsEmpty": "Henüz kaydın yok. Kronometreyle çalıştıkça burada görünür.",
+  "krono_recordsError": "Kayıtlar alınamadı.",
+  "krono_retry": "Tekrar dene",
+  "krono_allHistory": "Tüm geçmişi gör",
+  "krono_running": "Çalışıyor · {subject}",
+  "@krono_running": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_onBreak": "Molada",
+  "krono_targetOf": "hedef {n} dk",
+  "@krono_targetOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_left": "{m} dk {s} sn kaldı",
+  "@krono_left": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      },
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_reached": "Hedefe ulaştın",
+  "krono_breakClock": "Mola {clock}",
+  "@krono_breakClock": {
+    "placeholders": {
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_pause": "Mola ver",
+  "krono_finish": "Bitir",
+  "krono_continue": "Devam et",
+  "krono_cancelSession": "Seansı iptal et",
+  "krono_confirmTitle": "Seans iptal edilsin mi?",
+  "krono_confirmBody": "{minutes} dk'lık çalışma kaydedilmeyecek. Bunu geri alamazsın.",
+  "@krono_confirmBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_confirmBack": "Çalışmaya dön",
+  "krono_confirmDiscard": "İptal et",
+  "krono_discarded": "Seans iptal edildi",
+  "krono_total": "Toplam süre",
+  "krono_break": "Mola",
+  "krono_breakCount": "{n} kez · {clock}",
+  "@krono_breakCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_dialProgress": "Hedefin yüzde {percent} tamamlandı",
+  "@krono_dialProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_saved": "Çalışma kaydedildi",
+  "krono_net": "Net çalışma",
+  "krono_goal": "Hedef",
+  "krono_goalPercent": "%{percent}",
+  "@krono_goalPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_goalReached": "Ulaşıldı",
+  "krono_goToRecords": "Kayıtlarıma git"
 }

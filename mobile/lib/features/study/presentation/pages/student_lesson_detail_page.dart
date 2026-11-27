@@ -17,6 +17,7 @@ import 'package:egitim_ussu_mobile/features/study/presentation/widgets/study_tab
 import 'package:egitim_ussu_mobile/features/teacher_profile/domain/teacher_profile_contracts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -219,12 +220,10 @@ class _StudentLessonDetailPageState extends State<StudentLessonDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context).lessonDetail_title),
-      ),
+    return RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).lessonDetail_title,
       body: SafeArea(
+        top: false,
         bottom: false,
         child: _loading
             ? LoadingStateView(

@@ -7,6 +7,7 @@ import 'package:egitim_ussu_mobile/features/teacher_profile/presentation/cubit/t
 import 'package:egitim_ussu_mobile/features/teacher_profile/presentation/cubit/teacher_profile_state.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_bottom_nav.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -41,15 +42,14 @@ class _MorePageState extends State<MorePage> {
               ? profile!.fullName
               : fallbackName;
 
-          return Scaffold(
-            backgroundColor: AppColors.background,
+          return RoleScaffold(
+            semanticTitle: AppLocalizations.of(context).more_navLabel,
             bottomNavigationBar: const AppBottomNav(current: AppNavTab.more),
             body: SafeArea(
+              top: false,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 110),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
                 children: <Widget>[
-                  const _TopBar(),
-                  const SizedBox(height: 18),
                   _ProfileSummary(
                     name: displayName,
                     profile: profile,
@@ -416,25 +416,6 @@ class _MorePageState extends State<MorePage> {
           ),
         );
       },
-    );
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Text(
-          AppLocalizations.of(context).more_navLabel,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ],
     );
   }
 }

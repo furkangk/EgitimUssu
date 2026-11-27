@@ -94,3 +94,5 @@ Regresyonlar: `payment_form_parsing_test.dart` (TRY→USD özet ve iki grafik, f
 ### P21 T5 — Beyanlardan tahsilat
 
 Başlıktaki Ödeme beyanları `/payment-declarations` ekranını açar. Dönüşte ödeme listesi ve finans özeti sunucudan yenilenir. Onay tek tahsilat oluşturur; ret bakiye değiştirmez. Ayrıntı: [Ödeme beyanları](payment_declarations.md).
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

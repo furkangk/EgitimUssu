@@ -6,6 +6,7 @@ import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_sta
 import 'package:egitim_ussu_mobile/features/parent/presentation/widgets/parent_widgets.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/invite_code_field.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -60,12 +61,13 @@ class _ChildrenContentState extends State<_ChildrenContent> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final cubit = context.read<ParentCubit>();
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return RoleScaffold(
+      semanticTitle: l.p21parent_children,
       bottomNavigationBar: const ParentBottomNav(
         current: ParentNavTab.children,
       ),
       body: SafeArea(
+        top: false,
         child: BlocBuilder<ParentCubit, ParentState>(
           builder: (context, state) {
             final current = state.children.where(
@@ -84,9 +86,14 @@ class _ChildrenContentState extends State<_ChildrenContent> {
                 padding: const EdgeInsets.all(16),
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
-                  ParentHeader(
-                    title: l.p21parent_children,
-                    subtitle: l.p21parent_childrenHint,
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      l.p21parent_childrenHint,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ),
                   ParentCard(
                     child: Form(

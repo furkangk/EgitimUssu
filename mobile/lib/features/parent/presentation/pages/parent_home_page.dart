@@ -6,6 +6,7 @@ import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_sta
 import 'package:egitim_ussu_mobile/features/parent/presentation/widgets/parent_widgets.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -35,48 +36,19 @@ class ParentHomePage extends StatelessWidget {
 
     return BlocProvider<ParentCubit>(
       create: (_) => ParentCubit.create()..load(userId, fullName: fullName),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+      child: RoleScaffold(
+        semanticTitle: AppLocalizations.of(
+          context,
+        ).p20parent_greeting(fullName.split(' ').first),
         bottomNavigationBar: ParentBottomNav(
           current: section == ParentHomeSection.overview
               ? ParentNavTab.home
               : ParentNavTab.none,
         ),
         body: SafeArea(
+          top: false,
           child: Column(
             children: <Widget>[
-              ParentHeader(
-                title: AppLocalizations.of(
-                  context,
-                ).p20parent_greeting(fullName.split(' ').first),
-                subtitle: AppLocalizations.of(context).p20parent_weeklyHint,
-                // D-08 (M16): Öğretmenle sohbet. Veli sohbeti **başlatamaz** —
-                // veli panelinde öğretmenin kullanıcı kimliği yok; öğretmen
-                // yazınca sohbet burada görünür ve veli yanıtlar.
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: AppLocalizations.of(context).p20parent_messages,
-                      icon: const Icon(
-                        Icons.chat_bubble_outline_rounded,
-                        color: AppColors.primary,
-                      ),
-                      onPressed: () => context.push('/messages'),
-                    ),
-                    IconButton(
-                      tooltip: AppLocalizations.of(
-                        context,
-                      ).p19list_notifications,
-                      icon: const Icon(
-                        Icons.notifications_outlined,
-                        color: AppColors.primary,
-                      ),
-                      onPressed: () => context.push('/notifications'),
-                    ),
-                  ],
-                ),
-              ),
               Expanded(
                 child: BlocBuilder<ParentCubit, ParentState>(
                   builder: (context, state) {

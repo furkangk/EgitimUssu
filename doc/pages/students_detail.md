@@ -69,3 +69,5 @@ Güncelleme: 2026-11-16
 ### P21 T5 — Ücret ve öğretmen bağı
 
 Ders ücreti kartı anlaşılmış tutar/para birimini gösterir; form `1.500,25` gibi Türkçe sayı girişini kuruşa çevirip idempotent PUT gönderir. Başarıdan sonra bağ özeti yeniden okunur. Menüde Bağı arşivle/Arşivden çıkar teyitlidir ve profilin aktif/pasif seçeneğinden ayrıdır. Arşivli bağ etiketi görünür; yeni ders, ödeme ve veli daveti kapalı, geçmiş kayıtlar erişilebilirdir. İşlemler tek uçuşlu; hata durumunda form kapanmaz.
+
+*Güncelleme: 2026-11-26 — Özel `_TopBar` ve geri düğmesi kalktı; "⋯" menüsü başlıktaki `RoleHeaderAction` oldu (`rolehdr_more`).*

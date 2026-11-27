@@ -76,3 +76,5 @@ Profil özet kartı, menü panelleri (`_MenuPanel` + `_MenuTile`), bilgi bottom-
 Profil fotoğrafı/baş harf, gerçek ad ve varsa üyelik rozeti kompakt yatay kartta gösterilir; fotoğraf hata fallback'i korunur. Mesajlar ile Üyelik arasında Ödevler satırı mevcut `/assignments` ekranını açar. Başlık/açıklama tr/en ARB'dedir, menü açıklamaları tek satırda kesilmez.
 
 Güncelleme: 2026-11-16
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

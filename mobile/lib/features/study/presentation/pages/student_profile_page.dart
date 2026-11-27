@@ -9,7 +9,7 @@ import 'package:egitim_ussu_mobile/features/study/presentation/study_format.dart
 import 'package:egitim_ussu_mobile/features/study/presentation/widgets/student_bottom_nav.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/widgets/study_tab_widgets.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -86,9 +86,10 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).study_profile,
       body: SafeArea(
+        top: false,
         bottom: false,
         child: _loading
             ? LoadingStateView(
@@ -137,13 +138,6 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: <Widget>[
-          AppPageHeader(
-            title: AppLocalizations.of(context).study_profile,
-            subtitle: AppLocalizations.of(
-              context,
-            ).study_yourDetailsSettingsAndStatistics,
-          ),
-          const SizedBox(height: 16),
           _ProfileHero(
             name: name,
             gradeLevel: gradeLevel,
@@ -276,7 +270,13 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
               if (mounted) await _load();
             },
           ),
-          _ProfileMenuTile(icon:Icons.manage_accounts_outlined,color:AppColors.primary,title:AppLocalizations.of(context).p21account_title,subtitle:AppLocalizations.of(context).p21account_password,onTap:()=>context.push('/account-info')),
+          _ProfileMenuTile(
+            icon: Icons.manage_accounts_outlined,
+            color: AppColors.primary,
+            title: AppLocalizations.of(context).p21account_title,
+            subtitle: AppLocalizations.of(context).p21account_password,
+            onTap: () => context.push('/account-info'),
+          ),
           _ProfileMenuTile(
             icon: Icons.privacy_tip,
             color: AppColors.primary,

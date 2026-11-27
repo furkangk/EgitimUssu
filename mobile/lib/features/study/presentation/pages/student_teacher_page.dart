@@ -13,6 +13,8 @@ import 'package:egitim_ussu_mobile/features/study/presentation/study_format.dart
 import 'package:egitim_ussu_mobile/features/teacher_profile/domain/teacher_profile_contracts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/invite_code_field.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -104,17 +106,15 @@ class _StudentTeacherPageState extends State<StudentTeacherPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context).study_myTeachers),
-        actions: [
-          TextButton(
-            onPressed: _join,
-            child: Text(AppLocalizations.of(context).p21_join),
-          ),
-        ],
-      ),
+    return RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).study_myTeachers,
+      actions: <RoleHeaderAction>[
+        RoleHeaderAction(
+          icon: Icons.person_add_alt_1_rounded,
+          tooltip: AppLocalizations.of(context).p21_join,
+          onPressed: _join,
+        ),
+      ],
       body: _loading
           ? LoadingStateView(message: AppLocalizations.of(context).p21_text28)
           : _error != null

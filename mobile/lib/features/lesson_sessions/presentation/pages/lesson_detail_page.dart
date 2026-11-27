@@ -20,6 +20,7 @@ import 'package:egitim_ussu_mobile/features/scheduling/presentation/widgets/occu
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/widgets/reschedule_lesson_sheet.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -95,11 +96,6 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
   String? _sessionStatus;
   bool _sessionBusy = false;
 
-  /// Bu detayda kalici bir degisiklik (tamamlama/duzenleme) olduysa geri
-  /// donulurken kaynak ekran (dersler listesi / ana sayfa) tazelensin diye
-  /// `true` dondurulur.
-  bool _didChange = false;
-
   LessonDetailPayload get _payload => _editedPayload ?? widget.payload!;
 
   bool get _canComplete =>
@@ -133,10 +129,8 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
   @override
   Widget build(BuildContext context) {
     if (widget.payload == null) {
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(AppLocalizations.of(context).lessonDetail_title),
-        ),
+      return RoleScaffold(
+        semanticTitle: AppLocalizations.of(context).lessonDetail_title,
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -150,15 +144,10 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
     final lessonStarted =
         lessonStart != null && !lessonStart.isAfter(DateTime.now().toUtc());
 
-    final scaffold = Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        title: Text(AppLocalizations.of(context).lessonDetail_title),
-      ),
+    final scaffold = RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).lessonDetail_title,
       body: SafeArea(
+        top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
           child: NestedScrollView(
@@ -395,16 +384,10 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
             child: scaffold,
           );
 
-    // Geri donulurken degisiklik bilgisini kaynaga dondur (PopScope ile sistem/
-    // geri butonu pop'u yakalanir; sonuc `_didChange`).
-    return PopScope<bool>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-        Navigator.of(context).pop(_didChange);
-      },
-      child: body,
-    );
+    // Sistem geri hareketi asla engellenmez (uygulama ici geri dugmesi yok;
+    // iOS'ta kenardan kaydirma tek cikis yolu). Kaynak ekranlar donuste her
+    // zaman tazelenir, bu yuzden pop sonucu tasinmaz.
+    return body;
   }
 
   Future<void> _completeSession() async {
@@ -420,7 +403,6 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
       setState(() {
         _sessionStatus = completed.status;
         _lessonStatus = completed.status;
-        _didChange = true;
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -469,7 +451,6 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
       if (_schedulingCubit!.state.errorMessage == null) {
         _sessionStatus = 'Cancelled';
         _lessonStatus = 'Cancelled';
-        _didChange = true;
       }
     });
   }
@@ -575,7 +556,6 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
       if (!mounted) return;
       setState(() {
         _sessionStatus = updated.status;
-        _didChange = true;
       });
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -799,7 +779,6 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
     if (matches.isNotEmpty && mounted) {
       setState(() {
         _editedPayload = _payloadFromLesson(matches.first, base);
-        _didChange = true;
       });
       await _loadRelated();
     }

@@ -1,4 +1,5 @@
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,9 +18,9 @@ class SessionRequiredView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return RoleScaffold(
       body: SafeArea(
+        top: false,
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),

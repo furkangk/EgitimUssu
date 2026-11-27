@@ -5,7 +5,7 @@ tags: [mimari, widget, flutter]
 authority: code
 code_refs:
   - mobile/lib/shared/widgets/**
-updated: 2026-11-17
+updated: 2026-11-27
 ---
 
 # 🧩 Ortak Widget Kataloğu (Shared Widgets)
@@ -17,7 +17,7 @@ updated: 2026-11-17
 > **Otorite:** Bir widget kodda varsa **kod doğruluk kaynağıdır** (sınıf adı, parametreler buradan alınır). Token
 > değerleri → [`design_system.md`](design_system.md). Karmaşık widget'ın derin tasarımı kendi dosyasındadır (ör. tab → [`../tab_widget.md`](../tab_widget.md)).
 >
-> **Güncelleme:** 2026-11-16 (dar ekran ve %200 metin ölçeği: dropdown uzun seçenekleri satıra sarar, hata kartında tekrar düğmesi ayrı satırdadır, boş durum kısa alanda kaydırılabilir).
+> **Güncelleme:** 2026-11-27 (RoleScaffold üst boşluk + başlık düğmesi tekrar itme/semantik düzeltmeleri) · 2026-11-26 (RoleHeader + RoleScaffold + S2NavBar alt menü) · 2026-11-16 (dar ekran ve %200 metin ölçeği: dropdown uzun seçenekleri satıra sarar, hata kartında tekrar düğmesi ayrı satırdadır, boş durum kısa alanda kaydırılabilir).
 
 ---
 
@@ -45,10 +45,12 @@ updated: 2026-11-17
 | AppDateTimeField | `AppDateTimeField` @ `form_fields.dart` | `controller, labelText, validator, hintText?` | `AppTextField` + takvim ikonu | 🟢 |
 | AppFieldLabel | `AppFieldLabel` @ `form_fields.dart` | `text` | Form alanı etiketi (w700) | 🟢 |
 | AppCard | _(yok)_ | `child, padding?` | Beyaz zemin + `border` + `softShadow`, radius 16, padding 14-16 | 🔴 |
-| AppHeader | `AppPageHeader` @ `app_page_header.dart` | `title, subtitle?, trailing?` | Tüm ana ekranların ortak başlığı: sol başlık (+alt başlık), sağda bildirim zili. Zil her zaman `/notifications`'a gider; rozet global `NotificationsCubit.state.unreadCount`'tan gelir (`context.select`). Renkler `AppColors` token'larından (sabit kodlu **değil**). Tek tanım → tüm sayfalara yansır. Geri/menü varyantı henüz yok | 🟡 |
-| AppBottomNav | `AppBottomNav` @ `app_bottom_nav.dart` | `current` (`AppNavTab`) | Tüm ana ekranların ortak alt navigasyon menüsü (master page): 5 sabit sekme (Ana sayfa/Program/Öğrenciler/Finans/Diğer), ikonlar + etiketler + hedef rotalar tek yerde. Sayfa yalnızca aktif sekmeyi (`AppNavTab`) bildirir; widget `context.go` ile yönlendirir. Aktif primary, pasif gri (`AppColors`). Ana sekmeye uymayan alt sayfalar `AppNavTab.none`. Tek tanım → tüm sayfalara yansır | 🟢 |
+| RoleHeader | `RoleHeader` @ `role_header.dart` | `actions` (en fazla 2, `RoleHeaderAction`), `semanticTitle?` | Üç rolün (öğretmen/öğrenci/veli) tüm oturumlu ekranlarındaki lacivert 1D başlığı: 60px avatar (foto/siluet; dokununca rolün profili), ad, haplar (öğretmen branş+rol, öğrenci "{n}. sınıf"+rol, veli rol+"{n} çocuk"), eylem düğmeleri (veli için yerleşik Mesajlar), amber rozetli bildirim zili. **Geri düğmesi yok.** Zil/Mesajlar/öğretmen avatarı hedef rota zaten açıksa (`GoRouterState.uri.path`) tekrar itmez; düğmelerde `Tooltip(excludeFromSemantics: true)` — etiket yalnız `Semantics`'ten bir kez okunur. Veri `HeaderProfileCubit`'ten (uygulama kökünde, `shared/role_header/`); `AuthCubit`/`HeaderProfileCubit`/`NotificationsCubit` sağlanmamışsa çökmez, yalnız rol hapına düşer. Minimum yükseklik 100 (+ üst güvenli alan). `AppPageHeader`'ın yerini aldı (eski widget silindi) | 🟢 |
+| RoleScaffold | `RoleScaffold` @ `role_scaffold.dart` | `body, bottomNavigationBar?, floatingActionButton?, actions, semanticTitle?, backgroundColor?` | `Scaffold(body: Column[RoleHeader, Expanded(MediaQuery.removePadding(removeTop: true, body))])` + açık status bar (`SystemUiOverlayStyle.light`). Üst güvenli alanı yalnız başlık karşılar; gövdeden üst dolgu kaldırılır, böylece dolgusuz `ListView`/`GridView` başlığın hemen altında başlar (çift boşluk yok). Kök varsayılanı koyu stil (`MaterialApp.builder`). AppBar'lı iskeletlerin yerine geçer | 🟢 |
+| AppBottomNav | `AppBottomNav` @ `app_bottom_nav.dart` | `current` (`AppNavTab`) | Tüm ana ekranların ortak alt navigasyon menüsü (master page): 5 sabit sekme (Ana sayfa/Program/Öğrenciler/Finans/Diğer), ikonlar + etiketler + hedef rotalar tek yerde. Sayfa yalnızca aktif sekmeyi (`AppNavTab`) bildirir; widget `context.go` ile yönlendirir. Görünüm ortak `S2NavBar`'a devredilir (S2: düz beyaz, seçili dolu ikon + primary + üstte 28×2 çizgi; pasif çizgi ikon + `navInactive`). Ana sekmeye uymayan alt sayfalar `AppNavTab.none`. Tek tanım → tüm sayfalara yansır | 🟢 |
+| S2NavBar | `S2NavBar`, `S2NavItem` @ `shared/widgets/s2_nav_bar.dart` | `items` (`icon`, `selectedIcon`, `label`, `selected`, `onTap`) | Üç rolün (öğretmen `AppBottomNav`, öğrenci `StudentBottomNav`, veli `ParentBottomNav`) ortak düz alt menüsü (veli ekranlarında `RoleScaffold.bottomNavigationBar` olarak verilir; eski `ParentHeader` silindi): beyaz, üstte 1px `navBorder`, iç boşluk 10/8/22(+güvenli alan), 23px ikon, 11px etiket. Seçili: dolu ikon + `primary` + w700 + 28×2 çizgi; diğerleri çizgi ikon + `navInactive` + w500. Seçili sekmeye dokunmak bir şey yapmaz; gölge/hap yok | 🟢 |
 | TeacherProgramShell | `TeacherProgramShell` @ `teacher_program_shell.dart` | `navigationShell` | Takvim/Dersler dallarını ve yerel ekran durumunu koruyan ortak Program kabuğu | 🟢 |
-| StudentBottomNav | `StudentBottomNav` @ `features/study/presentation/widgets/student_bottom_nav.dart` | `current` (`StudentNavTab`) | Öğrenci paneline özgü alt navigasyon (öğretmen `AppBottomNav` / veli `ParentBottomNav`'dan ayrı): 4 sekme — 🏠 Çalışma (`/student-home`) · 📚 Derslerim (`/student/lessons`) · 📊 Performans (`/student/performance`) · 👤 Profil (`/student/profile`). Görsel dil `AppBottomNav` ile aynı (aktif primary, pasif gri, `context.go`). Dördü de **gerçek ekranlara** gider; `StudentPlaceholderPage` kodda **yok** | 🟢 |
+| StudentBottomNav | `StudentBottomNav` @ `features/study/presentation/widgets/student_bottom_nav.dart` | `current` (`StudentNavTab`) | Öğrenci paneline özgü alt navigasyon (öğretmen `AppBottomNav` / veli `ParentBottomNav`'dan ayrı): 4 sekme — 🏠 Çalışma (`/student-home`) · 📚 Derslerim (`/student/lessons`) · 📊 Performans (`/student/performance`) · 👤 Profil (`/student/profile`). Görünüm ortak `S2NavBar` (S2) ile aynı; `context.go`. Dördü de **gerçek ekranlara** gider; `StudentPlaceholderPage` kodda **yok** | 🟢 |
 | StaleDataBanner | `StaleDataBanner` @ `stale_data_banner.dart` | `savedAt: DateTime` | Kökte CacheStore.staleSince dinlenir; son kayıt zamanı, bağlantı ikonu, tr/en ARB metni ve liveRegion. Yalnız cache gerçekten kullanıldığında görünür; tazeleme/çıkış kaldırır | 🟢 |
 | AppAvatar | _(yok)_ | `imageUrl?, size, initials?` | Dairesel; görsel yoksa baş harf | 🔴 |
 | AppBadge | _(yok)_ | `text/count, color` | Durum/sayaç rozeti (10-12px) | 🔴 |
@@ -119,12 +121,15 @@ ProfileMenuTile → SectionHeader**. (AppHeader ve AppBottomNav 🟢 tamamlandı
 
 - **`form_fields.dart` artık `AppColors`'a bağlı:** Eski sabit-kodlu renkler (`_appFieldBorder`, `_appFieldFocus`, `_appFieldText`, `_appFieldError`) kaldırıldı; `AppColors.border/primary/textPrimary/accentRed` kullanılıyor.
 - **`AppPrimaryButton`** yalnızca primary varyantı sağlıyor; tasarımdaki `AppButton` varyantları (outline/danger/icon/small) eksik (🟡).
-- **`AppPageHeader` öncesi** her ana ekran (dashboard, payments, assignments, scheduling, students, lesson_sessions) kendi başlık + bildirim butonunu ayrı tanımlıyordu; bildirim yalnızca dashboard'da çalışıyordu, rozetler sabit "2" idi. Artık tek widget'ta toplandı, buton her yerde `/notifications`'a gidiyor, rozet gerçek okunmamış sayısını gösteriyor ve renkleri `AppColors` token'larından çağırıyor.
+- **Standart (2026-11-26):** 1D rol başlığı (`RoleHeader`) ve S2 alt menü (`S2NavBar`) üç rol (öğretmen/öğrenci/veli) için tek standarttır; sayfa iskeleti `RoleScaffold`'dır (AppBar yok). Uygulama içi geri düğmesi yoktur (kullanıcı kararı, 2026-11-26) — geri yalnız sistem geri tuşu/hareketidir. Admin ekranları kapsam dışıdır.
+- **Eski `AppPageHeader` (silindi, 2026-11-26)**: her ana ekranın başlığı artık `RoleHeader`/`RoleScaffold`'dır; bildirim zili ve rozet oradadır.
 - **`AppBottomNav` öncesi** alt navigasyon menüsü 7 sayfada ayrı ayrı kopyalanmıştı (her biri kendi `_XxxBottomNav` + `_BottomNavItem`/`_NavItem` sınıfıyla); etiketler ("Ogrenciler"/"Öğrenciler", "Diger"/"Diğer") ve üst kenarlık (`border`/`divider`) sayfadan sayfaya tutarsızdı, hatta assignments sayfası 5. sekmede "Finans" yerine "Ödevler" gösteriyordu. Artık tek `AppBottomNav` widget'ında toplandı: 5 kanonik sekme, tutarlı etiket/renk, hedef rotalar tek yerde. Sayfa sadece `current: AppNavTab.x` veriyor; assignments gibi ana sekmeye uymayan sayfalar `AppNavTab.none` kullanıyor.
 - **Renk migrasyonu:** Tüm sayfa/widget'lardaki yerel renk sabitleri **ve** token'a birebir eşleşen inline `Color(0x…)` literalleri `AppColors`'a taşındı.
 - **Gölge migrasyonu:** Tüm ekranlardaki elle yazılmış `BoxShadow`'lar tek `AppShadows.soft` (`core/theme/app_shadows.dart`) token'ına indirgendi; ekran başına ayrı gölge yok.
 - **Semantik durum token'ları:** Hata/aciliyet tint'leri `AppColors`'a semantik token oldu (`error`/`errorSurface`/`errorSurfaceStrong`/`errorBorder`, `warning*`, `infoSurface`, `successSurface`); aciliyet-kademeli kartlar (geciken ödev/ödeme) bunları kullanıyor. Geriye yalnızca near-white yüzeyler ve gradient durakları gibi tekil/özel literaller kaldı.
 - Yeni widget eklerken renk/spacing **doğrudan değer yazma**, [`design_system.md`](design_system.md) token'larından çağır.
+
+*Güncelleme: 2026-11-27 — §5 tutarlılık notu: 1D/S2 standardı, geri düğmesi yok, RoleScaffold iskeleti.*
 
 > **Bakım (KALICI KURAL):** `shared/widgets/` altında bir widget eklen/değiştirilince bu katalogdaki **satırı ve durumu**
 > aynı turda güncelle (kod adı + API). Karmaşık bir widget kendi md'sini hak ediyorsa onu oluştur ve buradan link ver. Bkz. kökteki `CLAUDE.md`.
@@ -248,3 +253,5 @@ Sohbet listesi gerçek karşı adı ve rolü gösterir. Identity `IUserDisplayNa
 GET `/api/students/profiles/{studentId}/teachers` yalnız profil sahibi, onaylı veli veya Admin içindir. Yaşayan Private bağlar listelenir (arşivsiz Linked veya öğretmenin kendi TeacherManaged profilindeki Manual/InviteSent); genel öğretmen araması değildir. Veli çocuk detayında öğretmeni seçer; mevcut sohbet açma yanıtı başarılı olduktan sonra navigasyon yapılır. Aynı öğretmenle iki çocuk ayrı sohbet bağlamıdır.
 
 Mobil sohbet yüklemesi ve görünürlük poll'u ayrıntıyı yeniler. İlişki bitince geçmiş kalır, composer gizlenir ve açıklama görünür; 403 `messaging.relationship_ended` gönderimi/yeniden denemeyi hemen kapatır. Bekleyen mesaj metni ve composer taslağı korunur. Kuşak ve izin revizyonu gecikmiş poll'un daha yeni engeli/kimliği geri almasını önler. Dar görünüm ve tr/en üç rol widget testleri vardır. Şikayet/moderasyon P12, fiziksel cihaz/FCM yayın öncesi doğrulama olarak açıktır.
+
+Güncelleme: 2026-11-26

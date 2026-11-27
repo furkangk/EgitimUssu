@@ -3,6 +3,7 @@ import 'package:egitim_ussu_mobile/core/network/api_exception.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/invite_code_card.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -68,8 +69,8 @@ class _StudentInvitationsPageState extends State<StudentInvitationsPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.p21_invitations)),
+    return RoleScaffold(
+      semanticTitle: l.p21_invitations,
       body: BlocBuilder<StudentInvitationsCubit, StudentInvitationsState>(
         bloc: _cubit,
         builder: (context, state) {

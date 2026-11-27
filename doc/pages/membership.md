@@ -71,3 +71,5 @@ Mevcut üyelik/iptal/referans davranışları korunur. Paywall’a gidildiğinde
 Öğrenci Profil → Üyeliğim bu gerçek ekrana gider; `MembershipCubit` sunucu üyeliğini yükler. Yükleme başarısızken Profil sayfasında Premium/Free varsayımı gösterilmez. Satın alma kapsamı P28'dir.
 
 Güncelleme: 2026-11-16
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

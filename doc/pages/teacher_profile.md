@@ -61,3 +61,5 @@ P20 T1 inceleme düzeltmesi: `TeacherRepositoryImpl.getProfile` 404 yanıtını 
 Yalnız `404 teachers.profile_not_found` yanıtında boş `TeacherProfileForm` açılır. Gerekli alanlar doğrulanır; kullanıcı bilgileriyle gerçek createProfile çağrılır. Ağ ve sunucu hataları oluşturma izni vermez. Kaydet tek uçuşludur; POST idempotency anahtarı taşır; başarılı yanıttan sonra normal profil görünümü açılır.
 
 Güncelleme: 2026-11-16
+
+*Güncelleme: 2026-11-26 — `AppBar`/geri düğmesi kalktı (`RoleScaffold`); profil kaydı ve fotoğraf yüklemesi başarılı olunca `HeaderProfileCubit.reload()` çağrılır, başlıktaki ad/branş/foto tazelenir (sağlayıcı yoksa yutulur).*

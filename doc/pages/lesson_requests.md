@@ -26,3 +26,5 @@ Güncelleme: 2026-11-17
 Gelen kutusunda Erteleme talebi / İptal talebi ayrımı gösterilir. İptal kabulü ücret tercihi kapalı başlayan bir teyit açar; mevcut iptal politikası yalnız öğretmen seçerse uygulanır. Ret dersi değiştirmez. Kabul/ret sonrası kaynak yeniden okunur; eşzamanlı karar 409 olarak görünür.
 
 Güncelleme: 2026-11-17
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

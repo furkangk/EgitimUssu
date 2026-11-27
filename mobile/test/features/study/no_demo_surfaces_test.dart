@@ -82,8 +82,8 @@ void main() {
     expect(find.text('Ödev (hafta)'), findsNothing);
     expect(find.text('Ders (hafta)'), findsNothing);
     expect(find.text('Demo'), findsNothing);
-    expect(find.text('7'), findsOneWidget);
-    expect(find.text('Çalışmaya Başla'), findsOneWidget);
+    expect(find.text('7 gün seri'), findsOneWidget);
+    expect(find.text('Çalışmaya başla'), findsOneWidget);
   });
   testWidgets('ödev API hatası gerçek hata ve yeniden deneme sunar', (
     tester,

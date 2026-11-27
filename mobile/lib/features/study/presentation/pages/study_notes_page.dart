@@ -5,6 +5,7 @@ import 'package:egitim_ussu_mobile/core/theme/app_shadows.dart';
 import 'package:egitim_ussu_mobile/features/study/domain/study_contracts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/paged_list_boundary.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 
@@ -121,9 +122,8 @@ class _StudyNotesPageState extends State<StudyNotesPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(AppLocalizations.of(context).p19list_myNotes)),
+    return RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).p19list_myNotes,
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
         onPressed: _openEditor,
@@ -157,7 +157,7 @@ class _StudyNotesPageState extends State<StudyNotesPage> {
       onLoadMore: _loadMore,
       builder: (controller) => ListView.separated(
         controller: controller,
-                  physics: const AlwaysScrollableScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(16, 12, 16, 96),
         itemCount: _notes.length,
         separatorBuilder: (_, __) => SizedBox(height: 12),

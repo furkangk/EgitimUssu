@@ -11,7 +11,7 @@ import 'package:egitim_ussu_mobile/features/study/presentation/widgets/student_b
 import 'package:egitim_ussu_mobile/features/study/presentation/widgets/study_tab_widgets.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -91,9 +91,10 @@ class _StudentTestsPageState extends State<StudentTestsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).finance_performans,
       body: SafeArea(
+        top: false,
         bottom: false,
         child: _loading
             ? LoadingStateView(
@@ -138,16 +139,8 @@ class _StudentTestsPageState extends State<StudentTestsPage> {
       color: AppColors.primary,
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: <Widget>[
-          AppPageHeader(
-            title: AppLocalizations.of(context).finance_performans,
-            subtitle: AppLocalizations.of(
-              context,
-            ).study_viewYourNetScoresStudyAnalysisAndProgress,
-          ),
-          const SizedBox(height: 20),
-
           // 2) Özet istatistik satırı.
           AdaptiveCardGrid(
             children: <Widget>[

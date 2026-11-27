@@ -8,6 +8,7 @@ import 'package:egitim_ussu_mobile/features/parent/presentation/widgets/parent_w
 import 'package:egitim_ussu_mobile/features/reporting/presentation/cubit/student_report_cubit.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/widgets/report_charts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -29,15 +30,10 @@ class ParentChildDetailPage extends StatelessWidget {
 
     return BlocProvider<ParentCubit>(
       create: (_) => ParentCubit.create()..focusChild(userId, studentId),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.textPrimary,
-          elevation: 0,
-          title: Text(AppLocalizations.of(context).p21parent_detail),
-        ),
+      child: RoleScaffold(
+        semanticTitle: AppLocalizations.of(context).p21parent_detail,
         body: SafeArea(
+          top: false,
           child: BlocBuilder<ParentCubit, ParentState>(
             builder: (context, state) {
               if (state.isLoading || state.dashboardLoading) {

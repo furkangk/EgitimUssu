@@ -16,6 +16,7 @@ import 'package:egitim_ussu_mobile/features/students/data/repositories/student_r
 import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/form_fields.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -193,7 +194,8 @@ void main() {
     tester,
   ) async {
     await mount(tester, const PaymentFormPage(), locale: 'en');
-    expect(find.text('Add Payment'), findsOneWidget);
+    // Baslik artik semanticTitle (gorunur metin degil); RoleHeader var.
+    expect(find.byType(RoleHeader), findsOneWidget);
     expect(find.text('Save Payment'), findsOneWidget);
     expect(find.text('Amount'), findsOneWidget);
     expect(find.text('Ödemeyi Kaydet'), findsNothing);

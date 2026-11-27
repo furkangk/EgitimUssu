@@ -1,5 +1,5 @@
-import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/s2_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -45,90 +45,48 @@ class AppBottomNav extends StatelessWidget {
     AppNavTab.more,
   ];
 
+  static const Map<AppNavTab, (IconData, IconData)> _icons =
+      <AppNavTab, (IconData, IconData)>{
+        AppNavTab.home: (Icons.home_outlined, Icons.home_rounded),
+        AppNavTab.schedule: (
+          Icons.calendar_month_outlined,
+          Icons.calendar_month,
+        ),
+        AppNavTab.students: (Icons.group_outlined, Icons.group),
+        AppNavTab.finance: (
+          Icons.account_balance_wallet_outlined,
+          Icons.account_balance_wallet,
+        ),
+        AppNavTab.more: (Icons.grid_view_outlined, Icons.grid_view_rounded),
+      };
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.divider)),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        0,
-        8,
-        0,
-        MediaQuery.of(context).padding.bottom + 8,
-      ),
-      child: Row(
-        children: _tabs.map((tab) {
-          final selected =
-              tab == current ||
-              (tab == AppNavTab.schedule && current == AppNavTab.lessons);
-          final l10n = AppLocalizations.of(context);
-          final label = switch (tab) {
-            AppNavTab.home => l10n.nav_home,
-            AppNavTab.schedule => l10n.nav_program,
-            AppNavTab.students => l10n.nav_students,
-            AppNavTab.finance => l10n.nav_finance,
-            AppNavTab.more => l10n.nav_more,
-            _ => tab.label,
-          };
-          return Expanded(
-            child: Semantics(
+    final l10n = AppLocalizations.of(context);
+    return S2NavBar(
+      items: <S2NavItem>[
+        for (final tab in _tabs)
+          () {
+            final selected =
+                tab == current ||
+                (tab == AppNavTab.schedule && current == AppNavTab.lessons);
+            final icons = _icons[tab]!;
+            return S2NavItem(
+              icon: icons.$1,
+              selectedIcon: icons.$2,
+              label: switch (tab) {
+                AppNavTab.home => l10n.nav_home,
+                AppNavTab.schedule => l10n.nav_program,
+                AppNavTab.students => l10n.nav_students,
+                AppNavTab.finance => l10n.nav_finance,
+                AppNavTab.more => l10n.nav_more,
+                _ => tab.label,
+              },
               selected: selected,
-              button: true,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: selected ? null : () => context.go(tab.route),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8,
-                    horizontal: 0,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? AppColors.primaryLight
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Icon(
-                          tab.icon,
-                          color: selected
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        softWrap: true,
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(
-                              color: selected
-                                  ? AppColors.primary
-                                  : AppColors.textSecondary,
-                              fontWeight: selected
-                                  ? FontWeight.w800
-                                  : FontWeight.w600,
-                              fontSize: 11,
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
+              onTap: () => context.go(tab.route),
+            );
+          }(),
+      ],
     );
   }
 }

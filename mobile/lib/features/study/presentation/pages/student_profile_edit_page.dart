@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:egitim_ussu_mobile/core/di/injector.dart';
 import 'package:egitim_ussu_mobile/core/network/api_exception.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/role_header/header_profile_cubit.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -73,6 +77,14 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
     return parsed?.toIso8601String().split('T').first == value ? parsed : null;
   }
 
+  void _reloadHeaderProfile(BuildContext context) {
+    try {
+      unawaited(context.read<HeaderProfileCubit>().reload());
+    } on ProviderNotFoundException {
+      // Test/izole agac: baslik cubit'i yok.
+    }
+  }
+
   Future<void> _save() async {
     if (_saving || !_form.currentState!.validate()) return;
     setState(() {
@@ -95,7 +107,9 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
           dateOfBirth: _birth(),
         ),
       );
-      if (mounted) Navigator.pop(context, true);
+      if (!mounted) return;
+      _reloadHeaderProfile(context);
+      Navigator.pop(context, true);
     } on ApiException catch (error) {
       if (mounted) {
         setState(() {
@@ -125,8 +139,8 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
       l.p21_goal,
       l.p21_birthDate,
     ];
-    return Scaffold(
-      appBar: AppBar(title: Text(l.p21_editOwnProfile)),
+    return RoleScaffold(
+      semanticTitle: l.p21_editOwnProfile,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _profile == null

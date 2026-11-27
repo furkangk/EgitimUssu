@@ -3,6 +3,7 @@ import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.d
 import 'package:egitim_ussu_mobile/features/more/domain/account_contracts.dart';
 import 'package:egitim_ussu_mobile/features/more/presentation/cubit/account_cubit.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,7 +17,7 @@ class AccountInfoPage extends StatelessWidget {
     final user = context.select((AuthCubit c) => c.state.session?.userId);
     final l = AppLocalizations.of(context);
     if (user == null) {
-      return Scaffold(body: Center(child: Text(l.auth_loginTitle)));
+      return RoleScaffold(body: Center(child: Text(l.auth_loginTitle)));
     }
     return BlocProvider(
       key: ValueKey(user),
@@ -31,8 +32,8 @@ class _AccountView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.p21account_title)),
+    return RoleScaffold(
+      semanticTitle: l.p21account_title,
       body: BlocBuilder<AccountCubit, AccountState>(
         builder: (context, s) {
           final c = context.read<AccountCubit>();

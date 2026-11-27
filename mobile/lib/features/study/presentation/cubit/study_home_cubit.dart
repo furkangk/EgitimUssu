@@ -9,17 +9,17 @@ class StudyHomeCubit extends Cubit<StudyHomeState> {
   StudyHomeCubit({
     required StudyRepository studyRepository,
     required StudentRepository studentRepository,
-  })  : _studyRepository = studyRepository,
-        _studentRepository = studentRepository,
-        super(const StudyHomeState());
+  }) : _studyRepository = studyRepository,
+       _studentRepository = studentRepository,
+       super(const StudyHomeState());
 
   final StudyRepository _studyRepository;
   final StudentRepository _studentRepository;
 
   factory StudyHomeCubit.create() => StudyHomeCubit(
-        studyRepository: injector<StudyRepository>(),
-        studentRepository: injector<StudentRepository>(),
-      );
+    studyRepository: injector<StudyRepository>(),
+    studentRepository: injector<StudentRepository>(),
+  );
 
   /// Oturum açan öğrencinin StudentId'sini çözer (yoksa self-register profili
   /// oluşturur) ve çalışma panosunu yükler.
@@ -29,25 +29,45 @@ class StudyHomeCubit extends Cubit<StudyHomeState> {
     try {
       var studentId = state.studentId;
       studentId ??= await _resolveStudentId(userId, fullName);
-      final dashboard = await _studyRepository.getDashboard(studentId);
+      final results = await Future.wait<Object?>(<Future<Object?>>[
+        _studyRepository.getDashboard(studentId),
+        _loadWeekly(studentId),
+      ]);
+      final dashboard = results[0]! as StudyDashboard;
+      final weekly = results[1] as WeeklySummary?;
       if (isClosed) return;
-      emit(state.copyWith(
-        status: StudyHomeStatus.ready,
-        studentId: studentId,
-        dashboard: dashboard,
-        clearError: true,
-      ));
+      emit(
+        state.copyWith(
+          status: StudyHomeStatus.ready,
+          studentId: studentId,
+          dashboard: dashboard,
+          weekly: weekly,
+          clearWeekly: weekly == null,
+          clearError: true,
+        ),
+      );
     } on ApiException catch (error) {
       if (isClosed) return;
-      emit(state.copyWith(
-        status: StudyHomeStatus.error,
-        errorMessage: error.message,
-      ));
+      emit(
+        state.copyWith(
+          status: StudyHomeStatus.error,
+          errorMessage: error.message,
+        ),
+      );
     }
   }
 
   Future<void> refresh({required String userId, required String fullName}) =>
       load(userId: userId, fullName: fullName);
+
+  /// Haftalık özet isteğe bağlıdır: hata sayfayı bozmaz, `null` döner.
+  Future<WeeklySummary?> _loadWeekly(String studentId) async {
+    try {
+      return await _studyRepository.getWeeklySummary(studentId);
+    } on Object {
+      return null;
+    }
+  }
 
   Future<String> _resolveStudentId(String userId, String fullName) async {
     final existing = await _studentRepository.getByUser(userId);

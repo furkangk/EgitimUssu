@@ -48,3 +48,5 @@ kapatılan bir tür için `NotificationDispatchProcessor` push göndermez (bkz. 
 ## 16 Kasım 2026 — Ekran onarımı
 
 SettingsPanel, Material gerektiren seçim/switch/ListTile bileşenlerini şeffaf ve yuvarlatılmış Material yüzeyinde barındırır. Dolu ayarlarla dar ekran ve büyük yazı kontrolü eklendi.
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

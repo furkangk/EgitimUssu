@@ -3,6 +3,7 @@ import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.d
 import 'package:egitim_ussu_mobile/features/reporting/domain/reporting_contracts.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/cubit/teacher_reports_cubit.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/widgets/report_charts.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -25,10 +26,10 @@ class TeacherReportsPage extends StatelessWidget {
 
     return BlocProvider<TeacherReportsCubit>(
       create: (_) => TeacherReportsCubit.create()..load(userId),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(title: const Text('Raporlar')),
+      child: RoleScaffold(
+        semanticTitle: 'Raporlar',
         body: SafeArea(
+          top: false,
           child: BlocBuilder<TeacherReportsCubit, TeacherReportsState>(
             builder: (context, state) {
               final cubit = context.read<TeacherReportsCubit>();

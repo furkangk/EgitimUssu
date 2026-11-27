@@ -4,6 +4,7 @@ import 'package:egitim_ussu_mobile/features/messaging/domain/messaging_contracts
 import 'package:egitim_ussu_mobile/features/messaging/presentation/cubit/conversations_cubit.dart';
 import 'package:egitim_ussu_mobile/features/messaging/presentation/widgets/messaging_widgets.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -26,14 +27,9 @@ class MessagingInboxPage extends StatelessWidget {
 
     // D-17: Oturum yokken sahte bir kullanıcı uydurmak yerine açıkça giriş isteriz.
     if (userId == null) {
-      return Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: SessionRequiredView(
-            title: AppLocalizations.of(context).chat_inbox,
-            subtitle: AppLocalizations.of(context).chat_signInInbox,
-          ),
-        ),
+      return SessionRequiredView(
+        title: AppLocalizations.of(context).chat_inbox,
+        subtitle: AppLocalizations.of(context).chat_signInInbox,
       );
     }
 
@@ -50,22 +46,30 @@ class _InboxView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).chat_inbox,
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
             BlocBuilder<ConversationsCubit, ConversationsState>(
               buildWhen: (previous, current) =>
                   previous.totalUnread != current.totalUnread,
-              builder: (context, state) => MessagingHeader(
-                title: AppLocalizations.of(context).chat_inbox,
-                subtitle: state.totalUnread > 0
-                    ? AppLocalizations.of(
-                        context,
-                      ).chat_unread(state.totalUnread)
-                    : null,
-              ),
+              builder: (context, state) => state.totalUnread > 0
+                  ? Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          AppLocalizations.of(
+                            context,
+                          ).chat_unread(state.totalUnread),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.textSecondary),
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
             ),
             Expanded(
               child: BlocBuilder<ConversationsCubit, ConversationsState>(

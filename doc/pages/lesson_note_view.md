@@ -28,3 +28,5 @@ Bir ders notunu görüntüleme: başlık, meta (boyut/tarih), tam not metni ve v
 ## 16 Kasım 2026 — Ekran onarımı
 
 Kaynak dosya yolu yoksa indirme kapalıdır. Android/iOS kaydetme çağrısına dosya baytları verilir; masaüstünde seçilen yola kopyalanır. Dosya yokluğu/hatası bildirilir. Kapat, geri yığın yoksa Dersler sayfasına döner. Metinler tr/en ARB’dedir; yerel dosya kaydetme gerçek cihazda doğrulanmadı.
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

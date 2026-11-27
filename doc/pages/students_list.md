@@ -51,3 +51,5 @@ Güncelleme: 2026-11-17
 ### P21 T5 — Arşiv filtresi
 
 Arşivlenenleri göster anahtarı `includeArchived` sorgusunu değiştirir; varsayılan kapalıdır. Filtre önbellek anahtarına dahildir ve yenilemede korunur. Öğrenci detayından dönünce liste sunucudan yeniden yüklenir; geç gelen eski filtre yanıtı güncel listeyi ezmez.
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

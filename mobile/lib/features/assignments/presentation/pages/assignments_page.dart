@@ -8,8 +8,8 @@ import 'package:egitim_ussu_mobile/features/assignments/presentation/cubit/assig
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_bottom_nav.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/paged_list_boundary.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -122,10 +122,11 @@ class _AssignmentsPageState extends State<AssignmentsPage> {
   Widget build(BuildContext context) {
     return BlocProvider<AssignmentsListCubit>.value(
       value: _cubit,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+      child: RoleScaffold(
+        semanticTitle: AppLocalizations.of(context).p19list_assignments,
         bottomNavigationBar: AppBottomNav(current: AppNavTab.none),
         body: SafeArea(
+          top: false,
           child: BlocBuilder<AssignmentsListCubit, AssignmentsListState>(
             builder: (context, state) {
               final filtered = state.assignments
@@ -155,12 +156,8 @@ class _AssignmentsPageState extends State<AssignmentsPage> {
                   builder: (controller) => ListView(
                     controller: controller,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(16, 10, 16, 20),
+                    padding: EdgeInsets.fromLTRB(16, 16, 16, 20),
                     children: <Widget>[
-                      AppPageHeader(
-                        title: AppLocalizations.of(context).p19list_assignments,
-                      ),
-                      SizedBox(height: 20),
                       _SummaryRow(assignments: state.assignments),
                       SizedBox(height: 18),
                       _FilterTabs(

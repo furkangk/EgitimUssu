@@ -4,6 +4,7 @@ import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contrac
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/pages/scheduling_page.dart';
 import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +36,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Takvim'), findsWidgets);
+    // Sayfa adi artik gorunur metin degil; baslik RoleHeader'dadir.
+    expect(find.byType(RoleHeader), findsOneWidget);
     expect(find.text('Aylık'), findsOneWidget);
     expect(find.text('Haftalık'), findsOneWidget);
     expect(find.text('Günlük'), findsOneWidget);

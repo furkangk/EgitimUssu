@@ -11,7 +11,7 @@ import 'package:egitim_ussu_mobile/features/scheduling/presentation/widgets/less
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_bottom_nav.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -86,14 +86,12 @@ class TeacherPanelView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final body = ListView(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 110),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
       children: <Widget>[
-        AppPageHeader(title: teacherName),
         if (state.errorMessage != null) ...<Widget>[
-          const SizedBox(height: 12),
           _ErrorBanner(message: state.errorMessage!),
+          const SizedBox(height: 20),
         ],
-        const SizedBox(height: 20),
         _SummaryCards(
           streakCount: state.streakCount,
           todayLessonCount: state.todayLessonCount,
@@ -169,17 +167,15 @@ class TeacherPanelView extends StatelessWidget {
       ],
     );
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: onRefresh == null
-            ? body
-            : RefreshIndicator(
-                color: AppColors.primary,
-                onRefresh: onRefresh!,
-                child: body,
-              ),
-      ),
+    return RoleScaffold(
+      semanticTitle: teacherName,
+      body: onRefresh == null
+          ? body
+          : RefreshIndicator(
+              color: AppColors.primary,
+              onRefresh: onRefresh!,
+              child: body,
+            ),
       bottomNavigationBar: const AppBottomNav(current: AppNavTab.home),
     );
   }
@@ -524,7 +520,8 @@ class _LessonsSection extends StatelessWidget {
     // `modeLabel` ders detayında hem gösterilir hem de `== 'Online'` ile
     // karşılaştırılır; sözleşme değeri olduğu için çevrilmez. Task 6b'nin
     // `lesson_sessions` turunda bool/enum'a dönecek.
-    final changed = await context.push<bool>(
+    // Detay sonuc tasimaz (sistem geri engellenmez): donuste her zaman tazele.
+    await context.push<void>(
       '/lesson-sessions/detail',
       extra: LessonDetailPayload(
         studentName:
@@ -541,7 +538,7 @@ class _LessonsSection extends StatelessWidget {
         lesson: data.lesson,
       ),
     );
-    if (changed == true && context.mounted) {
+    if (context.mounted) {
       await onRefresh?.call();
     }
   }

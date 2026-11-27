@@ -1139,7 +1139,6 @@
   },
   "route_notFound": "Page not found",
   "route_backHome": "Back to home",
-  "p20parent_weeklyHint": "Your child's progress this week",
   "p20parent_loading": "Loading parent dashboard...",
   "p20parent_error": "Something went wrong.",
   "p20parent_empty": "No approved child yet",
@@ -1419,6 +1418,8 @@
   "p21parent_noStudy": "No study data yet.",
   "p21parent_accessEnded": "Access to this child’s data is unavailable.",
   "p21parent_profile": "Profile",
+  "p21parent_prefsTitle": "Notification preferences",
+  "p21parent_prefsHint": "When would you like to be notified?",
   "p21parent_contact": "Contact",
   "p21parent_linkCount": "Approved children",
   "p21parent_account": "Parent account",
@@ -1597,5 +1598,266 @@
   "p21chat_readOnly": "Read only",
   "p21chat_messageTeacher": "Message teacher",
   "p21chat_chooseTeacher": "Choose teacher",
-  "p21chat_noTeacher": "No teacher is available for messaging."
+  "p21chat_noTeacher": "No teacher is available for messaging.",
+  "rolehdr_teacher": "Teacher",
+  "rolehdr_student": "Student",
+  "rolehdr_parent": "Parent",
+  "rolehdr_grade": "Grade {grade}",
+  "@rolehdr_grade": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "rolehdr_children": "{count, plural, =1{1 child} other{{count} children}}",
+  "@rolehdr_children": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rolehdr_back": "Back",
+  "rolehdr_notifications": "Notifications",
+  "rolehdr_messages": "Messages",
+  "rolehdr_more": "More",
+  "rolehdr_profile": "Profile",
+  "stuhome_thisWeek": "This week {total}",
+  "@stuhome_thisWeek": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "stuhome_streak": "{days}-day streak",
+  "@stuhome_streak": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_today": "Today",
+  "stuhome_todayOfGoal": "{done} / {goal} min",
+  "@stuhome_todayOfGoal": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_todayOnly": "{done} min",
+  "@stuhome_todayOnly": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_start": "Start studying",
+  "stuhome_lesson": "Lesson",
+  "stuhome_assignment": "Assignment",
+  "stuhome_tomorrow": "Tomorrow",
+  "stuhome_noDue": "no due date",
+  "stuhome_dueToday": "due today",
+  "stuhome_dueTomorrow": "due tomorrow",
+  "stuhome_dueOn": "due {date}",
+  "@stuhome_dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stuhome_privateLesson": "Private lesson",
+  "stuhome_online": "Online",
+  "stuhome_inPerson": "In person",
+  "stuhome_hoursMinutes": "{h} h {m} min",
+  "@stuhome_hoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_hours": "{h} h",
+  "@stuhome_hours": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_minutes": "{m} min",
+  "@stuhome_minutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_mon": "Mon",
+  "stuhome_tue": "Tue",
+  "stuhome_wed": "Wed",
+  "stuhome_thu": "Thu",
+  "stuhome_fri": "Fri",
+  "stuhome_sat": "Sat",
+  "stuhome_sun": "Sun",
+  "krono_title": "Study timer",
+  "krono_tabStopwatch": "Stopwatch",
+  "krono_tabRecords": "My records",
+  "krono_resume": "Pick up where you left off",
+  "krono_srcProgram": "From plan",
+  "krono_srcFree": "Free",
+  "krono_srcManual": "Type in",
+  "krono_freeTitle": "Free study",
+  "krono_freeHint": "Start without picking a subject or topic. The time adds to your overall study.",
+  "krono_topicsOf": "{subject} topics",
+  "@krono_topicsOf": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_noProgram": "No lessons in your plan for the coming days. Start free or type the subject in.",
+  "krono_subject": "Subject",
+  "krono_subjectHint": "e.g. Mathematics",
+  "krono_topic": "Topic",
+  "krono_optional": "(optional)",
+  "krono_topicHint": "e.g. Derivatives",
+  "krono_target": "Target time",
+  "krono_minutes": "{n} min",
+  "@krono_minutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_decrease": "Decrease by 5 minutes",
+  "krono_increase": "Increase by 5 minutes",
+  "krono_start": "Start studying",
+  "krono_privateLesson": "Private lesson",
+  "krono_ownPlan": "Your own plan",
+  "krono_today": "Today",
+  "krono_tomorrow": "Tomorrow",
+  "krono_yesterday": "Yesterday",
+  "krono_addForgotten": "Add a session you forgot",
+  "krono_addTitle": "Add past study time",
+  "krono_date": "Date",
+  "krono_duration": "Duration",
+  "krono_cancel": "Cancel",
+  "krono_add": "Add",
+  "krono_added": "{n} min added",
+  "@krono_added": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_subjectRequired": "Enter a subject.",
+  "krono_addFailed": "Couldn't add the session. Try again.",
+  "krono_sourceStopwatch": "Stopwatch",
+  "krono_sourceManual": "Added manually",
+  "krono_recordsEmpty": "No records yet. Your stopwatch sessions will show up here.",
+  "krono_recordsError": "Couldn't load records.",
+  "krono_retry": "Try again",
+  "krono_allHistory": "See full history",
+  "krono_running": "Studying · {subject}",
+  "@krono_running": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_onBreak": "On break",
+  "krono_targetOf": "target {n} min",
+  "@krono_targetOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_left": "{m} min {s} s left",
+  "@krono_left": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      },
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_reached": "Target reached",
+  "krono_breakClock": "Break {clock}",
+  "@krono_breakClock": {
+    "placeholders": {
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_pause": "Take a break",
+  "krono_finish": "Finish",
+  "krono_continue": "Continue",
+  "krono_cancelSession": "Cancel session",
+  "krono_confirmTitle": "Cancel this session?",
+  "krono_confirmBody": "{minutes} min of study won't be saved. You can't undo this.",
+  "@krono_confirmBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_confirmBack": "Back to studying",
+  "krono_confirmDiscard": "Discard",
+  "krono_discarded": "Session cancelled",
+  "krono_total": "Total time",
+  "krono_break": "Break",
+  "krono_breakCount": "{n}× · {clock}",
+  "@krono_breakCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_dialProgress": "{percent}% of the target done",
+  "@krono_dialProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_saved": "Study saved",
+  "krono_net": "Net study",
+  "krono_goal": "Target",
+  "krono_goalPercent": "{percent}%",
+  "@krono_goalPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_goalReached": "Reached",
+  "krono_goToRecords": "Go to my records"
 }

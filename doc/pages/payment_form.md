@@ -58,3 +58,5 @@ Regresyon: `mobile/test/features/payments/payment_form_parsing_test.dart` (gerç
 ## 16 Kasım 2026 — Ekran onarımı
 
 Öğrenci/ders/para birimi/ödeme yöntemi seçimleri `isExpanded` ve doğal seçenek yüksekliği kullanır. Uzun seçenekler 320 dp / 1,5× yazıda taşmaz; düzenleme rotası gerçek ödeme payload’ıyla ayrıca doğrulanır.
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

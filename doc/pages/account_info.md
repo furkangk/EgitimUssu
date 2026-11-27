@@ -21,3 +21,5 @@ Parola sıfırlama `/password-reset?email=...`, cihaz oturumları `/account/sess
 İlgili: [Identity](../modules/m01_identity.md), [Gizlilik](settings_privacy.md).
 
 Güncelleme: 2026-11-17
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

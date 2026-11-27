@@ -51,3 +51,5 @@ Güncelleme: 2026-11-17
 Program üstünde Tatil ve izinler ile Ders talepleri girişleri vardır. Tatil formunda tüm gün aralığı yerel gece yarısından hariç bitiş gününe kurulur; sabit UTC günü üretilmez. Çakışan dersler otomatik iptal edilmez. Takvim olayı ve gün listesindeki ders seçili oluşumla detayı açar; dönüşte görünür pencere yenilenir. Yükleme göstergesi ve başarısız yüklemede tekrar deneme vardır; pencere dışına gezinince API aralığı yenilenir.
 
 Güncelleme: 2026-11-17
+
+*Güncelleme: 2026-11-26 — Başlık `RoleScaffold`; `embedded: true` iken başlık ve alt menüyü yalnız Program kabuğu (`TeacherProgramShell`, `RoleScaffold`) çizer.*

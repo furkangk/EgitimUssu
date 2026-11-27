@@ -38,3 +38,5 @@ updated: 2026-11-17
 Öğrenci ders kaynakları seri kimliğiyle değil gerçek ders oturumu kimliğiyle listelenir. Liste ve dosya indirme aynı profil/öğretmen/oturum yetkisine tabidir; yabancı öğretmenin genel kaynağı görünmez. Kaynak metinleri ve hataları Türkçe/İngilizce yerelleştirilmiştir.
 
 Güncelleme: 2026-11-17
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

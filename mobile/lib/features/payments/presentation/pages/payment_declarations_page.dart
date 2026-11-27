@@ -1,5 +1,6 @@
 import 'package:egitim_ussu_mobile/core/di/injector.dart';
 import 'package:egitim_ussu_mobile/core/money/money.dart';
+import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
@@ -22,8 +23,8 @@ class PaymentDeclarationsPage extends StatelessWidget {
       create: (_) =>
           PaymentDeclarationsCubit(injector<PaymentRepository>())
             ..load(teacher),
+      // Program kabugu (TeacherProgramShell) basligi cizer: burada yalniz govde.
       child: Scaffold(
-        appBar: AppBar(title: Text(l.p21pay_declarations)),
         body: BlocBuilder<PaymentDeclarationsCubit, PaymentDeclarationsState>(
           builder: (context, state) {
             final cubit = context.read<PaymentDeclarationsCubit>();
@@ -32,6 +33,15 @@ class PaymentDeclarationsPage extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  Text(
+                    l.p21pay_declarations,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   Text(l.p21pay_notTransfer),
                   if (state.loading || state.saving)
                     const LinearProgressIndicator(),

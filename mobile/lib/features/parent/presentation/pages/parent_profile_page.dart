@@ -4,6 +4,7 @@ import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_cub
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_state.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/widgets/parent_widgets.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -30,19 +31,16 @@ class ParentProfilePage extends StatelessWidget {
 
     return BlocProvider<ParentCubit>(
       create: (_) => ParentCubit.create()..load(userId, fullName: fullName),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+      child: RoleScaffold(
+        semanticTitle: AppLocalizations.of(context).p21parent_profile,
         bottomNavigationBar: const ParentBottomNav(
           current: ParentNavTab.profile,
         ),
         body: SafeArea(
+          top: false,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: <Widget>[
-              ParentHeader(
-                title: AppLocalizations.of(context).p21parent_profile,
-              ),
-              const SizedBox(height: 4),
               BlocBuilder<ParentCubit, ParentState>(
                 builder: (context, state) => _ProfileHeaderCard(
                   fullName: state.profile?.fullName ?? fullName,

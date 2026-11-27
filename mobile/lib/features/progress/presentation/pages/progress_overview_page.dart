@@ -4,6 +4,7 @@ import 'package:egitim_ussu_mobile/features/progress/domain/progress_contracts.d
 import 'package:egitim_ussu_mobile/features/progress/presentation/cubit/progress_cubit.dart';
 import 'package:egitim_ussu_mobile/features/progress/presentation/widgets/progress_snapshot_chart.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/pages/student_analysis_page.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -35,9 +36,8 @@ class ProgressOverviewPage extends StatelessWidget {
     if (studentId.isEmpty ||
         (scope != ProgressScope.self &&
             (viewerUserId == null || viewerUserId!.isEmpty))) {
-      return Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(title: Text(title)),
+      return RoleScaffold(
+        semanticTitle: title,
         body: const EmptyStateView(
           title: 'Öğrenci seçilmedi',
           subtitle: 'Gelişim verisi için bir öğrenci kimliği gerekiyor.',
@@ -47,9 +47,8 @@ class ProgressOverviewPage extends StatelessWidget {
 
     return BlocProvider<ProgressCubit>(
       create: (_) => _startLoad(ProgressCubit.create()),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(title: Text(title)),
+      child: RoleScaffold(
+        semanticTitle: title,
         body: BlocBuilder<ProgressCubit, ProgressState>(
           builder: (context, state) {
             final cubit = context.read<ProgressCubit>();

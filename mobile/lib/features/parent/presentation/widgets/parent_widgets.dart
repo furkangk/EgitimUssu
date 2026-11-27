@@ -6,6 +6,7 @@ import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart'
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_cubit.dart';
 import 'package:egitim_ussu_mobile/features/payments/presentation/widgets/declare_paid_sheet.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/s2_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -45,115 +46,30 @@ class ParentBottomNav extends StatelessWidget {
     ParentNavTab.profile,
   ];
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.divider)),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        10,
-        8,
-        10,
-        MediaQuery.of(context).padding.bottom + 8,
-      ),
-      child: Row(
-        children: _tabs.map((tab) {
-          final selected = tab == current;
-          return Expanded(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: selected ? null : () => context.go(tab.route),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(
-                      tab.icon,
-                      color: selected
-                          ? AppColors.primary
-                          : AppColors.textSecondary,
-                    ),
-                    const SizedBox(height: 4),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        tab.label(context),
-                        maxLines: 1,
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(
-                              color: selected
-                                  ? AppColors.primary
-                                  : AppColors.textSecondary,
-                              fontWeight: selected
-                                  ? FontWeight.w800
-                                  : FontWeight.w600,
-                              fontSize: 11,
-                            ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
-
-/// Sayfa üst başlığı (veli paneli). Basit; öğretmen [AppPageHeader]'ından bağımsız.
-class ParentHeader extends StatelessWidget {
-  const ParentHeader({
-    super.key,
-    required this.title,
-    this.subtitle,
-    this.trailing,
-  });
-
-  final String title;
-  final String? subtitle;
-
-  /// Sağ üstteki aksiyon (ör. D-08 mesajlar kısayolu).
-  final Widget? trailing;
+  static const Map<ParentNavTab, (IconData, IconData)> _icons =
+      <ParentNavTab, (IconData, IconData)>{
+        ParentNavTab.home: (Icons.home_outlined, Icons.home_rounded),
+        ParentNavTab.children: (Icons.group_outlined, Icons.group),
+        ParentNavTab.notifications: (
+          Icons.notifications_none,
+          Icons.notifications,
+        ),
+        ParentNavTab.profile: (Icons.person_outline, Icons.person),
+      };
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  title,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                if (subtitle != null) ...<Widget>[
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+    return S2NavBar(
+      items: <S2NavItem>[
+        for (final tab in _tabs)
+          S2NavItem(
+            icon: _icons[tab]!.$1,
+            selectedIcon: _icons[tab]!.$2,
+            label: tab.label(context),
+            selected: tab == current,
+            onTap: () => context.go(tab.route),
           ),
-          if (trailing != null) trailing!,
-        ],
-      ),
+      ],
     );
   }
 }

@@ -31,11 +31,12 @@ class StudyTimerState extends Equatable {
   final String? errorMessage;
 
   /// Başlangıç formunda seçilen hedef süre (dk) — YALNIZCA görsel; net/mola
-  /// süre muhasebesini etkilemez. Seans başlatılırken taşınır, seans
-  /// kapanınca (tamamlanınca/iptal edilince) sıfırlanır. Uygulama yeniden
-  /// açılıp devam eden bir seans geri yüklendiğinde (bkz. `restore`) hedef
-  /// sunucuda tutulmadığı için `null` kalır — bu durumda UI hiçbir şey
-  /// göstermez (onaylı davranış).
+  /// süre muhasebesini etkilemez. Seans başlatılırken taşınır ve sunucuda
+  /// tutulmadığı için cihazda `krono_target_<sessionId>` anahtarıyla saklanır;
+  /// uygulama yeniden açılıp devam eden seans geri yüklendiğinde (bkz.
+  /// `restore`) oradan okunur. Tamamlama/iptalde anahtar silinir; özet
+  /// kapanınca (`acknowledgeSummary`) durumdan da temizlenir. Saklı değer
+  /// yoksa `null` kalır — kadran boş, hedef satırları gizli.
   final int? targetMinutes;
 
   bool get hasActive => session?.isActive ?? false;
@@ -61,8 +62,9 @@ class StudyTimerState extends Equatable {
       breakSeconds: breakSeconds ?? this.breakSeconds,
       breakCount: breakCount ?? this.breakCount,
       isBusy: isBusy ?? this.isBusy,
-      completedSummary:
-          clearSummary ? null : completedSummary ?? this.completedSummary,
+      completedSummary: clearSummary
+          ? null
+          : completedSummary ?? this.completedSummary,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
       targetMinutes: clearTargetMinutes
           ? null
@@ -72,13 +74,13 @@ class StudyTimerState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        session,
-        elapsedSeconds,
-        breakSeconds,
-        breakCount,
-        isBusy,
-        completedSummary,
-        errorMessage,
-        targetMinutes,
-      ];
+    session,
+    elapsedSeconds,
+    breakSeconds,
+    breakCount,
+    isBusy,
+    completedSummary,
+    errorMessage,
+    targetMinutes,
+  ];
 }
