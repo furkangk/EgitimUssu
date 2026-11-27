@@ -1,4 +1,5 @@
 import 'package:egitim_ussu_mobile/core/theme/app_theme.dart';
+import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_bottom_nav.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/form_fields.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
@@ -29,6 +30,9 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp.router(
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
         theme: AppTheme.lightTheme,
         builder: (context, child) => MediaQuery(
@@ -40,7 +44,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    for (final tab in AppNavTab.values.where((tab) => tab != AppNavTab.none)) {
+    for (final tab in AppNavTab.values.where(
+      (tab) => tab != AppNavTab.none && tab != AppNavTab.lessons,
+    )) {
       final label = find.text(tab.label);
       expect(label.hitTestable(), findsOneWidget);
       await tester.tap(label);

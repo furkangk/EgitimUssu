@@ -139,7 +139,7 @@ public sealed class RealStudentMergeIntegrationTests(ContainerFixture fixture)
             $"/api/students/profiles/{manualId}/parent-invite", new { teacherUserId = teacherId, childDisplayName = "Ada" });
         Assert.Equal(HttpStatusCode.OK, parentInvite.StatusCode);
         var parentInviteCode = (await ReadJsonAsync(parentInvite)).GetProperty("inviteCode").GetString()!;
-        Assert.Equal(HttpStatusCode.NoContent, (await teacher.PostAsJsonAsync(
+        Assert.Equal(HttpStatusCode.OK, (await teacher.PostAsJsonAsync(
             $"/api/students/teachers/{teacherId}/students/{manualId}/invite", new { targetUserId = studentUserId })).StatusCode);
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);

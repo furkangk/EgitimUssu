@@ -36,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<GetAssignmentAttachmentQuery, Result<AssignmentAttachmentResponse>>, GetAssignmentAttachmentQueryHandler>();
         // M06-1: ders kaynagi paylasimi.
         services.AddScoped<ILessonResourceRepository, LessonResourceRepository>();
+        services.AddScoped<LessonResourceAuthorizer>();
         services.AddScoped<ICommandHandler<CreateLessonResourceCommand, Result<LessonResourceResponse>>, CreateLessonResourceCommandHandler>();
         services.AddScoped<ICommandAuthorizer<CreateLessonResourceCommand>, LessonResourceAuthorizer>();
         services.AddScoped<ICommandHandler<ArchiveLessonResourceCommand, Result>, ArchiveLessonResourceCommandHandler>();

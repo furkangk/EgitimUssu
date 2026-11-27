@@ -50,15 +50,15 @@ namespace EgitimUssu.Modules.Students.Infrastructure.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)");
 
+                    b.Property<Guid>("InviterUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)");
 
                     b.Property<Guid>("StudentId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("TeacherUserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -68,9 +68,9 @@ namespace EgitimUssu.Modules.Students.Infrastructure.Migrations
                         .HasDatabaseName("IX_student_parent_invites_InviteCode_pending")
                         .HasFilter("\"Status\" = 'Pending'");
 
-                    b.HasIndex("StudentId");
+                    b.HasIndex("InviterUserId");
 
-                    b.HasIndex("TeacherUserId");
+                    b.HasIndex("StudentId");
 
                     b.ToTable("student_parent_invites", "students");
                 });

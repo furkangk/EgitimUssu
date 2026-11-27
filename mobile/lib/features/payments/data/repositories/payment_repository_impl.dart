@@ -11,6 +11,50 @@ import 'package:egitim_ussu_mobile/features/payments/domain/payment_contracts.da
 
 class PaymentRepositoryImpl implements PaymentRepository {
   @override
+  Future<PaymentDeclaration> declarePaid(
+    String recordId,
+    int amount, {
+    String? note,
+  }) async => paymentDeclarationFromJson(
+    await _apiClient.post(
+      '/api/payments/records/$recordId/declare-paid',
+      idempotent: true,
+      data: {'declaredAmount': Money(amount).toJsonAmount(), 'note': note},
+    ),
+  );
+  @override
+  Future<PaymentDeclaration?> getMyDeclaration(String recordId) async {
+    final json = await _apiClient.get(
+      '/api/payments/records/$recordId/my-declaration',
+    );
+    return json.isEmpty ? null : paymentDeclarationFromJson(json);
+  }
+
+  @override
+  Future<List<PaymentDeclaration>> listTeacherDeclarations(
+    String teacherUserId, {
+    bool onlyPending = true,
+  }) async => (await _apiClient.getList(
+    '/api/payments/teachers/$teacherUserId/payment-declarations',
+    queryParameters: {'onlyPending': onlyPending},
+  )).map((e) => paymentDeclarationFromJson(e as Map<String, dynamic>)).toList();
+  @override
+  Future<void> confirmDeclaration(String id) async {
+    await _apiClient.post(
+      '/api/payments/payment-declarations/$id/confirm',
+      idempotent: true,
+    );
+  }
+
+  @override
+  Future<void> rejectDeclaration(String id) async {
+    await _apiClient.post(
+      '/api/payments/payment-declarations/$id/reject',
+      idempotent: true,
+    );
+  }
+
+  @override
   Future<PaymentRecord> addCollection(
     String id,
     int amount, {

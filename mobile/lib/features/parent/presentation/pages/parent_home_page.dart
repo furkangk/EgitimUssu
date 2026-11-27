@@ -5,6 +5,8 @@ import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_cub
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_state.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/widgets/parent_widgets.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -34,48 +36,19 @@ class ParentHomePage extends StatelessWidget {
 
     return BlocProvider<ParentCubit>(
       create: (_) => ParentCubit.create()..load(userId, fullName: fullName),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
+      child: RoleScaffold(
+        semanticTitle: AppLocalizations.of(
+          context,
+        ).p20parent_greeting(fullName.split(' ').first),
         bottomNavigationBar: ParentBottomNav(
           current: section == ParentHomeSection.overview
               ? ParentNavTab.home
               : ParentNavTab.none,
         ),
         body: SafeArea(
+          top: false,
           child: Column(
             children: <Widget>[
-              ParentHeader(
-                title: AppLocalizations.of(
-                  context,
-                ).p20parent_greeting(fullName.split(' ').first),
-                subtitle: AppLocalizations.of(context).p20parent_weeklyHint,
-                // D-08 (M16): Öğretmenle sohbet. Veli sohbeti **başlatamaz** —
-                // veli panelinde öğretmenin kullanıcı kimliği yok; öğretmen
-                // yazınca sohbet burada görünür ve veli yanıtlar.
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: AppLocalizations.of(context).p20parent_messages,
-                      icon: const Icon(
-                        Icons.chat_bubble_outline_rounded,
-                        color: AppColors.primary,
-                      ),
-                      onPressed: () => context.push('/messages'),
-                    ),
-                    IconButton(
-                      tooltip: AppLocalizations.of(
-                        context,
-                      ).p19list_notifications,
-                      icon: const Icon(
-                        Icons.notifications_outlined,
-                        color: AppColors.primary,
-                      ),
-                      onPressed: () => context.push('/notifications'),
-                    ),
-                  ],
-                ),
-              ),
               Expanded(
                 child: BlocBuilder<ParentCubit, ParentState>(
                   builder: (context, state) {
@@ -186,12 +159,24 @@ class _HomeContent extends StatelessWidget {
             ),
             const SizedBox(height: 14),
           ],
-          if (state.dashboardLoading || dashboard == null)
+          if (state.dashboardLoading)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: LoadingStateView(
                 message: AppLocalizations.of(context).p20parent_loadingProgress,
               ),
+            )
+          else if (state.accessDenied)
+            EmptyStateView(
+              title: AppLocalizations.of(context).p21parent_accessEnded,
+              subtitle: AppLocalizations.of(context).p21parent_childrenHint,
+            )
+          else if (state.errorMessage != null || dashboard == null)
+            ErrorStateView(
+              message:
+                  state.errorMessage ??
+                  AppLocalizations.of(context).p20parent_error,
+              onRetry: () => cubit.refresh(userId, fullName: fullName),
             )
           else if (section != ParentHomeSection.overview)
             _SectionSummary(dashboard: dashboard, section: section)
@@ -232,7 +217,11 @@ class _ChildSelector extends StatelessWidget {
           final child = children[index];
           final selected = child.studentId == selectedId;
           return ChoiceChip(
-            label: Text(child.displayName),
+            label: Text(
+              child.childDisplayName?.trim().isNotEmpty == true
+                  ? child.childDisplayName!
+                  : AppLocalizations.of(context).finance_ogrenci,
+            ),
             selected: selected,
             onSelected: (_) => onSelect(child.studentId),
             selectedColor: AppColors.primary,
@@ -260,35 +249,30 @@ class _DashboardBody extends StatelessWidget {
     final study = dashboard.study;
     final lessons = dashboard.lessons;
     final assignments = dashboard.assignments;
-    final payments = dashboard.payments;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.35,
+        AdaptiveCardGrid(
           children: <Widget>[
-            ParentStatTile(
-              icon: Icons.timer_rounded,
-              value: AppLocalizations.of(
-                context,
-              ).p20parent_minutes(study.weeklyStudyMinutes),
-              label: AppLocalizations.of(context).p20parent_weeklyStudy,
-              accent: AppColors.primary,
-            ),
-            ParentStatTile(
-              icon: Icons.local_fire_department_rounded,
-              value: AppLocalizations.of(
-                context,
-              ).p20parent_days(study.streakDays),
-              label: AppLocalizations.of(context).p20parent_streak,
-              accent: AppColors.accentOrange,
-            ),
+            if (study.isShared)
+              ParentStatTile(
+                icon: Icons.timer_rounded,
+                value: AppLocalizations.of(
+                  context,
+                ).p20parent_minutes(study.weeklyStudyMinutes),
+                label: AppLocalizations.of(context).p20parent_weeklyStudy,
+                accent: AppColors.primary,
+              ),
+            if (study.isShared)
+              ParentStatTile(
+                icon: Icons.local_fire_department_rounded,
+                value: AppLocalizations.of(
+                  context,
+                ).p20parent_days(study.streakDays),
+                label: AppLocalizations.of(context).p20parent_streak,
+                accent: AppColors.accentOrange,
+              ),
             ParentStatTile(
               icon: Icons.menu_book_rounded,
               value: '${lessons.completedLessonCount}',
@@ -307,16 +291,21 @@ class _DashboardBody extends StatelessWidget {
         ParentCard(
           title: AppLocalizations.of(context).p20parent_weekly,
           icon: Icons.bar_chart_rounded,
-          child: study.hasData && study.weeklyBreakdownMinutes.isNotEmpty
+          child:
+              study.isShared &&
+                  study.hasData &&
+                  study.weeklyBreakdownMinutes.isNotEmpty
               ? ParentWeeklyBars(minutesPerDay: study.weeklyBreakdownMinutes)
               : Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Text(
-                    study.hasData
+                    !study.isShared
+                        ? AppLocalizations.of(context).p21parent_unavailable
+                        : study.hasData
                         ? AppLocalizations.of(
                             context,
                           ).p20parent_studied(study.weeklyStudyMinutes)
-                        : AppLocalizations.of(context).p20parent_notShared,
+                        : AppLocalizations.of(context).p21parent_noStudy,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -324,34 +313,7 @@ class _DashboardBody extends StatelessWidget {
                 ),
         ),
         const SizedBox(height: 14),
-        ParentCard(
-          title: AppLocalizations.of(context).p20parent_payments,
-          icon: Icons.account_balance_wallet_rounded,
-          child: Column(
-            children: <Widget>[
-              _MoneyRow(
-                label: AppLocalizations.of(context).p20parent_expected,
-                amount: payments.expectedTotal,
-                currency: payments.currency,
-                color: AppColors.textPrimary,
-              ),
-              _MoneyRow(
-                label: AppLocalizations.of(context).p20parent_collected,
-                amount: payments.collectedTotal,
-                currency: payments.currency,
-                color: AppColors.accentGreen,
-              ),
-              _MoneyRow(
-                label: AppLocalizations.of(context).p20parent_outstanding,
-                amount: payments.outstandingTotal,
-                currency: payments.currency,
-                color: payments.outstandingTotal > 0
-                    ? AppColors.accentRed
-                    : AppColors.textSecondary,
-              ),
-            ],
-          ),
-        ),
+        ParentPaymentSection(dashboard: dashboard),
         const SizedBox(height: 16),
         SizedBox(
           width: double.infinity,
@@ -371,45 +333,6 @@ class _DashboardBody extends StatelessWidget {
   }
 }
 
-class _MoneyRow extends StatelessWidget {
-  const _MoneyRow({
-    required this.label,
-    required this.amount,
-    required this.currency,
-    required this.color,
-  });
-
-  final String label;
-  final double amount;
-  final String currency;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          Text(
-            label,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-          ),
-          Text(
-            '${amount.toStringAsFixed(0)} $currency',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _SectionSummary extends StatelessWidget {
   const _SectionSummary({required this.dashboard, required this.section});
   final ChildDashboard dashboard;
@@ -418,31 +341,14 @@ class _SectionSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final payments = dashboard.payments;
+    if (section == ParentHomeSection.payments) {
+      return ParentPaymentSection(dashboard: dashboard);
+    }
     final (title, icon, rows) = switch (section) {
       ParentHomeSection.payments => (
         l10n.p20parent_payments,
         Icons.account_balance_wallet_rounded,
-        <Widget>[
-          _MoneyRow(
-            label: l10n.p20parent_expected,
-            amount: payments.expectedTotal,
-            currency: payments.currency,
-            color: AppColors.textPrimary,
-          ),
-          _MoneyRow(
-            label: l10n.p20parent_collected,
-            amount: payments.collectedTotal,
-            currency: payments.currency,
-            color: AppColors.accentGreen,
-          ),
-          _MoneyRow(
-            label: l10n.p20parent_outstanding,
-            amount: payments.outstandingTotal,
-            currency: payments.currency,
-            color: AppColors.accentRed,
-          ),
-        ],
+        <Widget>[ParentPaymentSection(dashboard: dashboard)],
       ),
       ParentHomeSection.assignments => (
         l10n.p20parent_assignments,

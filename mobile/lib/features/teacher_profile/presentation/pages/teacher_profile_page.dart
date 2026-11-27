@@ -9,11 +9,13 @@ import 'package:egitim_ussu_mobile/features/teacher_profile/domain/teacher_profi
 import 'package:egitim_ussu_mobile/features/teacher_profile/presentation/cubit/teacher_profile_cubit.dart';
 import 'package:egitim_ussu_mobile/features/teacher_profile/presentation/cubit/teacher_profile_state.dart';
 import 'package:egitim_ussu_mobile/features/teacher_profile/presentation/widgets/availability_editor.dart';
+import 'package:egitim_ussu_mobile/features/teacher_profile/presentation/widgets/teacher_profile_form.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/role_header/header_profile_cubit.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -85,6 +87,7 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
             );
           }
           if (state.successMessage != null) {
+            _reloadHeaderProfile(context);
             ScaffoldMessenger.of(
               context,
             ).showSnackBar(SnackBar(content: Text(state.successMessage!)));
@@ -100,19 +103,22 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
         },
         builder: (context, state) {
           if (state.isLoading && !_profilePopulated) {
-            return const Scaffold(
-              backgroundColor: AppColors.background,
-              body: SafeArea(child: _ShimmerProfile()),
+            return RoleScaffold(
+              semanticTitle: AppLocalizations.of(context).more_profileTitle,
+              body: const SafeArea(top: false, child: _ShimmerProfile()),
+            );
+          }
+          if (state.needsCreation && !_profilePopulated) {
+            return RoleScaffold(
+              semanticTitle: AppLocalizations.of(context).p21_createProfile,
+              body: TeacherProfileForm(saving: state.isSaving),
             );
           }
           if (!_profilePopulated) {
-            return Scaffold(
-              backgroundColor: AppColors.background,
-              appBar: AppBar(
-                title: Text(
-                  AppLocalizations.of(context).teacherProfile_teacherProfile,
-                ),
-              ),
+            return RoleScaffold(
+              semanticTitle: AppLocalizations.of(
+                context,
+              ).teacherProfile_teacherProfile,
               body: ErrorStateView(
                 message:
                     state.errorMessage ??
@@ -128,13 +134,14 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
               ),
             );
           }
-          return Scaffold(
-            backgroundColor: AppColors.background,
+          return RoleScaffold(
+            semanticTitle: AppLocalizations.of(context).more_profileTitle,
             body: SafeArea(
+              top: false,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                 children: <Widget>[
-                  _TopBar(onBack: () => context.pop()),
+                  const _TopBar(),
                   const SizedBox(height: 22),
                   _PhotoHeader(
                     profile: _profile,
@@ -604,6 +611,7 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
         _photoBytes = bytes;
         _photoUploading = false;
       });
+      _reloadHeaderProfile(context);
       _showSavedMessage(
         AppLocalizations.of(context).teacherProfile_photoUpdated,
       );
@@ -959,6 +967,15 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
     );
   }
 
+  /// Basliktaki ad/brans/foto yeni profili gostersin; saglayici yoksa yutulur.
+  void _reloadHeaderProfile(BuildContext context) {
+    try {
+      unawaited(context.read<HeaderProfileCubit>().reload());
+    } on ProviderNotFoundException {
+      // Test/izole agac: baslik cubit'i yok.
+    }
+  }
+
   void _showSavedMessage(String message) {
     ScaffoldMessenger.of(
       context,
@@ -967,39 +984,16 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.onBack});
-
-  final VoidCallback onBack;
+  const _TopBar();
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        _IconButtonBox(icon: Icons.arrow_back_rounded, onTap: onBack),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                AppLocalizations.of(context).more_profileTitle,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                AppLocalizations.of(context).teacherProfile_tapAFieldToEdit,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+    return Text(
+      AppLocalizations.of(context).teacherProfile_tapAFieldToEdit,
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+        color: AppColors.textSecondary,
+        fontWeight: FontWeight.w600,
+      ),
     );
   }
 }
@@ -1578,31 +1572,6 @@ class _TintedIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       child: Icon(icon, color: color, size: size >= 40 ? 22 : 19),
-    );
-  }
-}
-
-class _IconButtonBox extends StatelessWidget {
-  const _IconButtonBox({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: Container(
-        width: 46,
-        height: 46,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Icon(icon, color: AppColors.textPrimary),
-      ),
     );
   }
 }

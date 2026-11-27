@@ -3,7 +3,7 @@ title: "Doküman Haritası (INDEX)"
 summary: "doc/ altındaki tüm dokümanların tek listesi ve kanonik gerçekler; hangi konuda hangi dokümana bakılacağını gösterir"
 tags: [index, harita, kanonik]
 authority: derived
-updated: 2026-11-15
+updated: 2026-11-17
 ---
 
 # 📚 EğitimÜssü — Doküman Haritası (INDEX)
@@ -13,7 +13,7 @@ updated: 2026-11-15
 >
 > **Bu dosya her zaman güncel tutulmalıdır** (yeni doküman eklenince/silinince/amacı değişince) — bkz. kökteki `CLAUDE.md` → "Doküman bakımı".
 >
-> **Son güncelleme:** 2026-11-13 (§6'ya `denetim/2026-11-13_kapsamli_proje_incelemesi.md` eklendi — P01–P13 main'e merge edildikten sonra tüm projenin koda karşı incelemesi: N serisi mantık hataları, ✅ işaretli olup hâlâ bozuk maddeler, rol bazlı eksik özellikler, P serisi profesyonellik açıkları). Önceki: 2026-09-05 (**P13 Task 8 kapanışı** — §1.1'e `doc/architecture/` klasörünün **indekslenmemiş 9 dokümanı** eklendi (`api_versioning` · `environments` · `backup_restore` · `kvkk` + `ux_rules` · `anti_patterns` · `animations` · `accessibility` · `figma_references`); staging profilinde uçtan uca gözlemlenebilirlik ve **yedekten geri yükleme tatbikatı** koşuldu. ⚠️ Bulgu: outbox/handler işi HTTP trace'ine bağlanmıyor — `render.yaml`'a gözlemlenebilirlik anahtarları eklendi, kalan iş P13 Task 9'a açıldı). Önceki: 2026-09-05 (iki rakip analizi **derinleştirildi** — parite dokümanı 35→79 KB: her R/Ü maddesine çözüm taslağı + kabul kriteri + risk, yeni §1.2 olay envanteri / §1.3 desen envanteri / §6 veri modeli etki tablosu, yeni bulgular X-02 ve X-03; rakip analizi 24→36 KB: rakip kartları + gelir modeli haritası + veri kalitesi notları. Word (.doc) ve tarayıcı (.html) kopyaları yeniden üretildi + `_tools/md2doc.py` dönüştürücüsü; §6'ya `denetim/2026-09-05_rakip_paritesi_analizi.md` eklendi — R-01…R-14 parite + Ü-01…Ü-10 üstünlük envanteri; **PRD §9.1–9.2 koda göre düzeltildi** (streak/rozet Free, Free öğrenci limiti 5) ve aynı drift `m17_membership.md` + `roles/ogrenci.md`'de kapatıldı). Önceki: 2026-09-05 (§6'ya `kaynaklar/2026-09-05_rakip_analizi.md` eklendi — 11 rakip ürünün mağaza verisiyle karşılaştırması; PRD §9.2 streak-premium kararı ve Q1/Q3 için dış kanıt). Önceki: 2026-09-04 (**P10 BİTTİ** — mesajlaşma zinciri gerçek Postgres + Redis'te uçtan uca doğrulandı: M16 🔴 → 🟡, `messaging` şeması + 8 uç + yeni mesaj bildirimi + mobil gelen kutusu/sohbet + `RealMessagingChainTests`; `flutter_chat_ui` kaldırıldı (D-18). Doğrulama bir hata çıkardı: kullanıcı başına mesaj kotası `UseAuthentication` sırası yüzünden IP'ye düşüyordu, düzeltildi. **M16 bilerek 🟡** — karşı tarafın adı, veli sohbet başlatma, şikayet (M18/P12) ve cihaza push (Q8) açık). Önceki: 2026-09-04 (P09 Task 7 — **kısmi kapanış**: üyelik zinciri gerçek Postgres'te uçtan uca doğrulandı (`RealMembershipEntitlementTests`); M17 **bilerek 🟡 kaldı** — reklam (Q3) ve ödeme/webhook (Q1) doğrulanamadı, para hâlâ tahsil edilemiyor). Önceki: 2026-09-04 (P09 Task 6: **mobil üyelik ekranı + paywall** — `/membership` ve `/membership/paywall`, ortak `PremiumLock`/`PremiumLockCard`, `/more` "Uyelik" satırı aktif; §5'e `pages/membership.md` + `pages/paywall.md` eklendi. **Satın alma hâlâ yok** — checkout ucu Task 4/Q1'e bloke). Önceki: 2026-09-04 (P09 Task 3: **plan kataloğu + ücretsiz deneme + referans kampanyası** — anonim `GET /api/membership/plans`, `start-trial`/`cancel`, `referral-code`/`referral/redeem`, Admin plan CRUD; fiyat tohumlaması yalnız Development, **Q2 onaylanmadı**). Önceki: 2026-09-04 (P09 Task 2: **K-09 entitlement** — `IEntitlementDirectory` üyelik haklarının tek kaynağı; Study/Students/Reporting/Parents kapıları devredildi, `GET /api/membership/me` açıldı). Önceki: 2026-09-04 (P09 Task 1: **M17 🔴 → 🟡** — Membership modülü açıldı). Önceki: 2026-09-04 (P08 kapanışı: **M10 🟡 → 🟢** ve **M14 🟡 → 🟢**; §5'e `pages/progress_overview.md` + `pages/teacher_reports.md` eklendi). Önceki: 2026-09-03 (P03: M11 durumu 🟡 → 🟢 — gerçek FCM push + bildirim merkezi; §5'e `pages/notifications.md` eklendi). Önceki: 2026-09-02 (§6'ya `denetim/2026-09-02_eksik_analizi.md` eklendi — 121 maddelik eksik envanteri). Önceki: 2026-08-20 (Bilgi Tabanı Dilim A — frontmatter + health-check; Dilim B — Obsidian görünümü; Dilim C — `raw/` + `kaynaklar/` iskeleti + `/kb-ingest`; Dilim D — `/kb-ask` Q&A + `_cevaplar/` + Marp; `/kb-lint` üretken öneri turu (Linting paritesi); Faz 1 tamam — m01–m18 + mimari/sayfa/rol/INDEX koddan doğrulandı)
+> **Son güncelleme:** 2026-11-16 (§6'ya `denetim/2026-11-13_kapsamli_proje_incelemesi.md` eklendi — P01–P13 main'e merge edildikten sonra tüm projenin koda karşı incelemesi: N serisi mantık hataları, ✅ işaretli olup hâlâ bozuk maddeler, rol bazlı eksik özellikler, P serisi profesyonellik açıkları). Önceki: 2026-09-05 (**P13 Task 8 kapanışı** — §1.1'e `doc/architecture/` klasörünün **indekslenmemiş 9 dokümanı** eklendi (`api_versioning` · `environments` · `backup_restore` · `kvkk` + `ux_rules` · `anti_patterns` · `animations` · `accessibility` · `figma_references`); staging profilinde uçtan uca gözlemlenebilirlik ve **yedekten geri yükleme tatbikatı** koşuldu. ⚠️ Bulgu: outbox/handler işi HTTP trace'ine bağlanmıyor — `render.yaml`'a gözlemlenebilirlik anahtarları eklendi, kalan iş P13 Task 9'a açıldı). Önceki: 2026-09-05 (iki rakip analizi **derinleştirildi** — parite dokümanı 35→79 KB: her R/Ü maddesine çözüm taslağı + kabul kriteri + risk, yeni §1.2 olay envanteri / §1.3 desen envanteri / §6 veri modeli etki tablosu, yeni bulgular X-02 ve X-03; rakip analizi 24→36 KB: rakip kartları + gelir modeli haritası + veri kalitesi notları. Word (.doc) ve tarayıcı (.html) kopyaları yeniden üretildi + `_tools/md2doc.py` dönüştürücüsü; §6'ya `denetim/2026-09-05_rakip_paritesi_analizi.md` eklendi — R-01…R-14 parite + Ü-01…Ü-10 üstünlük envanteri; **PRD §9.1–9.2 koda göre düzeltildi** (streak/rozet Free, Free öğrenci limiti 5) ve aynı drift `m17_membership.md` + `roles/ogrenci.md`'de kapatıldı). Önceki: 2026-09-05 (§6'ya `kaynaklar/2026-09-05_rakip_analizi.md` eklendi — 11 rakip ürünün mağaza verisiyle karşılaştırması; PRD §9.2 streak-premium kararı ve Q1/Q3 için dış kanıt). Önceki: 2026-09-04 (**P10 BİTTİ** — mesajlaşma zinciri gerçek Postgres + Redis'te uçtan uca doğrulandı: M16 🔴 → 🟡, `messaging` şeması + 8 uç + yeni mesaj bildirimi + mobil gelen kutusu/sohbet + `RealMessagingChainTests`; `flutter_chat_ui` kaldırıldı (D-18). Doğrulama bir hata çıkardı: kullanıcı başına mesaj kotası `UseAuthentication` sırası yüzünden IP'ye düşüyordu, düzeltildi. **M16 bilerek 🟡** — karşı tarafın adı, veli sohbet başlatma, şikayet (M18/P12) ve cihaza push (Q8) açık). Önceki: 2026-09-04 (P09 Task 7 — **kısmi kapanış**: üyelik zinciri gerçek Postgres'te uçtan uca doğrulandı (`RealMembershipEntitlementTests`); M17 **bilerek 🟡 kaldı** — reklam (Q3) ve ödeme/webhook (Q1) doğrulanamadı, para hâlâ tahsil edilemiyor). Önceki: 2026-09-04 (P09 Task 6: **mobil üyelik ekranı + paywall** — `/membership` ve `/membership/paywall`, ortak `PremiumLock`/`PremiumLockCard`, `/more` "Uyelik" satırı aktif; §5'e `pages/membership.md` + `pages/paywall.md` eklendi. **Satın alma hâlâ yok** — checkout ucu Task 4/Q1'e bloke). Önceki: 2026-09-04 (P09 Task 3: **plan kataloğu + ücretsiz deneme + referans kampanyası** — anonim `GET /api/membership/plans`, `start-trial`/`cancel`, `referral-code`/`referral/redeem`, Admin plan CRUD; fiyat tohumlaması yalnız Development, **Q2 onaylanmadı**). Önceki: 2026-09-04 (P09 Task 2: **K-09 entitlement** — `IEntitlementDirectory` üyelik haklarının tek kaynağı; Study/Students/Reporting/Parents kapıları devredildi, `GET /api/membership/me` açıldı). Önceki: 2026-09-04 (P09 Task 1: **M17 🔴 → 🟡** — Membership modülü açıldı). Önceki: 2026-09-04 (P08 kapanışı: **M10 🟡 → 🟢** ve **M14 🟡 → 🟢**; §5'e `pages/progress_overview.md` + `pages/teacher_reports.md` eklendi). Önceki: 2026-09-03 (P03: M11 durumu 🟡 → 🟢 — gerçek FCM push + bildirim merkezi; §5'e `pages/notifications.md` eklendi). Önceki: 2026-09-02 (§6'ya `denetim/2026-09-02_eksik_analizi.md` eklendi — 121 maddelik eksik envanteri). Önceki: 2026-08-20 (Bilgi Tabanı Dilim A — frontmatter + health-check; Dilim B — Obsidian görünümü; Dilim C — `raw/` + `kaynaklar/` iskeleti + `/kb-ingest`; Dilim D — `/kb-ask` Q&A + `_cevaplar/` + Marp; `/kb-lint` üretken öneri turu (Linting paritesi); Faz 1 tamam — m01–m18 + mimari/sayfa/rol/INDEX koddan doğrulandı)
 
 ---
 
@@ -190,4 +190,30 @@ updated: 2026-11-15
 - **"Hangi açıkları düzeltmeliyim?"** → [`modules/mimari_inceleme`](modules/mimari_inceleme.md)
 - **"Hangi sırayla / hangi fazda geliştireyim?"** → [`yol_haritasi.md`](yol_haritasi.md) + [`jira_backlog_from_modules.csv`](jira_backlog_from_modules.csv)
 
-*Güncelleme: 2026-11-15 — P19 Task 7.*
+*Güncelleme: 2026-11-17 — P19 Task 7.*
+
+## P21 T1 — Davetler
+
+| Sayfa | Rota | Rol |
+|---|---|---|
+| [Davetler](pages/student_invitations.md) | `/student-invitations` | Teacher |
+
+Güncelleme: 2026-11-16
+
+## P21 Task 2 ekranları
+
+| Sayfa | Rota | Kapsam |
+|---|---|---|
+| [Velim](pages/student_parents.md) | `/student/parents` | Student, gerçek veli bağları ve davet kodu |
+| Profilimi düzenle | `/student/profile/edit` | Student, sahiplik PATCH formu |
+
+Güncelleme: 2026-11-16
+
+
+## P21 Task 4 ekran belgesi
+
+- [Öğretmen ders talepleri](pages/lesson_requests.md): Program’dan erteleme taleplerini kabul/ret.
+
+Güncelleme: 2026-11-17
+
+- [Ödeme beyanları](pages/payment_declarations.md): veli beyan durumu ve öğretmen onay/ret (`/payment-declarations`).

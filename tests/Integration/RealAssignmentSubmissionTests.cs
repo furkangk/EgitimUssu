@@ -1,3 +1,5 @@
+using EgitimUssu.Modules.Students.Domain;
+using EgitimUssu.Modules.Students.Infrastructure;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -146,13 +148,13 @@ public sealed class RealAssignmentSubmissionTests(ContainerFixture fixture)
             a.ReturnForRevision("kişisel geri bildirim", DateTime.UtcNow);
             await db.SaveChangesAsync();
             var anonymizer = new AssignmentsPersonalDataAnonymizer(db, scope.ServiceProvider.GetRequiredService<IFileStorage>());
-            Assert.Equal(1, await anonymizer.AnonymizeAsync(new PersonalDataSubject(user, [user]), default));
+            Assert.Equal(1, await anonymizer.AnonymizeAsync(new PersonalDataSubject(user, [a.StudentId]), default));
             Assert.Empty(Directory.GetFiles(root, "*", SearchOption.AllDirectories));
             db.ChangeTracker.Clear();
             a = await db.Assignments.SingleAsync(x => x.Id == id);
             Assert.Equal(2, a.SubmissionVersions.Count);
             Assert.All(a.SubmissionVersions, x => { Assert.Null(x.StorageKey); Assert.Null(x.FileName); Assert.Null(x.AttachmentUrl); Assert.Null(x.TeacherFeedback); });
-            Assert.Equal(0, await anonymizer.AnonymizeAsync(new PersonalDataSubject(user, [user]), default));
+            Assert.Equal(0, await anonymizer.AnonymizeAsync(new PersonalDataSubject(user, [a.StudentId]), default));
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
@@ -240,8 +242,13 @@ public sealed class RealAssignmentSubmissionTests(ContainerFixture fixture)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AssignmentsDbContext>();
+        var profiles = scope.ServiceProvider.GetRequiredService<StudentsDbContext>();
+        var profileId = Guid.NewGuid();
+        profiles.StudentProfiles.Add(new StudentProfile(profileId, student, null, null,
+            "Assignment Student", "8", null, null, null, null, StudentOrigin.SelfRegistered, true, DateTime.UtcNow));
+        await profiles.SaveChangesAsync();
         var id = Guid.NewGuid();
-        db.Assignments.Add(new Assignment(id, student, teacher, null, "Ödev", null, DateTime.UtcNow.AddDays(-1), AssignmentStatus.Pending, null, DateTime.UtcNow, null));
+        db.Assignments.Add(new Assignment(id, profileId, teacher, null, "Ödev", null, DateTime.UtcNow.AddDays(-1), AssignmentStatus.Pending, null, DateTime.UtcNow, null));
         await db.SaveChangesAsync();
         return id;
     }

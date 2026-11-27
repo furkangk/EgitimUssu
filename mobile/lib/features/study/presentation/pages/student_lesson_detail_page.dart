@@ -4,14 +4,20 @@ import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/assignments/domain/assignment_contracts.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/widgets/lesson_resources_section.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:egitim_ussu_mobile/features/lesson_sessions/domain/lesson_occurrence_session.dart';
+import 'package:egitim_ussu_mobile/features/lesson_sessions/domain/lesson_session_contracts.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contracts.dart';
+import 'package:egitim_ussu_mobile/features/scheduling/presentation/cubit/student_lesson_requests_cubit.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/scheduling_format.dart';
+import 'package:egitim_ussu_mobile/features/scheduling/presentation/widgets/lesson_change_request_sheet.dart';
 import 'package:egitim_ussu_mobile/features/study/domain/study_contracts.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/lessons/lesson_detail_permissions.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/student_scope.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/widgets/study_tab_widgets.dart';
 import 'package:egitim_ussu_mobile/features/teacher_profile/domain/teacher_profile_contracts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,9 +35,15 @@ import 'package:go_router/go_router.dart';
 /// Öğretmen dersinde (`!isOwn`) öğretmen bilgisi kartı gösterilir, ödev/konu ekleme
 /// gizlenir (bkz. [LessonDetailPermissions]); kendi derste tüm hızlı erişimler açıktır.
 class StudentLessonDetailPage extends StatefulWidget {
-  const StudentLessonDetailPage({super.key, required this.lessonId});
+  const StudentLessonDetailPage({
+    super.key,
+    required this.lessonId,
+    this.occurrenceStartAtUtc,
+    this.displayStartAtUtc,
+  });
 
   final String lessonId;
+  final DateTime? occurrenceStartAtUtc, displayStartAtUtc;
 
   @override
   State<StudentLessonDetailPage> createState() =>
@@ -40,6 +52,28 @@ class StudentLessonDetailPage extends StatefulWidget {
 
 class _StudentLessonDetailPageState extends State<StudentLessonDetailPage> {
   String? _studentId;
+  int _generation = 0;
+  late final _requests = StudentLessonRequestsCubit(
+    injector<SchedulingRepository>(),
+  );
+  CalendarOccurrence? _occurrence;
+  LessonSession? _relatedSession;
+  @override
+  void dispose() {
+    _requests.close();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant StudentLessonDetailPage old) {
+    super.didUpdateWidget(old);
+    if (old.lessonId != widget.lessonId ||
+        old.occurrenceStartAtUtc != widget.occurrenceStartAtUtc ||
+        old.displayStartAtUtc != widget.displayStartAtUtc) {
+      _load();
+    }
+  }
+
   LessonSchedule? _lesson;
 
   /// `lesson.teacherUserId.trim().isEmpty` — bir kez `_load`'da hesaplanır,
@@ -59,6 +93,7 @@ class _StudentLessonDetailPageState extends State<StudentLessonDetailPage> {
   }
 
   Future<void> _load() async {
+    final generation = ++_generation;
     setState(() {
       _loading = true;
       _error = null;
@@ -74,7 +109,58 @@ class _StudentLessonDetailPageState extends State<StudentLessonDetailPage> {
       final lesson = await injector<SchedulingRepository>().getLesson(
         widget.lessonId,
       );
+      if (!mounted || generation != _generation) return;
+      if (lesson.studentId != studentId) {
+        throw ApiException(
+          message: AppLocalizations.of(context).study_lessonNotFound,
+          statusCode: 403,
+        );
+      }
       final bool isOwn = lesson.teacherUserId.trim().isEmpty;
+      CalendarOccurrence? occurrence;
+      LessonSession? relatedSession;
+      final key =
+          widget.occurrenceStartAtUtc ??
+          (!lesson.isRecurring ? lesson.startAtUtc : null);
+      if (key != null) {
+        final anchor = widget.displayStartAtUtc ?? key;
+        final candidates = await injector<SchedulingRepository>()
+            .getStudentCalendar(
+              studentId: studentId,
+              startAtUtc: anchor.subtract(const Duration(days: 1)),
+              endAtUtc: anchor.add(const Duration(days: 2)),
+            );
+        occurrence = candidates
+            .where(
+              (o) =>
+                  o.entryId == lesson.id &&
+                  o.occurrenceKeyUtc.isAtSameMomentAs(key),
+            )
+            .firstOrNull;
+        if (occurrence != null && !isOwn) {
+          final from = key.isBefore(occurrence.startAtUtc)
+              ? key
+              : occurrence.startAtUtc;
+          final to = key.isAfter(occurrence.startAtUtc)
+              ? key
+              : occurrence.startAtUtc;
+          final sessions = await injector<LessonSessionRepository>()
+              .listStudentSessions(
+                studentId,
+                dateFromUtc: from.subtract(const Duration(days: 1)),
+                dateToUtc: to.add(const Duration(days: 2)),
+              );
+          relatedSession = findOccurrenceSession(
+            sessions,
+            studentId: studentId,
+            lessonScheduleId: lesson.id,
+            teacherUserId: lesson.teacherUserId,
+            occurrenceStartAtUtc: key,
+          );
+        }
+      }
+      if (!mounted || generation != _generation) return;
+      if (!isOwn) await _requests.load(studentId);
 
       TeacherProfile? teacher;
       if (!isOwn) {
@@ -92,10 +178,30 @@ class _StudentLessonDetailPageState extends State<StudentLessonDetailPage> {
       );
       final notes = await injector<StudyRepository>().listNotes(studentId);
 
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
+        _occurrence = occurrence;
+        _relatedSession = relatedSession;
         _studentId = studentId;
-        _lesson = lesson;
+        _lesson = occurrence == null
+            ? lesson
+            : LessonSchedule(
+                id: lesson.id,
+                teacherUserId: lesson.teacherUserId,
+                studentId: lesson.studentId,
+                subject: lesson.subject,
+                lessonFormat: lesson.lessonFormat,
+                startAtUtc: occurrence.startAtUtc,
+                endAtUtc: occurrence.endAtUtc,
+                timeZone: lesson.timeZone,
+                status: occurrence.completed ? 'Completed' : lesson.status,
+                recurrenceRule: lesson.recurrenceRule,
+                reminderOffsetMinutes: lesson.reminderOffsetMinutes,
+                locationLabel: lesson.locationLabel,
+                meetingUrl: lesson.meetingUrl,
+                notes: lesson.notes,
+                occurrenceStartAtUtc: occurrence.occurrenceKeyUtc,
+              );
         _isOwn = isOwn;
         _teacher = teacher;
         _assignments = assignments;
@@ -103,7 +209,7 @@ class _StudentLessonDetailPageState extends State<StudentLessonDetailPage> {
         _loading = false;
       });
     } on ApiException catch (e) {
-      if (mounted) {
+      if (mounted && generation == _generation) {
         setState(() {
           _error = e.message;
           _loading = false;
@@ -114,12 +220,10 @@ class _StudentLessonDetailPageState extends State<StudentLessonDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context).lessonDetail_title),
-      ),
+    return RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).lessonDetail_title,
       body: SafeArea(
+        top: false,
         bottom: false,
         child: _loading
             ? LoadingStateView(
@@ -149,7 +253,11 @@ class _StudentLessonDetailPageState extends State<StudentLessonDetailPage> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
         children: <Widget>[
-          _HeaderCard(lesson: lesson, isOwn: isOwn),
+          if (_occurrence != null || !lesson.isRecurring)
+            _HeaderCard(lesson: lesson, isOwn: isOwn)
+          else
+            Text(lesson.subject, style: Theme.of(context).textTheme.titleLarge),
+          if (!isOwn) _requestSection(lesson, studentId),
           if (!isOwn) ...<Widget>[
             const SizedBox(height: 14),
             _TeacherCard(teacher: _teacher),
@@ -173,13 +281,108 @@ class _StudentLessonDetailPageState extends State<StudentLessonDetailPage> {
           if (studentId.isNotEmpty) ...<Widget>[
             const SizedBox(height: 24),
             // M06-1: öğretmenin bu derse (veya tüm öğrencilerine) paylaştığı kaynaklar.
-            LessonResourcesSection(
-              studentId: studentId,
-              lessonSessionId: widget.lessonId,
-            ),
+            if (_relatedSession != null)
+              LessonResourcesSection(
+                key: ValueKey(_relatedSession!.id),
+                studentId: studentId,
+                teacherUserId: lesson.teacherUserId,
+                lessonSessionId: _relatedSession!.id,
+              )
+            else
+              Text(AppLocalizations.of(context).p21request_noResources),
           ],
         ],
       ),
+    );
+  }
+
+  Widget _requestSection(LessonSchedule lesson, String studentId) {
+    final l = AppLocalizations.of(context);
+    final occurrence = _occurrence;
+    if (occurrence == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.p21request_choose),
+          OutlinedButton(
+            onPressed: () => context.push('/student/calendar'),
+            child: Text(l.p21request_calendar),
+          ),
+        ],
+      );
+    }
+    return BlocBuilder<StudentLessonRequestsCubit, StudentLessonRequestsState>(
+      bloc: _requests,
+      builder: (context, state) {
+        final rows = state.items
+            .where(
+              (r) =>
+                  r.lessonScheduleId == lesson.id &&
+                  r.occurrenceStartAtUtc?.isAtSameMomentAs(
+                        occurrence.occurrenceKeyUtc,
+                      ) ==
+                      true,
+            )
+            .toList();
+        final pending = rows.any((r) => r.status == 'Pending');
+        final canRequest =
+            !occurrence.completed &&
+            occurrence.startAtUtc.isAfter(DateTime.now().toUtc()) &&
+            lesson.status != 'Cancelled';
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (state.loading || state.saving) const LinearProgressIndicator(),
+            if (state.error != null)
+              ErrorStateView(
+                message: state.error!,
+                retryLabel: l.p21schedule_refresh,
+                onRetry: () => _requests.load(studentId),
+              ),
+            for (final row in rows)
+              Text(
+                row.status == 'Pending'
+                    ? l.p21request_pending
+                    : row.status == 'Accepted'
+                    ? l.p21request_accepted
+                    : l.p21request_rejected,
+              ),
+            if (canRequest)
+              Wrap(
+                spacing: 12,
+                children: [
+                  for (final kind in LessonChangeRequestKind.values)
+                    OutlinedButton(
+                      onPressed:
+                          pending ||
+                              state.loading ||
+                              state.saving ||
+                              state.error != null
+                          ? null
+                          : () async {
+                              final changed = await showModalBottomSheet<bool>(
+                                context: context,
+                                isScrollControlled: true,
+                                builder: (_) => LessonChangeRequestSheet(
+                                  studentId: studentId,
+                                  occurrence: occurrence,
+                                  kind: kind,
+                                  cubit: _requests,
+                                ),
+                              );
+                              if (changed == true && mounted) await _load();
+                            },
+                      child: Text(
+                        kind == LessonChangeRequestKind.cancel
+                            ? l.p21request_cancel
+                            : l.p21request_reschedule,
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -440,13 +643,7 @@ class _QuickAccessGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (studentId.isEmpty) return const SizedBox.shrink();
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 1.6,
+    return AdaptiveCardGrid(
       children: <Widget>[
         StudyQuickAccessCard(
           icon: Icons.sticky_note_2_rounded,

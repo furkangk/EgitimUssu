@@ -101,7 +101,7 @@ internal sealed class StudentParentInviteConfiguration : IEntityTypeConfiguratio
             .IsUnique()
             .HasFilter("\"Status\" = 'Pending'")
             .HasDatabaseName("IX_student_parent_invites_InviteCode_pending");
-        builder.HasIndex(entity => entity.TeacherUserId);
+        builder.HasIndex(entity => entity.InviterUserId);
         builder.HasIndex(entity => entity.StudentId);
     }
 }

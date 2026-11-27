@@ -80,6 +80,9 @@ class _DeferredAuth extends FakeAuthRepository {
     required String lastName,
     String? phoneNumber,
     int roleId = 2,
+    String? noticeVersion,
+    bool shareWithTeacher = false,
+    bool shareWithParent = false,
   }) async => (await result.future)!;
   @override
   Future<void> logout() => deferLogout ? logoutResult.future : super.logout();

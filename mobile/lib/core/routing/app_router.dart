@@ -31,22 +31,27 @@ import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_chi
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_home_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_notifications_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_profile_page.dart';
+import 'package:egitim_ussu_mobile/features/parent/presentation/pages/student_parents_page.dart';
 import 'package:egitim_ussu_mobile/features/payments/domain/payment_contracts.dart';
+import 'package:egitim_ussu_mobile/features/payments/presentation/pages/payment_declarations_page.dart';
 import 'package:egitim_ussu_mobile/features/payments/presentation/pages/payment_form_page.dart';
 import 'package:egitim_ussu_mobile/features/payments/presentation/pages/payments_page.dart';
 import 'package:egitim_ussu_mobile/features/progress/presentation/pages/progress_overview_page.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/pages/student_analysis_page.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/pages/teacher_reports_page.dart';
+import 'package:egitim_ussu_mobile/features/scheduling/presentation/pages/lesson_requests_page.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/pages/scheduling_page.dart';
 import 'package:egitim_ussu_mobile/features/settings/presentation/pages/notification_settings_page.dart';
 import 'package:egitim_ussu_mobile/features/settings/presentation/pages/privacy_settings_page.dart';
 import 'package:egitim_ussu_mobile/features/students/presentation/pages/student_detail_page.dart';
+import 'package:egitim_ussu_mobile/features/students/presentation/pages/student_invitations_page.dart';
 import 'package:egitim_ussu_mobile/features/students/presentation/pages/students_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/achievements_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_calendar_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_goals_overview_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_home_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_lesson_detail_page.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_profile_edit_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_profile_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_teacher_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_tests_page.dart';
@@ -57,6 +62,7 @@ import 'package:egitim_ussu_mobile/features/study/presentation/pages/study_timer
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/subject_catalog_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/test_entry_page.dart';
 import 'package:egitim_ussu_mobile/features/teacher_profile/presentation/pages/teacher_profile_page.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/teacher_program_shell.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
@@ -100,11 +106,15 @@ class AppRouter {
         final onAccountRecoveryScreen =
             state.matchedLocation.startsWith('/password-reset') ||
             state.matchedLocation.startsWith('/verify-email');
+        if (status == AuthStatus.authenticated &&
+            onAuthScreen &&
+            authCubit.state.registrationSharingFailed) {
+          return '/settings/privacy?setupFailed=true';
+        }
         final onPreviewScreen =
             previewsEnabled &&
             (state.matchedLocation == '/teacher-panel-preview' ||
-                state.matchedLocation == '/account-info-preview' ||
-                state.matchedLocation == '/account-info');
+                state.matchedLocation == '/account-info-preview');
 
         if (status == AuthStatus.loading) {
           return null;
@@ -160,8 +170,15 @@ class AppRouter {
         ),
         GoRoute(
           path: '/student/lessons/:id',
-          builder: (context, state) =>
-              StudentLessonDetailPage(lessonId: state.pathParameters['id']!),
+          builder: (context, state) => StudentLessonDetailPage(
+            lessonId: state.pathParameters['id']!,
+            occurrenceStartAtUtc: DateTime.tryParse(
+              state.uri.queryParameters['occurrenceStartAtUtc'] ?? '',
+            )?.toUtc(),
+            displayStartAtUtc: DateTime.tryParse(
+              state.uri.queryParameters['startAtUtc'] ?? '',
+            )?.toUtc(),
+          ),
         ),
         GoRoute(
           path: '/student/discover',
@@ -183,6 +200,14 @@ class AppRouter {
         GoRoute(
           path: '/student/more',
           redirect: (context, state) => '/student/profile',
+        ),
+        GoRoute(
+          path: '/student/parents',
+          builder: (context, state) => const StudentParentsPage(),
+        ),
+        GoRoute(
+          path: '/student/profile/edit',
+          builder: (context, state) => const StudentProfileEditPage(),
         ),
         GoRoute(
           path: '/student/profile',
@@ -316,13 +341,14 @@ class AppRouter {
         ),
         GoRoute(
           path: '/settings/privacy',
-          builder: (context, state) => const PrivacySettingsPage(),
-        ),
-        if (previewsEnabled)
-          GoRoute(
-            path: '/account-info',
-            builder: (context, state) => const AccountInfoPage(),
+          builder: (context, state) => PrivacySettingsPage(
+            setupFailed: state.uri.queryParameters['setupFailed'] == 'true',
           ),
+        ),
+        GoRoute(
+          path: '/account-info',
+          builder: (context, state) => const AccountInfoPage(),
+        ),
         // M01-4 (D-03): "Hesabım hangi cihazlarda açık?"
         GoRoute(
           path: '/account/sessions',
@@ -338,20 +364,50 @@ class AppRouter {
           builder: (context, state) => const StudentsPage(),
         ),
         GoRoute(
+          path: '/student-invitations',
+          builder: (context, state) => const StudentInvitationsPage(),
+        ),
+        GoRoute(
           path: '/students/:studentId',
           builder: (context, state) => StudentDetailPage(
             studentId: state.pathParameters['studentId'] ?? '',
           ),
         ),
-        GoRoute(
-          path: '/scheduling',
-          builder: (context, state) => const SchedulingPage(),
-        ),
-        GoRoute(
-          path: '/lesson-sessions',
-          builder: (context, state) => LessonSessionsPage(
-            openCreateOnStart: state.uri.queryParameters['create'] == '1',
-          ),
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, shell) =>
+              TeacherProgramShell(navigationShell: shell),
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                // Ilk rota dalin varsayilan konumudur: Takvim sekmesi buraya doner.
+                GoRoute(
+                  path: '/scheduling',
+                  builder: (context, state) =>
+                      const SchedulingPage(embedded: true),
+                ),
+                GoRoute(
+                  path: '/payment-declarations',
+                  builder: (context, state) => const PaymentDeclarationsPage(),
+                ),
+                GoRoute(
+                  path: '/lesson-requests',
+                  builder: (context, state) => const LessonRequestsPage(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/lesson-sessions',
+                  builder: (context, state) => LessonSessionsPage(
+                    embedded: true,
+                    openCreateOnStart:
+                        state.uri.queryParameters['create'] == '1',
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
         GoRoute(
           path: '/lesson-sessions/detail',

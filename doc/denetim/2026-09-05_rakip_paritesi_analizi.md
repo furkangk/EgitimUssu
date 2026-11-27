@@ -3,7 +3,7 @@ title: "Rakip Paritesi ve Farklılaşma Analizi (2026-09-05)"
 summary: "Rakiplerde olup bizde olmayan (R-01…R-14) ve hiçbir rakipte olmayıp bizde olabilecek (Ü-01…Ü-10) maddelerin kod gerçeğine karşı envanteri; her madde için kanıt, etki, çözüm taslağı, kabul kriteri, risk, efor ve karar sütunu"
 tags: [denetim, rakip, parite, farklilasma, envanter, planlama]
 authority: derived
-updated: 2026-09-05
+updated: 2026-11-17
 ---
 
 # ⚔️ EğitimÜssü — Rakip Paritesi ve Farklılaşma Analizi
@@ -1009,4 +1009,15 @@ Dalga 4 ≈ 2–3 hafta · Dalga 5 = mevcut P11 · Dalga 6 = mevcut P14.
 
 ---
 
-*Güncelleme: 2026-09-05*
+*Güncelleme: 2026-11-17*
+
+
+## P21 T9 — Üç rol kapanış doğrulaması
+
+Güncelleme: 2026-11-17
+
+Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
+
+Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
+
+R-10 bu dokümanda yerel hatırlatıcı, R-11 genel öğretmen arama/filtrelemedir. P21’in yetkili çocuk–öğretmen seçimi genel arama değildir; bu maddeler bu planla kapatılmadı (ilgili P25/P11 kapsamları korunur).

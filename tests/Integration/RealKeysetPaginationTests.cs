@@ -1,3 +1,5 @@
+using EgitimUssu.Modules.Students.Domain;
+using EgitimUssu.Modules.Students.Infrastructure;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -117,8 +119,13 @@ public sealed class RealKeysetPaginationTests(ContainerFixture fixture)
         await using var factory = new WebApplicationFactory<Program>();
         var owner = await Register(factory, 3); using var client = owner.Client;
         var teacher = await Register(factory, 2); using var teacherClient = teacher.Client;
+        var assignmentProfileId = Guid.NewGuid();
         await using (var scope = factory.Services.CreateAsyncScope())
         {
+            var students = scope.ServiceProvider.GetRequiredService<StudentsDbContext>();
+            students.StudentProfiles.Add(new StudentProfile(assignmentProfileId, owner.Id, null, null,
+                "Pagination Student", "8", null, null, null, null, StudentOrigin.SelfRegistered, true, Now));
+            await students.SaveChangesAsync();
             var study = scope.ServiceProvider.GetRequiredService<StudyDbContext>();
             var assignments = scope.ServiceProvider.GetRequiredService<AssignmentsDbContext>();
             var notifications = scope.ServiceProvider.GetRequiredService<NotificationsDbContext>();
@@ -130,7 +137,7 @@ public sealed class RealKeysetPaginationTests(ContainerFixture fixture)
                 var test = new TestResult(Guid.NewGuid(), owner.Id, "Http", null, null, TestType.Topic, 10, 8, 0, 2, 4, null, Now, false, false, Now);
                 test.ClearDomainEvents(); study.TestResults.Add(test);
                 study.StudyNotes.Add(new StudyNote(Guid.NewGuid(), owner.Id, "Not", "İçerik", null, null, null, Now));
-                var assignment = new Assignment(Guid.NewGuid(), owner.Id, teacher.Id, null, "Ödev", null, null, AssignmentStatus.Pending, null, Now, null);
+                var assignment = new Assignment(Guid.NewGuid(), assignmentProfileId, teacher.Id, null, "Ödev", null, null, AssignmentStatus.Pending, null, Now, null);
                 assignment.ClearDomainEvents(); assignments.Assignments.Add(assignment);
                 notifications.UserNotifications.Add(new UserNotification(Guid.NewGuid(), owner.Id, UserNotificationKind.System, "Başlık", "İçerik", null, Now));
             }
@@ -139,7 +146,7 @@ public sealed class RealKeysetPaginationTests(ContainerFixture fixture)
             await study.SaveChangesAsync(); await assignments.SaveChangesAsync(); await notifications.SaveChangesAsync();
         }
         var paths = new[] { $"/api/study/students/{owner.Id}/sessions", $"/api/study/students/{owner.Id}/test-results",
-            $"/api/study/students/{owner.Id}/notes", $"/api/assignments?studentId={owner.Id}" };
+            $"/api/study/students/{owner.Id}/notes", $"/api/assignments?studentId={assignmentProfileId}" };
         foreach (var path in paths)
         {
             var separator = path.Contains('?') ? "&" : "?";

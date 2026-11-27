@@ -210,7 +210,7 @@ public sealed class AuthenticatedMessagingAuthorizer
       ICommandAuthorizer<SetConversationBlockCommand>,
       ICommandAuthorizer<DeleteMessageCommand>,
       IQueryAuthorizer<ListConversationsQuery>,
-      IQueryAuthorizer<ListMessagesQuery>
+      IQueryAuthorizer<ListMessagesQuery>, IQueryAuthorizer<GetConversationQuery>
 {
     private readonly ICurrentUser _currentUser;
 
@@ -266,6 +266,8 @@ public sealed class AuthenticatedMessagingAuthorizer
     /// <returns>Yetki sonucu.</returns>
     public Task<Result> Authorize(ListMessagesQuery query, CancellationToken cancellationToken)
         => Task.FromResult(Authenticated());
+
+    public Task<Result> Authorize(GetConversationQuery query, CancellationToken cancellationToken) => Task.FromResult(Authenticated());
 
     private Result Authenticated()
         => _currentUser.IsAuthenticated && Guid.TryParse(_currentUser.UserId, out _)

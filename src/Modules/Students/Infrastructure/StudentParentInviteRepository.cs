@@ -24,6 +24,47 @@ internal sealed class StudentParentInviteRepository : IStudentParentInviteReposi
             .Where(i => i.StudentId == studentId && i.Status == ParentInviteStatus.Pending)
             .ToArrayAsync(cancellationToken);
 
+    public async Task<IReadOnlyCollection<StudentParentInvite>> ListByTeacherAsync(Guid teacherUserId, CancellationToken cancellationToken)
+        => await _dbContext.StudentParentInvites.AsNoTracking().Where(i => i.InviterUserId == teacherUserId).ToArrayAsync(cancellationToken);
+
+    public async Task<bool> TryCancelAsync(Guid inviteId, CancellationToken cancellationToken)
+    {
+        if (_dbContext.Database.IsRelational())
+            return await _dbContext.StudentParentInvites.Where(i => i.Id == inviteId && i.Status == ParentInviteStatus.Pending)
+                .ExecuteUpdateAsync(s => s.SetProperty(i => i.Status, ParentInviteStatus.Cancelled), cancellationToken) == 1;
+        var invite = await GetByIdAsync(inviteId, cancellationToken);
+        if (invite is null || !invite.Cancel()) return false;
+        await SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task ReplacePendingAsync(StudentParentInvite invite, CancellationToken cancellationToken)
+    {
+        if (!_dbContext.Database.IsRelational())
+        {
+            foreach (var old in await ListPendingByStudentAsync(invite.StudentId, cancellationToken))
+                if (old.InviterUserId == invite.InviterUserId) old.Cancel();
+            await AddAsync(invite, cancellationToken);
+            await SaveChangesAsync(cancellationToken);
+            return;
+        }
+        // Serialize renewals even when no previous invitation exists. The row lock and
+        // conditional cancellation also serialize against atomic parent-code consumption.
+        await _dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            _dbContext.ChangeTracker.Clear();
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+            await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT 1 FROM students.student_profiles WHERE \"Id\" = {invite.StudentId} FOR UPDATE", cancellationToken);
+            await _dbContext.StudentParentInvites
+                .Where(i => i.StudentId == invite.StudentId && i.InviterUserId == invite.InviterUserId && i.Status == ParentInviteStatus.Pending)
+                .ExecuteUpdateAsync(s => s.SetProperty(i => i.Status, ParentInviteStatus.Cancelled), cancellationToken);
+            await AddAsync(invite, cancellationToken);
+            await SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        });
+    }
+
     public Task SaveChangesAsync(CancellationToken cancellationToken)
         => _dbContext.SaveChangesAsync(cancellationToken);
 }

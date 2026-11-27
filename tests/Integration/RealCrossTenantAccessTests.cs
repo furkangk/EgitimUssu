@@ -28,6 +28,46 @@ namespace EgitimUssu.Tests.Integration;
 [Collection("containers")]
 public sealed class RealCrossTenantAccessTests(ContainerFixture fixture)
 {
+    [SkippableTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Student_reads_own_lesson_detail_without_teacher_write_access(bool selfLesson)
+    {
+        Skip.IfNot(fixture.Available, "Docker gerekli (Testcontainers).");
+        using var infra = RealInfrastructure.Use(fixture);
+        await using var factory = new WebApplicationFactory<Program>();
+        var a = await BuildTenantAsync(factory, "10.160.30", "DersOkuA", dayOffset: 1);
+        var b = await BuildTenantAsync(factory, "10.160.31", "DersOkuB", dayOffset: 2);
+        Assert.NotEqual(a.StudentUserId, a.StudentId);
+        var lessonId = a.LessonId;
+        if (selfLesson)
+        {
+            var start = DateTime.UtcNow.AddDays(10);
+            var created = await ReadJsonAsync(await a.Student.PostAsJsonAsync(
+                $"/api/scheduling/students/{a.StudentId}/study-entries", new {
+                    subject = "Kendi çalışma dersim", topic = "Tekrar", startAtUtc = start,
+                    endAtUtc = start.AddHours(1), timeZone = "Europe/Istanbul", reminderOffsetMinutes = 0
+                }));
+            lessonId = created.GetProperty("id").GetGuid();
+        }
+        var path = $"/api/scheduling/lessons/{lessonId}";
+        using var response = await a.Student.GetAsync(path);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var detail = await ReadJsonAsync(response);
+        Assert.Equal(lessonId, detail.GetProperty("id").GetGuid());
+        Assert.Equal(a.StudentId, detail.GetProperty("studentId").GetGuid());
+        Assert.Equal(HttpStatusCode.Forbidden, (await b.Student.GetAsync(path)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await b.Teacher.GetAsync(path)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await a.Parent.GetAsync(path)).StatusCode);
+        using var anonymous = factory.CreateClient();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(path)).StatusCode);
+        // Reading the detail must never grant the teacher's cancel/delete actions.
+        Assert.Equal(HttpStatusCode.Forbidden, (await CancelLessonAsync(a.Student, lessonId)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await a.Student.DeleteAsync(path)).StatusCode);
+        if (!selfLesson)
+            Assert.Equal(HttpStatusCode.OK, (await a.Teacher.GetAsync(path)).StatusCode);
+    }
+
     [SkippableFact]
     public async Task Teacher_Cannot_Write_To_Another_Teachers_Student()
     {

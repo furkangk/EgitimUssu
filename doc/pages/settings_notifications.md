@@ -8,13 +8,13 @@ code_refs:
   - mobile/lib/features/settings/presentation/pages/notification_settings_page.dart
   - mobile/lib/features/settings/presentation/cubit/settings_cubit.dart
   - mobile/lib/features/settings/data/repositories/settings_repository_impl.dart
-updated: 2026-09-03
+updated: 2026-11-16
 ---
 
 # Bildirim Ayarları (`/settings/notifications`)
 
 > **Feature:** `settings` · **Dosya:** `mobile/lib/features/settings/presentation/pages/notification_settings_page.dart`
-> **State:** `SettingsCubit` · **Veri:** 🟢 `GET`/`PUT /api/settings/users/{userId}` · **Güncelleme:** 2026-09-03
+> **State:** `SettingsCubit` · **Veri:** 🟢 `GET`/`PUT /api/settings/users/{userId}` · **Güncelleme:** 2026-11-16
 
 ## Amaç
 Kullanıcının bildirim tercihlerini yönetmesi. Buradaki her anahtar backend'de **gerçekten uygulanır**:
@@ -43,4 +43,10 @@ kapatılan bir tür için `NotificationDispatchProcessor` push göndermez (bkz. 
 
 ---
 
-*Bildirim Ayarları Ekranı | Güncelleme: 2026-09-03*
+*Bildirim Ayarları Ekranı | Güncelleme: 2026-11-16*
+
+## 16 Kasım 2026 — Ekran onarımı
+
+SettingsPanel, Material gerektiren seçim/switch/ListTile bileşenlerini şeffaf ve yuvarlatılmış Material yüzeyinde barındırır. Dolu ayarlarla dar ekran ve büyük yazı kontrolü eklendi.
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

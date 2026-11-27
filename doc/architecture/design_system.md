@@ -3,7 +3,7 @@ title: "Tasarım Sistemi (Design System) — Platformlar Arası"
 summary: "Mobil ve web için ortak görsel dil: renk, tipografi, spacing, radius, gölge token'ları + Atomic/Bileşen Tabanlı Design ilkeleri"
 tags: [mimari, tasarim-sistemi, design-tokens]
 authority: derived
-updated: 2026-10-16
+updated: 2026-11-16
 ---
 
 # 🎨 Tasarım Sistemi (Design System) — Platformlar Arası
@@ -15,7 +15,7 @@ updated: 2026-10-16
 > **Platform uygulamaları:** Flutter → [`mobile_flutter.md`](mobile_flutter.md) §11-12 (Dart `app_colors.dart` vb.) ·
 > Angular → [`web_angular.md`](web_angular.md) (Tailwind `theme.extend`). Çelişki halinde **bu dosya esastır.**
 >
-> **Güncelleme:** 2026-06-28
+> **Güncelleme:** 2026-11-26 (rol başlığı/alt menü renkleri; K6 kronometre `textBody`/`skyDashed`) · 2026-06-28
 
 ---
 
@@ -70,6 +70,19 @@ Faz 0.6 hedefi olan "UI tasarım sistemi ve bileşen kütüphanesi" doğrultusun
 | `skyBorder` | `#D7E7F8` | `0xFFD7E7F8` | Mavi tonlu yumuşak kart/chip kenarlığı |
 | `tabBackground` | `#F3F5F8` | `0xFFF3F5F8` | Segment/tab track zemini |
 | `purple` | `#8B5CF6` | `0xFF8B5CF6` | Ödevlerde mor aksan |
+| `headerPill` | `#163E66` | `0xFF163E66` | Rol başlığı hap ve eylem düğmesi zemini |
+| `headerPillText` | `#DCE6F2` | `0xFFDCE6F2` | Başlık hap yazısı; avatar siluet zemini |
+| `avatarSilhouette` | `#8FA6C1` | `0xFF8FA6C1` | Avatar siluet figürü |
+| `amberInk` | `#2A1A00` | `0xFF2A1A00` | Amber rozet üzerindeki yazı |
+| `navInactive` | `#6B7686` | `0xFF6B7686` | Alt menü pasif sekme |
+| `navBorder` | `#ECEFF3` | `0xFFECEFF3` | Alt menü üst çizgisi |
+| `successText` / `warningText` | `#127A5B` / `#9A5B00` | `0xFF127A5B` / `0xFF9A5B00` | Durum rozeti/hap yazıları |
+| `tealText` / `tealSurface` | `#13706F` / `#E3F5F5` | `0xFF13706F` / `0xFFE3F5F5` | Turkuaz hap yazı / zemin |
+| `purpleText` / `purpleSurface` | `#6B3FD8` / `#F1EBFE` | `0xFF6B3FD8` / `0xFFF1EBFE` | Mor hap yazı / zemin |
+| `infoText` | `#1E63C7` | `0xFF1E63C7` | Bilgi rozeti yazısı |
+| `dashedBorder` | `#C7CDD6` | `0xFFC7CDD6` | Kesik çizgili kenar |
+| `textBody` | `#4B5563` | `0xFF4B5563` | Kronometre (K6): seçili olmayan segment yazısı, "Kaldığın yerden" etiketi, Vazgeç |
+| `skyDashed` | `#9CB4CF` | `0xFF9CB4CF` | Kronometre (K6): "Unuttuğun bir çalışmayı ekle" kesik kenarı |
 
 **Semantik durum renkleri (hata/aciliyet):** Aciliyet-kademeli kartlar (geciken ödev/ödeme) ve uyarı alanları için.
 Her durumun rolleri: `accent` (metin/ikon/chip) · `surface` (en açık kart zemini) · `surfaceStrong` (avatar/chip zemini) · `border`.
@@ -164,4 +177,15 @@ Tüm kart/sheet/panel **bu tek token'ı** kullanır; ekran başına ayrı `BoxSh
 
 ---
 
-*Tasarım Sistemi | Güncelleme: 2026-10-16*
+*Tasarım Sistemi | Güncelleme: 2026-11-26*
+
+## 16 Kasım 2026 — PDF taslaklarıyla hizalama
+
+- Ortak `AppTheme` artık Inter kullanır; font `mobile/assets/fonts/inter/Inter.ttf` ve OFL lisansıyla paketlenir. Ağdan font indirme gerekmez. Önceki Plus Jakarta Sans başlık tanımı ve pakette bulunmayan Inter fallback'i kaldırıldı.
+- Başlıklar 28/22/18/16, gövde 14, açıklama 12; ortak alan ve buton köşeleri 12 px, kart köşesi 16 px. Program seçicisi kanonik primary/surface renklerindedir.
+- Öğretmen alt menüsü 5 hedef gösterir; metinler ARB, seçili durum semantiği vardır. Büyük yazı `FittedBox` ile küçültülmez; etiketler satıra sarılır.
+- Öğrenci hızlı işlemleri profil altında; normal genişlikte üç sütun, dar ekranda/büyük yazıda alt alta. Metin kesilmez. Diğer profili kompakt yatay karttır, menü açıklamaları sarılır.
+- PDF görsel kaynaktır; örnek kişi/puan/tarih/ücretler çalışma zamanı verisi değildir. Takvim tarihleri gerçek tarihten türetilir. PDF s.25 ve s.34'teki 14 Kasım Cuma, s.16'daki 2026 Kasım takvimiyle tutarsızdır. PDF s.43'teki 64=mavi / 48=turuncu gösterimi §3 skor kuralıyla çelişir; bunlar uygulama kuralı yapılmadı.
+- PDF s.28/29/51/55'teki planlanan veya kaldırılmış özellikler (uzun vadeli hedef, satın alma, sahte hesap/2FA satırları), s.42 davet girişi ve s.46–48 sohbet adları yalnız görsel gerekçeyle uygulanmadı. Mevcut P21/P28 işlev kapsamları korunur.
+
+Güncelleme: 2026-11-16

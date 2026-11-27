@@ -1,9 +1,10 @@
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_shadows.dart';
 import 'package:egitim_ussu_mobile/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:flutter/material.dart';
 
-/// Ayar ekranlarinin ortak iskeleti: geri butonlu baslik + govde.
+/// Ayar ekranlarinin ortak iskeleti: rol basligi + govde.
 class SettingsScaffold extends StatelessWidget {
   const SettingsScaffold({super.key, required this.title, required this.child});
 
@@ -12,23 +13,9 @@ class SettingsScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: AppColors.textPrimary,
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-      ),
-      body: SafeArea(child: child),
+    return RoleScaffold(
+      semanticTitle: title,
+      body: SafeArea(top: false, child: child),
     );
   }
 }
@@ -88,7 +75,12 @@ class SettingsPanel extends StatelessWidget {
         border: Border.all(color: AppColors.border),
         boxShadow: AppShadows.soft,
       ),
-      child: Column(children: children),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: children),
+      ),
     );
   }
 }

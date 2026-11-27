@@ -244,6 +244,9 @@ public sealed class InviteCodeHardeningTests
     {
         public List<StudentParentInvite> Added { get; } = [];
 
+        public Task ReplacePendingAsync(StudentParentInvite invite, CancellationToken ct) => AddAsync(invite, ct);
+        public Task<bool> TryCancelAsync(Guid inviteId, CancellationToken ct) => throw new NotImplementedException();
+        public Task<IReadOnlyCollection<StudentParentInvite>> ListByTeacherAsync(Guid teacherUserId, CancellationToken ct) => throw new NotImplementedException();
         public Task AddAsync(StudentParentInvite invite, CancellationToken cancellationToken)
         {
             Added.Add(invite);

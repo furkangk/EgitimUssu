@@ -8,7 +8,8 @@ internal sealed class StudentPrivacyDirectory : IStudentPrivacyDirectory
 {
     private readonly SettingsDbContext _dbContext;
 
-    public StudentPrivacyDirectory(SettingsDbContext dbContext) => _dbContext = dbContext;
+    private readonly IUserConsentDirectory _consents;
+    public StudentPrivacyDirectory(SettingsDbContext dbContext, IUserConsentDirectory consents) { _dbContext = dbContext; _consents = consents; }
 
     public async Task<StudentPrivacy> GetForUserAsync(Guid userId, CancellationToken cancellationToken)
     {
@@ -17,10 +18,10 @@ internal sealed class StudentPrivacyDirectory : IStudentPrivacyDirectory
             .Select(s => new { s.ShareStudyDataWithParent, s.ShareStudyDataWithTeacher, s.PrivacyLevel })
             .FirstOrDefaultAsync(cancellationToken);
 
-        // Kayıt yoksa paylaşım açık ve seviye Standard varsayılır (öğrenci henüz kısıtlamadı).
+        var consent = await _consents.GetStudyAsync(userId, cancellationToken);
         return row is null
-            ? new StudentPrivacy(true, true, StudyPrivacyLevel.Standard)
-            : new StudentPrivacy(row.ShareStudyDataWithParent, row.ShareStudyDataWithTeacher, ToContract(row.PrivacyLevel));
+            ? new StudentPrivacy(false, false, StudyPrivacyLevel.Standard)
+            : new StudentPrivacy(row.ShareStudyDataWithParent && consent.Parent, row.ShareStudyDataWithTeacher && consent.Teacher, ToContract(row.PrivacyLevel));
     }
 
     // M15-4: Settings.Domain enum'u → Shared.Contracts enum'u (modül sınırı).

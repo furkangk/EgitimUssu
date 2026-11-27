@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Parents/**
-updated: 2026-11-15
+updated: 2026-11-17
 ---
 
 # 👪 M09 — Veli (Parents) Modülü — Detaylı Tasarım Dokümanı
@@ -366,10 +366,10 @@ M06 [ödev teslim tarihi geçti] → AssignmentMissed event
 > Alt menü: **`ParentBottomNav`** (Ana Sayfa / Çocuklar / Bildirim / Profil).
 
 - `parent_home_page` — **onaylı çocuk seçici** + haftalık KPI/çalışma ve ödeme özeti. P20 T2: `ParentHomeSection` ile `/parent/assignments`, `/parent/payments`, `/parent/lessons` ilgili gerçek dashboard özetini açar; ayrı yazma/liste API eklenmedi. Mesaj ve ortak bildirim merkezi girişleri aktiftir. [Ekran sözleşmesi](../pages/parent.md).
-- `parent_children_page` — bağlı çocuklar + durum rozetleri + "çocuk bağla" bottom-sheet formu.
+- `parent_children_page` — satır içi sekiz karakterli davet kodu kartı, Pending/Approved bağlar ve ayrı Rejected/Revoked geçmişi.
 - `parent_child_detail_page` — seçili çocuğun detaylı gelişimi (çalışma / ders / ödev / ödeme).
 - `parent_notifications_page` — bildirim tercihleri switch'leri + kanal seçimi.
-- `parent_profile_page` — profil + çıkış.
+- `parent_profile_page` — gerçek profil, onaylı çocuk sayısı, hesap/iletişim menüleri ve çıkış.
 
 > `role_selection_page` 'Veli' kartı artık `/register?role=veli`'ye gider (eski "yakında" snackbar kaldırıldı).
 > M08 Study → Parents beslemesi bağlanınca haftalık çalışma dk + streak alanları gerçek veriyle dolacak.
@@ -429,7 +429,7 @@ M06 [ödev teslim tarihi geçti] → AssignmentMissed event
 
 ---
 
-*M09 Veli (Parents) Modülü — Detaylı Tasarım | Faz 2-3 | Durum: 🟢 Uygulandı | Güncelleme: 2026-11-15 (P15 Task 4 / N-26, N-27, N-32: `Approve` yalnız `Pending`'den → `Result` + `409 parents.invalid_link_transition`; ret/iptal tek `ParentChildLinkEndedDomainEvent` yayar, Students `ParentUserId`'yi temizler; profil okuma onaylı bağdan; `KnownStudent` `StudentProfileLinkedToUser` ile de beslenir; panel gizliliği kullanıcı bilinmiyorsa fail-closed; kısmi benzersiz birincil veli indeksi + `ParentLinkIntegrity` göçü; §2.2, §2.3, §2.4, §3.1, §3.2, §4.2, §4.2.1, §5.1). Önceki not — 2026-11-14 (P15 Task 3 / N-28: yeni tüketici `StudentProfilesMergedParentsHandler` — profil birleşmesinde veli bağları tekilleşip kanonik kimliğe taşınır, `known_students` kaynağı silinir, veli paneli özeti `ChildProgressSnapshot.Absorb` ile toplanır; §2.3, §5.2). Önceki not — 2026-11-13 (P15 Task 1 / N-20: veli davet kodu claim'i sertleştirildi — güvenli 8 karakterli kod, 7 gün, `Parent` rolü, kendi kodunu kullanma yasağı, kullanıcı başına deneme kilidi; §4.2.2). Önceki not — 2026-09-04 (P09 Task 2 / K-09: `ParentNotificationDirectory` üyelik seviyesini artık `ParentProfile.MembershipTier` alanından değil `IEntitlementDirectory.GetManyAsync` ile Membership'ten okuyor (toplu tarama tek turda); eski alan **geçici köprüye** indirildi — yeni `ParentMembershipDirectory : IMembershipDirectory`, tek tüketicisi `EntitlementDirectory`, P12'de silinecek). Önceki not — 2026-09-04 (P06 Task 10 canlı doğrulama: **`ParentNotificationDirectory` sorgusu gerçek Postgres'te çevrilemiyordu** — tüm outbox zinciri ölüydü; filtre projeksiyondan öne alındı) · 2026-09-04 (P06 Task 9 / M03-1 + M03-3: iki modüller-arası sözleşme — `IParentChildLinkRequestService` (yeni, Pending bağ açar) ve `IParentAccessDirectory.ListApprovedStudentIdsAsync`; bkz. §3.1) · 2026-09-03 (P05/M15-4: gizlilik seviyesi matrisi dashboard'a bağlandı — Standard/Limited/Hidden) · 2026-09-02 (F-06: Faz 3 kabul kriterleri kodla karşılaştırıldı — dashboard ✅, ödev-kaçırma ~ (P03), gelişim ⬜ (P08)). Önceki not — 2026-08-26 (idempotency doküman drift'i giderildi: eski `ProcessedIntegrationEvent`/`processed_integration_events` kaldırıldı, yerine paylaşılan `IdempotentIntegrationEventHandler` + `inbox_messages`; Notifications'ın kendi `processed_integration_events`'i ayrı ve korunmuştur). Önceki not — 2026-08-19 kod-senkron: API 11 endpoint doğrulandı — §3.1'e `POST /children/claim-invite` eklendi. Daha önceki not — Veli V-F: entegre dashboard zenginleştirme — canlı digest'ler `IStudyDigestDirectory`/`IStudentUpcomingLessonsDirectory`/`IStudentLastLessonDirectory`/`IStudentNotesDirectory`/`IStudentPaymentDigestDirectory`; çalışma "hep 0" bug fix; öğretmen notları Student+StudentAndParent; Veli V-E: `ParentProfile.MembershipTier` Free/Premium + `PUT /membership-tier` (Admin) + `IParentNotificationDirectory`; bildirim tercihleri M11 motorunca fiilen tüketiliyor; Veli V-D: öğretmen→veli davet kodu claim `POST /children/claim-invite` → Approved bağ; Veli V-C: "sessizce bağlanma yok" — `ParentLinkConnectionNoticeDomainEvent` + birincil veli tekilliği `parents.primary_exists` 409; Veli V-B: dashboard gizlilik filtresi — `ShareStudyDataWithParent` → çalışma alanları maskelenir + `StudySummaryResponse.IsShared`; `IStudentPrivacyDirectory` kontratı)*
+*M09 Veli (Parents) Modülü — Detaylı Tasarım | Faz 2-3 | Durum: 🟢 Uygulandı | Güncelleme: 2026-11-17 (P15 Task 4 / N-26, N-27, N-32: `Approve` yalnız `Pending`'den → `Result` + `409 parents.invalid_link_transition`; ret/iptal tek `ParentChildLinkEndedDomainEvent` yayar, Students `ParentUserId`'yi temizler; profil okuma onaylı bağdan; `KnownStudent` `StudentProfileLinkedToUser` ile de beslenir; panel gizliliği kullanıcı bilinmiyorsa fail-closed; kısmi benzersiz birincil veli indeksi + `ParentLinkIntegrity` göçü; §2.2, §2.3, §2.4, §3.1, §3.2, §4.2, §4.2.1, §5.1). Önceki not — 2026-11-14 (P15 Task 3 / N-28: yeni tüketici `StudentProfilesMergedParentsHandler` — profil birleşmesinde veli bağları tekilleşip kanonik kimliğe taşınır, `known_students` kaynağı silinir, veli paneli özeti `ChildProgressSnapshot.Absorb` ile toplanır; §2.3, §5.2). Önceki not — 2026-11-13 (P15 Task 1 / N-20: veli davet kodu claim'i sertleştirildi — güvenli 8 karakterli kod, 7 gün, `Parent` rolü, kendi kodunu kullanma yasağı, kullanıcı başına deneme kilidi; §4.2.2). Önceki not — 2026-09-04 (P09 Task 2 / K-09: `ParentNotificationDirectory` üyelik seviyesini artık `ParentProfile.MembershipTier` alanından değil `IEntitlementDirectory.GetManyAsync` ile Membership'ten okuyor (toplu tarama tek turda); eski alan **geçici köprüye** indirildi — yeni `ParentMembershipDirectory : IMembershipDirectory`, tek tüketicisi `EntitlementDirectory`, P12'de silinecek). Önceki not — 2026-09-04 (P06 Task 10 canlı doğrulama: **`ParentNotificationDirectory` sorgusu gerçek Postgres'te çevrilemiyordu** — tüm outbox zinciri ölüydü; filtre projeksiyondan öne alındı) · 2026-09-04 (P06 Task 9 / M03-1 + M03-3: iki modüller-arası sözleşme — `IParentChildLinkRequestService` (yeni, Pending bağ açar) ve `IParentAccessDirectory.ListApprovedStudentIdsAsync`; bkz. §3.1) · 2026-09-03 (P05/M15-4: gizlilik seviyesi matrisi dashboard'a bağlandı — Standard/Limited/Hidden) · 2026-09-02 (F-06: Faz 3 kabul kriterleri kodla karşılaştırıldı — dashboard ✅, ödev-kaçırma ~ (P03), gelişim ⬜ (P08)). Önceki not — 2026-08-26 (idempotency doküman drift'i giderildi: eski `ProcessedIntegrationEvent`/`processed_integration_events` kaldırıldı, yerine paylaşılan `IdempotentIntegrationEventHandler` + `inbox_messages`; Notifications'ın kendi `processed_integration_events`'i ayrı ve korunmuştur). Önceki not — 2026-08-19 kod-senkron: API 11 endpoint doğrulandı — §3.1'e `POST /children/claim-invite` eklendi. Daha önceki not — Veli V-F: entegre dashboard zenginleştirme — canlı digest'ler `IStudyDigestDirectory`/`IStudentUpcomingLessonsDirectory`/`IStudentLastLessonDirectory`/`IStudentNotesDirectory`/`IStudentPaymentDigestDirectory`; çalışma "hep 0" bug fix; öğretmen notları Student+StudentAndParent; Veli V-E: `ParentProfile.MembershipTier` Free/Premium + `PUT /membership-tier` (Admin) + `IParentNotificationDirectory`; bildirim tercihleri M11 motorunca fiilen tüketiliyor; Veli V-D: öğretmen→veli davet kodu claim `POST /children/claim-invite` → Approved bağ; Veli V-C: "sessizce bağlanma yok" — `ParentLinkConnectionNoticeDomainEvent` + birincil veli tekilliği `parents.primary_exists` 409; Veli V-B: dashboard gizlilik filtresi — `ShareStudyDataWithParent` → çalışma alanları maskelenir + `StudySummaryResponse.IsShared`; `IStudentPrivacyDirectory` kontratı)*
 
 *Güncelleme: 2026-11-15 — P18 Task 1: xmin iyimser eşzamanlılık koruması ve 409 sözleşmesi.*
 
@@ -448,3 +448,46 @@ M06 [ödev teslim tarihi geçti] → AssignmentMissed event
 Ödev projeksiyonu Created/Completed/Submitted/Returned/Approved olaylarında `IStudentAssignmentStatusReader` ile kaynak sayıları yeniden yazar. Teslim ve onay tamamlanmış, Pending/Returned açık, Cancelled dışarıdadır; yeniden/ters teslim sayaç artırmaz. Profil birleşimi aynı öğrenci kilitlerini kimlik sırasıyla alır ve iki profilin ödev sayısını tek kaynak sorgusuyla hesaplar; kısmi birleşimden sonra ödev olayı gelse bile eski snapshot tekrar eklenmez. Diğer snapshot alanları mevcut Absorb kuralını korur. Haftalık bildirimin metni yalnız “özet hazır”dır; sayısal çalışma/ödev verisi veli paneli ve digest üzerinden okunur.
 
 *Güncelleme: 2026-11-15 — P19 Task 8.*
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Mobil pano metrikleri ve profil değerleri dar ekranda sarılır; ortak kartlarda Material ve FAB kontrastı düzeltildi. Davet/bağ kurma işlevleri bu ek görsel görevde değişmedi.
+
+## P21 Task 2 — Öğrencinin veli bağları
+
+`GET /api/parents/students/{studentId}/links` yalnız gerçek profil sahibi Student veya Admin içindir. Sahiplik `IStudentDirectory.GetOwnerUserIdAsync` ile kaynaktan doğrulanır; StudentId=UserId varsayımı yoktur. Pending/Approved/Rejected/Revoked geçmişi ve Parents profilinden `parentDisplayName` döner. Profil yoksa ad null kalır.
+
+Mobil [Velim](../pages/student_parents.md) mevcut approve/reject/revoke uçlarını kullanır. İşlemden sonra liste tekrar okunur. 409 onay yanıtında yalnız yeniden okunan bağ Approved ise “zaten onaylanmış” bilgisi gösterilir; diğer durumlar hata olarak kalır. Kodla claim doğrudan Approved, ayrı link talebi Pending akışıdır.
+
+Güncelleme: 2026-11-16
+
+
+## P21 Task 3 — Veli katılımı ve panel
+
+Mobil `claimInvite` mevcut `/api/parents/children/claim-invite` ucuna normalize edilmiş kodla idempotent POST yapar. ParentCubit istek kuşağı/kullanıcı/çocuk doğrulamasıyla eski yanıtları düşürür; bağ listesi yenilenince artık onaylı olmayan seçim temizlenir. 403 ve geçici hatalar boş veri sayılmaz. StudySummary.isShared bağımsız okunur; gizli/erişilemeyen çalışma sayısal sıfır olarak sunulmaz. Yeni backend ucu yoktur.
+
+Güncelleme: 2026-11-16
+
+### P21 T5 — Canlı ödeme satırları ve beyan
+
+Çocuk dashboard yanıtına `paymentSummaries: [{currency, expectedTotal, collectedTotal, outstandingTotal}]` eklendi. Bu alan Payments’in tüm geçerli kayıtlarını gruplar; legacy `payments` snapshot’ı geriye uyum için kalır. Mobil canlı özet olmadığında eski toplamı gerçek bakiye olarak göstermez. `paymentLines` en son 20 kayıttır; sınır ekranda görünür. Her satırın kalan borcu `max(0, expected-collected)`; Cancelled kayıt beyana kapalıdır. Tüm mobil tutarlar int kuruş ve `Money` ile gösterilir. Ana panel, ödeme rotası ve çocuk detayı aynı `ParentPaymentSection` bileşenini kullanır; Ödedim formu yalnız seçilen kayda bağlıdır.
+
+
+## P21 T8 — Sohbet kimliği ve veli başlatma
+
+Güncelleme: 2026-11-17
+
+Sohbet listesi gerçek karşı adı ve rolü gösterir. Identity `IUserDisplayNameDirectory` yalnız görünen adları toplu okur; kapatılmış hesap için null döner ve mobil bunu yerelleştirir. E-posta/telefon paylaşılmaz. Yetkili GET `/api/messaging/conversations/{id}` katılımcı denetiminden sonra teacher/counterpart adlarını ve güncel `isReadOnly` durumunu döner; kimlik alanlarının anlamı değişmedi. Gelen kutusunda sayfa başına tek ad sorgusu vardır.
+
+GET `/api/students/profiles/{studentId}/teachers` yalnız profil sahibi, onaylı veli veya Admin içindir. Yaşayan Private bağlar listelenir (arşivsiz Linked veya öğretmenin kendi TeacherManaged profilindeki Manual/InviteSent); genel öğretmen araması değildir. Veli çocuk detayında öğretmeni seçer; mevcut sohbet açma yanıtı başarılı olduktan sonra navigasyon yapılır. Aynı öğretmenle iki çocuk ayrı sohbet bağlamıdır.
+
+Mobil sohbet yüklemesi ve görünürlük poll'u ayrıntıyı yeniler. İlişki bitince geçmiş kalır, composer gizlenir ve açıklama görünür; 403 `messaging.relationship_ended` gönderimi/yeniden denemeyi hemen kapatır. Bekleyen mesaj metni ve composer taslağı korunur. Kuşak ve izin revizyonu gecikmiş poll'un daha yeni engeli/kimliği geri almasını önler. Dar görünüm ve tr/en üç rol widget testleri vardır. Şikayet/moderasyon P12, fiziksel cihaz/FCM yayın öncesi doğrulama olarak açıktır.
+
+
+## P21 T9 — Üç rol kapanış doğrulaması
+
+Güncelleme: 2026-11-17
+
+Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
+
+Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.

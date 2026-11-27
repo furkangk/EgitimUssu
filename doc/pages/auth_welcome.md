@@ -7,13 +7,13 @@ authority: code
 code_refs:
   - mobile/lib/features/auth/presentation/pages/welcome_page.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-10-16
+updated: 2026-11-16
 ---
 
 # Karşılama / Welcome (`/`)
 
 > **Feature:** `auth` · **Dosya:** `mobile/lib/features/auth/presentation/pages/welcome_page.dart`
-> **State:** Yok (Stateless) · **Veri:** — · **Güncelleme:** 2026-10-16
+> **State:** Yok (Stateless) · **Veri:** — · **Güncelleme:** 2026-11-16
 
 ## Amaç
 Uygulamaya giriş ekranı; marka algısı + "Giriş Yap" / "Kayıt Ol" aksiyonları.
@@ -33,4 +33,8 @@ Yok.
 
 Dar/kısa ekranlarda içerik kaydırılabilir. Görselin yüksekliği yazı ölçeğine uyar; açıklama ve canlı takip rozeti birbirinin üzerine binmez. Giriş ve kayıt düğmelerine kaydırarak erişilebilir.
 
-Güncelleme: 2026-10-16
+Güncelleme: 2026-11-16
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Fotoğraf yüklenmezken dekoratif kitap görseli kullanılır. Ana açıklamayla üst üste binen ikinci fallback açıklaması kaldırıldı.

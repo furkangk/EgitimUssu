@@ -21,8 +21,11 @@ void main() {
       '/teacher-profile',
       '/teacher/reports',
       '/students',
+      '/student-invitations',
       '/students/child',
       '/scheduling',
+      '/lesson-requests',
+      '/payment-declarations',
       '/lesson-sessions',
       '/lesson-sessions/detail',
       '/lesson-sessions/detail/note',
@@ -46,6 +49,8 @@ void main() {
       '/student/goals-overview',
       '/student/more',
       '/student/profile',
+      '/student/profile/edit',
+      '/student/parents',
       '/student/teacher',
       '/student/assignments',
       '/student/progress',
@@ -80,6 +85,7 @@ void main() {
       '/settings/privacy',
       '/settings/notifications',
       '/account/sessions',
+      '/account-info',
       '/membership',
       '/membership/paywall',
       '/student/reports',
@@ -154,11 +160,16 @@ void main() {
         '/password-reset',
         '/password-reset/confirm',
       };
-      final registered = app.router.configuration.routes
-          .whereType<GoRoute>()
-          .map((r) => r.path)
-          .toSet()
-          .difference(public);
+      Iterable<GoRoute> flatten(List<RouteBase> routes) sync* {
+        for (final route in routes) {
+          if (route is GoRoute) yield route;
+          yield* flatten(route.routes);
+        }
+      }
+
+      final registered = flatten(
+        app.router.configuration.routes,
+      ).map((r) => r.path).toSet().difference(public);
       expect(RouteAccess.routes.keys.toSet(), registered);
       app.router.dispose();
       app.dispose();

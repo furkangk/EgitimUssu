@@ -1,3 +1,4 @@
+import 'package:egitim_ussu_mobile/core/money/money.dart';
 // Veli (Parent) modülü domain sözleşmeleri: entity'ler + repository arayüzü.
 // Backend: `/api/parents` (M09). Bu rol büyük ölçüde okuyan/birleştiren bir read-model rolüdür.
 
@@ -28,7 +29,8 @@ class ParentNotificationPreferences {
   }) {
     return ParentNotificationPreferences(
       missedAssignment: missedAssignment ?? this.missedAssignment,
-      weeklyProgressSummary: weeklyProgressSummary ?? this.weeklyProgressSummary,
+      weeklyProgressSummary:
+          weeklyProgressSummary ?? this.weeklyProgressSummary,
       lessonReminders: lessonReminders ?? this.lessonReminders,
       testResults: testResults ?? this.testResults,
       payments: payments ?? this.payments,
@@ -77,6 +79,7 @@ class ChildLink {
     required this.isPrimaryContact,
     required this.requestedOnUtc,
     this.childDisplayName,
+    this.parentDisplayName,
     this.relationship,
     this.linkedOnUtc,
     this.progress,
@@ -86,6 +89,7 @@ class ChildLink {
   final String parentUserId;
   final String studentId;
   final String? childDisplayName;
+  final String? parentDisplayName;
   final String? relationship;
   final String status; // Pending | Approved | Rejected | Revoked
   final bool isPrimaryContact;
@@ -124,6 +128,8 @@ class ChildDashboard {
     required this.lessons,
     required this.assignments,
     required this.payments,
+    this.paymentSummaries = const [],
+    this.paymentLines = const [],
     this.childDisplayName,
     this.updatedOnUtc,
   });
@@ -135,6 +141,8 @@ class ChildDashboard {
   final LessonSummary lessons;
   final AssignmentSummary assignments;
   final PaymentSummary payments;
+  final List<PaymentSummary> paymentSummaries;
+  final List<ParentPaymentLine> paymentLines;
   final DateTime? updatedOnUtc;
 }
 
@@ -143,12 +151,14 @@ class StudySummary {
     required this.weeklyStudyMinutes,
     required this.streakDays,
     required this.hasData,
+    this.isShared = false,
     this.weeklyBreakdownMinutes = const <int>[],
   });
 
   final int weeklyStudyMinutes;
   final int streakDays;
   final bool hasData;
+  final bool isShared;
 
   /// Pzt→Paz 7 günlük dakika dağılımı (grafik için; API vermezse boş).
   final List<int> weeklyBreakdownMinutes;
@@ -178,6 +188,22 @@ class AssignmentSummary {
   final int completedCount;
 }
 
+class ParentPaymentLine {
+  const ParentPaymentLine({
+    required this.id,
+    required this.description,
+    required this.currency,
+    required this.expectedAmount,
+    required this.collectedAmount,
+    required this.status,
+  });
+  final String id, description, currency, status;
+  final int expectedAmount, collectedAmount;
+  int get outstandingAmount =>
+      (expectedAmount - collectedAmount).clamp(0, Money.maxMinor);
+  bool get canDeclare => status != 'Cancelled' && outstandingAmount > 0;
+}
+
 class PaymentSummary {
   const PaymentSummary({
     required this.currency,
@@ -188,13 +214,18 @@ class PaymentSummary {
   });
 
   final String currency;
-  final double expectedTotal;
-  final double collectedTotal;
-  final double outstandingTotal;
+  final int expectedTotal;
+  final int collectedTotal;
+  final int outstandingTotal;
   final DateTime? lastUpdatedAtUtc;
 }
 
 abstract interface class ParentRepository {
+  Future<ChildLink> claimInvite(String inviteCode);
+  Future<List<ChildLink>> listStudentLinks(String studentId);
+  Future<ChildLink> approveLink(String linkId);
+  Future<ChildLink> rejectLink(String linkId);
+  Future<ChildLink> revokeLink(String linkId);
   Future<ParentProfile> getProfile(String userId);
 
   Future<ParentProfile> ensureProfile({

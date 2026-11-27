@@ -62,6 +62,55 @@ namespace EgitimUssu.Modules.Identity.Infrastructure.Migrations
                     b.ToTable("account_deletion_requests", "identity");
                 });
 
+            modelBuilder.Entity("EgitimUssu.Modules.Identity.Domain.ConsentRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("RecordedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("Sequence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Sequence"));
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Purpose", "Sequence");
+
+                    b.ToTable("consent_records", "identity");
+                });
+
             modelBuilder.Entity("EgitimUssu.Modules.Identity.Domain.RefreshTokenSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -386,6 +435,15 @@ namespace EgitimUssu.Modules.Identity.Infrastructure.Migrations
                     b.ToTable("outgoing_emails", "identity");
                 });
 
+            modelBuilder.Entity("EgitimUssu.Modules.Identity.Domain.ConsentRecord", b =>
+                {
+                    b.HasOne("EgitimUssu.Modules.Identity.Domain.UserAccount", null)
+                        .WithMany("Consents")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("EgitimUssu.Modules.Identity.Domain.RefreshTokenSession", b =>
                 {
                     b.HasOne("EgitimUssu.Modules.Identity.Domain.UserAccount", null)
@@ -415,6 +473,8 @@ namespace EgitimUssu.Modules.Identity.Infrastructure.Migrations
 
             modelBuilder.Entity("EgitimUssu.Modules.Identity.Domain.UserAccount", b =>
                 {
+                    b.Navigation("Consents");
+
                     b.Navigation("RefreshSessions");
 
                     b.Navigation("RoleMemberships");

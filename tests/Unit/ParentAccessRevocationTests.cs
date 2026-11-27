@@ -234,7 +234,7 @@ public sealed class ParentAccessRevocationTests
 
         var result = await new GetChildDashboardQueryHandler(
                 repository, new SharingPrivacy(), new RichStudyDigest(), new NoUpcoming(), new NoLastLesson(),
-                new NoNotes(), new NoPayments(), new FixedClock(Now))
+                new NoNotes(), new NoPayments(), new NoPaymentSummaries(), new FixedClock(Now))
             .Handle(new GetChildDashboardQuery(parentUserId, studentId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -254,7 +254,7 @@ public sealed class ParentAccessRevocationTests
 
         var result = await new GetChildDashboardQueryHandler(
                 repository, new SharingPrivacy(), new RichStudyDigest(), new NoUpcoming(), new NoLastLesson(),
-                new NoNotes(), new NoPayments(), new FixedClock(Now))
+                new NoNotes(), new NoPayments(), new NoPaymentSummaries(), new FixedClock(Now))
             .Handle(new GetChildDashboardQuery(parentUserId, studentId), CancellationToken.None);
 
         Assert.False(result.Value!.Study.IsShared);
@@ -343,6 +343,7 @@ public sealed class ParentAccessRevocationTests
 
     private sealed class LinkRepository(ParentChildLink link) : IParentRepository
     {
+        public Task<IReadOnlyCollection<ParentChildLink>> ListLinksForStudentAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
         public KnownStudent? KnownStudent { get; init; }
 
         public int SaveCount { get; private set; }
@@ -411,5 +412,10 @@ public sealed class ParentAccessRevocationTests
     {
         public Task<IReadOnlyCollection<ParentPaymentLine>> GetLinesAsync(Guid studentId, int take, CancellationToken ct)
             => Task.FromResult<IReadOnlyCollection<ParentPaymentLine>>([]);
+    }
+    private sealed class NoPaymentSummaries : IStudentPaymentSummaryDirectory
+    {
+        public Task<IReadOnlyCollection<StudentPaymentCurrencySummary>> GetByCurrencyAsync(Guid studentId, CancellationToken cancellationToken)
+            => Task.FromResult<IReadOnlyCollection<StudentPaymentCurrencySummary>>([]);
     }
 }

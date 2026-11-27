@@ -76,6 +76,9 @@ public sealed class SchedulingModule : ModuleDefinition
         .WithSummary("Öğrencinin kendi program girdisini siler");
 
         // Ö-F: Öğrenci ders erteleme talebi (öğrenci talep eder, öğretmen kabul/red eder).
+        group.MapGet("/students/{studentId:guid}/lesson-requests", async (HttpContext context, Guid studentId, IQueryDispatcher dispatcher, CancellationToken ct)
+            => ToHttpResult(context, await dispatcher.Dispatch(new ListLessonChangeRequestsForStudentQuery(studentId), ct)));
+
         group.MapPost("/students/{studentId:guid}/lesson-requests", CreateLessonChangeRequestAsync)
         .WithSummary("Öğrenci bir dersin ertelenmesini talep eder (neden + alternatif tarih)");
 
@@ -316,10 +319,11 @@ public sealed class SchedulingModule : ModuleDefinition
     private static async Task<IResult> AcceptLessonChangeRequestAsync(
         HttpContext context,
         Guid requestId,
+        AcceptLessonChangeRequestBody? request,
         ICommandDispatcher dispatcher,
         CancellationToken cancellationToken)
     {
-        var result = await dispatcher.Dispatch(new AcceptLessonChangeRequestCommand(requestId), cancellationToken);
+        var result = await dispatcher.Dispatch(new AcceptLessonChangeRequestCommand(requestId, request?.IsChargeable ?? false), cancellationToken);
         return ToHttpResult(context, result);
     }
 
@@ -510,7 +514,8 @@ public sealed record CreateLessonChangeRequestRequest(
     string Reason,
     DateTime? ProposedStartAtUtc,
     DateTime? ProposedEndAtUtc,
-    DateTime? OccurrenceStartAtUtc = null)
+    DateTime? OccurrenceStartAtUtc = null,
+    LessonChangeRequestKind Kind = LessonChangeRequestKind.Reschedule)
 {
     public CreateLessonChangeRequestCommand ToCommand(Guid studentId)
     {
@@ -520,7 +525,8 @@ public sealed record CreateLessonChangeRequestRequest(
             Reason,
             ProposedStartAtUtc,
             ProposedEndAtUtc,
-            OccurrenceStartAtUtc);
+            OccurrenceStartAtUtc,
+            Kind);
     }
 }
 
@@ -589,3 +595,5 @@ public sealed record UpdateStudyScheduleEntryRequest(
             Notes);
     }
 }
+
+public sealed record AcceptLessonChangeRequestBody(bool IsChargeable = false);

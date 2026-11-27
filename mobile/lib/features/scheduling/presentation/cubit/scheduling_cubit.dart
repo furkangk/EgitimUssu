@@ -8,26 +8,36 @@ class SchedulingCubit extends Cubit<SchedulingState> {
   SchedulingCubit(this._repository) : super(SchedulingState());
 
   final SchedulingRepository _repository;
+  int _loadGeneration = 0;
 
   factory SchedulingCubit.create() =>
       SchedulingCubit(injector<SchedulingRepository>());
 
   Future<void> load(String teacherUserId) async {
     if (isClosed) return;
+    final generation = ++_loadGeneration;
+    final start = state.weekStartAtUtc, end = state.weekEndAtUtc;
     emit(state.copyWith(isLoading: true, clearMessages: true));
     try {
       final lessons = await _repository.listTeacherLessons(
         teacherUserId: teacherUserId,
-        startAtUtc: state.weekStartAtUtc,
-        endAtUtc: state.weekEndAtUtc,
+        startAtUtc: start,
+        endAtUtc: end,
       );
-      if (isClosed) return;
+      final blocks = await _repository.listTimeOff(teacherUserId, start, end);
+      if (isClosed || generation != _loadGeneration) return;
       emit(
-        state.copyWith(isLoading: false, lessons: lessons, clearMessages: true),
+        state.copyWith(
+          isLoading: false,
+          lessons: lessons,
+          timeOff: blocks,
+          clearMessages: true,
+        ),
       );
-    } on ApiException catch (error) {
-      if (isClosed) return;
-      emit(state.copyWith(isLoading: false, errorMessage: error.message));
+    } on ApiException catch (e) {
+      if (!isClosed && generation == _loadGeneration) {
+        emit(state.copyWith(isLoading: false, errorMessage: e.message));
+      }
     }
   }
 
@@ -117,33 +127,16 @@ class SchedulingCubit extends Cubit<SchedulingState> {
     }
   }
 
-  Future<void> loadForCalendar(String teacherUserId) async {
+  Future<void> loadForCalendar(String teacherUserId, {DateTime? anchor}) async {
     if (isClosed) return;
-    final now = DateTime.now().toUtc();
-    final start = DateTime.utc(now.year, now.month - 2, 1);
-    final end = DateTime.utc(now.year, now.month + 4, 1);
+    final local = anchor?.toLocal() ?? DateTime.now();
     emit(
       state.copyWith(
-        isLoading: true,
-        weekStartAtUtc: start,
-        weekEndAtUtc: end,
-        clearMessages: true,
+        weekStartAtUtc: DateTime(local.year, local.month - 2, 1).toUtc(),
+        weekEndAtUtc: DateTime(local.year, local.month + 4, 1).toUtc(),
       ),
     );
-    try {
-      final lessons = await _repository.listTeacherLessons(
-        teacherUserId: teacherUserId,
-        startAtUtc: start,
-        endAtUtc: end,
-      );
-      if (isClosed) return;
-      emit(
-        state.copyWith(isLoading: false, lessons: lessons, clearMessages: true),
-      );
-    } on ApiException catch (error) {
-      if (isClosed) return;
-      emit(state.copyWith(isLoading: false, errorMessage: error.message));
-    }
+    await load(teacherUserId);
   }
 
   /// P17 T1 / N-01: tekrarlı derste [scope] kullanıcıya sorulur

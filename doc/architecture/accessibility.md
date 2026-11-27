@@ -3,7 +3,7 @@ title: "Erişilebilirlik (Accessibility) — Flutter"
 summary: "Tüm ekranlarda uygulanacak erişilebilirlik kuralları: ekran okuyucu, renk kontrastı, dokunma hedefleri, yazı boyutu ölçekleme"
 tags: [mimari, erisilebilirlik, flutter]
 authority: derived
-updated: 2026-06-27
+updated: 2026-11-16
 ---
 
 # ♿ Erişilebilirlik (Accessibility) — EğitimÜssü Flutter
@@ -11,7 +11,7 @@ updated: 2026-06-27
 > **Kapsam:** Tüm ekranlarda uygulanacak erişilebilirlik kuralları — ekran okuyucu, renk kontrastı,
 > dokunma hedefleri, yazı boyutu ölçekleme.
 >
-> **Güncelleme:** 2026-06-27
+> **Güncelleme:** 2026-11-16
 
 ---
 
@@ -198,4 +198,8 @@ Yeni ekran teslim edilmeden önce:
 
 ---
 
-*Erişilebilirlik | Güncelleme: 2026-06-27*
+*Erişilebilirlik | Güncelleme: 2026-11-16*
+
+## 16 Kasım 2026 — Ekran onarımı
+
+57 gerçek ürün rotası; 390×844 Türkçe, 320×568 / 1,5× Türkçe ve 390×844 İngilizce olmak üzere **171 yerleşim senaryosu**. Gerçek Inter/MaterialIcons yüklenir; orta/son kaydırma konumları da çizdirilir, Flutter çizim hataları testi başarısız yapar. Ekran görüntüleri `AUDIT_CAPTURE=true` ile alınır. FAB primary/onPrimary kontrastı regresyonla korunur. Bu kontrol fiziksel cihaz/TalkBack/VoiceOver doğrulaması değildir.

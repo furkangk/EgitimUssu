@@ -1,6 +1,7 @@
 import 'package:egitim_ussu_mobile/core/di/injector.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/study/domain/study_contracts.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 
@@ -35,9 +36,8 @@ class _AchievementsPageState extends State<AchievementsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Rozetlerim')),
+    return RoleScaffold(
+      semanticTitle: 'Rozetlerim',
       body: FutureBuilder<List<StudyAchievement>>(
         future: _future,
         builder: (context, snapshot) {
@@ -58,13 +58,17 @@ class _AchievementsPageState extends State<AchievementsPage> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text('$earned / ${items.length} rozet kazanıldı',
-                  style: const TextStyle(color: AppColors.textSecondary)),
+              Text(
+                '$earned / ${items.length} rozet kazanıldı',
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
               const SizedBox(height: 12),
-              ...items.map((a) => _AchievementCard(
-                    achievement: a,
-                    icon: _icons[a.iconKey] ?? Icons.star,
-                  )),
+              ...items.map(
+                (a) => _AchievementCard(
+                  achievement: a,
+                  icon: _icons[a.iconKey] ?? Icons.star,
+                ),
+              ),
             ],
           );
         },
@@ -89,7 +93,9 @@ class _AchievementCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: earned ? AppColors.accentOrange : AppColors.border),
+        border: Border.all(
+          color: earned ? AppColors.accentOrange : AppColors.border,
+        ),
       ),
       child: Row(
         children: [
@@ -103,11 +109,20 @@ class _AchievementCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(achievement.title,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                Text(achievement.description,
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                Text(
+                  achievement.title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  achievement.description,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 if (!earned)
                   ClipRRect(
@@ -116,19 +131,27 @@ class _AchievementCard extends StatelessWidget {
                       value: achievement.progress,
                       minHeight: 6,
                       backgroundColor: AppColors.divider,
-                      valueColor: const AlwaysStoppedAnimation(AppColors.accentOrange),
+                      valueColor: const AlwaysStoppedAnimation(
+                        AppColors.accentOrange,
+                      ),
                     ),
                   ),
                 if (!earned)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text('${achievement.currentValue} / ${achievement.threshold}',
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                    child: Text(
+                      '${achievement.currentValue} / ${achievement.threshold}',
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 11,
+                      ),
+                    ),
                   ),
               ],
             ),
           ),
-          if (earned) const Icon(Icons.check_circle, color: AppColors.accentGreen),
+          if (earned)
+            const Icon(Icons.check_circle, color: AppColors.accentGreen),
         ],
       ),
     );

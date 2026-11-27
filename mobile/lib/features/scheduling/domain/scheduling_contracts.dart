@@ -138,6 +138,7 @@ class CalendarOccurrence {
     this.notes,
     this.completed = false,
     this.conflictsWithLesson = false,
+    this.occurrenceStartAtUtc,
   });
 
   /// Kaynak girdinin (ders planı ya da program girdisi) kimliği.
@@ -164,13 +165,81 @@ class CalendarOccurrence {
   /// M04-2/M08-1: Bu bireysel plan öğesi aynı saatteki bir özel dersle çakışıyor mu?
   /// Yalnız `Self` kaynaklı öğelerde anlamlıdır; öğretmen dersleri için her zaman `false`.
   final bool conflictsWithLesson;
+  final DateTime? occurrenceStartAtUtc;
+  DateTime get occurrenceKeyUtc => occurrenceStartAtUtc ?? startAtUtc;
 
   bool get isTeacher => source == 'Teacher';
   bool get isSelf => source == 'Self';
   bool get isRecurring => (recurrenceRule ?? '').isNotEmpty;
 }
 
+class TimeOffBlock {
+  const TimeOffBlock({
+    required this.id,
+    required this.title,
+    required this.startAtUtc,
+    required this.endAtUtc,
+    this.type = 'Holiday',
+    this.isAllDay = false,
+  });
+  final String id, title, type;
+  final DateTime startAtUtc, endAtUtc;
+  final bool isAllDay;
+}
+
+class CreatedTimeOff {
+  const CreatedTimeOff(this.block, this.conflictingLessons);
+  final TimeOffBlock block;
+  final List<LessonSchedule> conflictingLessons;
+}
+
+enum LessonChangeRequestKind { reschedule(1), cancel(2); const LessonChangeRequestKind(this.apiValue); final int apiValue; }
+
+class LessonChangeRequest {
+  const LessonChangeRequest({
+    required this.id,
+    required this.lessonScheduleId,
+    required this.studentId,
+    required this.reason,
+    required this.status,
+    this.kind = LessonChangeRequestKind.reschedule,
+    this.proposedStartAtUtc,
+    this.proposedEndAtUtc,
+    this.occurrenceStartAtUtc,
+  });
+  final String id, lessonScheduleId, studentId, reason, status;
+  final LessonChangeRequestKind kind;
+  final DateTime? proposedStartAtUtc, proposedEndAtUtc, occurrenceStartAtUtc;
+}
+
 abstract interface class SchedulingRepository {
+  Future<List<LessonChangeRequest>> listStudentChangeRequests(String studentId);
+  Future<LessonChangeRequest> createChangeRequest({required String studentId,required String lessonScheduleId,required DateTime occurrenceStartAtUtc,required LessonChangeRequestKind kind,required String reason,DateTime? proposedStartAtUtc,DateTime? proposedEndAtUtc});
+  Future<LessonSchedule> rescheduleLesson({
+    required LessonSchedule lesson,
+    required OccurrenceScope scope,
+    required DateTime newStartAtUtc,
+    required DateTime newEndAtUtc,
+    String? note,
+    bool allowTimeOffOverride = false,
+  });
+  Future<List<TimeOffBlock>> listTimeOff(
+    String teacherUserId,
+    DateTime startAtUtc,
+    DateTime endAtUtc,
+  );
+  Future<CreatedTimeOff> createTimeOff(
+    String teacherUserId,
+    TimeOffBlock block,
+  );
+  Future<void> deleteTimeOff(String teacherUserId, String id);
+  Future<List<LessonChangeRequest>> listTeacherChangeRequests(
+    String teacherUserId, {
+    bool onlyPending = true,
+  });
+  Future<void> acceptChangeRequest(String id, {bool isChargeable = false});
+  Future<void> rejectChangeRequest(String id);
+
   Future<LessonSchedule> createLesson(LessonSchedule lessonSchedule);
   Future<LessonSchedule> updateLesson(LessonSchedule lessonSchedule);
   Future<LessonSchedule> getLesson(String lessonId);

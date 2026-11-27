@@ -2,6 +2,7 @@ import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/more/domain/device_session_contracts.dart';
 import 'package:egitim_ussu_mobile/features/more/presentation/cubit/device_sessions_cubit.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -35,9 +36,8 @@ class _DeviceSessionsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(l10n.sessions_title)),
+    return RoleScaffold(
+      semanticTitle: l10n.sessions_title,
       body: BlocConsumer<DeviceSessionsCubit, DeviceSessionsState>(
         listenWhen: (previous, current) =>
             previous.lastRevokedCount != current.lastRevokedCount &&

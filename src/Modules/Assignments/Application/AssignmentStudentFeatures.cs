@@ -1,3 +1,4 @@
+using EgitimUssu.Shared.Contracts;
 using EgitimUssu.Modules.Assignments.Domain;
 using EgitimUssu.Shared.Application;
 using EgitimUssu.Shared.Kernel;
@@ -211,11 +212,13 @@ public sealed class AssignmentStudentActionAuthorizer :
 {
     private static readonly Error Forbidden = new("shared.forbidden", "Bu işlemi yapma yetkiniz yok.");
     private readonly ICurrentUser _currentUser;
+    private readonly IStudentDirectory _studentDirectory;
     private readonly IAssignmentRepository _repository;
 
-    public AssignmentStudentActionAuthorizer(ICurrentUser currentUser, IAssignmentRepository repository)
+    public AssignmentStudentActionAuthorizer(ICurrentUser currentUser, IAssignmentRepository repository, IStudentDirectory studentDirectory)
     {
         _currentUser = currentUser;
+        _studentDirectory = studentDirectory;
         _repository = repository;
     }
 
@@ -255,12 +258,13 @@ public sealed class AssignmentStudentActionAuthorizer :
             return Result.Failure(AssignmentErrors.NotFound);
         }
 
-        if (assignment.StudentId == currentUserId)
+        if (_currentUser.Roles.Contains("Student") &&
+            await _studentDirectory.GetOwnerUserIdAsync(assignment.StudentId, cancellationToken) == currentUserId)
         {
             return Result.Success();
         }
 
-        if (allowTeacher && assignment.TeacherUserId == currentUserId)
+        if (allowTeacher && _currentUser.Roles.Contains("Teacher") && assignment.TeacherUserId == currentUserId)
         {
             return Result.Success();
         }

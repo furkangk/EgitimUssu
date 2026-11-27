@@ -24,6 +24,6 @@ public sealed record StudentPrivacy(
 
 public interface IStudentPrivacyDirectory
 {
-    // userId: öğrencinin login kullanıcı kimliği. Ayar kaydı yoksa paylaşım AÇIK varsayılır.
+    // userId: öğrencinin login kullanıcı kimliği. Ayar kaydı veya geçerli amaç rızası yoksa paylaşım KAPALI.
     Task<StudentPrivacy> GetForUserAsync(Guid userId, CancellationToken cancellationToken);
 }

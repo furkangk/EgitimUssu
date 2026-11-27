@@ -158,6 +158,7 @@ public sealed class AccountDeletionProcessor : IAccountDeletionProcessor
             }
         }
 
+        _dbContext.ConsentRecords.RemoveRange(await _dbContext.ConsentRecords.Where(c => c.UserId == request.UserAccountId).ToArrayAsync(cancellationToken));
         request.Complete(now);
         await _dbContext.SaveChangesAsync(cancellationToken);
         // P15 T7 / N-31: Oturum satırları silindi ama dolaşımdaki erişim token'ı ömrünü (60 dk)

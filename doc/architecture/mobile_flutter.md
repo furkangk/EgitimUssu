@@ -5,7 +5,7 @@ tags: [mimari, mobile, flutter]
 authority: code
 code_refs:
   - mobile/lib/**
-updated: 2026-11-15
+updated: 2026-11-17
 ---
 
 # 📱 Mobil Mimari & UI — Flutter
@@ -18,7 +18,7 @@ updated: 2026-11-15
 > [`../modules/00_genel_bakis.md`](../modules/00_genel_bakis.md). Kanonik değerler → [`../INDEX.md`](../INDEX.md) §0.
 > App **üç rolü de** kapsar: öğretmen (`/dashboard`), **öğrenci** (`features/study` → `/student-home` + çalışma zamanlayıcı/test/hedef/geçmiş/başarımlar) ve **veli** (`features/parent` → `/parent`). Rol bazlı yönlendirme `app_router` redirect'inde (2026-07: öğrenci/veli deneyimleri uygulandı; eski "planlanan" notu geçersiz).
 >
-> **Güncelleme:** 2026-11-15 (P15 T7 / N-63, N-67: `TokenRefreshInterceptor` tek uçuş + token değiştiyse yenilemeden tekrar + çıkış yalnız refresh 400/401'de; `AuthRepositoryImpl.refreshSession` tekilleştirme, `restoreSession` ağ hatasında oturumu korur) · 2026-10-16 (token yenileme sonrası tekrar isteği: yapılandırılmış taşıma katmanı korunur, multipart gövdesi klonlanır, 401 dışındaki tekrar hataları oturumu düşürmez).
+> **Güncelleme:** 2026-11-17 (P15 T7 / N-63, N-67: `TokenRefreshInterceptor` tek uçuş + token değiştiyse yenilemeden tekrar + çıkış yalnız refresh 400/401'de; `AuthRepositoryImpl.refreshSession` tekilleştirme, `restoreSession` ağ hatasında oturumu korur) · 2026-10-16 (token yenileme sonrası tekrar isteği: yapılandırılmış taşıma katmanı korunur, multipart gövdesi klonlanır, 401 dışındaki tekrar hataları oturumu düşürmez).
 
 ---
 
@@ -93,7 +93,7 @@ Asenkron sonuç yayınlayan Cubit bu mixin’i kullanır. Oturum veya yükleme k
 
 `AuthCubit` uygulama kökünde `BlocProvider.value` ile sağlanır; oturum durumu router redirect'ini besler (§6).
 
-Kökte `MultiBlocProvider` ile ayrıca **`NotificationsCubit` global** sağlanır. `app.dart`'taki bir `BlocListener<AuthCubit>` oturum (`session.userId`) değiştiğinde bildirimi yükler. Ortak başlık [`AppPageHeader`](widgets.md) zilin rozetini `context.select((NotificationsCubit c) => c.state.unreadCount)` ile okur; böylece tüm ana ekranlarda bildirim butonu çalışır ve rozet gerçek okunmamış sayısını gösterir.
+Kökte `MultiBlocProvider` ile ayrıca **`NotificationsCubit` global** sağlanır. `app.dart`'taki bir `BlocListener<AuthCubit>` oturum (`session.userId`) değiştiğinde bildirimi yükler. Ortak başlık [`RoleHeader`](widgets.md) zilin rozetini `context.select((NotificationsCubit c) => c.state.unreadCount)` ile okur; böylece tüm ana ekranlarda bildirim butonu çalışır ve rozet gerçek okunmamış sayısını gösterir.
 
 ## 5. Bağımlılık Enjeksiyonu — `get_it`
 
@@ -627,9 +627,9 @@ class SectionHeader extends StatelessWidget {        // örnek reusable widget
 > sayfalar → [`../pages/00_pages_index.md`](../pages/00_pages_index.md) · tab widget → [`../tab_widget.md`](../tab_widget.md) ·
 > backend (API gerçeği) → [`../modules/00_genel_bakis.md`](../modules/00_genel_bakis.md)
 
-*Mobil Mimari & UI (Flutter) | Güncelleme: 2026-11-15 (P15 T7: §7 token yenileme akışı — tek uçuş, yalnız 400/401'de çıkış) · 2026-09-06 (P13 Task 6b / D-19: §10.1 taşıma durumu yeniden yazıldı — `dashboard` ARB'ye taşındı (48 anahtar) ve `localization_test.dart`'taki feature taraması ile kilitlendi; `auth`/`more` "tam taşındı" sanılıyordu, tarama 91 kalıntı buldu ve durumları 🟡 Kısmi'ye çekildi; görünen metin üretiminin presentation katmanında kalması, `DateFormat` ile gün/ay kısaltmaları, sözleşme değerleri ve `l10n-ignore` blokları kurala bağlandı) · 2026-09-05 (P13 Task 6 / D-18…D-22: **§10 paket listesi gerçeğe göre yeniden yazıldı** (11 kullanılmayan paket kaldırıldı — `flutter_local_notifications` dahil, plan onu "kullanılıyor" sanıyordu), **yeni §10.1 Yerelleştirme (l10n)** — ARB altyapısı, anahtar konvansiyonu, test kurulumu ve taşıma durumu; tüm Türkçe karakter kusurları kapatıldı ve `localization_test.dart` ile kilitlendi) · 2026-09-04 (P10 Task 4: §9 feature listesine `messaging` eklendi, §13.19c mesajlaşma ekranları + keyset/iyimser gönderim kuralları, §10 `flutter_chat_ui` **kaldırıldı** (D-18), §17.1 `FakeMessagingRepository`) · 2026-09-04 (P09 Task 6: §13.19b üyelik/paywall + kök `MembershipCubit` kuralı, §17.1 `FakeMembershipRepository`) · 2026-09-04 (P08 Task 5: §10 `open_filex` gerekçesi, §13.13 gelişim/rapor grafikleri uygulandı) · 2026-09-03 (P03/A-04: §7.1 push bildirim — `PushService` + `FirebasePushBinding` + `DeviceTokenRepository`, oturum yaşam döngüsü ve `data.route` derin bağlantısı) · 2026-09-02 (`USE_MOCK_FALLBACK` varsayılanı `false` — A-05; §17.1 test sahteleri tek-nokta kuralı — A-02) · 2026-08-20 (kod-drift düzeltmesi: study/progress "Planlanan"dan mevcut'a; feature listesi tamamlandı) · 2026-08-19 (Öğrenci alt navigasyonu 4-sekme IA'ya güncellendi: Keşfet sekmesi kaldırıldı, Kronometre/Ders Detayı sekme-dışı push sayfa olarak dokümante edildi)*
+*Mobil Mimari & UI (Flutter) | Güncelleme: 2026-11-17 (P15 T7: §7 token yenileme akışı — tek uçuş, yalnız 400/401'de çıkış) · 2026-09-06 (P13 Task 6b / D-19: §10.1 taşıma durumu yeniden yazıldı — `dashboard` ARB'ye taşındı (48 anahtar) ve `localization_test.dart`'taki feature taraması ile kilitlendi; `auth`/`more` "tam taşındı" sanılıyordu, tarama 91 kalıntı buldu ve durumları 🟡 Kısmi'ye çekildi; görünen metin üretiminin presentation katmanında kalması, `DateFormat` ile gün/ay kısaltmaları, sözleşme değerleri ve `l10n-ignore` blokları kurala bağlandı) · 2026-09-05 (P13 Task 6 / D-18…D-22: **§10 paket listesi gerçeğe göre yeniden yazıldı** (11 kullanılmayan paket kaldırıldı — `flutter_local_notifications` dahil, plan onu "kullanılıyor" sanıyordu), **yeni §10.1 Yerelleştirme (l10n)** — ARB altyapısı, anahtar konvansiyonu, test kurulumu ve taşıma durumu; tüm Türkçe karakter kusurları kapatıldı ve `localization_test.dart` ile kilitlendi) · 2026-09-04 (P10 Task 4: §9 feature listesine `messaging` eklendi, §13.19c mesajlaşma ekranları + keyset/iyimser gönderim kuralları, §10 `flutter_chat_ui` **kaldırıldı** (D-18), §17.1 `FakeMessagingRepository`) · 2026-09-04 (P09 Task 6: §13.19b üyelik/paywall + kök `MembershipCubit` kuralı, §17.1 `FakeMembershipRepository`) · 2026-09-04 (P08 Task 5: §10 `open_filex` gerekçesi, §13.13 gelişim/rapor grafikleri uygulandı) · 2026-09-03 (P03/A-04: §7.1 push bildirim — `PushService` + `FirebasePushBinding` + `DeviceTokenRepository`, oturum yaşam döngüsü ve `data.route` derin bağlantısı) · 2026-09-02 (`USE_MOCK_FALLBACK` varsayılanı `false` — A-05; §17.1 test sahteleri tek-nokta kuralı — A-02) · 2026-08-20 (kod-drift düzeltmesi: study/progress "Planlanan"dan mevcut'a; feature listesi tamamlandı) · 2026-08-19 (Öğrenci alt navigasyonu 4-sekme IA'ya güncellendi: Keşfet sekmesi kaldırıldı, Kronometre/Ders Detayı sekme-dışı push sayfa olarak dokümante edildi)*
 
-*Güncelleme: 2026-11-15 — P18 T4 mobil para ve idempotency.*
+*Güncelleme: 2026-11-16 — P18 T4 mobil para ve idempotency.*
 
 ## P20 T1 — gerçek verili yüzeyler ve debug rotaları
 
@@ -639,23 +639,99 @@ Takvim seed üretmez; öğretmen profili ilk API yanıtından önce/hata sonras�
 
 P20 T1 inceleme düzeltmesi: `TeacherRepositoryImpl.getProfile` 404 yanıtını normal modda aynen hata olarak iletir; profil yokluğu demo öğretmen üretmez. Demo yalnız `AppConfig.isMockFallbackEnabled("teacher_profile")` açıkken mümkündür; production/beta bu bayrağı engeller. Başarılı gerçek profil yanıtı korunur, yeni profil oluşturma akışı bu göreve eklenmez.
 
-*Güncelleme: 2026-11-15 — P20 Task 3: cache ve oturum sınırı.*
+*Güncelleme: 2026-11-16 — P20 Task 3: cache ve oturum sınırı.*
 
 ## P20 Task 4 — Ön plan tazeleme
 
 PushEventBus DI’da tek örnektir; PushService giriş/çıkışta oturum kimliğini etkinleştirir/temizler. Oturum kuşağı gecikmiş okuma sonuçlarını eler; en son 128 FCM messageId tekrarları tekilleştirilir. Firebase onMessage yetkili bildirim/mesaj API okumalarını tetikler; bildirim dokunması ayrı güvenli rota akışında kalır. Açık sohbet yalnız rota en üstte ve uygulama resumed iken 10 sn poll yapar; dönüşte anında tazeler, kapanınca timer/abonelikleri iptal eder. Token yazmaları sıralıdır: çıkış öncesi bekleyen izin/token sonucu atılır, geç başarılı kayıt bir sonraki kullanıcı kaydından önce kaldırılır. Ağda token kaldırma başarısızlığı loglanır; sunucuda iptal garantisi yoktur. Platformdan bağımsız akış testlidir; gerçek cihaz FCM Q8/P25 kapısıdır.
 
-Güncelleme: 2026-11-15
+Güncelleme: 2026-11-16
 
 
 ### P20 Task 5 — Yaşam döngüsü ve gönderim süresi
 
 P20 T5: `core/bloc/safe_emit.dart` içindeki `SafeEmit<S>` kapanmış Cubit’e geç state gönderimini eler. Auth, chat, conversations, student_report, lesson_resources, progress, teacher_reports, settings, notification_center, password_reset ve email_verification Cubit’leri kullanır. Bu koruma istek iptali değildir; mevcut oturum/okuma kuşakları, push aboneliklerinin ve poll zamanlayıcısının kapatılması sürer. Rapor indirilirken ekran kapanırsa dosya açılmaz; çok adımlı rapor/gelişim okumaları kapanışta devam etmez. Auth login/register/restore beklenmeyen hatada genel ARB mesajıyla `unauthenticated` olur, yalnız hata türü loglanır; push kaydı hatası başarılı oturumu düşürmez. `ApiClient.postFile/postMultipart` tüm FormData gönderimlerinde (idempotent tekrar dahil) **120 saniye sendTimeout** kullanır. JSON isteklerinin varsayılan 15 saniyesi ve bağlantı/yanıt süreleri korunur.
 
-Güncelleme: 2026-11-15
+Güncelleme: 2026-11-16
 
 ### P20 Task 6 — Bekleyen yazmanın oturum ve anahtar sahipliği
 
 `ApiClient` bir belirsiz POST sonucunun tekrar anahtarını yalnız aynı oturum kuşağında saklar; başarı veya kesin hata sonrasında silerken de hem kuşağı hem kayıtlı anahtarı karşılaştırır. Aynı kullanıcı çıkıp yeniden giriş yapsa bile eski 200/400/500 yanıtı yeni oturumun bekleyen yazmasını silemez. Böylece yeni oturumdaki manuel tekrar ilk anahtarı korur. Koruma süreç belleğindedir; uygulama kapanışı veya sunucunun erişilemeyen idempotency deposu için ek garanti vermez.
 
-Güncelleme: 2026-11-15
+Güncelleme: 2026-11-16
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Ders detayı sabit örnek kayıtlar yerine gerçek oluşumun oturum/not/ödev/ödeme kayıtlarını okur. Ödev formu tamamlanmış oturum seçer; mevcut not alanlarını korur ve ödev bulunan takipte tekrar oluşturmayı kapatır. Ortak `AdaptiveCardGrid`, kart yüksekliği ve sütun sayısını metin ölçeğine uyarlar; ekran matrisi `test/shared/all_pages_layout_test.dart` dosyasındadır.
+
+Oturum JSON modelinde `occurrenceStartAtUtc` korunur. Eşleştirme bu orijinal anahtarı kullanır; alanı olmayan eski kayıtta `plannedStartAtUtc` kullanılır. Ertelemede güncel başlangıç ile orijinal anahtar birbirinden ayrılır.
+
+### 16 Kasım 2026 — Canlı giriş kontrolü
+
+Güncelleme: 2026-11-16. macOS Debug/Profile ve Release sandbox ağ istemcisi izni taşır. Geliştirme sertifikası olmayan debug/profile derlemeler tokenları sistem login Keychain içinde saklar; Release Data Protection Keychain ve keychain entitlement kullanır, imzalama sertifikası ister. Sandbox ve şifreli depolama korunur.
+
+Web güvenli depolama ilk şifreleme anahtarını oluştururken yarış oluşmaması için access/refresh token yazımları sırayla beklenir. Oturum profili bu yazımlar tamamlanınca kaydedilir. API interceptor güvenli depolama okuma hatasında isteği reddederek sonsuz yüklemeyi önler. Anonim login/register eski tokenı okumaz; bozuk eski oturumdan yeniden giriş mümkündür. Backend endpoint sözleşmeleri değişmez.
+
+## P21 T1 — Davet katmanı
+
+Students altında ayrı `StudentInvitationRepository` ve `StudentInvitationsCubit` bulunur; mevcut StudentRepository sorumluluğu genişletilmez. `/student-invitations` Teacher rotasıdır. Yazmalar idempotency anahtarı taşır, tek uçuşlu çalışır, başarı sonrası liste sunucudan tazelenir; geç okuma cevabı mutasyon sonucunu ezmez. Ortak InviteCodeField/Card kod doğrulama, süre, kopyalama ve paylaşımı sağlar. `share_plus: 11.0.0` mevcut Android Gradle 8.9.1/Gradle 8.12 ile uyumlu gereksinimleri nedeniyle sabitlendi ([paket belgesi](https://pub.dev/packages/share_plus/versions/11.0.0)); iPad kaynak dikdörtgeni verilir. Sistem paylaşımı iptali başarı mesajı üretmez.
+
+Güncelleme: 2026-11-16
+
+## P21 Task 2 — Öğrenci veli ve profil akışları
+
+`StudentParentsCubit` listeleme/onay/ret/kaldır ve self daveti yönetir; mutasyon sonrası sunucuyu okur, 409 onay sonucunu doğrular, geciken yüklemeyi kuşak numarasıyla ezer. `/student/parents` ve `/student/profile/edit` Student rotalarıdır. Profil adı güncel StudentRepository kaynağından gelir. ApiClient PATCH, POST ile ortak idempotency/retry çekirdeğini kullanır; anahtar kimliği HTTP methodunu da içerir. Yeni ekranlar tr/en ARB kullanır.
+
+Güncelleme: 2026-11-16
+
+
+## P21 Task 3 — Veli katılımı ve panel
+
+ParentCubit yükleme ve çocuk seçimi istek kuşağı, kullanıcı ve öğrenci kimliğiyle korunur. Liste yenilemede geçersiz seçim ve dashboard temizlenir. Kod claim tek uçuşludur; başarı gerçek bağ listesinden doğrulanır. isShared JSON alanı korunur; 403 erişim kaybı ve ağ/500 yeniden deneme ayrıdır.
+
+Güncelleme: 2026-11-16
+
+
+## P21 Task 4 — Öğretmen takvim işlemleri
+
+SchedulingRepository tipli TimeOffBlock/CreatedTimeOff/LessonChangeRequest sözleşmeleriyle mevcut API’ye bağlanır. SchedulingCubit pencere yüklemeleri istek kuşağıyla korunur; ders ve tatil aynı aralıkta okunur. LessonRequestsCubit tek uçuş ve 409 yeniden okuma sağlar. DELETE idempotent seçeneği ortak belirsiz yanıt tekrar anahtarını kullanır. Yeni `/lesson-requests` rota matrisi ve tr/en/dar görünüm testlerine eklendi.
+
+Güncelleme: 2026-11-17
+
+### P21 T5 — Ödeme ve bağ durumları
+
+`PaymentDeclarationsCubit` öğretmenin bekleyen beyanlarını ve gerçek ödeme kayıtlarını yükler; para birimi kayıt üzerinden çözülür. `DeclarePaidSheet` açılışta sunucudan kendi beyanını okur; ağ hatasında yazmayı kapatır. `StudentDetailCubit` profil ve öğretmen bağını ayrı okur; ücret/arşiv işlemlerinden sonra bağ kaynağı yenilenir. `StudentsCubit` arşiv filtresini korur ve nesil sayacıyla eski yanıtları eler. `ApiClient.put` mevcut idempotent ortak yazma altyapısını kullanabilir.
+
+
+## P21 T6 — Oluşum talebi ve kaynak erişimi
+
+Öğrenci takvim rotası seri kimliğine ek orijinal `occurrenceStartAtUtc` ve görünür `startAtUtc` ipucu taşır. İpucu yalnız yetkili takvim okumasının penceresini seçer; kimlik yerine kullanılmaz. Detay doğrulanmış oluşumu ve salt okunur oturum listesini eşler. `StudentLessonRequestsCubit` tek uçuş, 409 yeniden okuma, kullanıcı/istek kuşağı ve dispose koruması sağlar.
+
+Güncelleme: 2026-11-17
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+AccountRepository /me ve mevcut deletion-request GET/POST/DELETE uçlarını kullanır; AccountCubit tek uçuş ve geç yanıt/dispose korumasıyla gerçek sunucu tarihlerini taşır. /account-info üretimde üç role açıktır. Registration tek Identity isteğinde noticeVersion ve ayrı kapalı seçimleri gönderir; isteğe bağlı Settings kurulumu başarısızsa hesap authenticated kalır ve Gizlilik ekranında ayrı hata gösterilir. SettingsCubit paylaşımı iyimser açmaz; hata sonrası etkin sunucu durumunu yeniden okur.
+
+Güncelleme: 2026-11-17
+
+
+## P21 T8 — Sohbet kimliği ve veli başlatma
+
+Güncelleme: 2026-11-17
+
+Sohbet listesi gerçek karşı adı ve rolü gösterir. Identity `IUserDisplayNameDirectory` yalnız görünen adları toplu okur; kapatılmış hesap için null döner ve mobil bunu yerelleştirir. E-posta/telefon paylaşılmaz. Yetkili GET `/api/messaging/conversations/{id}` katılımcı denetiminden sonra teacher/counterpart adlarını ve güncel `isReadOnly` durumunu döner; kimlik alanlarının anlamı değişmedi. Gelen kutusunda sayfa başına tek ad sorgusu vardır.
+
+GET `/api/students/profiles/{studentId}/teachers` yalnız profil sahibi, onaylı veli veya Admin içindir. Yaşayan Private bağlar listelenir (arşivsiz Linked veya öğretmenin kendi TeacherManaged profilindeki Manual/InviteSent); genel öğretmen araması değildir. Veli çocuk detayında öğretmeni seçer; mevcut sohbet açma yanıtı başarılı olduktan sonra navigasyon yapılır. Aynı öğretmenle iki çocuk ayrı sohbet bağlamıdır.
+
+Mobil sohbet yüklemesi ve görünürlük poll'u ayrıntıyı yeniler. İlişki bitince geçmiş kalır, composer gizlenir ve açıklama görünür; 403 `messaging.relationship_ended` gönderimi/yeniden denemeyi hemen kapatır. Bekleyen mesaj metni ve composer taslağı korunur. Kuşak ve izin revizyonu gecikmiş poll'un daha yeni engeli/kimliği geri almasını önler. Dar görünüm ve tr/en üç rol widget testleri vardır. Şikayet/moderasyon P12, fiziksel cihaz/FCM yayın öncesi doğrulama olarak açıktır.
+
+
+## P21 T9 — Üç rol kapanış doğrulaması
+
+Güncelleme: 2026-11-17
+
+Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
+
+Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.

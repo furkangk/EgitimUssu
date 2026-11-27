@@ -14,6 +14,9 @@ abstract interface class AuthRepository {
     required String lastName,
     String? phoneNumber,
     int roleId = 2,
+    String? noticeVersion,
+    bool shareWithTeacher = false,
+    bool shareWithParent = false,
   });
 
   /// D-01: Sifre sifirlama kodu istegi. Kullanici kayitli olmasa da hata donmez

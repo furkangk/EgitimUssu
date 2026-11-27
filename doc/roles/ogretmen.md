@@ -4,7 +4,7 @@ summary: "Öğretmenin günlük operasyon aracı — öğrenci/takvim/ders/ödev
 tags: [rol, ogretmen, gunluk-operasyon]
 status: "🟢"
 authority: derived
-updated: 2026-11-15
+updated: 2026-11-17
 ---
 
 # 👨‍🏫 Öğretmen Rolü — Detaylı Tasarım Dokümanı
@@ -15,7 +15,7 @@ updated: 2026-11-15
 > derslerini, ödevlerini, notlarını/kaynaklarını, tatillerini ve ödemelerini **tek takvim** etrafında yönetir.
 >
 > İlgili: [`00_roller_genel_bakis.md`](00_roller_genel_bakis.md) · [`ogrenci.md`](ogrenci.md) · [`veli.md`](veli.md) · modül indeksi [`../modules/00_genel_bakis.md`](../modules/00_genel_bakis.md) · fonksiyonel doküman (arşiv) [`../_arsiv/ogretmen_rolu_fonksiyonel_dokuman_v1.md`](../_arsiv/ogretmen_rolu_fonksiyonel_dokuman_v1.md)
-> **Güncelleme:** 2026-11-15
+> **Güncelleme:** 2026-11-17
 
 
 **Ödev teslimi (P19 T3, backend):** İlk atamada dosyasız tamamlama veya dosya teslimi yapılır. Dosyalı/dosyasız teslim öğretmence onaylanabilir veya revizyona dönebilir; revizyon için yeni dosya gerekir. Onaydan sonra dosya değişmez. Her teslimin dosyası ve değerlendirmesi ayrı sürümde korunur, geç teslim yerel gün sonuna göre işaretlenir. API sürüm geçmişi ve yetkili indirme sunar; mobil sürüm/geç teslim gösterimi henüz yoktur. Öğrenci profilId/UserId erişim düzeltmesi P21'e devredildi (ILERLEME #267), tarayıcı düzeltmesi P19 T4'tedir.
@@ -83,7 +83,7 @@ Türkiye'de özel ders veren öğretmenler bugün dersi **zihinde/Excel'de**, il
 | 1 | Öğretmen profili (branş, şehir, ücret, uygunluk) | [`m02_teachers`](../modules/m02_teachers.md) | M02 | 🟢 (çoklu branş + sertifika ✅ Dilim D; profil fotoğrafı ✅ P04; **aramada görünürlük açma/kapama** ✅ P06/M02-4) |
 | 2 | Öğrenci ekle & listele + **branş ekle/sil** + **kayıtlı veliyi bağla** | [`m03_students`](../modules/m03_students.md) | M03 | 🟢 (branş yönetimi + veli bağlama ✅ P06/M03-1+M03-2; veli bağı **onay bekler**; silme/arşiv/davet ⚠️ — bkz. §11) |
 | 3 | Takvimde ders planla (tek/tekrarlı, online/yüz yüze + link) | [`m04_scheduling`](../modules/m04_scheduling.md) | M04 | 🟢 (Dilim A tamam: link+tatil+erteleme+iptal-nedeni/sil+occurrence-kapsamı, 2026-07-18) |
-| 3.1 | Öğrenci erteleme taleplerini görüp kabul (mevcut erteleme çalışır) / red et | [`m04_scheduling`](../modules/m04_scheduling.md) | M04 | 🟢 (backend Ö-F, 2026-07-18 — `GET /teachers/{id}/lesson-requests` + `/accept` + `/reject`; mobil ⚠️) |
+| 3.1 | Öğrenci erteleme taleplerini görüp kabul (mevcut erteleme çalışır) / red et | [`m04_scheduling`](../modules/m04_scheduling.md) | M04 | 🟢 (backend Ö-F, 2026-07-18 — `GET /teachers/{id}/lesson-requests` + `/accept` + `/reject`; mobil ✅ P21 T4) |
 | 4 | Dersi işle/tamamla, katılım & not | [`m05_lesson_sessions`](../modules/m05_lesson_sessions.md) | M05 | 🟢 (gelmedi→ücretlendirme ✅ Dilim A; not görünürlüğü ✅ Dilim B) |
 | 5 | Ders notu + **kaynak** + ödev ver/takip/**puanla** | [`m06_assignments`](../modules/m06_assignments.md) | M06 | 🟢 (onay/geri gönder + geri bildirim + not görünürlüğü ✅ Dilim B; kaynak paylaşımı + öğrenci yükleme ✅ P04; **0–100 puanlama + son teslim uyarısı ✅ P06/M06-3+M06-4**) |
 | 6 | Ödeme/bakiye takibi (manuel) + **otomatik ders ücreti + gecikme uyarısı** + veli paylaşımı | [`m07_payments`](../modules/m07_payments.md) | M07 | 🟢 (M07-1/M07-2 2026-09-04; veli paylaşımı ⚠️) |
@@ -117,8 +117,8 @@ Kayıt (Teacher) → Profil doldur (branş, şehir, ücret, uygunluk saatleri)
 1. **Öğrenci ekleme — iki yol** (promp): (a) öğrenci uygulamayı kullanıyorsa **gerçek hesaba bağlanır**; (b) öğrenci reddederse öğretmen **manuel öğrenci** ekler (`Origin=TeacherManaged`, `CreatedByTeacherUserId` set). Manuel öğrenci sonradan gerçek hesaba bağlanabilir (davet/eşleşme — ⚠️ planlanan).
 2. **Veli gerçek kişi:** Öğrenci manuel olabilir, ama velisi yalnızca **gerçek kayıtlı kullanıcı** olabilir (M09).
 3. **Online ders linki:** Ders online ise öğretmen bir **bağlantı (MeetingUrl)** girer; öğrenciler bu linkle derse katılır (✅ ayrı `MeetingUrl` alanı — Dilim A, 2026-07-18).
-4. **Tekrarlı ders:** Ders tek seferlik veya tekrarlı planlanabilir (`RecurrenceRule`); takvim her haftayı ayrı oluşum olarak gösterir (M04-1). **P17 T1 (2026-11-15):** tekrarlı derste iptal/erteleme **kapsam ister** — "Yalnız bu ders / Bu ve sonrakiler / Tüm seri" (kapsamsız istek `400 scheduling.scope_required`; eskiden "bu haftanın iptali" bütün seriyi iptal ediyordu). Öğrencinin erteleme talebini kabul etmek yalnız o haftayı taşır. Mobil iptal girişi ders detayında kapsam seçim sayfasını açar (P17 T5); erteleme girişi P21 T4’tedir.
-5. **Çakışma kontrolü:** Aynı öğretmende zaman çakışan ders **engellenir** (`scheduling.teacher_conflict` — koddan doğrulandı 🟢). **P16 T4 (2026-11-14):** kontrol tekrarlı derslerin **her oluşumuna** bakar (Eylül'de başlamış haftalık Salı dersi Kasım'ın Salı'sını da korur; tekrarlı yeni ders 12 hafta ileriye kadar denetlenir), iptal edilen oluşum saati boşaltır, ertelenen oluşum yeni saatini tutar; aynı saate aynı anda gelen iki istekten yalnız biri geçer. **Tatil günü:** ders öğretmenin tatil / müsait değil bloğuna düşerse `409 scheduling.time_off_conflict` — öğretmen bilerek isterse `allowTimeOffOverride` ile yine ekler/erteler (mobil bu seçeneği henüz sunmuyor, P21). Tatil oluştururken o aralıkta kalan dersler (tekrarlı dersin oluşumları ve tatilden önce başlayıp içine taşan dersler dahil) listelenir.
+4. **Tekrarlı ders:** Ders tek seferlik veya tekrarlı planlanabilir (`RecurrenceRule`); takvim her haftayı ayrı oluşum olarak gösterir (M04-1). **P17 T1 (2026-11-15):** tekrarlı derste iptal/erteleme **kapsam ister** — "Yalnız bu ders / Bu ve sonrakiler / Tüm seri" (kapsamsız istek `400 scheduling.scope_required`; eskiden "bu haftanın iptali" bütün seriyi iptal ediyordu). Öğrencinin erteleme talebini kabul etmek yalnız o haftayı taşır. Mobil iptal girişi ders detayında kapsam seçim sayfasını açar (P17 T5); erteleme girişi P21 T4 ile tamamlandı.
+5. **Çakışma kontrolü:** Aynı öğretmende zaman çakışan ders **engellenir** (`scheduling.teacher_conflict` — koddan doğrulandı 🟢). **P16 T4 (2026-11-14):** kontrol tekrarlı derslerin **her oluşumuna** bakar (Eylül'de başlamış haftalık Salı dersi Kasım'ın Salı'sını da korur; tekrarlı yeni ders 12 hafta ileriye kadar denetlenir), iptal edilen oluşum saati boşaltır, ertelenen oluşum yeni saatini tutar; aynı saate aynı anda gelen iki istekten yalnız biri geçer. **Tatil günü:** ders öğretmenin tatil / müsait değil bloğuna düşerse `409 scheduling.time_off_conflict` — öğretmen bilerek isterse `allowTimeOffOverride` ile yine ekler/erteler (mobil ertelemede açık teyitle sunulur, P21 T4). Tatil oluştururken o aralıkta kalan dersler (tekrarlı dersin oluşumları ve tatilden önce başlayıp içine taşan dersler dahil) listelenir.
 6. **Ders tamamlama:** Süre, gerçek başlangıç/bitişten **otomatik** hesaplanır; manuel girilmez.
 7. **Ödeme manuel:** Para sistem üzerinden **alınmaz**; öğretmen "X dersinin ödemesini aldım" şeklinde elle işaretler. Ödeme bilgisi veliyle **paylaşılabilir** (`IsSharedWithParent` ⚠️).
    **Otomasyon (2026-09-04):** *kayıt açma* ve *gecikme uyarısı* otomatiktir — ücretli ders tamamlanınca vadesi 7 gün sonra olan bir `LessonFee` kaydı açılır (M07-2), vadesi geçen kayıt saatlik tarama ile `Overdue` olur ve öğretmene bildirim düşer (M07-1). **Tahsilat işaretlemesi hâlâ elle yapılır.**
@@ -248,26 +248,66 @@ Kaynak: [`../_arsiv/ogretmen_rolu_fonksiyonel_dokuman_v1.md`](../_arsiv/ogretmen
 
 ---
 
-*Öğretmen Rolü — Detaylı Tasarım | Güncelleme: 2026-11-15 (P17 T3: oluşum anahtarlı ders oturumu, öğrenci/veli okuması ve çift katılım koruması) · 2026-11-15 (P17 Task 1 / N-01: kural 4 — tekrarlı derste iptal/erteleme kapsamı zorunlu, talep kabulü yalnız o haftayı taşır) · 2026-11-14 (P16 Task 4 / N-07: kural 5 — çakışma tekrarlı dersin her oluşumuna bakar, eşzamanlı istekte tek kazanan; tatil bloğuna ders `time_off_conflict`, bilerek `allowTimeOffOverride`; tatil oluştururken oluşumlar listelenir) · 2026-11-14 (P15 Task 9 / #185: kısıt 11.1 — arşivli bağda `link-parent` 403 ve otomatik ders ücreti yok; eski kaydı kapatmak serbest) · 2026-11-14 (P15 Task 5 / N-46, K-28: yetenek 10 — bağ arşivlenince/veli bağı bitince sohbet salt-okunur, gönderim 403; birleşen öğrencinin sohbeti kanonik profile taşınır) · 2026-11-14 (P15 Task 3 / N-22, N-23, N-28: B-06 — profil açarken öğrenci hesabına bağlanamaz, hesap yalnız davetle; `Linked` öğrenciye yeniden davet 409; birleşmede bağ ücretiyle kanonik profile taşınır) · 2026-11-13 (P15 Task 2 / N-08, N-21: rol kısıtı 11.1 — bağı olmayan/arşivlenmiş öğrenciye ders, ödeme, manuel oturum, veli daveti yazılamaz; iptal/silme/okuma serbest) · 2026-09-04 (**P10 Task 4 / M16-1 + D-08**: öğretmen artık öğrenci ve velileriyle uygulama içinde mesajlaşıyor — `/more` → "Mesajlar" gelen kutusu, öğrenci detayında "Mesaj Gonder", sohbette engelleme ve yumuşak silme; yeni mesajda karşı tarafa bildirim. Şikayet/moderasyon (M18) P12'ye kaldı. Önceki not — **P09 Task 7 — kısmi kapanış**: Free limit → deneme → sınırsız öğrenci → dönem sonu → yeniden limit zinciri gerçek Postgres'te uçtan uca doğrulandı; satın alma (Q1) ve reklam (Q3) hâlâ yok. Önceki not — P09 Task 6 / D-10+D-15: üyelik ekranı ve paywall **mobilde**; `/more` "Uyelik" satırı aktif, "Plus üye" rozeti gerçek üyelikten geliyor, PDF rapor kilidi paywall'a bağlandı. Satın alma hâlâ pasif (Task 4/Q1). Önceki not — P09 Task 3 / M17-3: ücretsiz deneme (kullanıcı başına bir kez), abonelik iptali (erişim dönem sonuna kadar) ve referans kampanyası (iki tarafa 1 ay) **backend'de** — mobil arayüz Task 6'da. Önceki not — P08 kapanış / Task 5+6: rapor ve gelişim yetenekleri **mobilde de** kullanılabilir — `/more` → "Raporlar" satırı aktif, `/teacher/reports` aylık özet + boş zaman, öğrenci analizinden PDF üretilip cihazda açılıyor; M10 ve M14 🟢. Önceki not — P08 Task 4 / M14-4: bağlı öğrencisi için PDF gelişim raporu üretip indirebilir (`POST /api/reporting/students/{id}/report` → `GET /api/reporting/reports/{id}/file`); premium kapısı geçici olarak "taraflardan biri Premium" kuralıyla çalışır, öğrenci gizlilik seviyesi raporu kısar veya reddeder) · 2026-09-04 (P08 Task 3 / M14-1 + M14-5: öğretmen aylık ders/tahsilat özetini (`GET /api/reporting/teachers/{id}/monthly`) ve boş zaman analizini (`.../free-slots`) okuyabilir; ayrıca bağlı öğrencisinin çalışma/performans analizine gizlilik kapısıyla erişir. Mobil ekranlar P08 Task 5) · 2026-09-04 (P08 Task 2 / M10-2 + M10-4: öğretmen **bağlı** olduğu öğrencinin gelişim özetini okuyabilir (`GET /api/progress-tracking/teachers/{teacherUserId}/students/{studentId}/overview`); bağ yoksa 403, öğrenci gizliliği kapalıysa/`Hidden` ise boş özet, `Limited` ise yalnız sayaçlar. Tamamlanan ders artık ilgili konunun hâkimiyetini besler) · 2026-09-04 (**P06 Task 10 — öğretmen MVP kapanışı**: günlük akış gerçek Postgres + çalışan API üzerinde uçtan uca doğrulandı (41/41 adım): kayıt → profil+uygunluk → öğrenci ekle → davet/claim → haftalık tekrarlı ders → oturum başlat/tamamla → ders notu+ödev → 0–100 puanlama → otomatik ders ücreti → vade taraması → in-app bildirim. Doğrulama 4 gerçek hata ortaya çıkardı, dördü de düzeltildi) · 2026-09-04 (P06 Task 9 / M03-1 + M03-2: öğretmen öğrenci detayından branş ekleyip silebilir ve **kayıtlı** bir veli kullanıcısını öğrenciye bağlayabilir — bağ onay bekler, onaylanınca veli çocuğun gelişimini görür) · 2026-09-04 (P06 Task 7 / M06-3 + M06-4: ödevi 0–100 puanlama (`POST /assignments/{id}/grade`, yalnız onaylı ödev) + saatlik son teslim taraması — teslime 24 saat kala ve vade geçince öğrenciye/veliye uyarı; mobilde ödev kartından değerlendirme alt sayfası) · 2026-09-04 (P06 Task 5 / M07-1 + M07-2: ücretli ders tamamlanınca otomatik `LessonFee` kaydı (vade +7 gün, ücret B-07'den) + vadesi geçen ödemede saatlik tarama → `Overdue` + öğretmene/Premium veliye bildirim; tahsilat işaretlemesi elle kalır) · 2026-09-04 (P06/M02-3 + M02-4: öğretmen filtreli aramada listelenir; öğretmen kendi profilini `POST /profiles/{userId}/deactivate` ile aramadan çekebilir — veri silinmez) · 2026-08-19 (doküman temizliği: §5.1 "Neyi Yapamaz" yetki sınırları matrisi arşivlenen fonksiyonel dokümandan taşındı; fonksiyonel doküman `_arsiv/`'e taşındı, linkler güncellendi) · 2026-07-18 (Dilim B: not görünürlüğü B-05 + ödev onay/geri gönder T-06.7/8; Dilim C: çoklu öğretmen bağı + free limit=5 + arşiv B-04, öğrenci bazlı ücret B-07, davet/kabul B-06; Dilim D: M02 çoklu branş + sertifika)*
+*Öğretmen Rolü — Detaylı Tasarım | Güncelleme: 2026-11-17 (P17 T3: oluşum anahtarlı ders oturumu, öğrenci/veli okuması ve çift katılım koruması) · 2026-11-15 (P17 Task 1 / N-01: kural 4 — tekrarlı derste iptal/erteleme kapsamı zorunlu, talep kabulü yalnız o haftayı taşır) · 2026-11-14 (P16 Task 4 / N-07: kural 5 — çakışma tekrarlı dersin her oluşumuna bakar, eşzamanlı istekte tek kazanan; tatil bloğuna ders `time_off_conflict`, bilerek `allowTimeOffOverride`; tatil oluştururken oluşumlar listelenir) · 2026-11-14 (P15 Task 9 / #185: kısıt 11.1 — arşivli bağda `link-parent` 403 ve otomatik ders ücreti yok; eski kaydı kapatmak serbest) · 2026-11-14 (P15 Task 5 / N-46, K-28: yetenek 10 — bağ arşivlenince/veli bağı bitince sohbet salt-okunur, gönderim 403; birleşen öğrencinin sohbeti kanonik profile taşınır) · 2026-11-14 (P15 Task 3 / N-22, N-23, N-28: B-06 — profil açarken öğrenci hesabına bağlanamaz, hesap yalnız davetle; `Linked` öğrenciye yeniden davet 409; birleşmede bağ ücretiyle kanonik profile taşınır) · 2026-11-13 (P15 Task 2 / N-08, N-21: rol kısıtı 11.1 — bağı olmayan/arşivlenmiş öğrenciye ders, ödeme, manuel oturum, veli daveti yazılamaz; iptal/silme/okuma serbest) · 2026-09-04 (**P10 Task 4 / M16-1 + D-08**: öğretmen artık öğrenci ve velileriyle uygulama içinde mesajlaşıyor — `/more` → "Mesajlar" gelen kutusu, öğrenci detayında "Mesaj Gonder", sohbette engelleme ve yumuşak silme; yeni mesajda karşı tarafa bildirim. Şikayet/moderasyon (M18) P12'ye kaldı. Önceki not — **P09 Task 7 — kısmi kapanış**: Free limit → deneme → sınırsız öğrenci → dönem sonu → yeniden limit zinciri gerçek Postgres'te uçtan uca doğrulandı; satın alma (Q1) ve reklam (Q3) hâlâ yok. Önceki not — P09 Task 6 / D-10+D-15: üyelik ekranı ve paywall **mobilde**; `/more` "Uyelik" satırı aktif, "Plus üye" rozeti gerçek üyelikten geliyor, PDF rapor kilidi paywall'a bağlandı. Satın alma hâlâ pasif (Task 4/Q1). Önceki not — P09 Task 3 / M17-3: ücretsiz deneme (kullanıcı başına bir kez), abonelik iptali (erişim dönem sonuna kadar) ve referans kampanyası (iki tarafa 1 ay) **backend'de** — mobil arayüz Task 6'da. Önceki not — P08 kapanış / Task 5+6: rapor ve gelişim yetenekleri **mobilde de** kullanılabilir — `/more` → "Raporlar" satırı aktif, `/teacher/reports` aylık özet + boş zaman, öğrenci analizinden PDF üretilip cihazda açılıyor; M10 ve M14 🟢. Önceki not — P08 Task 4 / M14-4: bağlı öğrencisi için PDF gelişim raporu üretip indirebilir (`POST /api/reporting/students/{id}/report` → `GET /api/reporting/reports/{id}/file`); premium kapısı geçici olarak "taraflardan biri Premium" kuralıyla çalışır, öğrenci gizlilik seviyesi raporu kısar veya reddeder) · 2026-09-04 (P08 Task 3 / M14-1 + M14-5: öğretmen aylık ders/tahsilat özetini (`GET /api/reporting/teachers/{id}/monthly`) ve boş zaman analizini (`.../free-slots`) okuyabilir; ayrıca bağlı öğrencisinin çalışma/performans analizine gizlilik kapısıyla erişir. Mobil ekranlar P08 Task 5) · 2026-09-04 (P08 Task 2 / M10-2 + M10-4: öğretmen **bağlı** olduğu öğrencinin gelişim özetini okuyabilir (`GET /api/progress-tracking/teachers/{teacherUserId}/students/{studentId}/overview`); bağ yoksa 403, öğrenci gizliliği kapalıysa/`Hidden` ise boş özet, `Limited` ise yalnız sayaçlar. Tamamlanan ders artık ilgili konunun hâkimiyetini besler) · 2026-09-04 (**P06 Task 10 — öğretmen MVP kapanışı**: günlük akış gerçek Postgres + çalışan API üzerinde uçtan uca doğrulandı (41/41 adım): kayıt → profil+uygunluk → öğrenci ekle → davet/claim → haftalık tekrarlı ders → oturum başlat/tamamla → ders notu+ödev → 0–100 puanlama → otomatik ders ücreti → vade taraması → in-app bildirim. Doğrulama 4 gerçek hata ortaya çıkardı, dördü de düzeltildi) · 2026-09-04 (P06 Task 9 / M03-1 + M03-2: öğretmen öğrenci detayından branş ekleyip silebilir ve **kayıtlı** bir veli kullanıcısını öğrenciye bağlayabilir — bağ onay bekler, onaylanınca veli çocuğun gelişimini görür) · 2026-09-04 (P06 Task 7 / M06-3 + M06-4: ödevi 0–100 puanlama (`POST /assignments/{id}/grade`, yalnız onaylı ödev) + saatlik son teslim taraması — teslime 24 saat kala ve vade geçince öğrenciye/veliye uyarı; mobilde ödev kartından değerlendirme alt sayfası) · 2026-09-04 (P06 Task 5 / M07-1 + M07-2: ücretli ders tamamlanınca otomatik `LessonFee` kaydı (vade +7 gün, ücret B-07'den) + vadesi geçen ödemede saatlik tarama → `Overdue` + öğretmene/Premium veliye bildirim; tahsilat işaretlemesi elle kalır) · 2026-09-04 (P06/M02-3 + M02-4: öğretmen filtreli aramada listelenir; öğretmen kendi profilini `POST /profiles/{userId}/deactivate` ile aramadan çekebilir — veri silinmez) · 2026-08-19 (doküman temizliği: §5.1 "Neyi Yapamaz" yetki sınırları matrisi arşivlenen fonksiyonel dokümandan taşındı; fonksiyonel doküman `_arsiv/`'e taşındı, linkler güncellendi) · 2026-07-18 (Dilim B: not görünürlüğü B-05 + ödev onay/geri gönder T-06.7/8; Dilim C: çoklu öğretmen bağı + free limit=5 + arşiv B-04, öğrenci bazlı ücret B-07, davet/kabul B-06; Dilim D: M02 çoklu branş + sertifika)*
 
-*Güncelleme: 2026-11-15 — P17 Task 4 / N-03, K-21: tek oturum tamamlama yolu ve oluşum durum senkronizasyonu.*
+*Güncelleme: 2026-11-16 — P17 Task 4 / N-03, K-21: tek oturum tamamlama yolu ve oluşum durum senkronizasyonu.*
 
-*Güncelleme: 2026-11-15 — P17 T6: oluşum/alıcı anahtarlı hatırlatma, kayan 7 gün, kaynak uzlaştırması ve süre/tercih kapıları.*
+*Güncelleme: 2026-11-16 — P17 T6: oluşum/alıcı anahtarlı hatırlatma, kayan 7 gün, kaynak uzlaştırması ve süre/tercih kapıları.*
 
-*Güncelleme: 2026-11-15 — P17 T8: haftalık ders akış diyagramı ve aylık Single iptal sayımı.*
+*Güncelleme: 2026-11-16 — P17 T8: haftalık ders akış diyagramı ve aylık Single iptal sayımı.*
 
-*Güncelleme: 2026-11-15 — P18 T2: ödeme hareketleri ve niyet komutları.*
+*Güncelleme: 2026-11-16 — P18 T2: ödeme hareketleri ve niyet komutları.*
 
-*Güncelleme: 2026-11-15 — P18 T3: para birimi özetleri ve beyan tekliği.*
+*Güncelleme: 2026-11-16 — P18 T3: para birimi özetleri ve beyan tekliği.*
 
 ### P18 T4 — mobil finans
 
 Öğretmen `1.500` / `750,50` biçiminde tutar girebilir; kuruşlar korunur. Tahsilat ayrı bir hareket olarak kaydedilir, eski ekranın toplamı sunucuyu ezmez. Düzenlemede tahsilat ve para birimi kilitlidir; iptal ayrı komuttur ve net tahsilat varsa önce iade ister. Özet ve grafiklerde para birimi seçilir; öğrenci detayında TRY/USD ayrı metriklerdir. Ağ sonucu belirsizse aynı işlem tekrarında ilk anahtar/gövde korunur; uygulamayı kapatıp açma bu korumaya dahil değildir. Mobil iade formu ve veli beyanı ekranı bu görevde eklenmedi (beyan ekranı P21 T5).
 
-*Güncelleme: 2026-11-15 — P18 T4 mobil para ve idempotency.*
+*Güncelleme: 2026-11-16 — P18 T4 mobil para ve idempotency.*
 
-*Güncelleme: 2026-11-15 — P19 Task 3: ödev durum/sürüm kuralları ve mobil/erişim devirleri.*
+*Güncelleme: 2026-11-16 — P19 Task 3: ödev durum/sürüm kuralları ve mobil/erişim devirleri.*
 
 ## P20 T1 — gerçek verili mobil görünüm
 
 Takvim boş API yanıtında etkinlik üretmez; sabit tatil/ödev/ödeme hatırlatmaları kaldırılmıştır. Öğretmen profili gerçek API yüklenmeden örnek ad/uygunluk göstermez; hatada tekrar deneme sunar. Sabit puan/yorum/aktif öğrenci sayısı yoktur. More içindeki statik hesap girişi P21’e kadar gizlidir; panel/hesap geliştirme önizlemeleri yalnız debug derlemesindedir.
+
+## P21 T1 — Öğrenci ve veli davetleri
+
+Öğrenciler → Davetler: mevcut öğrenci seçerek öğrenci veya veli kodu üretme, süreyi görme, kopyalama/sistem paylaşımı, yenileme ve iptal. Yenileme eski kodu geçersiz kılar; arşivli öğrenciye yeni davet yoktur. Yeni öğretmen, profil bulunamadığında gerçek profil oluşturma formunu doldurur. Davet paylaşımı e-posta gönderim servisi değildir.
+
+Güncelleme: 2026-11-16
+
+
+## P21 Task 4 — Öğretmen takvim işlemleri
+
+Öğretmen Program’dan tatil bloğu ekler/siler ve çakışan dersleri görür. Seçili oluşumu ayrı erteleme aksiyonuyla taşır. Ders talepleri gelen kutusunda kabul (teyitli) veya ret uygulanır; ikinci işlem tek uçuşla engellenir ve 409 sunucudan yeniden okunur. Toplantı kartı bağlantıyı açar. Öğrencinin iptal talebi T6 kapsamındadır.
+
+Güncelleme: 2026-11-17
+
+### P21 T5 — Mutabakat, ücret ve arşiv
+
+Ödemeler → Ödeme beyanları altında veli beyanı onaylanır veya reddedilir. Onay tutarı açık teyitle tek tahsilata dönüşür; ret tahsilat oluşturmaz. Öğrenci detayında ders ücreti/para birimi düzenlenebilir; öğretmen bağı arşivlenip geri alınabilir. Arşiv filtresi listeye dahildir ve arşiv profil pasifleştirmeden ayrıdır.
+
+
+## P21 T6 — Oluşum talebi ve kaynak erişimi
+
+Ders talepleri kutusunda erteleme ve iptal türlerini görür. İptal kabulünde ücret uygulama tercihini açıkça seçer; varsayılan feragattir. Kabul yalnız talebin orijinal oluşumunu etkiler, ret dersi değiştirmez. Mevcut iptal/ücret politikası korunur.
+
+Güncelleme: 2026-11-17
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Daha Fazla → Hesap bilgileri gerçek /me verisini, parola sıfırlama ve cihaz oturumlarını açar. Silme isteği teyit edilir; 30 günlük süre ve iptal sunucu durumundan okunur. Öğrencinin bireysel çalışma verisi yalnız etkin amaç rızasıyla paylaşılır.
+
+Güncelleme: 2026-11-17
+
+
+## P21 T9 — Üç rol kapanış doğrulaması
+
+Güncelleme: 2026-11-17
+
+Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
+
+Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.

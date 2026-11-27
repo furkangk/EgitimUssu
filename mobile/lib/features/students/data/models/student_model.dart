@@ -1,3 +1,4 @@
+import 'package:egitim_ussu_mobile/core/money/money.dart';
 import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.dart';
 
 class StudentSubjectTargetModel extends StudentSubjectTarget {
@@ -33,6 +34,12 @@ class StudentProfileModel extends StudentProfile {
     super.goalSummary,
     super.levelNotes,
     super.isActive,
+    super.isArchived,
+    super.linkStatus,
+    super.targetExam,
+    super.dateOfBirth,
+    super.agreedRateAmount,
+    super.currency,
   });
 
   factory StudentProfileModel.fromJson(Map<String, dynamic> json) {
@@ -46,7 +53,15 @@ class StudentProfileModel extends StudentProfile {
       contactPhone: json['contactPhone']?.toString(),
       goalSummary: json['goalSummary']?.toString(),
       levelNotes: json['levelNotes']?.toString(),
+      targetExam: json['targetExam']?.toString() ?? 'None',
+      dateOfBirth: DateTime.tryParse(json['dateOfBirth']?.toString() ?? ''),
       isActive: json['isActive'] as bool? ?? true,
+      isArchived: json['isArchived'] as bool? ?? false,
+      linkStatus: json['linkStatus'] as String?,
+      agreedRateAmount: json['agreedRateAmount'] == null
+          ? null
+          : Money.fromJson(json['agreedRateAmount']).minor,
+      currency: json['currency'] as String?,
       subjects: ((json['subjects'] as List<dynamic>? ?? <dynamic>[]))
           .whereType<Map<String, dynamic>>()
           .map(StudentSubjectTargetModel.fromJson)
@@ -61,6 +76,12 @@ class StudentProfileModel extends StudentProfile {
       gradeLevel: json['gradeLevel']?.toString() ?? '',
       origin: json['origin']?.toString() ?? 'TeacherManaged',
       isActive: json['isActive'] as bool? ?? true,
+      isArchived: json['isArchived'] as bool? ?? false,
+      linkStatus: json['linkStatus'] as String?,
+      agreedRateAmount: json['agreedRateAmount'] == null
+          ? null
+          : Money.fromJson(json['agreedRateAmount']).minor,
+      currency: json['currency'] as String?,
       subjects: const <StudentSubjectTargetModel>[],
     );
   }

@@ -2,8 +2,11 @@ import 'dart:io';
 
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_shadows.dart';
+import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class LessonNoteViewPayload {
   const LessonNoteViewPayload({
@@ -26,29 +29,26 @@ class LessonNoteViewPage extends StatelessWidget {
 
   final LessonNoteViewPayload? payload;
 
-  LessonNoteViewPayload get _note =>
-      payload ??
-      const LessonNoteViewPayload(
-        title: 'Polinomlar Konu Anlatim.pdf',
-        meta: '1.2 MB  20 Mayis',
-        noteText:
-            'Polinomlarda temel kavramlar, dereceler ve carpma-toplama kurallari anlatildi. Ders sonunda kisa bir soru cozum tekrarina yer verildi.',
-        accent: AppColors.accentBlue,
-        sourceFilePath: null,
-      );
-
   @override
   Widget build(BuildContext context) {
-    final note = _note;
+    final l10n = AppLocalizations.of(context);
+    final note = payload;
+    if (note == null) {
+      return RoleScaffold(
+        semanticTitle: l10n.lessonDetail_note,
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(l10n.audit_missingNote),
+          ),
+        ),
+      );
+    }
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        title: const Text('Ders Notu'),
-      ),
+    return RoleScaffold(
+      semanticTitle: l10n.lessonDetail_note,
       body: SafeArea(
+        top: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: <Widget>[
@@ -112,7 +112,7 @@ class LessonNoteViewPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Ders Notu Icerigi',
+                    l10n.audit_noteContent,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w800,
@@ -149,9 +149,11 @@ class LessonNoteViewPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      onPressed: () => _downloadFile(context, note),
+                      onPressed: note.sourceFilePath?.isNotEmpty == true
+                          ? () => _downloadFile(context, note)
+                          : null,
                       icon: const Icon(Icons.download_rounded),
-                      label: const Text('Indir'),
+                      label: Text(l10n.audit_download),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -165,8 +167,14 @@ class LessonNoteViewPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Kapat'),
+                      onPressed: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go('/lesson-sessions');
+                        }
+                      },
+                      child: Text(l10n.audit_close),
                     ),
                   ),
                 ],
@@ -182,11 +190,12 @@ class LessonNoteViewPage extends StatelessWidget {
     BuildContext context,
     LessonNoteViewPayload note,
   ) async {
+    final l10n = AppLocalizations.of(context);
     final sourcePath = note.sourceFilePath;
     if (sourcePath == null || sourcePath.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bu not icin indirilebilir dosya yok.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.audit_fileMissing)));
       return;
     }
 
@@ -197,34 +206,37 @@ class LessonNoteViewPage extends StatelessWidget {
       }
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Kaynak dosya bulunamadi.')));
+      ).showSnackBar(SnackBar(content: Text(l10n.audit_fileMissing)));
       return;
     }
 
     try {
       final savePath = await FilePicker.platform.saveFile(
-        dialogTitle: 'Ders notunu kaydet',
+        dialogTitle: l10n.audit_saveFile,
+        bytes: await sourceFile.readAsBytes(),
         fileName: note.title,
       );
       if (savePath == null || savePath.isEmpty) {
         return;
       }
 
-      await sourceFile.copy(savePath);
+      if (Platform.isLinux || Platform.isWindows || Platform.isMacOS) {
+        if (savePath != sourcePath) await sourceFile.copy(savePath);
+      }
 
       if (!context.mounted) {
         return;
       }
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Dosya indirildi.')));
+      ).showSnackBar(SnackBar(content: Text(l10n.audit_fileSaved)));
     } catch (_) {
       if (!context.mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Dosya indirilirken bir hata olustu.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.audit_fileError)));
     }
   }
 }

@@ -1,3 +1,4 @@
+using EgitimUssu.Modules.Students.Domain;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -174,7 +175,8 @@ public sealed class RealParentAccessRevocationTests(ContainerFixture fixture)
         await ClaimParentInviteAsync(parent, await CreateParentInviteAsync(teacher, studentId, teacherUserId));
         await DrainOutboxAsync(factory);
 
-        // Pozitif kontrol: öğrenci henüz kısıtlamadı → paylaşım açık. Bu, eşlemenin gerçekten geldiğini kanıtlar;
+        Assert.Equal(HttpStatusCode.OK,(await student.PutAsJsonAsync($"/api/settings/users/{studentUserId}/study-sharing",new {shareWithTeacher=true,shareWithParent=true,consentVersion=EgitimUssu.Shared.Contracts.ConsentDocuments.Version})).StatusCode);
+        // Pozitif kontrol: öğrenci açık rıza verdi → paylaşım açık. Bu, eşlemenin gerçekten geldiğini kanıtlar;
         // yoksa aşağıdaki "gizli" sonucu tüketiciden değil fail-closed varsayılandan da gelebilirdi.
         var before = await parent.GetAsync($"/api/parents/{parentUserId}/children/{studentId}/dashboard");
         Assert.Equal(HttpStatusCode.OK, before.StatusCode);
@@ -260,11 +262,21 @@ public sealed class RealParentAccessRevocationTests(ContainerFixture fixture)
         await RegisterAsync(mother, role: 4, "Yaris-Anne");
         await RegisterAsync(father, role: 4, "Yaris-Baba");
 
+        var secondTeacher = NewClient(factory, "10.154.4.4");
+        var secondTeacherId = await RegisterAsync(secondTeacher, role: 2, "Ikinci-Ogretmen");
         for (var round = 0; round < 3; round++)
         {
             var studentId = await CreateTeacherProfileAsync(teacher, teacherUserId);
             var motherCode = await CreateParentInviteAsync(teacher, studentId, teacherUserId);
-            var fatherCode = await CreateParentInviteAsync(teacher, studentId, teacherUserId);
+            // Different authorized issuers may each have a pending code. Renewing
+            // one issuer's code now cancels their previous code (P21 T1).
+            await using (var scope = factory.Services.CreateAsyncScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<StudentsDbContext>();
+                db.TeacherStudentLinks.Add(new TeacherStudentLink(Guid.NewGuid(), secondTeacherId, studentId, TeacherStudentLinkStatus.Linked, DateTime.UtcNow));
+                await db.SaveChangesAsync();
+            }
+            var fatherCode = await CreateParentInviteAsync(secondTeacher, studentId, secondTeacherId);
 
             var responses = await Task.WhenAll(
                 mother.PostAsJsonAsync("/api/parents/children/claim-invite", new { inviteCode = motherCode }),

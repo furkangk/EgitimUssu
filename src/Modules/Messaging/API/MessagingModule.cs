@@ -35,6 +35,8 @@ public sealed class MessagingModule : ModuleDefinition
 
         secure.MapPost("/conversations", OpenConversationAsync)
             .WithSummary("Sohbeti açar; aynı çift + öğrenci bağlamı için varsa mevcudu döner (M16-1)");
+        secure.MapGet("/conversations/{conversationId:guid}", async (HttpContext context, Guid conversationId, IQueryDispatcher dispatcher, CancellationToken ct) =>
+            ToHttpResult(context, await dispatcher.Dispatch(new GetConversationQuery(conversationId), ct)));
         secure.MapGet("/conversations", ListConversationsAsync)
             .WithSummary("Gelen kutusu: son mesaj önizlemesi + okunmamış sayısı (M16-1)");
         secure.MapGet("/conversations/{conversationId:guid}/messages", ListMessagesAsync)

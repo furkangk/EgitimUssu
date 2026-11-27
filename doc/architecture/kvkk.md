@@ -10,7 +10,7 @@ code_refs:
   - src/Modules/*/Infrastructure/*PersonalDataAnonymizer.cs
   - src/Shared/Infrastructure/Persistence/DataRetentionService.cs
 tags: [kvkk, gizlilik, hesap-silme, anonimlestirme, saklama, E-07]
-updated: 2026-11-14
+updated: 2026-11-17
 ---
 
 # 🔐 KVKK — Hesap Silme ve Saklama (Teknik)
@@ -166,4 +166,11 @@ biçimde rastgele bir değerden üretilir.
 > kimlik modülü → [`../modules/m01_identity.md`](../modules/m01_identity.md) ·
 > backend mimari → [`backend.md`](backend.md)
 
-*KVKK (Teknik) | Güncelleme: 2026-11-14 (P15 Task 8 / A-07: hesap silme ve saklama servisleri iş kirası altında koşar — çok örnekte tur tek örnekte; yeniden başlatmada en çok bir kira süresi (12 sa / 48 sa) gecikme, ayrıntı `backend.md` §7.3) · 2026-09-05 (P13 Task 5 / E-07: ilk sürüm — hesap silme akışı, 11 modül anonimleştiricisi, saklama bakım servisi)*
+*KVKK (Teknik) | Güncelleme: 2026-11-17 (P15 Task 8 / A-07: hesap silme ve saklama servisleri iş kirası altında koşar — çok örnekte tur tek örnekte; yeniden başlatmada en çok bir kira süresi (12 sa / 48 sa) gecikme, ayrıntı `backend.md` §7.3) · 2026-09-05 (P13 Task 5 / E-07: ilk sürüm — hesap silme akışı, 11 modül anonimleştiricisi, saklama bakım servisi)*
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Teknik rıza geçmişi Identity consent_records tablosundadır; aydınlatma acknowledged kaydı açık rıza değildir. Ayrı teacher/parent amaçları granted/withdrawn olarak kaydedilir. Bu teknik kayıt P27 hukuk, çocuk verisi/temsil yetkisi ve yayın onayı işlerini kapatmaz. Hesap anonimleştirmede yeni consent satırları mevcut Identity aşamasında temizlenir.
+
+Güncelleme: 2026-11-17

@@ -37,6 +37,7 @@ public sealed record ParentPaymentDeclarationResponse(
 
 public interface IParentPaymentDeclarationRepository
 {
+    Task<ParentPaymentDeclaration?> GetLatestForParentAsync(Guid paymentRecordId, Guid parentUserId, CancellationToken cancellationToken);
     Task<Result> TryAddPendingAsync(ParentPaymentDeclaration declaration, CancellationToken cancellationToken);
 
     Task<IReadOnlyCollection<ParentPaymentDeclaration>> ListPendingForPaymentAsync(Guid paymentRecordId, CancellationToken cancellationToken);
@@ -344,4 +345,31 @@ internal static class ParentPaymentDeclarationMappings
             d.Status.ToString(),
             d.CreatedOnUtc,
             d.ResolvedOnUtc);
+}
+
+public sealed record GetMyPaymentDeclarationQuery(Guid PaymentRecordId) : IQuery<Result<ParentPaymentDeclarationResponse?>>;
+
+public sealed class GetMyPaymentDeclarationHandler(IParentPaymentDeclarationRepository repository, ICurrentUser currentUser)
+    : IQueryHandler<GetMyPaymentDeclarationQuery, Result<ParentPaymentDeclarationResponse?>>
+{
+    public async Task<Result<ParentPaymentDeclarationResponse?>> Handle(GetMyPaymentDeclarationQuery query, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(currentUser.UserId, out var parentId))
+            return Result<ParentPaymentDeclarationResponse?>.Failure(new Error("shared.forbidden", "Oturum gerekli."));
+        var declaration = await repository.GetLatestForParentAsync(query.PaymentRecordId, parentId, cancellationToken);
+        return Result<ParentPaymentDeclarationResponse?>.Success(declaration?.ToResponse());
+    }
+}
+
+public sealed class GetMyPaymentDeclarationAuthorizer(ICurrentUser currentUser, IPaymentRecordRepository payments, IParentAccessDirectory parents)
+    : IQueryAuthorizer<GetMyPaymentDeclarationQuery>
+{
+    public async Task<Result> Authorize(GetMyPaymentDeclarationQuery query, CancellationToken cancellationToken)
+    {
+        var denied = new Error("shared.forbidden", "Bu ödeme beyanına erişim yetkiniz yok.");
+        if (!currentUser.IsAuthenticated || !currentUser.Roles.Contains("Parent") || !Guid.TryParse(currentUser.UserId, out var parentId)) return Result.Failure(denied);
+        var payment = await payments.GetByIdAsync(query.PaymentRecordId, cancellationToken);
+        if (payment is null) return Result.Failure(ParentPaymentDeclarationErrors.RecordNotFound);
+        return await parents.IsApprovedParentOfStudentAsync(parentId, payment.StudentId, cancellationToken) ? Result.Success() : Result.Failure(denied);
+    }
 }

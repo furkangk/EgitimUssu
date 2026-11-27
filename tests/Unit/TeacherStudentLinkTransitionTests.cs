@@ -402,6 +402,9 @@ public sealed class TeacherStudentLinkTransitionTests
             => Task.FromResult<IReadOnlyCollection<StudentParentInvite>>(
                 Invites.Where(invite => invite.StudentId == studentId && invite.Status == ParentInviteStatus.Pending).ToArray());
 
+        public Task ReplacePendingAsync(StudentParentInvite invite, CancellationToken ct) => AddAsync(invite, ct);
+        public Task<bool> TryCancelAsync(Guid inviteId, CancellationToken ct) => throw new NotImplementedException();
+        public Task<IReadOnlyCollection<StudentParentInvite>> ListByTeacherAsync(Guid teacherUserId, CancellationToken ct) => throw new NotImplementedException();
         public Task AddAsync(StudentParentInvite invite, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task<StudentParentInvite?> GetByInviteCodeAsync(string inviteCode, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task<StudentParentInvite?> GetByIdAsync(Guid inviteId, CancellationToken cancellationToken) => throw new NotImplementedException();

@@ -10,6 +10,8 @@ import 'package:egitim_ussu_mobile/features/students/presentation/cubit/students
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_primary_button.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/form_fields.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -119,9 +121,21 @@ class _PaymentFormPageState extends State<PaymentFormPage> {
             });
           }
         },
-        child: Scaffold(
-          backgroundColor: AppColors.background,
+        child: RoleScaffold(
+          semanticTitle: _isEdit
+              ? AppLocalizations.of(context).finance_odemeyiDuzenle
+              : AppLocalizations.of(context).finance_odemeEkle,
+          // Iptal aksiyonu yalniz duzenlemede ve kayit zaten iptal degilse.
+          actions: <RoleHeaderAction>[
+            if (_isEdit && widget.record!.status != 'Cancelled')
+              RoleHeaderAction(
+                icon: Icons.cancel_outlined,
+                tooltip: AppLocalizations.of(context).finance_odemeyiIptalEt,
+                onPressed: _confirmCancel,
+              ),
+          ],
           body: SafeArea(
+            top: false,
             child: BlocConsumer<PaymentsCubit, PaymentsState>(
               listener: (context, state) {
                 if (state.successMessage != null) {
@@ -147,20 +161,6 @@ class _PaymentFormPageState extends State<PaymentFormPage> {
               builder: (context, payState) {
                 return Column(
                   children: <Widget>[
-                    _TopBar(
-                      title: _isEdit
-                          ? AppLocalizations.of(context).finance_odemeyiDuzenle
-                          : AppLocalizations.of(context).finance_odemeEkle,
-                      onBack: () => context.canPop()
-                          ? context.pop()
-                          : context.go('/payments'),
-                      // İptal aksiyonu yalnız düzenlemede ve kayıt zaten iptal
-                      // değilse gösterilir.
-                      onCancelPayment:
-                          _isEdit && widget.record!.status != 'Cancelled'
-                          ? _confirmCancel
-                          : null,
-                    ),
                     Expanded(
                       child: BlocBuilder<StudentsCubit, StudentsState>(
                         builder: (context, studState) {
@@ -564,6 +564,9 @@ class _StudentSection extends StatelessWidget {
           _NoStudentsHint()
         else
           DropdownButtonFormField<StudentProfile>(
+            isExpanded: true,
+            isDense: false,
+            itemHeight: null,
             key: ValueKey<String?>('student-${selectedProfile?.id}'),
             initialValue: selectedProfile,
             decoration: appInputDecoration(
@@ -587,6 +590,9 @@ class _StudentSection extends StatelessWidget {
           AppFieldLabel(text: AppLocalizations.of(context).finance_ders),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
+            isExpanded: true,
+            isDense: false,
+            itemHeight: null,
             key: ValueKey<String>('subj-${selectedProfile!.id}'),
             initialValue: selectedSubject,
             decoration: appInputDecoration(
@@ -727,50 +733,6 @@ class _NoStudentsHint extends StatelessWidget {
 
 // ── Diğer bileşenler ─────────────────────────────────────────────────────────
 
-class _TopBar extends StatelessWidget {
-  const _TopBar({
-    required this.title,
-    required this.onBack,
-    this.onCancelPayment,
-  });
-
-  final String title;
-  final VoidCallback onBack;
-  final VoidCallback? onCancelPayment;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-      child: Row(
-        children: <Widget>[
-          IconButton(
-            onPressed: onBack,
-            icon: const Icon(Icons.arrow_back_rounded),
-            color: AppColors.textPrimary,
-          ),
-          Expanded(
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          if (onCancelPayment != null)
-            IconButton(
-              onPressed: onCancelPayment,
-              icon: const Icon(Icons.cancel_outlined),
-              color: AppColors.accentRed,
-              tooltip: AppLocalizations.of(context).finance_odemeyiIptalEt,
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 class _CurrencyField extends StatelessWidget {
   const _CurrencyField({required this.value, required this.onChanged});
 
@@ -785,6 +747,9 @@ class _CurrencyField extends StatelessWidget {
         AppFieldLabel(text: AppLocalizations.of(context).finance_paraBirimi),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
+          isExpanded: true,
+          isDense: false,
+          itemHeight: null,
           initialValue: value,
           decoration: appInputDecoration(
             AppLocalizations.of(context).finance_paraBirimi,
@@ -817,6 +782,9 @@ class _PaymentMethodField extends StatelessWidget {
         AppFieldLabel(text: AppLocalizations.of(context).finance_odemeYontemi),
         const SizedBox(height: 8),
         DropdownButtonFormField<int>(
+          isExpanded: true,
+          isDense: false,
+          itemHeight: null,
           initialValue: value,
           decoration: appInputDecoration(
             AppLocalizations.of(context).finance_odemeYontemiSecin,

@@ -7,13 +7,13 @@ authority: code
 code_refs:
   - mobile/lib/features/payments/presentation/pages/payments_page.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-11-15
+updated: 2026-11-17
 ---
 
 # Ödeme Takibi (`/payments`)
 
 > **Feature:** `payments` · **Dosya:** `mobile/lib/features/payments/presentation/pages/payments_page.dart`
-> **State:** `PaymentsCubit` (BlocProvider.value) · **Veri:** 🟡 Gerçek API + demo fallback · **Güncelleme:** 2026-11-15
+> **State:** `PaymentsCubit` (BlocProvider.value) · **Veri:** 🟡 Gerçek API + demo fallback · **Güncelleme:** 2026-11-17
 
 ## Amaç
 Öğretmenin tüm ödeme kayıtlarını görüntüleme: açıklama, vade, tutar, durum (Ödendi/Bekleyen/Kısmi/Geciken/İptal) + **tam veya kısmi tahsilat** girişi (tahsilat formu).
@@ -89,4 +89,10 @@ Regresyonlar: `payment_form_parsing_test.dart` (TRY→USD özet ve iki grafik, f
 ## İlgili
 - Tasarım: [`../architecture/mobile_flutter.md`](../architecture/mobile_flutter.md) §13.10 · Form: [`payment_form.md`](payment_form.md) · Modül: M07
 
-*Güncelleme: 2026-11-15 — P18 T4 mobil para ve idempotency.*
+*Güncelleme: 2026-11-17 — P18 T4 mobil para ve idempotency.*
+
+### P21 T5 — Beyanlardan tahsilat
+
+Başlıktaki Ödeme beyanları `/payment-declarations` ekranını açar. Dönüşte ödeme listesi ve finans özeti sunucudan yenilenir. Onay tek tahsilat oluşturur; ret bakiye değiştirmez. Ayrıntı: [Ödeme beyanları](payment_declarations.md).
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

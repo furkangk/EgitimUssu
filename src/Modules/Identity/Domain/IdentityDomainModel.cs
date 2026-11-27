@@ -63,6 +63,8 @@ public sealed class UserAccount : AggregateRoot<Guid>
 
     public List<RefreshTokenSession> RefreshSessions { get; private set; } = [];
 
+    public List<ConsentRecord> Consents { get; private set; } = [];
+
     public List<UserSecurityToken> SecurityTokens { get; private set; } = [];
 
     public void ConfirmEmail(DateTime now)
@@ -461,4 +463,20 @@ public enum AccountDeletionRequestStatus
     Pending = 1,
     Cancelled = 2,
     Completed = 3
+}
+
+public sealed class ConsentRecord
+{
+    private ConsentRecord() { }
+    public ConsentRecord(Guid id, Guid userId, string documentType, string purpose, string version, string decision, string channel, DateTime recordedOnUtc)
+    { Id = id; UserId = userId; DocumentType = documentType; Purpose = purpose; Version = version; Decision = decision; Channel = channel; RecordedOnUtc = recordedOnUtc; }
+    public Guid Id { get; private set; }
+    public long Sequence { get; private set; }
+    public Guid UserId { get; private set; }
+    public string DocumentType { get; private set; } = "";
+    public string Purpose { get; private set; } = "";
+    public string Version { get; private set; } = "";
+    public string Decision { get; private set; } = "";
+    public string Channel { get; private set; } = "";
+    public DateTime RecordedOnUtc { get; private set; }
 }

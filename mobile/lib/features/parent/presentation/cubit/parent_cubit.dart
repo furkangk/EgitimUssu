@@ -6,41 +6,52 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ParentCubit extends Cubit<ParentState> {
   ParentCubit(this._repository) : super(const ParentState());
-
   final ParentRepository _repository;
-
+  int _generation = 0;
+  String? _parentUserId;
   factory ParentCubit.create() => ParentCubit(injector<ParentRepository>());
+  bool _current(int generation, String parent) =>
+      !isClosed && generation == _generation && parent == _parentUserId;
 
-  /// Veli panelini yükler: profil (yoksa oluşturur) + bağlı çocuklar + ilk onaylı
-  /// çocuğun paneli.
   Future<void> load(String parentUserId, {String? fullName}) async {
-    emit(state.copyWith(status: ParentStatus.loading, clearError: true));
+    if (isClosed) return;
+    final generation = ++_generation;
+    final previous = _parentUserId == parentUserId
+        ? state.selectedStudentId
+        : null;
+    final sameUser = _parentUserId == parentUserId;
+    _parentUserId = parentUserId;
+    emit(
+      ParentState(
+        status: ParentStatus.loading,
+        claiming: sameUser && state.claiming,
+      ),
+    );
     try {
       final profile = await _repository.ensureProfile(
         userId: parentUserId,
-        fullName: (fullName == null || fullName.trim().isEmpty)
-            ? 'Veli'
-            : fullName,
+        fullName: fullName?.trim().isNotEmpty == true ? fullName! : 'Veli',
       );
+      if (!_current(generation, parentUserId)) return;
       final children = await _repository.listChildren(parentUserId);
-      if (isClosed) return;
-
-      final selected = _pickSelected(children, state.selectedStudentId);
+      if (!_current(generation, parentUserId)) return;
+      final selected = _pickSelected(children, previous);
       emit(
         state.copyWith(
           status: ParentStatus.loaded,
           profile: profile,
           children: children,
           selectedStudentId: selected,
-          clearDashboard: selected == null,
+          clearSelection: selected == null,
+          clearDashboard: true,
+          clearError: true,
         ),
       );
-
       if (selected != null) {
-        await _loadDashboard(parentUserId, selected);
+        await _loadDashboard(parentUserId, selected, generation);
       }
     } on ApiException catch (error) {
-      if (!isClosed) {
+      if (_current(generation, parentUserId)) {
         emit(
           state.copyWith(
             status: ParentStatus.error,
@@ -49,38 +60,39 @@ class ParentCubit extends Cubit<ParentState> {
         );
       }
     } catch (_) {
-      if (!isClosed) {
-        emit(
-          state.copyWith(
-            status: ParentStatus.error,
-            errorMessage: 'Veli paneli yüklenemedi.',
-          ),
-        );
+      if (_current(generation, parentUserId)) {
+        emit(state.copyWith(status: ParentStatus.error, clearError: true));
       }
     }
   }
 
-  /// Detay ekranı için: belirli bir çocuğun panelini doğrudan açar.
   Future<void> focusChild(String parentUserId, String studentId) async {
-    emit(state.copyWith(status: ParentStatus.loading, clearError: true));
+    if (isClosed) return;
+    final generation = ++_generation;
+    _parentUserId = parentUserId;
+    emit(const ParentState(status: ParentStatus.loading));
     try {
       final children = await _repository.listChildren(parentUserId);
-      if (isClosed) return;
+      if (!_current(generation, parentUserId)) return;
+      final approved = children.any(
+        (c) => c.studentId == studentId && c.isApproved,
+      );
       emit(
-        state.copyWith(
+        ParentState(
           status: ParentStatus.loaded,
           children: children,
-          selectedStudentId: studentId,
-          clearDashboard: true,
+          selectedStudentId: approved ? studentId : null,
+          accessDenied: !approved,
         ),
       );
-      await _loadDashboard(parentUserId, studentId);
+      if (approved) await _loadDashboard(parentUserId, studentId, generation);
     } on ApiException catch (error) {
-      if (!isClosed) {
+      if (_current(generation, parentUserId)) {
         emit(
           state.copyWith(
             status: ParentStatus.error,
             errorMessage: error.message,
+            accessDenied: error.statusCode == 403,
           ),
         );
       }
@@ -88,76 +100,113 @@ class ParentCubit extends Cubit<ParentState> {
   }
 
   Future<void> selectChild(String parentUserId, String studentId) async {
-    if (studentId == state.selectedStudentId) return;
-    emit(state.copyWith(selectedStudentId: studentId, clearDashboard: true));
-    await _loadDashboard(parentUserId, studentId);
+    if (isClosed ||
+        parentUserId != _parentUserId ||
+        !state.approvedChildren.any((c) => c.studentId == studentId)) {
+      return;
+    }
+    if (studentId == state.selectedStudentId && state.dashboard != null) return;
+    final generation = ++_generation;
+    emit(
+      state.copyWith(
+        selectedStudentId: studentId,
+        clearDashboard: true,
+        clearError: true,
+        accessDenied: false,
+      ),
+    );
+    await _loadDashboard(parentUserId, studentId, generation);
   }
 
   Future<void> refresh(String parentUserId, {String? fullName}) =>
       load(parentUserId, fullName: fullName);
 
+  Future<bool> claimInvite(
+    String parentUserId,
+    String code, {
+    String? fullName,
+  }) async {
+    if (isClosed || state.claiming) return false;
+    final generation = ++_generation;
+    _parentUserId = parentUserId;
+    emit(state.copyWith(claiming: true, clearError: true));
+    try {
+      final link = await _repository.claimInvite(code.trim().toUpperCase());
+      if (!_current(generation, parentUserId)) {
+        if (!isClosed && parentUserId == _parentUserId) {
+          emit(state.copyWith(claiming: false));
+        }
+        return false;
+      }
+      await load(parentUserId, fullName: fullName);
+      if (isClosed || parentUserId != _parentUserId) return false;
+      emit(state.copyWith(claiming: false));
+      return state.status == ParentStatus.loaded &&
+          state.errorMessage == null &&
+          state.approvedChildren.any((c) => c.studentId == link.studentId);
+    } on ApiException catch (error) {
+      if (_current(generation, parentUserId)) {
+        emit(state.copyWith(claiming: false, errorMessage: error.message));
+      }
+      return false;
+    }
+  }
+
   Future<void> updatePreferences(
     String parentUserId,
     ParentNotificationPreferences preferences,
   ) async {
+    if (isClosed || state.prefsSaving) return;
     emit(state.copyWith(prefsSaving: true, clearError: true));
     try {
       final profile = await _repository.updateNotificationPreferences(
         parentUserId: parentUserId,
         preferences: preferences,
       );
-      if (!isClosed) {
+      if (!isClosed && parentUserId == _parentUserId) {
         emit(state.copyWith(profile: profile, prefsSaving: false));
       }
     } on ApiException catch (error) {
-      if (!isClosed) {
+      if (!isClosed && parentUserId == _parentUserId) {
         emit(state.copyWith(prefsSaving: false, errorMessage: error.message));
       }
     }
   }
 
-  /// Yeni çocuk bağlama talebi; başarılıysa çocuk listesini tazeler.
-  Future<ChildLink?> requestChildLink({
-    required String parentUserId,
-    required String studentId,
-    String? relationship,
-    String? childDisplayName,
-  }) async {
-    try {
-      final link = await _repository.requestChildLink(
-        parentUserId: parentUserId,
-        studentId: studentId,
-        relationship: relationship,
-        childDisplayName: childDisplayName,
-        isPrimaryContact: state.children.isEmpty,
-      );
-      final children = await _repository.listChildren(parentUserId);
-      if (!isClosed) {
-        emit(state.copyWith(children: children, clearError: true));
-      }
-      return link;
-    } on ApiException catch (error) {
-      if (!isClosed) {
-        emit(state.copyWith(errorMessage: error.message));
-      }
-      return null;
-    }
-  }
-
-  Future<void> _loadDashboard(String parentUserId, String studentId) async {
-    emit(state.copyWith(dashboardLoading: true));
+  Future<void> _loadDashboard(
+    String parentUserId,
+    String studentId,
+    int generation,
+  ) async {
+    if (!_current(generation, parentUserId)) return;
+    emit(
+      state.copyWith(
+        dashboardLoading: true,
+        clearDashboard: true,
+        clearError: true,
+        accessDenied: false,
+      ),
+    );
     try {
       final dashboard = await _repository.getChildDashboard(
         parentUserId: parentUserId,
         studentId: studentId,
       );
-      if (!isClosed) {
+      if (_current(generation, parentUserId) &&
+          state.selectedStudentId == studentId) {
         emit(state.copyWith(dashboard: dashboard, dashboardLoading: false));
       }
-    } on ApiException {
-      // Onay bekleyen / erişilemeyen çocuk: panel boş kalır, hata bildirmeyiz.
-      if (!isClosed) {
-        emit(state.copyWith(dashboardLoading: false, clearDashboard: true));
+    } on ApiException catch (error) {
+      if (_current(generation, parentUserId) &&
+          state.selectedStudentId == studentId) {
+        emit(
+          state.copyWith(
+            dashboardLoading: false,
+            clearDashboard: true,
+            errorMessage: error.message,
+            accessDenied: error.statusCode == 403,
+          ),
+        );
       }
     }
   }

@@ -1,4 +1,4 @@
-import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/s2_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,61 +32,27 @@ class StudentBottomNav extends StatelessWidget {
     StudentNavTab.profile,
   ];
 
+  static const Map<StudentNavTab, (IconData, IconData)> _icons =
+      <StudentNavTab, (IconData, IconData)>{
+        StudentNavTab.work: (Icons.timer_outlined, Icons.timer),
+        StudentNavTab.lessons: (Icons.menu_book_outlined, Icons.menu_book),
+        StudentNavTab.performance: (Icons.bar_chart_outlined, Icons.bar_chart),
+        StudentNavTab.profile: (Icons.person_outline, Icons.person),
+      };
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.divider)),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        10,
-        8,
-        10,
-        MediaQuery.of(context).padding.bottom + 8,
-      ),
-      child: Row(
-        children: _tabs.map((tab) {
-          final selected = tab == current;
-          return Expanded(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: selected ? null : () => context.go(tab.route),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(
-                      tab.icon,
-                      color: selected
-                          ? AppColors.primary
-                          : AppColors.textSecondary,
-                    ),
-                    const SizedBox(height: 4),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        tab.label,
-                        maxLines: 1,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: selected
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
-                          fontWeight: selected
-                              ? FontWeight.w800
-                              : FontWeight.w600,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
+    return S2NavBar(
+      items: <S2NavItem>[
+        for (final tab in _tabs)
+          S2NavItem(
+            icon: _icons[tab]!.$1,
+            selectedIcon: _icons[tab]!.$2,
+            label: tab.label,
+            selected: tab == current,
+            onTap: () => context.go(tab.route),
+          ),
+      ],
     );
   }
 }

@@ -1,6 +1,8 @@
 using EgitimUssu.Modules.Assignments.Application;
 using EgitimUssu.Modules.Assignments.Domain;
 using EgitimUssu.Shared.Kernel;
+using EgitimUssu.Shared.Contracts;
+using EgitimUssu.Tests.Unit.TestDoubles;
 using EgitimUssu.Shared.Kernel.Storage;
 
 namespace EgitimUssu.Tests.Unit;
@@ -142,7 +144,7 @@ public sealed class LessonResourceTests
         var archived = CreateLink(teacherUserId);
         archived.Archive(Now);
         var repository = new FakeLessonResourceRepository(CreateLink(teacherUserId), archived);
-        var handler = new ListLessonResourcesQueryHandler(repository);
+        var handler = new ListLessonResourcesQueryHandler(repository, Authorization(new FakeCurrentUser(teacherUserId, ["Teacher"]), repository));
 
         var result = await handler.Handle(
             new ListLessonResourcesQuery(teacherUserId, null, null),
@@ -159,8 +161,8 @@ public sealed class LessonResourceTests
         var resource = CreateLink(teacherUserId);
         var repository = new FakeLessonResourceRepository(resource);
 
-        var owner = new LessonResourceAuthorizer(new FakeCurrentUser(teacherUserId, ["Teacher"]), repository);
-        var stranger = new LessonResourceAuthorizer(new FakeCurrentUser(Guid.NewGuid(), ["Teacher"]), repository);
+        var owner = Authorization(new FakeCurrentUser(teacherUserId, ["Teacher"]), repository);
+        var stranger = Authorization(new FakeCurrentUser(Guid.NewGuid(), ["Teacher"]), repository);
 
         Assert.True((await owner.Authorize(new ArchiveLessonResourceCommand(resource.Id), default)).IsSuccess);
         Assert.False((await stranger.Authorize(new ArchiveLessonResourceCommand(resource.Id), default)).IsSuccess);
@@ -171,7 +173,7 @@ public sealed class LessonResourceTests
     {
         var studentId = Guid.NewGuid();
         var repository = new FakeLessonResourceRepository();
-        var authorizer = new LessonResourceAuthorizer(new FakeCurrentUser(studentId, ["Student"]), repository);
+        var authorizer = Authorization(new FakeCurrentUser(Guid.NewGuid(), ["Student"]), repository, studentId);
 
         var own = await authorizer.Authorize(new ListLessonResourcesQuery(null, studentId, null), default);
         var others = await authorizer.Authorize(new ListLessonResourcesQuery(null, Guid.NewGuid(), null), default);
@@ -183,10 +185,25 @@ public sealed class LessonResourceTests
     [Fact]
     public async Task Anonymous_Should_Be_Denied()
     {
-        var authorizer = new LessonResourceAuthorizer(
+        var authorizer = Authorization(
             new FakeCurrentUser(null, []), new FakeLessonResourceRepository());
 
         Assert.False((await authorizer.Authorize(new ListLessonResourcesQuery(null, null, null), default)).IsSuccess);
+    }
+
+    private static LessonResourceAuthorizer Authorization(ICurrentUser user, ILessonResourceRepository repository, Guid? owned = null)
+        => new(user, repository, new ResourceStudents(user.UserId, owned), new FakeTeacherStudentAccess(TeacherAccessScope.None), new ResourceSessions());
+    private sealed class ResourceStudents(string? owner, Guid? student) : IStudentDirectory
+    {
+        public Task<IReadOnlyCollection<Guid>> GetStudentIdsForUserAsync(Guid user, CancellationToken ct) => Task.FromResult<IReadOnlyCollection<Guid>>(user.ToString() == owner && student.HasValue ? [student.Value] : []);
+        public Task<Guid?> GetOwnerUserIdAsync(Guid id, CancellationToken ct) => Task.FromResult<Guid?>(id == student && Guid.TryParse(owner, out var user) ? user : null);
+        public Task<AgreedLessonRate?> GetAgreedLessonRateAsync(Guid teacher, Guid id, CancellationToken ct) => Task.FromResult<AgreedLessonRate?>(null);
+        public Task<bool> IsLinkedTeacherOfStudentAsync(Guid teacher, Guid id, CancellationToken ct) => Task.FromResult(false);
+        public Task<string?> GetDisplayNameAsync(Guid id, CancellationToken ct) => Task.FromResult<string?>(null);
+    }
+    private sealed class ResourceSessions : ILessonSessionAccessService
+    {
+        public Task<LessonSessionDetails?> GetByIdAsync(Guid id, CancellationToken ct) => Task.FromResult<LessonSessionDetails?>(null);
     }
 
     private static LessonResource CreateLink(Guid? teacherUserId = null)

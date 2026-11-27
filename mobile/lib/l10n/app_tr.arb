@@ -1260,7 +1260,6 @@
   },
   "route_notFound": "Sayfa bulunamadı",
   "route_backHome": "Ana sayfaya dön",
-  "p20parent_weeklyHint": "Çocuğunuzun bu haftaki gelişimi",
   "p20parent_loading": "Veli paneli yükleniyor...",
   "p20parent_error": "Bir hata oluştu.",
   "p20parent_empty": "Henüz onaylı çocuk yok",
@@ -1360,5 +1359,626 @@
         "type": "int"
       }
     }
-  }
+  },
+  "nav_home": "Ana sayfa",
+  "nav_program": "Program",
+  "nav_students": "Öğrenciler",
+  "nav_finance": "Finans",
+  "nav_more": "Diğer",
+  "nav_calendar": "Takvim",
+  "nav_lessons": "Dersler",
+  "more_assignmentsTitle": "Ödevler",
+  "more_assignmentsSubtitle": "Tüm öğrencilerin ödev durumunu takip et",
+  "program_emptyFilter": "Bu filtrede gösterilecek ders yok.",
+  "program_retry": "Tekrar dene",
+  "audit_missingLesson": "Ders bulunamadı. Dersler sayfasından bir ders seçin.",
+  "audit_missingNote": "Not bulunamadı. Dersler sayfasından bir not açın.",
+  "audit_waitingSession": "Not ve ödev eklemek için dersi tamamlayın.",
+  "audit_noNotes": "Bu ders için henüz not yok.",
+  "audit_noAssignments": "Bu ders için henüz ödev yok.",
+  "audit_noPayments": "Bu derse bağlı ödeme kaydı yok.",
+  "audit_loadError": "Kayıtlar yüklenemedi. Tekrar deneyin.",
+  "audit_retry": "Tekrar dene",
+  "audit_outstanding": "Kalan tutar",
+  "audit_noteContent": "Ders notu içeriği",
+  "audit_download": "İndir",
+  "audit_close": "Kapat",
+  "audit_fileMissing": "Kaynak dosya bulunamadı.",
+  "audit_saveFile": "Ders notunu kaydet",
+  "audit_fileSaved": "Dosya kaydedildi.",
+  "audit_fileError": "Dosya kaydedilemedi. Tekrar deneyin.",
+  "audit_selectSession": "Tamamlanmış ders",
+  "audit_noSessions": "Ödev eklemek için önce bir dersi tamamlayın.",
+  "audit_existingAssignments": "Bu derse daha önce ödev eklendi. Mevcut ödevleri Ödevler sayfasından takip edebilirsiniz.",
+  "audit_assignmentSaved": "Ödevler kaydedildi.",
+  "audit_assignTitle": "Ödev ver",
+  "audit_assignments": "Ödevler",
+  "audit_assignment": "Ödev",
+  "audit_assignmentHeading": "Başlık",
+  "audit_assignmentHint": "Ödev başlığı",
+  "audit_assignmentRequired": "Ödev başlığı zorunlu.",
+  "audit_description": "Açıklama",
+  "audit_descriptionHint": "Ödev detayları (isteğe bağlı)",
+  "audit_dueDate": "Son teslim tarihi",
+  "audit_dateHint": "Tarih seç (isteğe bağlı)",
+  "audit_addAssignment": "Ödev ekle",
+  "audit_resourcesHint": "Dosyaları ders detayındaki Kaynaklar sekmesinden paylaşabilirsiniz.",
+  "p21_invitations": "Davetler",
+  "p21_invitationHelp": "Önce mevcut bir öğrenciyi seç, sonra öğrenci veya veli kodu oluştur. İlk öğrenci için manuel kayıt aç.",
+  "p21_student": "Öğrenci",
+  "p21_parent": "Veli",
+  "p21_createCode": "Kod oluştur",
+  "p21_join": "Kodla katıl",
+  "p21_inviteCode": "Davet kodu",
+  "p21_codeInvalid": "8 karakterli davet kodunu gir.",
+  "p21_copy": "Kopyala",
+  "p21_share": "Kodu paylaş",
+  "p21_renew": "Yenile",
+  "p21_cancelInvite": "Daveti iptal et",
+  "p21_cancelQuestion": "Bu davet kodu artık kullanılamayacak. Devam edilsin mi?",
+  "p21_emptyInvites": "Henüz davet yok",
+  "p21_selectStudent": "Öğrenci seç",
+  "p21_pending": "Onay bekliyor",
+  "p21_linked": "Bağlandı",
+  "p21_cancelled": "İptal edildi",
+  "p21_expired": "Süresi doldu",
+  "p21_rejected": "Reddedildi",
+  "p21_shareError": "Paylaşım açılamadı. Kodu kopyalayabilirsin.",
+  "p21_copied": "Kod kopyalandı",
+  "p21_claimSuccess": "Öğretmen bağlantın kuruldu.",
+  "p21_createProfile": "Öğretmen profilini oluştur",
+  "p21_required": "Bu alan zorunlu.",
+  "p21_invalidNumber": "Geçerli bir sayı gir.",
+  "p21_currency": "Para birimi",
+  "p21_format": "Ders biçimi",
+  "p21_years": "Deneyim (yıl)",
+  "p21_expires": "Geçerlilik: {date}",
+  "@p21_expires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "p21_text0": "Henüz öğrenci yok",
+  "p21_text1": "Yeni öğrenci ekle butonuna tıklayarak başla.",
+  "p21_text2": "Arama sonucuna uygun öğrenci kaydı görünmüyor.",
+  "p21_text3": "Yeni Öğrenci Ekle",
+  "p21_text4": "Hedef bilgisi daha açık olmalı.",
+  "p21_text5": "Seviye bilgisi zorunlu.",
+  "p21_text6": "Seviye bilgisi çok kısa.",
+  "p21_text7": "Telefon en az 10 rakam olmalı.",
+  "p21_text8": "Öğrenci adı zorunlu.",
+  "p21_text9": "Ad ve soyad birlikte girilmeli.",
+  "p21_text10": "Ders bilgisi zorunlu.",
+  "p21_text11": "Ders bilgisi çok kısa.",
+  "p21_text12": "Öğrenciler yüklenemedi",
+  "p21_text13": "Davet Gönder",
+  "p21_text14": "Öğrenciyi Kaydet",
+  "p21_text15": "Davet gönder",
+  "p21_text16": "Yeni öğrenci ekle",
+  "p21_text17": "Öğrenci veya veliyi uygulamaya davet et.",
+  "p21_text18": "Öğrencinin temel bilgilerini hemen kaydet.",
+  "p21_text19": "Manuel Ekle",
+  "p21_text20": "Öğrenci adı soyadı",
+  "p21_text21": "Sınıf / seviye",
+  "p21_text22": "9. Sınıf",
+  "p21_text23": "İletişim e-postası",
+  "p21_text24": "İletişim telefonu",
+  "p21_text25": "LGS matematik netini 15+ yapmak",
+  "p21_text26": "Temel konularda tekrar gerekiyor",
+  "p21_text27": "Öğrenci ara",
+  "p21_text28": "Öğretmenlerin yükleniyor...",
+  "p21_text29": "Henüz öğretmenin yok",
+  "p21_text30": "Bir öğretmen seninle ders planladığında bilgileri burada görünecek.",
+  "p21_text31": "Mesaj gönder",
+  "p21_text32": "Saatlik",
+  "p21_recordCount": "{count} kayıt",
+  "@p21_recordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p21_teacherCount": "{count} öğretmenle çalışıyorsun",
+  "@p21_teacherCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p21_experienceYears": "{count} yıl",
+  "@p21_experienceYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p21_myParents": "Velim",
+  "p21_parentLinksHelp": "Veli taleplerini ve erişimini yönet",
+  "p21_parentUnknown": "Veli adı belirtilmemiş",
+  "p21_noParents": "Henüz veli bağlantınız yok.",
+  "p21_createSelfInvite": "Veli davet kodu oluştur / yenile",
+  "p21_parentCodeHelp": "Bu kodu kullanan veli profilinize bağlanır. Yalnız bağlanmasını istediğiniz kişiyle paylaşın. Yenilemek önceki kodu geçersiz kılar.",
+  "p21_approve": "Onayla",
+  "p21_reject": "Reddet",
+  "p21_revoke": "Erişimi kaldır",
+  "p21_confirmParent": "Bu veli bağlantısının durumunu değiştirmek istediğinize emin misiniz?",
+  "p21_approved": "Onaylı",
+  "p21_revoked": "Erişim kaldırıldı",
+  "p21_alreadyApproved": "Bu bağlantı zaten onaylanmış. Liste güncellendi.",
+  "p21_editOwnProfile": "Profilimi düzenle",
+  "p21_profileHelp": "Ad, sınıf, iletişim ve hedef bilgileri",
+  "p21_fullName": "Ad soyad",
+  "p21_grade": "Sınıf",
+  "p21_email": "E-posta",
+  "p21_phone": "Telefon",
+  "p21_goal": "Hedef",
+  "p21_targetExam": "Hedef sınav",
+  "p21_birthDate": "Doğum tarihi (YYYY-AA-GG)",
+  "p21_invalidDate": "Geçerli bir tarih girin (YYYY-AA-GG).",
+  "p21_examNone": "Belirtilmedi",
+  "p21_examSchool": "Okul sınavı",
+  "p21_examOther": "Diğer",
+  "p21_profileMissing": "Öğrenci profili bulunamadı.",
+  "p21_membership": "Üyeliğim",
+  "p21_membershipHelp": "Güncel üyeliğini ve haklarını görüntüle",
+  "p21_privacy": "Gizlilik",
+  "p21_notifications": "Bildirim tercihleri",
+  "p21parent_children": "Çocuklarım",
+  "p21parent_childrenHint": "Bağlı çocuklar ve bağ durumları",
+  "p21parent_claim": "Kodla bağlan",
+  "p21parent_codeHelp": "Öğrencinin veya öğretmeninin paylaştığı 8 karakterli kodu girin. Kod kabul edilince bağlantı doğrudan onaylanır.",
+  "p21parent_pendingHelp": "Bu talep öğrencinin onayını bekliyor.",
+  "p21parent_history": "Geçmiş bağlantılar",
+  "p21parent_noLinks": "Henüz bağlantı yok",
+  "p21parent_unavailable": "Çalışma verisi görüntülenemiyor.",
+  "p21parent_noStudy": "Henüz çalışma verisi yok.",
+  "p21parent_accessEnded": "Bu çocuğun verilerine erişim kapalı.",
+  "p21parent_profile": "Profil",
+  "p21parent_prefsTitle": "Bildirim tercihleri",
+  "p21parent_prefsHint": "Hangi durumlarda haberdar olmak istersiniz?",
+  "p21parent_contact": "İletişim",
+  "p21parent_linkCount": "Onaylı çocuk",
+  "p21parent_account": "Veli hesabı",
+  "p21parent_detail": "Gelişim detayı",
+  "p21parent_study": "Bireysel çalışma",
+  "p21parent_thisWeek": "Bu hafta",
+  "p21parent_lastLesson": "Son ders",
+  "p21parent_progress": "Gelişim",
+  "p21parent_noProgress": "Gelişim verisi görüntülenemiyor.",
+  "p21parent_subjectNet": "Ders bazlı net",
+  "p21parent_navHome": "Ana Sayfa",
+  "p21parent_navChildren": "Çocuklar",
+  "p21parent_navNotifications": "Bildirim",
+  "p21parent_sessions": "Oturumlar",
+  "p21schedule_reschedule": "Dersi ertele",
+  "p21schedule_invalidRange": "Bitiş, başlangıçtan sonra olmalı.",
+  "p21schedule_override": "Tatil bloğuna rağmen ertele?",
+  "p21schedule_overrideHint": "Seçilen saat müsait değil olarak işaretli. Bu ders için devam edilsin mi?",
+  "p21schedule_start": "Başlangıç",
+  "p21schedule_end": "Bitiş",
+  "p21schedule_endExclusive": "Bitiş (bu gün hariç)",
+  "p21schedule_note": "Not (isteğe bağlı)",
+  "p21schedule_title": "Başlık",
+  "p21schedule_timeOff": "Tatil ve izinler",
+  "p21schedule_holiday": "Tatil",
+  "p21schedule_leave": "İzin",
+  "p21schedule_official": "Resmî tatil",
+  "p21schedule_other": "Diğer",
+  "p21schedule_deleteBlock": "Tatil bloğu silinsin mi?",
+  "p21schedule_conflicts": "Çakışan dersler — dersler otomatik iptal edilmedi",
+  "p21schedule_refresh": "Yenile",
+  "p21schedule_requests": "Ders talepleri",
+  "p21schedule_noRequests": "Bekleyen ders talebi yok.",
+  "p21schedule_original": "Mevcut oluşum",
+  "p21schedule_proposed": "Önerilen zaman",
+  "p21schedule_accept": "Kabul et",
+  "p21schedule_acceptHint": "Bu talep kabul edilsin mi? Önerilen zaman varsa yalnız ilgili ders oluşumu taşınır.",
+  "p21schedule_openFailed": "Toplantı bağlantısı açılamadı. Geçerli bir http/https bağlantısı kullanın.",
+  "p21pay_declare": "Ödedim",
+  "p21pay_notTransfer": "Bu bir ödeme beyanıdır. Para transferi yapılmaz; tahsilat öğretmen onayından sonra kaydedilir.",
+  "p21pay_pending": "Öğretmen onayı bekleniyor",
+  "p21pay_confirmed": "Beyan onaylandı",
+  "p21pay_rejected": "Beyan reddedildi",
+  "p21pay_amount": "Tutar",
+  "p21pay_exactAmount": "Kaydın kalan tutarını girin.",
+  "p21pay_declarations": "Ödeme beyanları",
+  "p21pay_noDeclarations": "Bekleyen ödeme beyanı yok.",
+  "p21pay_missingRecord": "Ödeme kaydı okunamadı. Yenileyin.",
+  "p21pay_confirm": "Tahsilatı onayla",
+  "p21pay_confirmHint": "Bu beyan tutarı tahsilat olarak kaydedilecek.",
+  "p21pay_noRecords": "Ödeme özeti bulunmuyor.",
+  "p21pay_latestTwenty": "Son 20 ödeme kaydı",
+  "p21pay_status": "Beyan durumu",
+  "p21pay_showArchived": "Arşivlenenleri göster",
+  "p21pay_archive": "Bağı arşivle",
+  "p21pay_unarchive": "Arşivden çıkar",
+  "p21pay_archiveHint": "Bu öğretmen–öğrenci bağı arşivlenecek. Geçmiş kayıtlar korunur; yeni ders, ödeme ve veli daveti kapatılır.",
+  "p21pay_unarchiveHint": "Öğretmen–öğrenci bağı yeniden etkinleştirilecek.",
+  "p21pay_rate": "Ders ücreti",
+  "p21pay_currency": "Para birimi",
+  "p21pay_rateInvalid": "Sıfırdan büyük geçerli bir tutar girin.",
+  "p21pay_archived": "Bağ arşivlenmiş",
+  "p21pay_noRate": "Ücret belirlenmemiş",
+  "p21request_reschedule": "Erteleme talebi",
+  "p21request_cancel": "İptal talebi",
+  "p21request_reason": "Talep nedeni",
+  "p21request_submit": "Talebi gönder",
+  "p21request_hint": "Ders, öğretmeniniz onaylamadan değişmez.",
+  "p21request_choose": "İşlem yapmak için takvimden bir ders oluşumu seçin.",
+  "p21request_calendar": "Takvimden seç",
+  "p21request_pending": "Öğretmen yanıtı bekleniyor",
+  "p21request_accepted": "Talep kabul edildi",
+  "p21request_rejected": "Talep reddedildi",
+  "p21request_noResources": "Bu oluşum için kayıtlı ders oturumu veya kaynak yok.",
+  "p21request_charge": "İptal politikasına göre ücret uygula",
+  "p21request_cancelHint": "Yalnız bu ders oluşumu iptal edilecek. Ücret seçeneği kapalıysa ücret alınmaz; açıksa mevcut bildirim süresi ve ücret oranı uygulanır.",
+  "p21request_future": "Başlangıç gelecekte, bitiş başlangıçtan sonra olmalıdır.",
+  "p21request_noRequests": "Bu ders için talep bulunmuyor.",
+  "p21request_resources": "Ders kaynakları",
+  "p21request_addResource": "Kaynak ekle",
+  "p21request_emptyTeacher": "Henüz kaynak eklemedin.",
+  "p21request_emptyStudent": "Bu ders için paylaşılan kaynak yok.",
+  "p21request_linkFailed": "Bağlantı açılamadı.",
+  "p21request_fileMissing": "Dosya bulunamadı.",
+  "p21request_downloaded": "Dosya indirildi.",
+  "p21request_downloadFailed": "Dosya indirilemedi.",
+  "p21request_removeResource": "Kaynağı sil",
+  "p21request_removeHint": "Bu kaynak listeden kaldırılsın mı?",
+  "p21request_upload": "Dosya yükle",
+  "p21request_uploadHint": "En fazla 10 MB; PDF, görsel, ofis dosyaları",
+  "p21request_addLink": "Bağlantı ekle",
+  "p21request_linkHint": "Video, doküman veya site adresi",
+  "p21request_resourceTitle": "Kaynak başlığı",
+  "p21request_resourceAdded": "Kaynak eklendi.",
+  "p21request_resourceFailed": "Kaynak eklenemedi.",
+  "p21request_linkAddress": "Bağlantı adresi",
+  "p21request_resourceLoadFailed": "Ders kaynakları yüklenemedi.",
+  "p21request_resourceRemoveFailed": "Kaynak silinemedi.",
+  "p21request_sizeB": "{amount} B",
+  "@p21request_sizeB": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p21request_sizeKB": "{amount} KB",
+  "@p21request_sizeKB": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p21request_sizeMB": "{amount} MB",
+  "@p21request_sizeMB": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p21account_title": "Hesap bilgileri",
+  "p21account_loadFailed": "Hesap bilgileri yüklenemedi.",
+  "p21account_teacher": "Öğretmen",
+  "p21account_student": "Öğrenci",
+  "p21account_parent": "Veli",
+  "p21account_admin": "Yönetici",
+  "p21account_created": "Hesap oluşturulma tarihi",
+  "p21account_verified": "E-posta doğrulandı",
+  "p21account_unverified": "E-posta henüz doğrulanmadı",
+  "p21account_password": "Parolayı sıfırla",
+  "p21account_pending": "Hesap silme talebiniz bekliyor",
+  "p21account_requested": "Talep tarihi",
+  "p21account_scheduled": "Planlanan silme tarihi",
+  "p21account_cancelDeletion": "Silme talebini iptal et",
+  "p21account_delete": "Hesabımı sil",
+  "p21account_deleteHint": "Hesap silme talebi 30 günlük bekleme süresini başlatır. Bu süre içinde talebi iptal edebilirsiniz. Süre sonunda kişisel veriler anonimleştirilir.",
+  "p21consent_notice": "Aydınlatma metni",
+  "p21consent_sharing": "Çalışma paylaşımı rıza metni",
+  "p21consent_draft": "v0-taslak · Hukuk onayı bekleyen metin",
+  "p21consent_optional": "Aydınlatma bilgilendirmedir. Aşağıdaki paylaşım seçimleri isteğe bağlıdır; seçmeden hesap açabilirsiniz.",
+  "p21consent_teacher": "Bireysel çalışma verilerimi öğretmenimle paylaş",
+  "p21consent_parent": "Bireysel çalışma verilerimi velimle paylaş",
+  "p21consent_withdrawHint": "Bu seçimleri kapatarak rızanızı geri alabilirsiniz. Ders, ödev ve ödeme kayıtları etkilenmez.",
+  "p21consent_setupFailed": "Hesabınız açıldı; paylaşım tercihi tamamlanamadı. Tercihlerinizi burada kontrol edip yeniden deneyin.",
+  "p21consent_loadFailed": "Metin yüklenemedi. Lütfen yeniden deneyin.",
+  "p21consent_turkish": "Sürümlü taslak metin Türkçedir.",
+  "p21privacy_title": "Gizlilik ve güvenlik",
+  "p21privacy_loading": "Ayarlar yükleniyor…",
+  "p21privacy_loadFailed": "Ayarlar yüklenemedi.",
+  "p21privacy_saveFailed": "Ayar kaydedilemedi.",
+  "p21privacy_scope": "Çalışma verisi görünürlüğü",
+  "p21privacy_standard": "Standart",
+  "p21privacy_standardHint": "İzin verdiğiniz kişiler çalışma özeti ve detayını görür.",
+  "p21privacy_limited": "Sınırlı",
+  "p21privacy_limitedHint": "Yalnız haftalık toplam süre; seans ve test detayı paylaşılmaz.",
+  "p21privacy_hidden": "Gizli",
+  "p21privacy_hiddenHint": "Bireysel çalışma verileri paylaşılmaz.",
+  "p21privacy_sessions": "Oturum güvenliği",
+  "p21privacy_keep": "Tüm cihazlarda açık kal",
+  "p21privacy_keepHint": "Birden fazla cihazda oturum açık kalabilir.",
+  "p21privacy_latest": "Yalnız son cihazda kal",
+  "p21privacy_latestHint": "Bir sonraki girişte diğer cihazların oturumları kapanır.",
+  "p21consent_close": "Kapat",
+  "p21consent_createAccount": "{role} hesabınızı oluşturarak başlayın.",
+  "@p21consent_createAccount": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "p21chat_deleted": "Silinmiş hesap",
+  "p21chat_ended": "İlişki sona erdi. Geçmişi okuyabilirsiniz; yeni mesaj gönderilemez.",
+  "p21chat_readOnly": "Salt okunur",
+  "p21chat_messageTeacher": "Öğretmene mesaj",
+  "p21chat_chooseTeacher": "Öğretmen seç",
+  "p21chat_noTeacher": "Mesajlaşabileceğiniz öğretmen bulunamadı.",
+  "rolehdr_teacher": "Öğretmen",
+  "rolehdr_student": "Öğrenci",
+  "rolehdr_parent": "Veli",
+  "rolehdr_grade": "{grade}. sınıf",
+  "@rolehdr_grade": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "rolehdr_children": "{count} çocuk",
+  "@rolehdr_children": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rolehdr_back": "Geri",
+  "rolehdr_notifications": "Bildirimler",
+  "rolehdr_messages": "Mesajlar",
+  "rolehdr_more": "Daha fazla",
+  "rolehdr_profile": "Profil",
+  "stuhome_thisWeek": "Bu hafta {total}",
+  "@stuhome_thisWeek": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "stuhome_streak": "{days} gün seri",
+  "@stuhome_streak": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_today": "Bugün",
+  "stuhome_todayOfGoal": "{done} / {goal} dk",
+  "@stuhome_todayOfGoal": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_todayOnly": "{done} dk",
+  "@stuhome_todayOnly": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_start": "Çalışmaya başla",
+  "stuhome_lesson": "Ders",
+  "stuhome_assignment": "Ödev",
+  "stuhome_tomorrow": "Yarın",
+  "stuhome_noDue": "teslim tarihi yok",
+  "stuhome_dueToday": "teslim bugün",
+  "stuhome_dueTomorrow": "teslim yarın",
+  "stuhome_dueOn": "teslim {date}",
+  "@stuhome_dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stuhome_privateLesson": "Özel ders",
+  "stuhome_online": "Online",
+  "stuhome_inPerson": "Yüz yüze",
+  "stuhome_hoursMinutes": "{h} sa {m} dk",
+  "@stuhome_hoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_hours": "{h} sa",
+  "@stuhome_hours": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_minutes": "{m} dk",
+  "@stuhome_minutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_mon": "Pzt",
+  "stuhome_tue": "Sal",
+  "stuhome_wed": "Çar",
+  "stuhome_thu": "Per",
+  "stuhome_fri": "Cum",
+  "stuhome_sat": "Cmt",
+  "stuhome_sun": "Paz",
+  "krono_title": "Çalışma kronometresi",
+  "krono_tabStopwatch": "Kronometre",
+  "krono_tabRecords": "Kayıtlarım",
+  "krono_resume": "Kaldığın yerden devam et",
+  "krono_srcProgram": "Programdan",
+  "krono_srcFree": "Serbest",
+  "krono_srcManual": "Elle gir",
+  "krono_freeTitle": "Serbest çalışma",
+  "krono_freeHint": "Ders ve konu seçmeden başla. Süre genel çalışmana eklenir.",
+  "krono_topicsOf": "{subject} konuları",
+  "@krono_topicsOf": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_noProgram": "Önümüzdeki günlerde programında ders yok. Serbest başlayabilir ya da dersi elle girebilirsin.",
+  "krono_subject": "Ders",
+  "krono_subjectHint": "Örn. Matematik",
+  "krono_topic": "Konu",
+  "krono_optional": "(isteğe bağlı)",
+  "krono_topicHint": "Örn. Türev",
+  "krono_target": "Hedef süre",
+  "krono_minutes": "{n} dk",
+  "@krono_minutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_decrease": "5 dakika azalt",
+  "krono_increase": "5 dakika artır",
+  "krono_start": "Çalışmayı başlat",
+  "krono_privateLesson": "Özel ders",
+  "krono_ownPlan": "Kendi planın",
+  "krono_today": "Bugün",
+  "krono_tomorrow": "Yarın",
+  "krono_yesterday": "Dün",
+  "krono_addForgotten": "Unuttuğun bir çalışmayı ekle",
+  "krono_addTitle": "Geçmişe süre ekle",
+  "krono_date": "Tarih",
+  "krono_duration": "Süre",
+  "krono_cancel": "Vazgeç",
+  "krono_add": "Ekle",
+  "krono_added": "{n} dk eklendi",
+  "@krono_added": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_subjectRequired": "Ders adını yaz.",
+  "krono_addFailed": "Çalışma eklenemedi. Tekrar dene.",
+  "krono_sourceStopwatch": "Kronometre",
+  "krono_sourceManual": "Elle eklendi",
+  "krono_recordsEmpty": "Henüz kaydın yok. Kronometreyle çalıştıkça burada görünür.",
+  "krono_recordsError": "Kayıtlar alınamadı.",
+  "krono_retry": "Tekrar dene",
+  "krono_allHistory": "Tüm geçmişi gör",
+  "krono_running": "Çalışıyor · {subject}",
+  "@krono_running": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_onBreak": "Molada",
+  "krono_targetOf": "hedef {n} dk",
+  "@krono_targetOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_left": "{m} dk {s} sn kaldı",
+  "@krono_left": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      },
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_reached": "Hedefe ulaştın",
+  "krono_breakClock": "Mola {clock}",
+  "@krono_breakClock": {
+    "placeholders": {
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_pause": "Mola ver",
+  "krono_finish": "Bitir",
+  "krono_continue": "Devam et",
+  "krono_cancelSession": "Seansı iptal et",
+  "krono_confirmTitle": "Seans iptal edilsin mi?",
+  "krono_confirmBody": "{minutes} dk'lık çalışma kaydedilmeyecek. Bunu geri alamazsın.",
+  "@krono_confirmBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_confirmBack": "Çalışmaya dön",
+  "krono_confirmDiscard": "İptal et",
+  "krono_discarded": "Seans iptal edildi",
+  "krono_total": "Toplam süre",
+  "krono_break": "Mola",
+  "krono_breakCount": "{n} kez · {clock}",
+  "@krono_breakCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_dialProgress": "Hedefin yüzde {percent} tamamlandı",
+  "@krono_dialProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_saved": "Çalışma kaydedildi",
+  "krono_net": "Net çalışma",
+  "krono_goal": "Hedef",
+  "krono_goalPercent": "%{percent}",
+  "@krono_goalPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_goalReached": "Ulaşıldı",
+  "krono_goToRecords": "Kayıtlarıma git"
 }

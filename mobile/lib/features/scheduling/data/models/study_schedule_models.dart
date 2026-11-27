@@ -67,6 +67,7 @@ class CalendarOccurrenceModel extends CalendarOccurrence {
     super.notes,
     super.completed,
     super.conflictsWithLesson,
+    super.occurrenceStartAtUtc,
   });
 
   factory CalendarOccurrenceModel.fromJson(Map<String, dynamic> json) {
@@ -85,6 +86,7 @@ class CalendarOccurrenceModel extends CalendarOccurrence {
       isEditable: json['isEditable'] as bool? ?? false,
       completed: json['completed'] as bool? ?? false,
       conflictsWithLesson: json['conflictsWithLesson'] as bool? ?? false,
+      occurrenceStartAtUtc: DateTime.tryParse(json['occurrenceStartAtUtc']?.toString() ?? '')?.toUtc(),
     );
   }
 }

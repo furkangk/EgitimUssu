@@ -19,7 +19,9 @@ import 'package:egitim_ussu_mobile/features/membership/data/repositories/members
 import 'package:egitim_ussu_mobile/features/membership/domain/membership_contracts.dart';
 import 'package:egitim_ussu_mobile/features/messaging/data/repositories/messaging_repository_impl.dart';
 import 'package:egitim_ussu_mobile/features/messaging/domain/messaging_contracts.dart';
+import 'package:egitim_ussu_mobile/features/more/data/repositories/account_repository_impl.dart';
 import 'package:egitim_ussu_mobile/features/more/data/repositories/device_session_repository_impl.dart';
+import 'package:egitim_ussu_mobile/features/more/domain/account_contracts.dart';
 import 'package:egitim_ussu_mobile/features/more/domain/device_session_contracts.dart';
 import 'package:egitim_ussu_mobile/features/notifications/data/repositories/device_token_repository_impl.dart';
 import 'package:egitim_ussu_mobile/features/notifications/data/repositories/notification_repository_impl.dart';
@@ -37,8 +39,10 @@ import 'package:egitim_ussu_mobile/features/scheduling/data/repositories/schedul
 import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contracts.dart';
 import 'package:egitim_ussu_mobile/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:egitim_ussu_mobile/features/settings/domain/settings_contracts.dart';
+import 'package:egitim_ussu_mobile/features/students/data/repositories/student_invitation_repository_impl.dart';
 import 'package:egitim_ussu_mobile/features/students/data/repositories/student_repository_impl.dart';
 import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.dart';
+import 'package:egitim_ussu_mobile/features/students/domain/student_invitation_contracts.dart';
 import 'package:egitim_ussu_mobile/features/study/data/repositories/study_repository_impl.dart';
 import 'package:egitim_ussu_mobile/features/study/domain/study_contracts.dart';
 import 'package:egitim_ussu_mobile/features/teacher_profile/data/repositories/teacher_repository_impl.dart';
@@ -116,6 +120,9 @@ Future<void> configureDependencies({bool firebaseAvailable = false}) async {
         config: injector<AppConfig>(),
       ),
     )
+    ..registerLazySingleton<StudentInvitationRepository>(
+      () => StudentInvitationRepositoryImpl(injector<ApiClient>()),
+    )
     ..registerLazySingleton<StudentRepository>(
       () => StudentRepositoryImpl(
         apiClient: injector<ApiClient>(),
@@ -190,6 +197,7 @@ Future<void> configureDependencies({bool firebaseAvailable = false}) async {
     )
     // A-04/M11-2: cihaz push token kaydı + FCM'e bağlı push servisi.
     // M01-4 (D-03): Cihaz oturumları ekranı.
+    ..registerLazySingleton<AccountRepository>(() => AccountRepositoryImpl(injector<ApiClient>()))
     ..registerLazySingleton<DeviceSessionRepository>(
       () => DeviceSessionRepositoryImpl(apiClient: injector<ApiClient>()),
     )

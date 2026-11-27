@@ -21,7 +21,7 @@ public sealed class ChildDashboardEnrichmentTests
             new StudySubjectMinutes("Fizik", 40)
         }));
 
-        var handler = new GetChildDashboardQueryHandler(repo, privacy, digest, new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new FixedClock(Now));
+        var handler = new GetChildDashboardQueryHandler(repo, privacy, digest, new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new NoPaymentSummaries(), new FixedClock(Now));
         var result = await handler.Handle(new GetChildDashboardQuery(parentUserId, studentId), default);
 
         Assert.True(result.IsSuccess);
@@ -40,7 +40,7 @@ public sealed class ChildDashboardEnrichmentTests
         var privacy = new FakePrivacy(new StudentPrivacy(ShareStudyDataWithParent: false, ShareStudyDataWithTeacher: true));
         var digest = new FakeStudyDigest(new StudyDigest(120, 5, new[] { new StudySubjectMinutes("Matematik", 120) }));
 
-        var handler = new GetChildDashboardQueryHandler(repo, privacy, digest, new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new FixedClock(Now));
+        var handler = new GetChildDashboardQueryHandler(repo, privacy, digest, new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new NoPaymentSummaries(), new FixedClock(Now));
         var result = await handler.Handle(new GetChildDashboardQuery(parentUserId, studentId), default);
 
         Assert.False(result.Value!.Study.IsShared);
@@ -68,7 +68,7 @@ public sealed class ChildDashboardEnrichmentTests
         });
         var lastLesson = new FakeLastLesson(new LastLessonSummary(Guid.NewGuid(), "Türev", null, Now.AddDays(-1)));
 
-        var handler = new GetChildDashboardQueryHandler(repo, privacy, new FakeStudyDigest(new StudyDigest(0, 0, Array.Empty<StudySubjectMinutes>())), upcoming, lastLesson, new FakeNotes(), new FakePayments(), new FixedClock(Now));
+        var handler = new GetChildDashboardQueryHandler(repo, privacy, new FakeStudyDigest(new StudyDigest(0, 0, Array.Empty<StudySubjectMinutes>())), upcoming, lastLesson, new FakeNotes(), new FakePayments(), new NoPaymentSummaries(), new FixedClock(Now));
         var result = await handler.Handle(new GetChildDashboardQuery(parentUserId, studentId), default);
 
         Assert.Single(result.Value!.UpcomingLessons);
@@ -88,7 +88,7 @@ public sealed class ChildDashboardEnrichmentTests
         var handler = new GetChildDashboardQueryHandler(
             repo, new FakePrivacy(new StudentPrivacy(true, true)),
             new FakeStudyDigest(new StudyDigest(0, 0, Array.Empty<StudySubjectMinutes>())),
-            new FakeUpcoming(), new FakeLastLesson(), notes, new FakePayments(), new FixedClock(Now));
+            new FakeUpcoming(), new FakeLastLesson(), notes, new FakePayments(), new NoPaymentSummaries(), new FixedClock(Now));
         var result = await handler.Handle(new GetChildDashboardQuery(parentUserId, studentId), default);
 
         Assert.Single(result.Value!.TeacherNotes);
@@ -108,7 +108,7 @@ public sealed class ChildDashboardEnrichmentTests
         var handler = new GetChildDashboardQueryHandler(
             repo, new FakePrivacy(new StudentPrivacy(true, true)),
             new FakeStudyDigest(new StudyDigest(0, 0, Array.Empty<StudySubjectMinutes>())),
-            new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), payments, new FixedClock(Now));
+            new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), payments, new NoPaymentSummaries(), new FixedClock(Now));
         var result = await handler.Handle(new GetChildDashboardQuery(parentUserId, studentId), default);
 
         Assert.Single(result.Value!.PaymentLines);
@@ -173,6 +173,7 @@ public sealed class ChildDashboardEnrichmentTests
 
     private sealed class FakeParentRepository : IParentRepository
     {
+        public Task<IReadOnlyCollection<ParentChildLink>> ListLinksForStudentAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
         private readonly ParentChildLink _link;
         private readonly ChildProgressSnapshot _snapshot;
         private readonly Guid _studentUserId;
@@ -190,5 +191,10 @@ public sealed class ChildDashboardEnrichmentTests
         public Task AddProfileAsync(ParentProfile profile, CancellationToken ct) => Task.CompletedTask;
         public Task AddLinkAsync(ParentChildLink link, CancellationToken ct) => Task.CompletedTask;
         public Task SaveChangesAsync(CancellationToken ct) => Task.CompletedTask;
+    }
+    private sealed class NoPaymentSummaries : IStudentPaymentSummaryDirectory
+    {
+        public Task<IReadOnlyCollection<StudentPaymentCurrencySummary>> GetByCurrencyAsync(Guid studentId, CancellationToken cancellationToken)
+            => Task.FromResult<IReadOnlyCollection<StudentPaymentCurrencySummary>>([]);
     }
 }

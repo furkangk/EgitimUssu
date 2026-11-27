@@ -146,12 +146,33 @@ void _largeScreen(WidgetTester tester) {
 
 class _Students implements StudentRepository {
   @override
-  Future<List<StudentProfile>> listByTeacher(String id) async => [];
+  Future<void> setRate(
+    String studentId,
+    String teacherUserId,
+    int amountMinor,
+    String currency,
+  ) async => throw UnimplementedError();
+  @override
+  Future<void> archive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> unarchive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
+      throw UnimplementedError();
+  @override
+  Future<List<StudentProfile>> listByTeacher(
+    String id, {
+    bool includeArchived = false,
+  }) async => [];
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Sessions implements LessonSessionRepository {
+  @override Future<List<LessonSession>> listStudentSessions(String studentId, {required DateTime dateFromUtc,required DateTime dateToUtc}) async => [];
   final calls = <String>[];
   DateTime? key;
   LessonSession? completed;

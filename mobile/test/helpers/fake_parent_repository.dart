@@ -12,6 +12,18 @@ ChildLink _child(String studentId, {required String status, String? name}) =>
     );
 
 class FakeParentRepository implements ParentRepository {
+  @override
+  Future<ChildLink> claimInvite(String inviteCode) =>
+      throw UnimplementedError();
+  @override
+  Future<List<ChildLink>> listStudentLinks(String studentId) async =>
+      children.where((link) => link.studentId == studentId).toList();
+  @override
+  Future<ChildLink> approveLink(String linkId) => throw UnimplementedError();
+  @override
+  Future<ChildLink> rejectLink(String linkId) => throw UnimplementedError();
+  @override
+  Future<ChildLink> revokeLink(String linkId) => throw UnimplementedError();
   FakeParentRepository({required this.children, this.failure});
 
   final List<ChildLink> children;
@@ -51,6 +63,7 @@ class FakeParentRepository implements ParentRepository {
         weeklyStudyMinutes: 120,
         streakDays: 3,
         hasData: true,
+        isShared: true,
       ),
       lessons: const LessonSummary(
         completedLessonCount: 4,
@@ -61,12 +74,20 @@ class FakeParentRepository implements ParentRepository {
         openCount: 2,
         completedCount: 3,
       ),
-      payments: const PaymentSummary(
+      payments: PaymentSummary(
         currency: 'TRY',
-        expectedTotal: 1500,
-        collectedTotal: 1000,
-        outstandingTotal: 500,
+        expectedTotal: 150000,
+        collectedTotal: 100000,
+        outstandingTotal: 50000,
       ),
+      paymentSummaries: [
+        PaymentSummary(
+          currency: 'TRY',
+          expectedTotal: 150000,
+          collectedTotal: 100000,
+          outstandingTotal: 50000,
+        ),
+      ],
     );
   }
 

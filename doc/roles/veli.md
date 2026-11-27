@@ -4,7 +4,7 @@ summary: "Veli, çocuğun gelişimini ve öğretmen etkileşimlerini şeffaf gra
 tags: [rol, veli, read-model]
 status: "🟡"
 authority: derived
-updated: 2026-11-15
+updated: 2026-11-17
 ---
 
 # 👪 Veli Rolü — Detaylı Tasarım Dokümanı
@@ -15,7 +15,7 @@ updated: 2026-11-15
 > ödemeleri ve öğretmen etkileşimlerini izlesin.
 >
 > İlgili: [`00_roller_genel_bakis.md`](00_roller_genel_bakis.md) · [`ogrenci.md`](ogrenci.md) · [`ogretmen.md`](ogretmen.md) · [`../modules/m09_parents.md`](../modules/m09_parents.md)
-> **Güncelleme:** 2026-11-15
+> **Güncelleme:** 2026-11-17
 
 
 **Ders hatırlatması (P17 T6):** Gelecek 7 günün her aktif oluşumu için öğretmen, bağlı öğrenci hesabı ve ders tercihi açık onaylı velilere ayrı push planlanır. Genel push/ders tercihi gönderimde uygulanır; veli onayı yeniden denetlenir. İptal/silme eski hatırlatmayı kapatır, erteleme saati/metni yeniler. Başlayan ders veya 30 dakikadan fazla gecikmiş uyarı gönderilmez. Gerçek cihaz FCM doğrulaması Q8/P25 T5'tedir.
@@ -72,7 +72,7 @@ Veli, **kendi verisi üretmeyen**, çoğunlukla diğer modüllerin verisini veli
 
 ### Mobil rota erişimi (P20 T2)
 
-Veli artık `/messages` ve sohbet detayına, `/notifications`, `/settings/notifications`, `/settings/privacy`, `/account/sessions` ve üyelik rotalarına girebilir. Ana sayfadaki mesaj ve zil düğmeleri gelen kutularını açar; ayarlar/üyelik için ek profil girişleri P21'de kalır. `/parent/notifications` eski veli tercih ekranıdır; ortak bildirim gelen kutusu `/notifications` ile ayrıdır.
+Veli artık `/messages` ve sohbet detayına, `/notifications`, `/settings/notifications`, `/settings/privacy`, `/account/sessions` ve üyelik rotalarına girebilir. Ana sayfadaki mesaj ve zil düğmeleri gelen kutularını açar; profilde mesajlar, gelen kutusu, tercihler, gizlilik, oturumlar ve üyelik girişleri vardır. `/parent/notifications` eski veli tercih ekranıdır; ortak bildirim gelen kutusu `/notifications` ile ayrıdır.
 
 Bildirimden `/parent/assignments`, `/parent/payments` veya `/parent/lessons` açılınca onaylı çocuk seçicisi ve ilgili gerçek dashboard özeti gösterilir. Özetler salt okunur; “Ödedim” mobil akışı P21 T5'tedir. Ayrıntılar: [`../pages/parent.md`](../pages/parent.md).
 
@@ -129,7 +129,7 @@ Veli rolü **yapamadıklarıyla** tanımlanır — read-model rolüdür. Arşivl
 
 **Mevcut ✅** (`mobile/lib/features/parent/`, rota grubu `/parent`, `ParentBottomNav`):
 `parent_home_page` (çocuk seçici + haftalık KPI kartları + haftalık çalışma çubuk grafiği + ödeme özeti),
-`parent_children_page` (bağlı çocuklar + durum rozetleri + "çocuk bağla" bottom-sheet), `parent_child_detail_page`
+`parent_children_page` (satır içi davet kodu, etkin bağlar ve geçmiş), `parent_child_detail_page`
 (çalışma/ders/ödev/ödeme detayı), `parent_notifications_page` (bildirim tercihleri + kanal seçimi), `parent_profile_page` (profil + çıkış).
 Rol bazlı yönlendirme uygulandı: `session.roles` 'Parent' içeriyorsa `/parent`.
 
@@ -181,7 +181,7 @@ Premium veli: reklamsız, detaylı gelişim grafikleri, haftalık rapor, çalı�
 
 ---
 
-*Veli Rolü — Detaylı Tasarım | Güncelleme: 2026-11-15 (P17 T3: oluşum anahtarlı ders oturumu, öğrenci/veli okuması ve çift katılım koruması) · 2026-11-14 (**P15 Task 5 / N-46, K-28**: veli bağı ya da öğretmen bağı bitince sohbet anında salt-okunur, gönderim 403; geçmiş okunur) · 2026-11-14 (**P15 Task 4 / N-26, N-27, N-32**: madde 5 — davetle bağlanan öğrencinin "Gizli" ayarı uygulanır, kullanıcı bilinmiyorsa fail-closed; madde 7 — birincil veli tekilliği veritabanında; yeni madde 7a — bağ bitince profil erişimi anında kesilir, reddedilmiş bağ yeniden onaylanmaz). Önceki: 2026-10-16 (ödeme beyanında açık bakiye/tutar uyuşması; geçersiz teyit engellenir). Önceki: 2026-09-04 (**P10 Task 4 / M16-1 + D-08 — kısmi**: veli ana sayfa başlık ikonundan gelen kutusuna girer, öğretmenin başlattığı sohbeti okur ve yanıtlar. Sohbeti **başlatamaz**: veli dashboard sözleşmesi öğretmenin kullanıcı kimliğini taşımıyor — `ParentChildDashboard`'a `teacherUserId` eklenmeli. Önceki not — **P09 Task 7 — kısmi kapanış**: üyelik zinciri (deneme → premium → dönem sonu → Free) gerçek Postgres'te doğrulandı, veli bildirim seviyesi tek kaynaktan okunuyor; satın alma (Q1) ve reklam (Q3) hâlâ yok. Önceki not — P09 Task 6 / D-10+D-15: üyelik ekranı (`/membership`) ve paywall (`/membership/paywall`) **mobilde**; ücretsiz deneme ve referans akışları arayüzden çalışıyor, satın alma pasif (Task 4/Q1). Önceki not — 2026-09-04 (P09 Task 3 / M17-3: ücretsiz deneme (kullanıcı başına bir kez), abonelik iptali (erişim dönem sonuna kadar) ve referans kampanyası (iki tarafa 1 ay) **backend'de** — mobil arayüz Task 6'da. Önceki not — P08 kapanış / Task 5+6: veli çocuk detayına **gelişim grafikleri** eklendi (haftalık çalışma + ders bazlı net); M10 ve M14 🟢. Önceki not — P08 Task 3 / M14-2 + M14-3: onaylı veli çocuğunun haftalık çalışma analizini ve ders bazlı aylık performansını `GET /api/reporting/students/{id}/study-analysis` ve `.../performance` uçlarından okur; gizlilik `Hidden`/kapalı ise boş, `Limited` ise yalnız haftalık toplam süre) · 2026-09-04 (P08 Task 2 / M10-2: veli **onaylı** bağı olan çocuğunun gelişim özetini okuyabilir (`GET /api/progress-tracking/parents/{parentUserId}/children/{studentId}/overview`); onaysız bağda 403, öğrencinin veli paylaşımı kapalıysa veya `PrivacyLevel.Hidden` ise **boş özet**, `Limited` ise yalnız sayaçlar — konu kırılımı gizli) · 2026-09-04 (P06 Task 9 / M03-1 + M03-3: öğretmen artık kayıtlı bir veliyi öğrenciye **doğrudan** bağlama talebi açabilir — davet kodu tek yol değil; bağ yine `Pending` başlar ve mevcut `children/{linkId}/approve` akışıyla onaylanır. Ayrıca `GET /api/students/profiles/by-parent/{parentUserId}` ile velinin **onaylı** çocukları doğrudan listelenebilir; veli yalnız kendi listesini görür) · 2026-09-04 (P06/M06-3 → M09-3 kapandı: ödev kaçırma bildirimi gerçek — `AssignmentDueScanner` → `AssignmentMissedNotificationHandler` → onaylı **Premium** veliye `Prefs.MissedAssignment` kapısıyla `ParentNotification` + `UserNotification`) · 2026-08-19 (doküman temizliği: §6.1 "Neyi Yapamaz" yetki sınırları matrisi arşivlenen fonksiyonel dokümandan taşındı) · 2026-07-19 (Veli V-F: zenginleştirilmiş panel — canlı digest'ler + çalışma verisi bug fix + öğretmen notları görünürlük filtreli; Veli V-E: Premium veli bildirim motoru + `MembershipTier`; Veli V-G: "ödedim" beyanı öğretmen teyitli; Veli V-D: öğretmen→veli davet kodu claim; Veli V-C: bağlantı şeffaflığı + birincil veli; Veli V-B: gizlilik filtresi — çalışma verisi paylaşım kontrolü)*
+*Veli Rolü — Detaylı Tasarım | Güncelleme: 2026-11-17 (P17 T3: oluşum anahtarlı ders oturumu, öğrenci/veli okuması ve çift katılım koruması) · 2026-11-14 (**P15 Task 5 / N-46, K-28**: veli bağı ya da öğretmen bağı bitince sohbet anında salt-okunur, gönderim 403; geçmiş okunur) · 2026-11-14 (**P15 Task 4 / N-26, N-27, N-32**: madde 5 — davetle bağlanan öğrencinin "Gizli" ayarı uygulanır, kullanıcı bilinmiyorsa fail-closed; madde 7 — birincil veli tekilliği veritabanında; yeni madde 7a — bağ bitince profil erişimi anında kesilir, reddedilmiş bağ yeniden onaylanmaz). Önceki: 2026-10-16 (ödeme beyanında açık bakiye/tutar uyuşması; geçersiz teyit engellenir). Önceki: 2026-09-04 (**P10 Task 4 / M16-1 + D-08 — kısmi**: veli ana sayfa başlık ikonundan gelen kutusuna girer, öğretmenin başlattığı sohbeti okur ve yanıtlar. Sohbeti **başlatamaz**: veli dashboard sözleşmesi öğretmenin kullanıcı kimliğini taşımıyor — `ParentChildDashboard`'a `teacherUserId` eklenmeli. Önceki not — **P09 Task 7 — kısmi kapanış**: üyelik zinciri (deneme → premium → dönem sonu → Free) gerçek Postgres'te doğrulandı, veli bildirim seviyesi tek kaynaktan okunuyor; satın alma (Q1) ve reklam (Q3) hâlâ yok. Önceki not — P09 Task 6 / D-10+D-15: üyelik ekranı (`/membership`) ve paywall (`/membership/paywall`) **mobilde**; ücretsiz deneme ve referans akışları arayüzden çalışıyor, satın alma pasif (Task 4/Q1). Önceki not — 2026-09-04 (P09 Task 3 / M17-3: ücretsiz deneme (kullanıcı başına bir kez), abonelik iptali (erişim dönem sonuna kadar) ve referans kampanyası (iki tarafa 1 ay) **backend'de** — mobil arayüz Task 6'da. Önceki not — P08 kapanış / Task 5+6: veli çocuk detayına **gelişim grafikleri** eklendi (haftalık çalışma + ders bazlı net); M10 ve M14 🟢. Önceki not — P08 Task 3 / M14-2 + M14-3: onaylı veli çocuğunun haftalık çalışma analizini ve ders bazlı aylık performansını `GET /api/reporting/students/{id}/study-analysis` ve `.../performance` uçlarından okur; gizlilik `Hidden`/kapalı ise boş, `Limited` ise yalnız haftalık toplam süre) · 2026-09-04 (P08 Task 2 / M10-2: veli **onaylı** bağı olan çocuğunun gelişim özetini okuyabilir (`GET /api/progress-tracking/parents/{parentUserId}/children/{studentId}/overview`); onaysız bağda 403, öğrencinin veli paylaşımı kapalıysa veya `PrivacyLevel.Hidden` ise **boş özet**, `Limited` ise yalnız sayaçlar — konu kırılımı gizli) · 2026-09-04 (P06 Task 9 / M03-1 + M03-3: öğretmen artık kayıtlı bir veliyi öğrenciye **doğrudan** bağlama talebi açabilir — davet kodu tek yol değil; bağ yine `Pending` başlar ve mevcut `children/{linkId}/approve` akışıyla onaylanır. Ayrıca `GET /api/students/profiles/by-parent/{parentUserId}` ile velinin **onaylı** çocukları doğrudan listelenebilir; veli yalnız kendi listesini görür) · 2026-09-04 (P06/M06-3 → M09-3 kapandı: ödev kaçırma bildirimi gerçek — `AssignmentDueScanner` → `AssignmentMissedNotificationHandler` → onaylı **Premium** veliye `Prefs.MissedAssignment` kapısıyla `ParentNotification` + `UserNotification`) · 2026-08-19 (doküman temizliği: §6.1 "Neyi Yapamaz" yetki sınırları matrisi arşivlenen fonksiyonel dokümandan taşındı) · 2026-07-19 (Veli V-F: zenginleştirilmiş panel — canlı digest'ler + çalışma verisi bug fix + öğretmen notları görünürlük filtreli; Veli V-E: Premium veli bildirim motoru + `MembershipTier`; Veli V-G: "ödedim" beyanı öğretmen teyitli; Veli V-D: öğretmen→veli davet kodu claim; Veli V-C: bağlantı şeffaflığı + birincil veli; Veli V-B: gizlilik filtresi — çalışma verisi paylaşım kontrolü)*
 
 *Güncelleme: 2026-11-15 — P17 T6: oluşum/alıcı anahtarlı hatırlatma, kayan 7 gün, kaynak uzlaştırması ve süre/tercih kapıları.*
 
@@ -193,3 +193,41 @@ Premium veli: reklamsız, detaylı gelişim grafikleri, haftalık rapor, çalı�
 ### P19 Task 6 — Her çocuk için haftalık bildirim
 
 Premium ve haftalık gelişim özeti tercihi açık velinin her onaylı çocuğuna ayrı haftalık “özet hazır” bildirimi gelir. Bir çocuğun bildirimi diğerini bastırmaz; hafta Türkiye yerel Pazartesi sınırına göre tekilleşir. Mevcut bildirim metni sabittir, çalışma/ödev ayrıntıları otomatik özete eklenmiş sayılmaz.
+
+
+## P21 Task 3 — Veli katılımı ve panel
+
+Veli GUID girmeden davet koduyla doğrudan Approved bağ kurar. Öğretmenin ayrı bağlama talebi Pending kalır; bu iki yol karıştırılmaz. Geçmiş bağlar panel açmaz. Profilde mesajlar, ortak bildirim gelen kutusu, veli bildirim tercihleri, gizlilik, cihaz oturumları ve üyelik vardır; hesap silme T7’dedir.
+
+Güncelleme: 2026-11-16
+
+### P21 T5 — Ödedim ve bakiye
+
+Onaylı çocuğun ödeme paneli her para birimini ayrı toplar ve son 20 kaydı gösterir. Ödedim işlemi seçilen kaydın kalan tutarı için öğretmen onayına gönderilen beyandır; uygulama para transfer etmez. Veli yalnız kendi beyan/notunu yeniden okuyabilir, başka velininki açılmaz. Öğretmen onaylayınca bakiye/tahsilat yenilenir; reddedilirse yeniden beyan verilebilir.
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+Profil → Hesap bilgileri gerçek hesap/silme/iptal/cihaz yollarını açar. Öğrenci çalışma verisinin görünmesi, bağlantı ve mevcut diğer kapılara ek olarak ayar+geçerli amaç rızasını gerektirir; ayar kaydı yoksa açık sayılmaz.
+
+Güncelleme: 2026-11-17
+
+
+## P21 T8 — Sohbet kimliği ve veli başlatma
+
+Güncelleme: 2026-11-17
+
+Sohbet listesi gerçek karşı adı ve rolü gösterir. Identity `IUserDisplayNameDirectory` yalnız görünen adları toplu okur; kapatılmış hesap için null döner ve mobil bunu yerelleştirir. E-posta/telefon paylaşılmaz. Yetkili GET `/api/messaging/conversations/{id}` katılımcı denetiminden sonra teacher/counterpart adlarını ve güncel `isReadOnly` durumunu döner; kimlik alanlarının anlamı değişmedi. Gelen kutusunda sayfa başına tek ad sorgusu vardır.
+
+GET `/api/students/profiles/{studentId}/teachers` yalnız profil sahibi, onaylı veli veya Admin içindir. Yaşayan Private bağlar listelenir (arşivsiz Linked veya öğretmenin kendi TeacherManaged profilindeki Manual/InviteSent); genel öğretmen araması değildir. Veli çocuk detayında öğretmeni seçer; mevcut sohbet açma yanıtı başarılı olduktan sonra navigasyon yapılır. Aynı öğretmenle iki çocuk ayrı sohbet bağlamıdır.
+
+Mobil sohbet yüklemesi ve görünürlük poll'u ayrıntıyı yeniler. İlişki bitince geçmiş kalır, composer gizlenir ve açıklama görünür; 403 `messaging.relationship_ended` gönderimi/yeniden denemeyi hemen kapatır. Bekleyen mesaj metni ve composer taslağı korunur. Kuşak ve izin revizyonu gecikmiş poll'un daha yeni engeli/kimliği geri almasını önler. Dar görünüm ve tr/en üç rol widget testleri vardır. Şikayet/moderasyon P12, fiziksel cihaz/FCM yayın öncesi doğrulama olarak açıktır.
+
+
+## P21 T9 — Üç rol kapanış doğrulaması
+
+Güncelleme: 2026-11-17
+
+Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
+
+Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.

@@ -353,8 +353,8 @@ internal sealed class DemoDataSeedRun(SeedSession session, IClock clock)
             _studentCount++;
         }
 
-        await session.SendAsync(new InviteStudentCommand(teacherUserId, studentId.Value, TargetUserId: studentUserId));
-        var inviteCode = await session.ReadStudentInviteCodeAsync(teacherUserId, studentId.Value);
+        var invitation = await session.SendAsync(new InviteStudentCommand(teacherUserId, studentId.Value, TargetUserId: studentUserId));
+        var inviteCode = invitation.InviteCode;
 
         session.ActAs(studentUserId, seed.SelfEmail!, "Student");
         await session.SendAsync(new ClaimStudentLinkCommand(inviteCode, studentUserId));

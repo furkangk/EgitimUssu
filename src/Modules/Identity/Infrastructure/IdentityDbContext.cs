@@ -17,6 +17,8 @@ public sealed class IdentityDbContext : ModuleDbContext
     {
     }
 
+    public DbSet<ConsentRecord> ConsentRecords => Set<ConsentRecord>();
+
     public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
 
     public DbSet<UserRoleMembership> UserRoleMemberships => Set<UserRoleMembership>();
@@ -54,6 +56,7 @@ internal sealed class UserAccountConfiguration : IEntityTypeConfiguration<UserAc
         builder.Property(entity => entity.CreatedOnUtc).IsRequired();
         builder.Property(entity => entity.UpdatedOnUtc).IsRequired();
         builder.HasIndex(entity => entity.NormalizedEmail).IsUnique();
+        builder.HasMany(entity => entity.Consents).WithOne().HasForeignKey(entity => entity.UserId);
         builder.HasMany(entity => entity.RoleMemberships).WithOne().HasForeignKey(entity => entity.UserAccountId);
         builder.HasMany(entity => entity.RefreshSessions).WithOne().HasForeignKey(entity => entity.UserAccountId);
         builder.HasMany(entity => entity.SecurityTokens).WithOne().HasForeignKey(entity => entity.UserAccountId);
@@ -139,5 +142,22 @@ internal sealed class AccountDeletionRequestConfiguration : IEntityTypeConfigura
 
         // Bakım servisi "süresi dolan bekleyenler" sorgusunu bu indeksle koşar.
         builder.HasIndex(entity => new { entity.Status, entity.ScheduledForUtc });
+    }
+}
+
+internal sealed class ConsentRecordConfiguration : IEntityTypeConfiguration<ConsentRecord>
+{
+    public void Configure(EntityTypeBuilder<ConsentRecord> builder)
+    {
+        builder.ToTable("consent_records");
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Id).ValueGeneratedNever();
+        builder.Property(c => c.Sequence).UseIdentityByDefaultColumn();
+        builder.HasIndex(c => new { c.UserId, c.Purpose, c.Sequence });
+        builder.Property(c => c.DocumentType).HasMaxLength(32).IsRequired();
+        builder.Property(c => c.Purpose).HasMaxLength(32).IsRequired();
+        builder.Property(c => c.Version).HasMaxLength(32).IsRequired();
+        builder.Property(c => c.Decision).HasMaxLength(16).IsRequired();
+        builder.Property(c => c.Channel).HasMaxLength(16).IsRequired();
     }
 }

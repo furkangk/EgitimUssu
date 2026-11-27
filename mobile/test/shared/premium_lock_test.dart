@@ -15,7 +15,9 @@ import '../helpers/fake_membership_repository.dart';
 /// kararı vermez — K-09'un mobil karşılığı.
 void main() {
   testWidgets('premium kullanicida icerik dogrudan gosterilir', (tester) async {
-    final cubit = MembershipCubit(FakeMembershipRepository(snapshot: _premium()));
+    final cubit = MembershipCubit(
+      FakeMembershipRepository(snapshot: _premium()),
+    );
     await cubit.load();
 
     await _pump(tester, cubit);
@@ -44,7 +46,9 @@ void main() {
     await cubit.close();
   });
 
-  testWidgets('kilit kartindaki dugme paywall ekranina goturur', (tester) async {
+  testWidgets('kilit kartindaki dugme paywall ekranina goturur', (
+    tester,
+  ) async {
     final cubit = MembershipCubit(FakeMembershipRepository());
     await cubit.load();
 
@@ -63,7 +67,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: const Scaffold(
-            body: PremiumLockCard(message: 'PDF rapor Premium üyelik gerektirir.'),
+            body: PremiumLockCard(
+              message: 'PDF rapor Premium üyelik gerektirir.',
+            ),
           ),
         ),
       );
@@ -80,9 +86,8 @@ Future<void> _pump(WidgetTester tester, MembershipCubit cubit) async {
     routes: <RouteBase>[
       GoRoute(
         path: '/',
-        builder: (context, state) => const Scaffold(
-          body: PremiumLock(child: Text('Detayli analiz')),
-        ),
+        builder: (context, state) =>
+            const Scaffold(body: PremiumLock(child: Text('Detayli analiz'))),
       ),
       GoRoute(
         path: '/membership/paywall',

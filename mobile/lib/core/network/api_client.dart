@@ -23,7 +23,26 @@ class ApiClient {
           final generation = _sessionGeneration;
           options.extra[TokenRefreshInterceptor.sessionGenerationKey] =
               generation;
-          final token = await tokenStorage.readAccessToken();
+          // Public authentication must remain available even if a previous
+          // session's encrypted token can no longer be read.
+          if (options.path == '/api/identity/login' ||
+              options.path == '/api/identity/register') {
+            return handler.next(options);
+          }
+          final String? token;
+          try {
+            token = await tokenStorage.readAccessToken();
+          } catch (error, stackTrace) {
+            // Async interceptor errors must complete the handler; otherwise
+            // callers stay loading forever when secure storage is unavailable.
+            return handler.reject(
+              DioException(
+                requestOptions: options,
+                error: error,
+                stackTrace: stackTrace,
+              ),
+            );
+          }
           if (generation != _sessionGeneration) {
             return handler.reject(
               DioException(
@@ -80,6 +99,25 @@ class ApiClient {
   void dispose() {
     _pendingWrites.clear();
     _unauthorizedController.close();
+  }
+
+  Future<Map<String, dynamic>> patch(
+    String path, {
+    Map<String, dynamic>? data,
+    bool idempotent = false,
+  }) async {
+    try {
+      final response = await _post(
+        path,
+        data,
+        idempotent,
+        null,
+        method: 'PATCH',
+      );
+      return response.data ?? <String, dynamic>{};
+    } on DioException catch (error) {
+      throw ApiException.fromDioException(error);
+    }
   }
 
   Future<Map<String, dynamic>> post(
@@ -177,14 +215,16 @@ class ApiClient {
     bool idempotent,
     String? idempotencyKey, {
     String? retryIdentity,
+    String method = 'POST',
   }) async {
     if (!idempotent && idempotencyKey == null) {
-      return _dio.post<Map<String, dynamic>>(
+      return _dio.request<Map<String, dynamic>>(
         path,
         data: data,
-        options: data is FormData
-            ? Options(sendTimeout: const Duration(seconds: 120))
-            : null,
+        options: Options(
+          method: method,
+          sendTimeout: data is FormData ? const Duration(seconds: 120) : null,
+        ),
       );
     }
     final generation = _sessionGeneration;
@@ -192,6 +232,7 @@ class ApiClient {
     final identity = jsonEncode([
       subject,
       path,
+      method,
       retryIdentity ?? _canonical(data),
     ]);
     final pending = idempotencyKey == null ? _pendingWrites[identity] : null;
@@ -200,6 +241,7 @@ class ApiClient {
     final original =
         pending?.$2 ?? (data is FormData ? data : jsonDecode(jsonEncode(data)));
     final options = Options(
+      method: method,
       headers: {'Idempotency-Key': key},
       sendTimeout: original is FormData ? const Duration(seconds: 120) : null,
     );
@@ -211,7 +253,7 @@ class ApiClient {
           statusCode: 401,
         );
       }
-      return _dio.post<Map<String, dynamic>>(
+      return _dio.request<Map<String, dynamic>>(
         path,
         data: original is FormData && original.isFinalized
             ? original.clone()
@@ -314,9 +356,10 @@ class ApiClient {
   Future<Map<String, dynamic>> put(
     String path, {
     Map<String, dynamic>? data,
+    bool idempotent = false,
   }) async {
     try {
-      final response = await _dio.put<Map<String, dynamic>>(path, data: data);
+      final response = await _post(path, data, idempotent, null, method: 'PUT');
       return response.data ?? <String, dynamic>{};
     } on DioException catch (error) {
       throw ApiException.fromDioException(error);
@@ -326,8 +369,13 @@ class ApiClient {
   Future<Map<String, dynamic>> delete(
     String path, {
     Map<String, dynamic>? data,
+    bool idempotent = false,
   }) async {
     try {
+      if (idempotent) {
+        final response = await _post(path, data, true, null, method: 'DELETE');
+        return response.data ?? <String, dynamic>{};
+      }
       final response = await _dio.delete<Map<String, dynamic>>(
         path,
         data: data,

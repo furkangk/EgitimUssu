@@ -3,6 +3,7 @@ import 'package:egitim_ussu_mobile/core/network/api_exception.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_shadows.dart';
 import 'package:egitim_ussu_mobile/features/study/domain/study_contracts.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 
@@ -54,10 +55,7 @@ class _SubjectCatalogPageState extends State<SubjectCatalogPage> {
   }
 
   Future<void> _addSubject() async {
-    final name = await _promptText(
-      title: 'Ders ekle',
-      hint: 'Örn. Matematik',
-    );
+    final name = await _promptText(title: 'Ders ekle', hint: 'Örn. Matematik');
     if (name == null || name.trim().isEmpty) return;
     try {
       await _repo.createSubject(widget.studentId, name: name.trim());
@@ -106,9 +104,8 @@ class _SubjectCatalogPageState extends State<SubjectCatalogPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Dersler & Konular')),
+    return RoleScaffold(
+      semanticTitle: 'Dersler & Konular',
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
         onPressed: _addSubject,
@@ -118,8 +115,8 @@ class _SubjectCatalogPageState extends State<SubjectCatalogPage> {
       body: _loading
           ? const LoadingStateView(message: 'Yükleniyor...')
           : _error != null
-              ? ErrorStateView(message: _error!, onRetry: _load)
-              : _content(),
+          ? ErrorStateView(message: _error!, onRetry: _load)
+          : _content(),
     );
   }
 
@@ -146,16 +143,15 @@ class _SubjectCatalogPageState extends State<SubjectCatalogPage> {
 
   void _snack(String message, {bool success = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: success ? AppColors.accentGreen : AppColors.error,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: success ? AppColors.accentGreen : AppColors.error,
+      ),
+    );
   }
 
-  Future<String?> _promptText({
-    required String title,
-    required String hint,
-  }) {
+  Future<String?> _promptText({required String title, required String hint}) {
     final controller = TextEditingController();
     return showDialog<String>(
       context: context,
@@ -239,9 +235,9 @@ class _SubjectCard extends StatelessWidget {
                 child: Text(
                   subject.name,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               IconButton(
@@ -251,8 +247,10 @@ class _SubjectCard extends StatelessWidget {
               ),
               IconButton(
                 onPressed: onDeleteSubject,
-                icon: const Icon(Icons.delete_outline_rounded,
-                    color: AppColors.accentRed),
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.accentRed,
+                ),
                 tooltip: 'Dersi sil',
               ),
             ],
@@ -262,9 +260,9 @@ class _SubjectCard extends StatelessWidget {
               padding: const EdgeInsets.only(left: 2, top: 2, bottom: 4),
               child: Text(
                 'Konu ekleyerek başla',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
               ),
             )
           else
@@ -272,7 +270,10 @@ class _SubjectCard extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: subject.topics
-                  .map((t) => _TopicChip(topic: t, onDelete: () => onDeleteTopic(t)))
+                  .map(
+                    (t) =>
+                        _TopicChip(topic: t, onDelete: () => onDeleteTopic(t)),
+                  )
                   .toList(),
             ),
         ],
@@ -298,11 +299,13 @@ class _TopicChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Text(
-            topic.name,
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              topic.name,
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           InkWell(
@@ -310,7 +313,11 @@ class _TopicChip extends StatelessWidget {
             onTap: onDelete,
             child: const Padding(
               padding: EdgeInsets.all(4),
-              child: Icon(Icons.close_rounded, size: 16, color: AppColors.primary),
+              child: Icon(
+                Icons.close_rounded,
+                size: 16,
+                color: AppColors.primary,
+              ),
             ),
           ),
         ],

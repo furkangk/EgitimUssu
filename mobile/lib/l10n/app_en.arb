@@ -1139,7 +1139,6 @@
   },
   "route_notFound": "Page not found",
   "route_backHome": "Back to home",
-  "p20parent_weeklyHint": "Your child's progress this week",
   "p20parent_loading": "Loading parent dashboard...",
   "p20parent_error": "Something went wrong.",
   "p20parent_empty": "No approved child yet",
@@ -1239,5 +1238,626 @@
         "type": "int"
       }
     }
-  }
+  },
+  "nav_home": "Home",
+  "nav_program": "Schedule",
+  "nav_students": "Students",
+  "nav_finance": "Finance",
+  "nav_more": "More",
+  "nav_calendar": "Calendar",
+  "nav_lessons": "Lessons",
+  "more_assignmentsTitle": "Assignments",
+  "more_assignmentsSubtitle": "Track assignments across your students",
+  "program_emptyFilter": "There are no lessons matching this filter.",
+  "program_retry": "Try again",
+  "audit_missingLesson": "Lesson not found. Select a lesson from your lesson list.",
+  "audit_missingNote": "Note not found. Open a note from your lesson list.",
+  "audit_waitingSession": "Complete the lesson to add notes and assignments.",
+  "audit_noNotes": "No notes for this lesson yet.",
+  "audit_noAssignments": "No assignments for this lesson yet.",
+  "audit_noPayments": "No payment records are linked to this lesson.",
+  "audit_loadError": "Records could not be loaded. Please try again.",
+  "audit_retry": "Retry",
+  "audit_outstanding": "Outstanding amount",
+  "audit_noteContent": "Lesson note content",
+  "audit_download": "Download",
+  "audit_close": "Close",
+  "audit_fileMissing": "Source file not found.",
+  "audit_saveFile": "Save lesson note",
+  "audit_fileSaved": "File saved.",
+  "audit_fileError": "Could not save the file. Please try again.",
+  "audit_selectSession": "Completed lesson",
+  "audit_noSessions": "Complete a lesson before adding assignments.",
+  "audit_existingAssignments": "This lesson already has assignments. Manage them from the Assignments page.",
+  "audit_assignmentSaved": "Assignments saved.",
+  "audit_assignTitle": "Assign homework",
+  "audit_assignments": "Assignments",
+  "audit_assignment": "Assignment",
+  "audit_assignmentHeading": "Title",
+  "audit_assignmentHint": "Assignment title",
+  "audit_assignmentRequired": "Assignment title is required.",
+  "audit_description": "Description",
+  "audit_descriptionHint": "Assignment details (optional)",
+  "audit_dueDate": "Due date",
+  "audit_dateHint": "Select a date (optional)",
+  "audit_addAssignment": "Add assignment",
+  "audit_resourcesHint": "Share files using the Resources tab in lesson details.",
+  "p21_invitations": "Invitations",
+  "p21_invitationHelp": "Select an existing student, then create a student or parent code. Add your first student manually.",
+  "p21_student": "Student",
+  "p21_parent": "Parent",
+  "p21_createCode": "Create code",
+  "p21_join": "Join with code",
+  "p21_inviteCode": "Invitation code",
+  "p21_codeInvalid": "Enter the 8-character invitation code.",
+  "p21_copy": "Copy",
+  "p21_share": "Share code",
+  "p21_renew": "Renew",
+  "p21_cancelInvite": "Cancel invitation",
+  "p21_cancelQuestion": "This invitation code will no longer work. Continue?",
+  "p21_emptyInvites": "No invitations yet",
+  "p21_selectStudent": "Select student",
+  "p21_pending": "Pending approval",
+  "p21_linked": "Linked",
+  "p21_cancelled": "Cancelled",
+  "p21_expired": "Expired",
+  "p21_rejected": "Rejected",
+  "p21_shareError": "Sharing could not open. You can copy the code.",
+  "p21_copied": "Code copied",
+  "p21_claimSuccess": "You are now connected to your teacher.",
+  "p21_createProfile": "Create your teacher profile",
+  "p21_required": "This field is required.",
+  "p21_invalidNumber": "Enter a valid number.",
+  "p21_currency": "Currency",
+  "p21_format": "Lesson format",
+  "p21_years": "Experience (years)",
+  "p21_expires": "Expires: {date}",
+  "@p21_expires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "p21_text0": "No students yet",
+  "p21_text1": "Start by adding a student.",
+  "p21_text2": "No students match your search.",
+  "p21_text3": "Add student",
+  "p21_text4": "Please describe the goal more clearly.",
+  "p21_text5": "Grade is required.",
+  "p21_text6": "Grade is too short.",
+  "p21_text7": "Phone must contain at least 10 digits.",
+  "p21_text8": "Student name is required.",
+  "p21_text9": "Enter first and last name.",
+  "p21_text10": "Subject is required.",
+  "p21_text11": "Subject is too short.",
+  "p21_text12": "Could not load students",
+  "p21_text13": "Invitations",
+  "p21_text14": "Save student",
+  "p21_text15": "Invitations",
+  "p21_text16": "Add student",
+  "p21_text17": "Invite a student or parent to the app.",
+  "p21_text18": "Save the student’s basic details.",
+  "p21_text19": "Add manually",
+  "p21_text20": "Student full name",
+  "p21_text21": "Grade / level",
+  "p21_text22": "Grade 9",
+  "p21_text23": "Contact email",
+  "p21_text24": "Contact phone",
+  "p21_text25": "Improve mathematics exam results",
+  "p21_text26": "Review of fundamentals needed",
+  "p21_text27": "Search students",
+  "p21_text28": "Loading your teachers...",
+  "p21_text29": "No teachers yet",
+  "p21_text30": "Your teacher’s details appear here after they schedule a lesson.",
+  "p21_text31": "Send message",
+  "p21_text32": "Hourly",
+  "p21_recordCount": "{count} records",
+  "@p21_recordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p21_teacherCount": "You study with {count} teachers",
+  "@p21_teacherCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p21_experienceYears": "{count} years",
+  "@p21_experienceYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p21_myParents": "My parents",
+  "p21_parentLinksHelp": "Manage parent requests and access",
+  "p21_parentUnknown": "Parent name not provided",
+  "p21_noParents": "No parent links yet.",
+  "p21_createSelfInvite": "Create / renew parent invite code",
+  "p21_parentCodeHelp": "A parent using this code will be linked to your profile. Share only with the intended person. Renewing invalidates the previous code.",
+  "p21_approve": "Approve",
+  "p21_reject": "Reject",
+  "p21_revoke": "Revoke access",
+  "p21_confirmParent": "Are you sure you want to change this parent link?",
+  "p21_approved": "Approved",
+  "p21_revoked": "Access revoked",
+  "p21_alreadyApproved": "This link is already approved. The list was refreshed.",
+  "p21_editOwnProfile": "Edit my profile",
+  "p21_profileHelp": "Name, grade, contact and goals",
+  "p21_fullName": "Full name",
+  "p21_grade": "Grade",
+  "p21_email": "Email",
+  "p21_phone": "Phone",
+  "p21_goal": "Goal",
+  "p21_targetExam": "Target exam",
+  "p21_birthDate": "Date of birth (YYYY-MM-DD)",
+  "p21_invalidDate": "Enter a valid date (YYYY-MM-DD).",
+  "p21_examNone": "Not specified",
+  "p21_examSchool": "School exam",
+  "p21_examOther": "Other",
+  "p21_profileMissing": "Student profile not found.",
+  "p21_membership": "My membership",
+  "p21_membershipHelp": "View your current membership and benefits",
+  "p21_privacy": "Privacy",
+  "p21_notifications": "Notification preferences",
+  "p21parent_children": "My children",
+  "p21parent_childrenHint": "Children and link status",
+  "p21parent_claim": "Link with code",
+  "p21parent_codeHelp": "Enter the 8-character code shared by the student or teacher. Accepting the code immediately approves the link.",
+  "p21parent_pendingHelp": "This request is waiting for student approval.",
+  "p21parent_history": "Previous links",
+  "p21parent_noLinks": "No links yet",
+  "p21parent_unavailable": "Study data is unavailable.",
+  "p21parent_noStudy": "No study data yet.",
+  "p21parent_accessEnded": "Access to this child’s data is unavailable.",
+  "p21parent_profile": "Profile",
+  "p21parent_prefsTitle": "Notification preferences",
+  "p21parent_prefsHint": "When would you like to be notified?",
+  "p21parent_contact": "Contact",
+  "p21parent_linkCount": "Approved children",
+  "p21parent_account": "Parent account",
+  "p21parent_detail": "Progress details",
+  "p21parent_study": "Independent study",
+  "p21parent_thisWeek": "This week",
+  "p21parent_lastLesson": "Last lesson",
+  "p21parent_progress": "Progress",
+  "p21parent_noProgress": "Progress data is unavailable.",
+  "p21parent_subjectNet": "Net scores by subject",
+  "p21parent_navHome": "Home",
+  "p21parent_navChildren": "Children",
+  "p21parent_navNotifications": "Alerts",
+  "p21parent_sessions": "Sessions",
+  "p21schedule_reschedule": "Reschedule lesson",
+  "p21schedule_invalidRange": "End must be after start.",
+  "p21schedule_override": "Reschedule during time off?",
+  "p21schedule_overrideHint": "The selected time is unavailable. Continue for this lesson?",
+  "p21schedule_start": "Start",
+  "p21schedule_end": "End",
+  "p21schedule_endExclusive": "End (exclusive date)",
+  "p21schedule_note": "Note (optional)",
+  "p21schedule_title": "Title",
+  "p21schedule_timeOff": "Time off",
+  "p21schedule_holiday": "Holiday",
+  "p21schedule_leave": "Leave",
+  "p21schedule_official": "Public holiday",
+  "p21schedule_other": "Other",
+  "p21schedule_deleteBlock": "Delete time off?",
+  "p21schedule_conflicts": "Conflicting lessons — lessons were not cancelled automatically",
+  "p21schedule_refresh": "Refresh",
+  "p21schedule_requests": "Lesson requests",
+  "p21schedule_noRequests": "No pending lesson requests.",
+  "p21schedule_original": "Original occurrence",
+  "p21schedule_proposed": "Proposed time",
+  "p21schedule_accept": "Accept",
+  "p21schedule_acceptHint": "Accept this request? If a time was proposed, only the requested occurrence is moved.",
+  "p21schedule_openFailed": "Could not open the meeting. Use a valid http/https link.",
+  "p21pay_declare": "I have paid",
+  "p21pay_notTransfer": "This is a payment declaration. No money is transferred; collection is recorded after teacher approval.",
+  "p21pay_pending": "Awaiting teacher approval",
+  "p21pay_confirmed": "Declaration confirmed",
+  "p21pay_rejected": "Declaration rejected",
+  "p21pay_amount": "Amount",
+  "p21pay_exactAmount": "Enter the remaining amount of this record.",
+  "p21pay_declarations": "Payment declarations",
+  "p21pay_noDeclarations": "No pending payment declarations.",
+  "p21pay_missingRecord": "Payment record unavailable. Refresh the page.",
+  "p21pay_confirm": "Confirm collection",
+  "p21pay_confirmHint": "This declared amount will be recorded as collected.",
+  "p21pay_noRecords": "No payment summary available.",
+  "p21pay_latestTwenty": "Latest 20 payment records",
+  "p21pay_status": "Declaration status",
+  "p21pay_showArchived": "Show archived students",
+  "p21pay_archive": "Archive link",
+  "p21pay_unarchive": "Restore link",
+  "p21pay_archiveHint": "This teacher–student link will be archived. History is retained; new lessons, payments and parent invitations are disabled.",
+  "p21pay_unarchiveHint": "The teacher–student link will be restored.",
+  "p21pay_rate": "Lesson rate",
+  "p21pay_currency": "Currency",
+  "p21pay_rateInvalid": "Enter a valid amount greater than zero.",
+  "p21pay_archived": "Link archived",
+  "p21pay_noRate": "Rate not set",
+  "p21request_reschedule": "Reschedule request",
+  "p21request_cancel": "Cancellation request",
+  "p21request_reason": "Reason for request",
+  "p21request_submit": "Send request",
+  "p21request_hint": "The lesson changes only after your teacher approves.",
+  "p21request_choose": "Select an occurrence in the calendar to take action.",
+  "p21request_calendar": "Choose from calendar",
+  "p21request_pending": "Awaiting teacher response",
+  "p21request_accepted": "Request accepted",
+  "p21request_rejected": "Request rejected",
+  "p21request_noResources": "No recorded lesson session or resources for this occurrence.",
+  "p21request_charge": "Apply charge under the cancellation policy",
+  "p21request_cancelHint": "Only this occurrence will be cancelled. With charging off no fee is applied; with charging on the existing notice period and percentage apply.",
+  "p21request_future": "Start must be in the future and end must be after start.",
+  "p21request_noRequests": "No requests for this lesson.",
+  "p21request_resources": "Lesson resources",
+  "p21request_addResource": "Add resource",
+  "p21request_emptyTeacher": "You have not added any resources yet.",
+  "p21request_emptyStudent": "No resources shared for this lesson.",
+  "p21request_linkFailed": "Could not open the link.",
+  "p21request_fileMissing": "File not found.",
+  "p21request_downloaded": "File downloaded.",
+  "p21request_downloadFailed": "Could not download the file.",
+  "p21request_removeResource": "Remove resource",
+  "p21request_removeHint": "Remove this resource from the list?",
+  "p21request_upload": "Upload file",
+  "p21request_uploadHint": "Up to 10 MB; PDF, images and office files",
+  "p21request_addLink": "Add link",
+  "p21request_linkHint": "Video, document or website address",
+  "p21request_resourceTitle": "Resource title",
+  "p21request_resourceAdded": "Resource added.",
+  "p21request_resourceFailed": "Could not add resource.",
+  "p21request_linkAddress": "Link address",
+  "p21request_resourceLoadFailed": "Could not load lesson resources.",
+  "p21request_resourceRemoveFailed": "Could not remove resource.",
+  "p21request_sizeB": "{amount} B",
+  "@p21request_sizeB": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p21request_sizeKB": "{amount} KB",
+  "@p21request_sizeKB": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p21request_sizeMB": "{amount} MB",
+  "@p21request_sizeMB": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p21account_title": "Account details",
+  "p21account_loadFailed": "Account details could not be loaded.",
+  "p21account_teacher": "Teacher",
+  "p21account_student": "Student",
+  "p21account_parent": "Parent",
+  "p21account_admin": "Admin",
+  "p21account_created": "Account created",
+  "p21account_verified": "Email verified",
+  "p21account_unverified": "Email not yet verified",
+  "p21account_password": "Reset password",
+  "p21account_pending": "Account deletion is pending",
+  "p21account_requested": "Requested on",
+  "p21account_scheduled": "Scheduled deletion",
+  "p21account_cancelDeletion": "Cancel deletion request",
+  "p21account_delete": "Delete my account",
+  "p21account_deleteHint": "Requesting account deletion starts a 30-day waiting period. You can cancel during this period. Personal data is anonymized when the period ends.",
+  "p21consent_notice": "Privacy notice",
+  "p21consent_sharing": "Study sharing consent text",
+  "p21consent_draft": "v0-taslak · Draft awaiting legal approval",
+  "p21consent_optional": "The privacy notice provides information. Sharing choices below are optional; you can register without selecting them.",
+  "p21consent_teacher": "Share my independent study data with my teacher",
+  "p21consent_parent": "Share my independent study data with my parent",
+  "p21consent_withdrawHint": "Turn these choices off to withdraw consent. Lesson, homework and payment records are unaffected.",
+  "p21consent_setupFailed": "Your account was created; sharing setup could not be completed. Check your choices here and try again.",
+  "p21consent_loadFailed": "The text could not be loaded. Please try again.",
+  "p21consent_turkish": "The versioned draft text is in Turkish.",
+  "p21privacy_title": "Privacy and security",
+  "p21privacy_loading": "Loading settings…",
+  "p21privacy_loadFailed": "Settings could not be loaded.",
+  "p21privacy_saveFailed": "The setting could not be saved.",
+  "p21privacy_scope": "Study data visibility",
+  "p21privacy_standard": "Standard",
+  "p21privacy_standardHint": "People you authorize can see study summaries and details.",
+  "p21privacy_limited": "Limited",
+  "p21privacy_limitedHint": "Weekly totals only; session and test details are not shared.",
+  "p21privacy_hidden": "Hidden",
+  "p21privacy_hiddenHint": "Independent study data is not shared.",
+  "p21privacy_sessions": "Session security",
+  "p21privacy_keep": "Stay signed in on all devices",
+  "p21privacy_keepHint": "You can stay signed in on multiple devices.",
+  "p21privacy_latest": "Keep only the latest device",
+  "p21privacy_latestHint": "Other devices are signed out the next time you sign in.",
+  "p21consent_close": "Close",
+  "p21consent_createAccount": "Start by creating your {role} account.",
+  "@p21consent_createAccount": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "p21chat_deleted": "Deleted account",
+  "p21chat_ended": "This relationship has ended. You can read the history but cannot send new messages.",
+  "p21chat_readOnly": "Read only",
+  "p21chat_messageTeacher": "Message teacher",
+  "p21chat_chooseTeacher": "Choose teacher",
+  "p21chat_noTeacher": "No teacher is available for messaging.",
+  "rolehdr_teacher": "Teacher",
+  "rolehdr_student": "Student",
+  "rolehdr_parent": "Parent",
+  "rolehdr_grade": "Grade {grade}",
+  "@rolehdr_grade": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "rolehdr_children": "{count, plural, =1{1 child} other{{count} children}}",
+  "@rolehdr_children": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rolehdr_back": "Back",
+  "rolehdr_notifications": "Notifications",
+  "rolehdr_messages": "Messages",
+  "rolehdr_more": "More",
+  "rolehdr_profile": "Profile",
+  "stuhome_thisWeek": "This week {total}",
+  "@stuhome_thisWeek": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "stuhome_streak": "{days}-day streak",
+  "@stuhome_streak": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_today": "Today",
+  "stuhome_todayOfGoal": "{done} / {goal} min",
+  "@stuhome_todayOfGoal": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_todayOnly": "{done} min",
+  "@stuhome_todayOnly": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_start": "Start studying",
+  "stuhome_lesson": "Lesson",
+  "stuhome_assignment": "Assignment",
+  "stuhome_tomorrow": "Tomorrow",
+  "stuhome_noDue": "no due date",
+  "stuhome_dueToday": "due today",
+  "stuhome_dueTomorrow": "due tomorrow",
+  "stuhome_dueOn": "due {date}",
+  "@stuhome_dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stuhome_privateLesson": "Private lesson",
+  "stuhome_online": "Online",
+  "stuhome_inPerson": "In person",
+  "stuhome_hoursMinutes": "{h} h {m} min",
+  "@stuhome_hoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_hours": "{h} h",
+  "@stuhome_hours": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_minutes": "{m} min",
+  "@stuhome_minutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "stuhome_mon": "Mon",
+  "stuhome_tue": "Tue",
+  "stuhome_wed": "Wed",
+  "stuhome_thu": "Thu",
+  "stuhome_fri": "Fri",
+  "stuhome_sat": "Sat",
+  "stuhome_sun": "Sun",
+  "krono_title": "Study timer",
+  "krono_tabStopwatch": "Stopwatch",
+  "krono_tabRecords": "My records",
+  "krono_resume": "Pick up where you left off",
+  "krono_srcProgram": "From plan",
+  "krono_srcFree": "Free",
+  "krono_srcManual": "Type in",
+  "krono_freeTitle": "Free study",
+  "krono_freeHint": "Start without picking a subject or topic. The time adds to your overall study.",
+  "krono_topicsOf": "{subject} topics",
+  "@krono_topicsOf": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_noProgram": "No lessons in your plan for the coming days. Start free or type the subject in.",
+  "krono_subject": "Subject",
+  "krono_subjectHint": "e.g. Mathematics",
+  "krono_topic": "Topic",
+  "krono_optional": "(optional)",
+  "krono_topicHint": "e.g. Derivatives",
+  "krono_target": "Target time",
+  "krono_minutes": "{n} min",
+  "@krono_minutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_decrease": "Decrease by 5 minutes",
+  "krono_increase": "Increase by 5 minutes",
+  "krono_start": "Start studying",
+  "krono_privateLesson": "Private lesson",
+  "krono_ownPlan": "Your own plan",
+  "krono_today": "Today",
+  "krono_tomorrow": "Tomorrow",
+  "krono_yesterday": "Yesterday",
+  "krono_addForgotten": "Add a session you forgot",
+  "krono_addTitle": "Add past study time",
+  "krono_date": "Date",
+  "krono_duration": "Duration",
+  "krono_cancel": "Cancel",
+  "krono_add": "Add",
+  "krono_added": "{n} min added",
+  "@krono_added": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_subjectRequired": "Enter a subject.",
+  "krono_addFailed": "Couldn't add the session. Try again.",
+  "krono_sourceStopwatch": "Stopwatch",
+  "krono_sourceManual": "Added manually",
+  "krono_recordsEmpty": "No records yet. Your stopwatch sessions will show up here.",
+  "krono_recordsError": "Couldn't load records.",
+  "krono_retry": "Try again",
+  "krono_allHistory": "See full history",
+  "krono_running": "Studying · {subject}",
+  "@krono_running": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_onBreak": "On break",
+  "krono_targetOf": "target {n} min",
+  "@krono_targetOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_left": "{m} min {s} s left",
+  "@krono_left": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      },
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_reached": "Target reached",
+  "krono_breakClock": "Break {clock}",
+  "@krono_breakClock": {
+    "placeholders": {
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_pause": "Take a break",
+  "krono_finish": "Finish",
+  "krono_continue": "Continue",
+  "krono_cancelSession": "Cancel session",
+  "krono_confirmTitle": "Cancel this session?",
+  "krono_confirmBody": "{minutes} min of study won't be saved. You can't undo this.",
+  "@krono_confirmBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_confirmBack": "Back to studying",
+  "krono_confirmDiscard": "Discard",
+  "krono_discarded": "Session cancelled",
+  "krono_total": "Total time",
+  "krono_break": "Break",
+  "krono_breakCount": "{n}× · {clock}",
+  "@krono_breakCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "krono_dialProgress": "{percent}% of the target done",
+  "@krono_dialProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_saved": "Study saved",
+  "krono_net": "Net study",
+  "krono_goal": "Target",
+  "krono_goalPercent": "{percent}%",
+  "@krono_goalPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "krono_goalReached": "Reached",
+  "krono_goToRecords": "Go to my records"
 }

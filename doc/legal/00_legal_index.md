@@ -4,7 +4,7 @@ summary: "KVKK metinlerinin listesi, doldurulacak alanlar, hukuk onayı durumu v
 tags: [kvkk, hukuk, index, E-07, Q5]
 status: "🟡 taslak seti hazır — hukuk onayı ve alan doldurma bekliyor"
 authority: derived
-updated: 2026-09-05
+updated: 2026-11-17
 ---
 
 # ⚖️ Hukuki Metinler — İndeks ve Durum
@@ -74,7 +74,7 @@ Bunlar taslakları onaylatmakla çözülmez; sözleşme, karar veya kod gerektir
 |---|------|-------------|--------------|
 | **R-1** | **Altyapının tamamı yurt dışında** (barındırma, veritabanı, önbellek, push, dosya) | Sistem ilk kullanıcı kaydıyla yurt dışına aktarım yapar. KVKK m.9 (7499 s. Kanun'la değişik) bunu yeterlilik kararına / uygun güvencelere bağlar; standart sözleşme kullanılırsa **5 iş günü içinde Kurul'a bildirim** gerekir | Hukuki dayanağın kurulması **veya** yurt içi barındırmaya geçiş. Metinle kapanmaz |
 | **R-2** | **Çocuk verisi** — kullanıcıların çoğu reşit değil, ama yaş bilinmiyor ve veli onayı adımı yok | Küçüğün hukuki işlem ehliyeti sınırlıdır; rıza ve sözleşme kural olarak yasal temsilcinin katılımını gerektirir. Bugün sistem yaşı **bilmiyor** (`DateOfBirth` opsiyonel), dolayısıyla kuralı uygulayamıyor | Doğum tarihinin zorunlu hâle gelmesi + 18 yaş altı için veli onayı akışı (envanter §5, Ç-1…Ç-5) |
-| **R-3** | **Rıza kaydı yok** | `user_settings`'teki boolean rızanın *şu anki durumunu* tutar; ne zaman, hangi metin sürümüne verildiğini tutmaz. İspat yükü veri sorumlusundadır — bugün ispat edilemez | `consent_records` tablosu (açık rıza metni §7) |
+| **R-3** | **Rıza kaydı teknik olarak mevcut (P21 T7)** | `consent_records` amaç, karar, sürüm, kanal ve sunucu zamanını tutar. Etkin paylaşım ayar ve geçerli grant gerektirir. Hukuki yeterlilik/yayın onayı P27’de açık | `consent_records` tablosu (açık rıza metni §7) |
 | **R-4** | **Serbest metin alanları özel nitelikli veri taşıyabilir** | "Disleksi tanısı var" yazan bir ders notu, m.6 rejimine giren sağlık verisi üretir | Arayüz uyarıları + veri minimizasyonu; kalan risk kabul edilir ve kayıt altında tutulur |
 | **R-5** | **Öğretmen-yönetimli öğrenciye aydınlatma ulaşmıyor** | Hesabı olmayan öğrenciye metin gösterilemiyor; yükümlülük yine veri sorumlusunun | Öğretmen beyanı + e-posta ile iletim (envanter §5, Ç-4) |
 | **R-6** | **Yedekler silme talebinin kör noktası** | Silinen veri 30 gün yedeklerde durur | Saklama politikası §2.4'te açıklandı; geri yükleme sonrası silmelerin yeniden uygulanması gerekir |
@@ -106,4 +106,22 @@ Bunlar taslakları onaylatmakla çözülmez; sözleşme, karar veya kod gerektir
 
 ---
 
-*Hukuki Metinler İndeksi | Güncelleme: 2026-09-05 (ilk sürüm — Q5 taslak düzeyinde açıldı)*
+*Hukuki Metinler İndeksi | Güncelleme: 2026-11-17 (ilk sürüm — Q5 taslak düzeyinde açıldı)*
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+R-3 teknik kayıt ayağı P21 T7 ile tamamlandı: sürümlü, amaç/karar/kanal/sunucu zamanı içeren consent_records ve geri alma kapısı vardır. Mobil metin sürümü v0-taslak geliştirme kimliğidir; taslağı hukukça onaylanmış/yürürlükte yapmaz. R-1/R-2 ve diğer hukuk/çocuk verisi/yayın işleri P27’de açık kalır.
+
+Güncelleme: 2026-11-17
+
+
+## P21 T9 — Üç rol kapanış doğrulaması
+
+Güncelleme: 2026-11-17
+
+Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
+
+Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
+
+Rıza kayıt/gösterim teknik ayağı tamamdır; v0-taslak hukuki onay veya yayın izni değildir. Çocuk verisi, yurt dışı aktarım ve sözleşme tamamlama P27 kapsamındadır.

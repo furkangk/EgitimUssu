@@ -8,6 +8,9 @@ namespace EgitimUssu.Modules.Parents.Infrastructure;
 
 internal sealed class ParentRepository : IParentRepository
 {
+        public async Task<IReadOnlyCollection<ParentChildLink>> ListLinksForStudentAsync(Guid studentId, CancellationToken cancellationToken)
+        => await _dbContext.ParentChildLinks.AsNoTracking().Where(link => link.StudentId == studentId)
+            .OrderByDescending(link => link.RequestedOnUtc).ToArrayAsync(cancellationToken);
     private readonly ParentsDbContext _dbContext;
 
     public ParentRepository(ParentsDbContext dbContext)

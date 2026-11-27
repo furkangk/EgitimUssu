@@ -119,6 +119,7 @@ public sealed class ParentPaymentSettlementIntegrityTests
 
     private sealed class DeclarationRepository(ParentPaymentDeclaration? item = null) : IParentPaymentDeclarationRepository
     {
+        public Task<ParentPaymentDeclaration?> GetLatestForParentAsync(Guid paymentRecordId, Guid parentUserId, CancellationToken cancellationToken) => Task.FromResult(Item);
         public ParentPaymentDeclaration? Item { get; private set; } = item;
         public int SaveCount { get; private set; }
         public Task<Result> TryAddPendingAsync(ParentPaymentDeclaration declaration, CancellationToken cancellationToken)

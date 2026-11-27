@@ -186,7 +186,7 @@ class _WelcomePhoto extends StatelessWidget {
                 if (loadingProgress == null) {
                   return child;
                 }
-                return const _PhotoFallback(isLoading: true);
+                return const _PhotoFallback();
               },
             ),
             const DecoratedBox(
@@ -295,129 +295,24 @@ class _PhotoBadge extends StatelessWidget {
 }
 
 class _PhotoFallback extends StatelessWidget {
-  const _PhotoFallback({this.isLoading = false});
-
-  final bool isLoading;
+  const _PhotoFallback();
 
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final visualSize = constraints.maxHeight < 260 ? 112.0 : 168.0;
-        final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: AppColors.primary,
-          fontWeight: FontWeight.w700,
-        );
-
-        return DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: <Color>[
-                AppColors.primaryLight,
-                Color(0xFFDCEBFF),
-                Color(0xFFF1F5FF),
-              ],
-            ),
-          ),
-          child: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              Positioned(
-                top: -12,
-                right: -8,
-                child: Container(
-                  width: 124,
-                  height: 124,
-                  decoration: BoxDecoration(
-                    color: AppColors.accentBlue.withValues(alpha: 0.14),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: -18,
-                bottom: 36,
-                child: Container(
-                  width: 116,
-                  height: 116,
-                  decoration: BoxDecoration(
-                    color: AppColors.accentOrange.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 22),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: SizedBox(
-                      width: 220,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Container(
-                            width: visualSize,
-                            height: visualSize,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.72),
-                              borderRadius: BorderRadius.circular(28),
-                            ),
-                            child: Stack(
-                              children: <Widget>[
-                                Positioned(
-                                  left: 18,
-                                  right: 18,
-                                  bottom: 18,
-                                  child: Container(
-                                    height: 14,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primaryDark.withValues(
-                                        alpha: 0.08,
-                                      ),
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                  ),
-                                ),
-                                const Center(
-                                  child: Icon(
-                                    Icons.auto_stories_rounded,
-                                    size: 56,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          if (isLoading)
-                            const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                              ),
-                            )
-                          else
-                            Text(
-                              AppLocalizations.of(context).auth_welcomeBadge,
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: titleStyle,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [AppColors.primaryLight, Color(0xFFDCEBFF)],
+      ),
+    ),
+    child: Align(
+      alignment: Alignment(0, -0.65),
+      child: Icon(
+        Icons.auto_stories_rounded,
+        size: 64,
+        color: AppColors.primary,
+      ),
+    ),
+  );
 }

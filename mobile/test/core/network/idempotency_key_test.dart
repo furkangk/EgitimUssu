@@ -1,13 +1,16 @@
 import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:egitim_ussu_mobile/core/network/api_client.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../../helpers.dart';
 
 void main() {
-  for (final multipart in [false, true]) {
+  for (final method in ['POST', 'PATCH', 'PUT', 'DELETE', 'MULTIPART']) {
+    final multipart = method == 'MULTIPART';
     test(
-      'same transport retry key; next operation new key multipart=$multipart',
+      'same transport retry key; next operation new key method=$method',
       () async {
         final adapter = _Adapter();
         final dio = Dio(BaseOptions(baseUrl: 'https://test'))
@@ -21,7 +24,25 @@ void main() {
           dio.close();
         });
         Future<void> send() async {
-          if (multipart) {
+          if (method == 'PUT') {
+            await client.put(
+              '/records/a',
+              data: {'amount': 10},
+              idempotent: true,
+            );
+          } else if (method == 'DELETE') {
+            await client.delete(
+              '/records/a',
+              data: {'amount': 10},
+              idempotent: true,
+            );
+          } else if (method == 'PATCH') {
+            await client.patch(
+              '/write',
+              data: {'body': 'same'},
+              idempotent: true,
+            );
+          } else if (multipart) {
             await client.postMultipart(
               '/write',
               fields: {'body': 'same'},

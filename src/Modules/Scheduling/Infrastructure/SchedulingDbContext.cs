@@ -85,6 +85,7 @@ internal sealed class LessonChangeRequestConfiguration : IEntityTypeConfiguratio
         builder.ToTable("lesson_change_requests");
         builder.HasKey(entity => entity.Id);
         builder.Property(entity => entity.Reason).HasMaxLength(500).IsRequired();
+        builder.Property(entity => entity.Kind).HasConversion<string>().HasMaxLength(32).HasDefaultValue(LessonChangeRequestKind.Reschedule).IsRequired();
         builder.Property(entity => entity.Status).HasConversion<string>().HasMaxLength(32).IsRequired();
         builder.Property(entity => entity.CreatedOnUtc).IsRequired();
         builder.HasIndex(entity => new { entity.TeacherUserId, entity.Status });

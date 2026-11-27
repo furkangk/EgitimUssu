@@ -70,6 +70,7 @@ void main() {
 }
 
 class _Sessions implements LessonSessionRepository {
+  @override Future<List<LessonSession>> listStudentSessions(String studentId, {required DateTime dateFromUtc,required DateTime dateToUtc}) async => [];
   DateTime? key;
   String? started;
   static const session = LessonSession(

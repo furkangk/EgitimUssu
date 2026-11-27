@@ -161,8 +161,11 @@ public sealed class RealLateCancellationChargeTests(ContainerFixture fixture)
             var schedule = Guid.NewGuid(); var student = Guid.NewGuid(); var teacher = Guid.NewGuid();
             var first = new LessonChangeRequest(Guid.NewGuid(), schedule, student, teacher, "İlk", null, null, Now.AddDays(3), Now.AddHours(-2));
             var duplicate = new LessonChangeRequest(Guid.NewGuid(), schedule, student, teacher, "İkinci", null, null, Now.AddDays(3), Now.AddHours(-1));
-            db.LessonChangeRequests.AddRange(first, duplicate);
-            await db.SaveChangesAsync();
+            foreach (var row in new[] { first, duplicate })
+                await db.Database.ExecuteSqlInterpolatedAsync($"""
+                    INSERT INTO scheduling.lesson_change_requests ("Id","LessonScheduleId","StudentId","TeacherUserId","Reason","OccurrenceStartAtUtc","Status","CreatedOnUtc")
+                    VALUES ({row.Id},{row.LessonScheduleId},{row.StudentId},{row.TeacherUserId},{row.Reason},{row.OccurrenceStartAtUtc},'Pending',{row.CreatedOnUtc})
+                    """);
             await migrator.MigrateAsync();
             db.ChangeTracker.Clear();
             Assert.Equal(2, await db.LessonChangeRequests.CountAsync());

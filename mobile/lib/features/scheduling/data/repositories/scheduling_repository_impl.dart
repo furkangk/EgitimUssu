@@ -7,7 +7,103 @@ import 'package:egitim_ussu_mobile/features/scheduling/data/models/lesson_schedu
 import 'package:egitim_ussu_mobile/features/scheduling/data/models/study_schedule_models.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contracts.dart';
 
+import '../models/schedule_action_models.dart';
+
 class SchedulingRepositoryImpl implements SchedulingRepository {
+  @override Future<List<LessonChangeRequest>> listStudentChangeRequests(String studentId) async => (await _apiClient.getList('/api/scheduling/students/$studentId/lesson-requests')).map((e)=>changeRequestFromJson(e as Map<String,dynamic>)).toList();
+  @override Future<LessonChangeRequest> createChangeRequest({required String studentId,required String lessonScheduleId,required DateTime occurrenceStartAtUtc,required LessonChangeRequestKind kind,required String reason,DateTime? proposedStartAtUtc,DateTime? proposedEndAtUtc}) async => changeRequestFromJson(await _apiClient.post('/api/scheduling/students/$studentId/lesson-requests',idempotent:true,data:{'lessonScheduleId':lessonScheduleId,'occurrenceStartAtUtc':occurrenceStartAtUtc.toUtc().toIso8601String(),'kind':kind.apiValue,'reason':reason,'proposedStartAtUtc':proposedStartAtUtc?.toUtc().toIso8601String(),'proposedEndAtUtc':proposedEndAtUtc?.toUtc().toIso8601String()}));
+
+  @override
+  Future<LessonSchedule> rescheduleLesson({
+    required LessonSchedule lesson,
+    required OccurrenceScope scope,
+    required DateTime newStartAtUtc,
+    required DateTime newEndAtUtc,
+    String? note,
+    bool allowTimeOffOverride = false,
+  }) async => LessonScheduleModel.fromJson(
+    await _apiClient.post(
+      '/api/scheduling/lessons/${lesson.id}/reschedule',
+      idempotent: true,
+      data: {
+        'scope': scope.apiValue,
+        'occurrenceStartAtUtc': lesson.occurrenceKeyUtc
+            .toUtc()
+            .toIso8601String(),
+        'newStartAtUtc': newStartAtUtc.toUtc().toIso8601String(),
+        'newEndAtUtc': newEndAtUtc.toUtc().toIso8601String(),
+        'note': note,
+        'allowTimeOffOverride': allowTimeOffOverride,
+      },
+    ),
+  );
+  @override
+  Future<List<TimeOffBlock>> listTimeOff(
+    String teacherUserId,
+    DateTime startAtUtc,
+    DateTime endAtUtc,
+  ) async => (await _apiClient.getList(
+    '/api/scheduling/teachers/$teacherUserId/time-off',
+    queryParameters: {
+      'startAtUtc': startAtUtc.toUtc().toIso8601String(),
+      'endAtUtc': endAtUtc.toUtc().toIso8601String(),
+    },
+  )).map((e) => timeOffFromJson(e as Map<String, dynamic>)).toList();
+  @override
+  Future<CreatedTimeOff> createTimeOff(
+    String teacherUserId,
+    TimeOffBlock block,
+  ) async => createdTimeOffFromJson(
+    await _apiClient.post(
+      '/api/scheduling/teachers/$teacherUserId/time-off',
+      idempotent: true,
+      data: {
+        'type': switch (block.type) {
+          'Leave' => 2,
+          'Official' => 3,
+          'Other' => 4,
+          _ => 1,
+        },
+        'title': block.title,
+        'startAtUtc': block.startAtUtc.toUtc().toIso8601String(),
+        'endAtUtc': block.endAtUtc.toUtc().toIso8601String(),
+        'isAllDay': block.isAllDay,
+      },
+    ),
+  );
+  @override
+  Future<void> deleteTimeOff(String teacherUserId, String id) async {
+    await _apiClient.delete(
+      '/api/scheduling/teachers/$teacherUserId/time-off/$id',
+      idempotent: true,
+    );
+  }
+
+  @override
+  Future<List<LessonChangeRequest>> listTeacherChangeRequests(
+    String teacherUserId, {
+    bool onlyPending = true,
+  }) async => (await _apiClient.getList(
+    '/api/scheduling/teachers/$teacherUserId/lesson-requests',
+    queryParameters: {'onlyPending': onlyPending},
+  )).map((e) => changeRequestFromJson(e as Map<String, dynamic>)).toList();
+  @override
+  Future<void> acceptChangeRequest(String id, {bool isChargeable = false}) async {
+    await _apiClient.post(
+      '/api/scheduling/lesson-requests/$id/accept',
+      data: {'isChargeable':isChargeable},
+      idempotent: true,
+    );
+  }
+
+  @override
+  Future<void> rejectChangeRequest(String id) async {
+    await _apiClient.post(
+      '/api/scheduling/lesson-requests/$id/reject',
+      idempotent: true,
+    );
+  }
+
   SchedulingRepositoryImpl({
     required ApiClient apiClient,
     required AppConfig config,

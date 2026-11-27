@@ -5,6 +5,7 @@ import 'package:egitim_ussu_mobile/features/messaging/presentation/cubit/chat_cu
 import 'package:egitim_ussu_mobile/features/messaging/presentation/pages/messaging_inbox_page.dart';
 import 'package:egitim_ussu_mobile/features/messaging/presentation/widgets/messaging_widgets.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -32,14 +33,9 @@ class ChatPage extends StatelessWidget {
     final userId = context.select((AuthCubit c) => c.state.session?.userId);
 
     if (userId == null) {
-      return Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: SessionRequiredView(
-            title: AppLocalizations.of(context).chat_title,
-            subtitle: AppLocalizations.of(context).chat_signIn,
-          ),
-        ),
+      return SessionRequiredView(
+        title: AppLocalizations.of(context).chat_title,
+        subtitle: AppLocalizations.of(context).chat_signIn,
       );
     }
 
@@ -118,29 +114,41 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).chat_title,
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
             BlocBuilder<ChatCubit, ChatState>(
               buildWhen: (previous, current) =>
-                  previous.conversation?.isBlocked !=
-                      current.conversation?.isBlocked ||
-                  previous.conversation?.counterpartRole !=
-                      current.conversation?.counterpartRole,
+                  previous.conversation != current.conversation ||
+                  previous.relationshipEnded != current.relationshipEnded,
               builder: (context, state) {
-                final role = state.conversation?.counterpartRole;
+                final detail = state.conversation;
+                final viewerIsTeacher =
+                    detail?.teacherUserId ==
+                    context.read<ChatCubit>().currentUserId;
+                final role = viewerIsTeacher
+                    ? detail?.counterpartRole
+                    : kParticipantRoleTeacher;
+                final name = viewerIsTeacher
+                    ? detail?.counterpartDisplayName
+                    : detail?.teacherDisplayName;
+                final l10n = AppLocalizations.of(context);
                 return MessagingHeader(
-                  title: role == null
-                      ? AppLocalizations.of(context).chat_title
-                      : conversationTitleFor(
-                          role,
-                          AppLocalizations.of(context),
-                        ),
-                  subtitle: state.conversation?.isBlocked ?? false
-                      ? AppLocalizations.of(context).chat_blocked
-                      : null,
+                  title: detail == null
+                      ? l10n.chat_title
+                      : name ?? l10n.p21chat_deleted,
+                  subtitle:
+                      '${conversationTitleFor(role ?? kParticipantRoleTeacher, l10n)}${(detail?.isReadOnly ?? false) || state.relationshipEnded
+                          ? ' · ${l10n.p21chat_readOnly}'
+                          : (detail?.isBlocked ?? false)
+                          ? ' · ${l10n.chat_blocked}'
+                          : ''}',
+                  avatarName: detail == null
+                      ? null
+                      : name ?? l10n.p21chat_deleted,
                   trailing: const _BlockMenu(),
                 );
               },
@@ -220,11 +228,31 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
             ),
             BlocBuilder<ChatCubit, ChatState>(
               buildWhen: (previous, current) =>
-                  previous.canSend != current.canSend,
-              builder: (context, state) => MessageComposer(
-                enabled: state.canSend,
-                onSend: (text) => context.read<ChatCubit>().send(text),
-              ),
+                  previous.canSend != current.canSend ||
+                  previous.relationshipEnded != current.relationshipEnded ||
+                  previous.conversation?.isReadOnly !=
+                      current.conversation?.isReadOnly,
+              builder: (context, state) {
+                final ended =
+                    (state.conversation?.isReadOnly ?? false) ||
+                    state.relationshipEnded;
+                return Column(
+                  children: [
+                    if (ended)
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(AppLocalizations.of(context).p21chat_ended),
+                      ),
+                    Offstage(
+                      offstage: ended,
+                      child: MessageComposer(
+                        enabled: state.canSend,
+                        onSend: (text) => context.read<ChatCubit>().send(text),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),

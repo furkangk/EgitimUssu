@@ -7,13 +7,13 @@ authority: code
 code_refs:
   - mobile/lib/features/payments/presentation/pages/payment_form_page.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # Ödeme Ekle/Düzenle (`/payments/new`, `/payments/edit`)
 
 > **Feature:** `payments` · **Dosya:** `mobile/lib/features/payments/presentation/pages/payment_form_page.dart`
-> **State:** `PaymentsCubit` + `StudentsCubit` · **Veri:** ✅ Gerçek API · **Güncelleme:** 2026-11-15
+> **State:** `PaymentsCubit` + `StudentsCubit` · **Veri:** ✅ Gerçek API · **Güncelleme:** 2026-11-16
 
 ## Amaç
 Ödeme kaydı **oluşturma veya düzenleme**: gerçek öğrenci seçimi, ders/konu seçimi, tutar, vade, para birimi, ödeme yöntemi, not.
@@ -53,4 +53,10 @@ Regresyon: `mobile/test/features/payments/payment_form_parsing_test.dart` (gerç
 ## İlgili
 - Modül: [`../modules/m07_payments.md`](../modules/m07_payments.md) (M07)
 
-*Güncelleme: 2026-11-15 — P18 T4 mobil para ve idempotency.*
+*Güncelleme: 2026-11-16 — P18 T4 mobil para ve idempotency.*
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Öğrenci/ders/para birimi/ödeme yöntemi seçimleri `isExpanded` ve doğal seçenek yüksekliği kullanır. Uzun seçenekler 320 dp / 1,5× yazıda taşmaz; düzenleme rotası gerçek ödeme payload’ıyla ayrıca doğrulanır.
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

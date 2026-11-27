@@ -82,8 +82,8 @@ void main() {
     expect(find.text('Ödev (hafta)'), findsNothing);
     expect(find.text('Ders (hafta)'), findsNothing);
     expect(find.text('Demo'), findsNothing);
-    expect(find.text('7'), findsOneWidget);
-    expect(find.text('Çalışmaya Başla'), findsOneWidget);
+    expect(find.text('7 gün seri'), findsOneWidget);
+    expect(find.text('Çalışmaya başla'), findsOneWidget);
   });
   testWidgets('ödev API hatası gerçek hata ve yeniden deneme sunar', (
     tester,
@@ -122,13 +122,21 @@ void main() {
     await pump(tester, const StudentProfilePage());
     for (final text in [
       'Profili düzenle',
-      'Velim',
       'Bildirim ayarları',
       'Gizlilik ve Güvenlik',
       'Aboneliğim',
       'Demo',
     ]) {
       expect(find.text(text), findsNothing, reason: text);
+    }
+    for (final text in [
+      'Profilimi düzenle',
+      'Velim',
+      'Üyeliğim',
+      'Bildirim tercihleri',
+      'Gizlilik',
+    ]) {
+      expect(find.text(text), findsOneWidget);
     }
     expect(find.text('Öğretmenlerim'), findsOneWidget);
     expect(find.text('Çıkış yap'), findsOneWidget);
@@ -144,6 +152,23 @@ void main() {
 }
 
 class _Students implements StudentRepository {
+  @override
+  Future<void> setRate(
+    String studentId,
+    String teacherUserId,
+    int amountMinor,
+    String currency,
+  ) async => throw UnimplementedError();
+  @override
+  Future<void> archive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> unarchive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
+      throw UnimplementedError();
   @override
   Future<StudentProfile?> getByUser(String userId) async =>
       const StudentProfile(

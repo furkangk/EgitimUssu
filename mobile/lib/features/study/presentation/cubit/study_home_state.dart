@@ -8,18 +8,24 @@ class StudyHomeState extends Equatable {
     this.status = StudyHomeStatus.initial,
     this.studentId,
     this.dashboard,
+    this.weekly,
     this.errorMessage,
   });
 
   final StudyHomeStatus status;
   final String? studentId;
   final StudyDashboard? dashboard;
+
+  /// Haftalık gün gün özet; alınamazsa `null` (sayfa yine çizilir).
+  final WeeklySummary? weekly;
   final String? errorMessage;
 
   StudyHomeState copyWith({
     StudyHomeStatus? status,
     String? studentId,
     StudyDashboard? dashboard,
+    WeeklySummary? weekly,
+    bool clearWeekly = false,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -27,10 +33,17 @@ class StudyHomeState extends Equatable {
       status: status ?? this.status,
       studentId: studentId ?? this.studentId,
       dashboard: dashboard ?? this.dashboard,
+      weekly: clearWeekly ? null : weekly ?? this.weekly,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     );
   }
 
   @override
-  List<Object?> get props => <Object?>[status, studentId, dashboard, errorMessage];
+  List<Object?> get props => <Object?>[
+    status,
+    studentId,
+    dashboard,
+    weekly,
+    errorMessage,
+  ];
 }

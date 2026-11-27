@@ -147,6 +147,9 @@ class AuthRepositoryImpl implements AuthRepository {
     required String lastName,
     String? phoneNumber,
     int roleId = 2,
+    String? noticeVersion,
+    bool shareWithTeacher = false,
+    bool shareWithParent = false,
   }) async {
     await _logoutInFlight;
     final generation = _sessionGeneration;
@@ -168,6 +171,10 @@ class AuthRepositoryImpl implements AuthRepository {
         'lastName': lastName,
         'phoneNumber': phoneNumber,
         'roles': <int>[roleId],
+        if (noticeVersion != null) 'noticeVersion': noticeVersion,
+        'shareWithTeacher': shareWithTeacher,
+        'shareWithParent': shareWithParent,
+        'channel': 'mobile',
       },
     );
     final session = UserSessionModel.fromJson(response);
@@ -377,12 +384,13 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> _persistSession(UserSessionModel session, int generation) =>
       _serialize(() async {
         _checkSession(generation);
-        await Future.wait(<Future<void>>[
-          _tokenStorage.writeAccessToken(session.accessToken),
-          if (session.refreshToken != null)
-            _tokenStorage.writeRefreshToken(session.refreshToken!),
-          _localCache.writeString(_sessionKey, session.toCache()),
-        ]);
+        // The web secure-storage plugin initializes its encryption key on the
+        // first write. Parallel first writes can encrypt with different keys.
+        await _tokenStorage.writeAccessToken(session.accessToken);
+        if (session.refreshToken != null) {
+          await _tokenStorage.writeRefreshToken(session.refreshToken!);
+        }
+        await _localCache.writeString(_sessionKey, session.toCache());
         _checkSession(generation);
         _cacheStore.activate(session.userId);
       });

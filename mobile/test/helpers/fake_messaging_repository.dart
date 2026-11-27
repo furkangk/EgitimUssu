@@ -20,6 +20,24 @@ class FakeMessagingRepository implements MessagingRepository {
   }) : inbox = inbox ?? <ConversationSummary>[],
        store = messages ?? <ChatMessage>[];
 
+  @override
+  Future<ConversationDetail> getConversation(String id) async =>
+      detail ??
+      ConversationDetail(
+        id: id,
+        teacherUserId: 'teacher-1',
+        counterpartUserId: 'student-1',
+        counterpartRole: kParticipantRoleStudent,
+        studentId: 's-1',
+        lastMessageOnUtc: DateTime.utc(2026),
+        lastMessagePreview: null,
+        isBlocked: false,
+        blockedByMe: false,
+      );
+  List<StudentTeacher> teachers = [];
+  @override
+  Future<List<StudentTeacher>> listStudentTeachers(String studentId) async =>
+      teachers;
   List<ConversationSummary> inbox;
 
   /// Sunucudaki mesajlar (sıra önemsiz; sahte kendisi sıralar).
@@ -153,6 +171,9 @@ class FakeMessagingRepository implements MessagingRepository {
       lastMessageOnUtc:
           current?.lastMessageOnUtc ?? DateTime.utc(2026, 9, 4, 12),
       lastMessagePreview: current?.lastMessagePreview,
+      isReadOnly: current?.isReadOnly ?? false,
+      teacherDisplayName: current?.teacherDisplayName,
+      counterpartDisplayName: current?.counterpartDisplayName,
       isBlocked: isBlocked,
       blockedByMe: blockedByMe,
     );

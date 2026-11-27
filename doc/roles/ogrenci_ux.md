@@ -4,7 +4,7 @@ summary: "Öğrenci ekranlarının UX/UI vizyonu — günlük kullanım, hız, m
 tags: [rol, ogrenci, ux, tasarim]
 status: "🟡"
 authority: derived
-updated: 2026-08-19
+updated: 2026-11-27
 ---
 
 # 🎓 Öğrenci Deneyimi (Student UX) — EğitimÜssü
@@ -119,7 +119,7 @@ Bottom Navigation kullanılacaktır — **maksimum 4 sekme**:
 > 2026-07-21): tüm girdileri diğer sekmelere dağıtıldı — Rozetler/Hedefler → Çalış kısayolları (Task 2), Öğretmenlerim/
 > Dersler & Konular/Ödevlerim/Notlarım → Derslerim "Ders araçları" (Task 4), Gelişimim → Performans (Task 3),
 > Velim/Gizlilik/Bildirim/Abonelik/Ayarlar & Güvenlik/Çıkış → Profil'in yeni **Ayarlar menüsü** (Task 6). **Profil**
-> artık ayrı sekme (`/student/profile`), sayfa içi `AppPageHeader` kullanır (AppBar yok).
+> artık ayrı sekme (`/student/profile`), `RoleScaffold` (lacivert rol başlığı) kullanır (AppBar yok).
 > Sekme içerikleri (mevcut kod):
 > - **Performans** (`/student/performance`) 🟢: Task 3'te genişledi — eski Testler içeriğine (deneme gir + net trend
 >   grafiği + ders bazlı analiz (trend oku) + son denemeler, `listTests`'ten türetilir) ek olarak eski **Çalışmalarım**
@@ -334,7 +334,7 @@ Bu sekme **yalnızca öğretmen bağlıysa** görünmelidir. Öğretmen(ler), ö
 > **Not (kod gerçeği, 2026-07-21 — Task 6):** İstatistik kartlarına ek olarak sayfanın altında **Ayarlar menüsü**
 > var: Velim (→`/study/goals`) · Gizlilik ayarları (→`/study/goals`, aynı paylaşım ekranı) · Bildirim ayarları
 > (pasif, yakında) · Abonelik (pasif, Faz 5) · Ayarlar & Güvenlik (→`/account-info`) + **Çıkış yap** (bottom-sheet
-> onayı, `AuthCubit.logout()`). Sayfa artık `AppPageHeader` ile sayfa içi başlık kullanır (AppBar yok — bottom nav'ın
+> onayı, `AuthCubit.logout()`). Sayfa artık `RoleScaffold` ile ortak rol başlığını kullanır (AppBar yok — bottom nav'ın
 > kök sekmesi). Eski **Diğer** hub'ı (`/student/more`) kaldırıldı; rota `/student/profile`'a redirect eder.
 
 ---
@@ -420,3 +420,5 @@ AI yeni ekran tasarlarken aşağıdaki kurallara uymalıdır:
 ---
 
 *Öğrenci Deneyimi (Student UX) — Vizyon & Tasarım Hedefi | Güncelleme: 2026-08-19*
+
+Güncelleme: 2026-11-27 — `AppPageHeader` anıları `RoleScaffold`'a düzeltildi.

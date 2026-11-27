@@ -55,4 +55,26 @@ abstract final class AppColors {
 
   static const Color infoSurface = Color(0xFFE8F1FF);
   static const Color successSurface = Color(0xFFE8F8F4);
+
+  // Rol basligi (1D) ve alt menu (S2) — 2026-11-26 tasarimi.
+  static const Color headerPill = Color(0xFF163E66);
+  static const Color headerPillText = Color(0xFFDCE6F2);
+  static const Color avatarSilhouette = Color(0xFF8FA6C1);
+  static const Color amberInk = Color(0xFF2A1A00);
+  static const Color navInactive = Color(0xFF6B7686);
+  static const Color navBorder = Color(0xFFECEFF3);
+
+  // Durum metin/zemin eslesmeleri (rozet ve hap yazilari).
+  static const Color successText = Color(0xFF127A5B);
+  static const Color warningText = Color(0xFF9A5B00);
+  static const Color tealText = Color(0xFF13706F);
+  static const Color tealSurface = Color(0xFFE3F5F5);
+  static const Color purpleText = Color(0xFF6B3FD8);
+  static const Color purpleSurface = Color(0xFFF1EBFE);
+  static const Color infoText = Color(0xFF1E63C7);
+  static const Color dashedBorder = Color(0xFFC7CDD6);
+
+  // Kronometre (K6) — 2026-11-26 tasarimi.
+  static const Color textBody = Color(0xFF4B5563);
+  static const Color skyDashed = Color(0xFF9CB4CF);
 }

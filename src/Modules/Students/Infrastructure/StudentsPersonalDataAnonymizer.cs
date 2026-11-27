@@ -37,7 +37,7 @@ public sealed class StudentsPersonalDataAnonymizer : IPersonalDataAnonymizer
         // veli (daveti kullanan) olabilir; her üçünde de çocuğun adı bu satırda durur.
         var invites = await _dbContext.StudentParentInvites
             .Where(invite => studentIds.Contains(invite.StudentId)
-                || invite.TeacherUserId == subject.UserId
+                || invite.InviterUserId == subject.UserId
                 || invite.ClaimedByParentUserId == subject.UserId)
             .ToArrayAsync(cancellationToken);
 

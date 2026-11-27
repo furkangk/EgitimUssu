@@ -10,7 +10,7 @@ import 'package:egitim_ussu_mobile/features/study/presentation/lessons/lesson_ow
 import 'package:egitim_ussu_mobile/features/study/presentation/student_scope.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/widgets/student_bottom_nav.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/widgets/study_tab_widgets.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -136,7 +136,17 @@ class _StudentCalendarPageState extends State<StudentCalendarPage> {
   /// doğrudan kullanılabilir.
   void _openLessonDetail(CalendarOccurrence occ) {
     if (occ.entryId.isEmpty) return;
-    context.push('/student/lessons/${occ.entryId}');
+    context.push(
+      Uri(
+        path: '/student/lessons/${occ.entryId}',
+        queryParameters: {
+          'occurrenceStartAtUtc': occ.occurrenceKeyUtc
+              .toUtc()
+              .toIso8601String(),
+          'startAtUtc': occ.startAtUtc.toUtc().toIso8601String(),
+        },
+      ).toString(),
+    );
   }
 
   /// Görünen tarih değiştiğinde gerekirse (ay değişmişse) veriyi tazeler.
@@ -264,9 +274,10 @@ class _StudentCalendarPageState extends State<StudentCalendarPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return RoleScaffold(
+      semanticTitle: 'Derslerim',
       body: SafeArea(
+        top: false,
         bottom: false,
         child: _loading
             ? const LoadingStateView(message: 'Takvimin yükleniyor...')
@@ -297,13 +308,8 @@ class _StudentCalendarPageState extends State<StudentCalendarPage> {
       color: AppColors.primary,
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 96),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: <Widget>[
-          const AppPageHeader(
-            title: 'Derslerim',
-            subtitle: 'Program, kendi derslerin ve ders araçların.',
-          ),
-          const SizedBox(height: 12),
           _ModeSwitcher(
             value: _mode,
             onChanged: (value) => setState(() => _mode = value),

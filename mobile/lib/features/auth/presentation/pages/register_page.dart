@@ -3,6 +3,7 @@ import 'package:egitim_ussu_mobile/core/theme/app_shadows.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_state.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/legal_text_sheet.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,14 +26,14 @@ class RegisterPage extends StatefulWidget {
     }
   }
 
-  String get roleTitle {
+  String roleTitle(AppLocalizations l) {
     switch (role) {
       case 'veli':
-        return 'Veli';
+        return l.p21account_parent;
       case 'ogrenci':
-        return 'Öğrenci';
+        return l.p21account_student;
       default:
-        return 'Öğretmen';
+        return l.p21account_teacher;
     }
   }
 
@@ -48,6 +49,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _shareTeacher=false, _shareParent=false;
 
   @override
   void dispose() {
@@ -83,7 +85,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          _LogoHeader(roleTitle: widget.roleTitle),
+                          _LogoHeader(roleTitle: widget.roleTitle(AppLocalizations.of(context))),
                           const SizedBox(height: 8),
                           _RoleSelectionReturnBanner(
                             onTap: () => context.go('/role-selection'),
@@ -110,7 +112,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                     const SizedBox(height: 10),
                                   ],
                                   _LabeledField(
-                                    label: 'Ad',
+                                    label: AppLocalizations.of(context).auth_firstName,
                                     child: TextFormField(
                                       controller: _firstNameController,
                                       decoration: _inputDecoration(
@@ -222,6 +224,13 @@ class _RegisterPageState extends State<RegisterPage> {
                                     color: const Color(0xFFEFF2F6),
                                   ),
                                   const SizedBox(height: 14),
+                                  Text(AppLocalizations.of(context).p21consent_optional),
+                                  TextButton(onPressed:()=>showLegalText(context),child:Text(AppLocalizations.of(context).p21consent_notice)),
+                                  if(widget.roleId==3)...[
+                                    TextButton(onPressed:()=>showLegalText(context,sharing:true),child:Text(AppLocalizations.of(context).p21consent_sharing)),
+                                    Material(color:Colors.transparent,child:CheckboxListTile(contentPadding:EdgeInsets.zero,value:_shareTeacher,title:Text(AppLocalizations.of(context).p21consent_teacher),onChanged:state.status==AuthStatus.loading?null:(v)=>setState(()=>_shareTeacher=v??false))),
+                                    Material(color:Colors.transparent,child:CheckboxListTile(contentPadding:EdgeInsets.zero,value:_shareParent,title:Text(AppLocalizations.of(context).p21consent_parent),onChanged:state.status==AuthStatus.loading?null:(v)=>setState(()=>_shareParent=v??false))),
+                                  ],
                                   SizedBox(
                                     width: double.infinity,
                                     child: FilledButton(
@@ -253,6 +262,9 @@ class _RegisterPageState extends State<RegisterPage> {
                                                           _phoneController.text
                                                               .trim(),
                                                       roleId: widget.roleId,
+                                                      noticeVersion:consentDocumentVersion,
+                                                      shareWithTeacher:_shareTeacher,
+                                                      shareWithParent:_shareParent,
                                                     );
                                               }
                                             },
@@ -310,7 +322,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                     alignment: PlaceholderAlignment.middle,
                                     child: GestureDetector(
                                       onTap: () =>
-                                          context.go('/login?role=ogretmen'),
+                                          context.go('/login?role=${widget.role}'),
                                       child: Text(
                                         AppLocalizations.of(
                                           context,
@@ -415,7 +427,7 @@ class _LogoHeader extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '$roleTitle hesabinizi olusturarak baslayin.',
+          AppLocalizations.of(context).p21consent_createAccount(roleTitle),
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: AppColors.textSecondary,

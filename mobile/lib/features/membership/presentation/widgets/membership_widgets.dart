@@ -2,6 +2,7 @@ import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/membership/domain/membership_contracts.dart';
 import 'package:egitim_ussu_mobile/features/membership/domain/premium_features.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:flutter/material.dart';
 
 /// Üyelik ve paywall ekranlarının ortak iskeleti.
@@ -17,10 +18,9 @@ class MembershipScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(title)),
-      body: SafeArea(child: child),
+    return RoleScaffold(
+      semanticTitle: title,
+      body: SafeArea(top: false, child: child),
     );
   }
 }

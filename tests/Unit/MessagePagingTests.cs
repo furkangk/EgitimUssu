@@ -153,7 +153,7 @@ public sealed class MessagePagingTests
         // Sayfalama ilişkiden bağımsızdır; bağsız dizinle her satır salt-okunur gelir, bu testin konusu değil.
         var students = new FakeMessagingStudentDirectory();
         var policy = new ConversationRelationshipPolicy(students, students, new FakeMessagingParentAccessDirectory());
-        var result = await new ListConversationsQueryHandler(
+        var result = await new ListConversationsQueryHandler(new MessagingNames(),
                 new FakeMessagingCurrentUser(userId, "Teacher"), repository, policy)
             .Handle(new ListConversationsQuery(0, 20), CancellationToken.None);
 

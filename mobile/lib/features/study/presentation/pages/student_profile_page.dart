@@ -9,7 +9,7 @@ import 'package:egitim_ussu_mobile/features/study/presentation/study_format.dart
 import 'package:egitim_ussu_mobile/features/study/presentation/widgets/student_bottom_nav.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/widgets/study_tab_widgets.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,6 +34,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   List<StudyAchievement> _achievements = const <StudyAchievement>[];
   bool _loading = true;
   String? _error;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -42,6 +43,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   }
 
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
     setState(() {
       _loading = true;
       _error = null;
@@ -60,7 +62,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
       final tests = await _repo.listTests(studentId);
       final achievements = await _repo.getAchievements(studentId);
       final profile = await _studentRepo.getByUser(userId);
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _studentId = studentId;
         _profile = profile;
@@ -73,7 +75,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
         _loading = false;
       });
     } on ApiException catch (e) {
-      if (mounted) {
+      if (mounted && generation == _loadGeneration) {
         setState(() {
           _error = e.message;
           _loading = false;
@@ -84,9 +86,10 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).study_profile,
       body: SafeArea(
+        top: false,
         bottom: false,
         child: _loading
             ? LoadingStateView(
@@ -106,7 +109,9 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
     final StudyStreak streak = _streak!;
     final String studentId = _studentId!;
     final session = context.read<AuthCubit>().state.session;
-    final String name = (session?.fullName.trim().isNotEmpty ?? false)
+    final String name = (_profile?.fullName.trim().isNotEmpty ?? false)
+        ? _profile!.fullName.trim()
+        : (session?.fullName.trim().isNotEmpty ?? false)
         ? session!.fullName.trim()
         : AppLocalizations.of(context).finance_ogrenci;
     final String gradeLevel = _profile?.gradeLevel.trim().isNotEmpty ?? false
@@ -133,13 +138,6 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: <Widget>[
-          AppPageHeader(
-            title: AppLocalizations.of(context).study_profile,
-            subtitle: AppLocalizations.of(
-              context,
-            ).study_yourDetailsSettingsAndStatistics,
-          ),
-          const SizedBox(height: 16),
           _ProfileHero(
             name: name,
             gradeLevel: gradeLevel,
@@ -230,6 +228,65 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
           ),
           const SizedBox(height: 12),
 
+          _ProfileMenuTile(
+            icon: Icons.edit,
+            color: AppColors.primary,
+            title: AppLocalizations.of(context).p21_editOwnProfile,
+            subtitle: AppLocalizations.of(context).p21_profileHelp,
+            onTap: () async {
+              await context.push('/student/profile/edit');
+              if (mounted) await _load();
+            },
+          ),
+          _ProfileMenuTile(
+            icon: Icons.family_restroom,
+            color: AppColors.primary,
+            title: AppLocalizations.of(context).p21_myParents,
+            subtitle: AppLocalizations.of(context).p21_parentLinksHelp,
+            onTap: () async {
+              await context.push('/student/parents');
+              if (mounted) await _load();
+            },
+          ),
+          _ProfileMenuTile(
+            icon: Icons.workspace_premium,
+            color: AppColors.primary,
+            title: AppLocalizations.of(context).p21_membership,
+            subtitle: AppLocalizations.of(context).p21_membershipHelp,
+            onTap: () async {
+              await context.push('/membership');
+              if (mounted) await _load();
+            },
+          ),
+          _ProfileMenuTile(
+            icon: Icons.notifications,
+            color: AppColors.primary,
+            title: AppLocalizations.of(context).p21_notifications,
+            subtitle: AppLocalizations.of(
+              context,
+            ).more_notificationSettingsSubtitle,
+            onTap: () async {
+              await context.push('/settings/notifications');
+              if (mounted) await _load();
+            },
+          ),
+          _ProfileMenuTile(
+            icon: Icons.manage_accounts_outlined,
+            color: AppColors.primary,
+            title: AppLocalizations.of(context).p21account_title,
+            subtitle: AppLocalizations.of(context).p21account_password,
+            onTap: () => context.push('/account-info'),
+          ),
+          _ProfileMenuTile(
+            icon: Icons.privacy_tip,
+            color: AppColors.primary,
+            title: AppLocalizations.of(context).p21_privacy,
+            subtitle: AppLocalizations.of(context).more_privacySubtitle,
+            onTap: () async {
+              await context.push('/settings/privacy');
+              if (mounted) await _load();
+            },
+          ),
           _ProfileMenuTile(
             icon: Icons.school_rounded,
             color: AppColors.accentTeal,

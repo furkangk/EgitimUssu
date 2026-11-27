@@ -2,108 +2,140 @@ import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.d
 import 'package:egitim_ussu_mobile/features/settings/domain/settings_contracts.dart';
 import 'package:egitim_ussu_mobile/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:egitim_ussu_mobile/features/settings/presentation/widgets/settings_widgets.dart';
+import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/legal_text_sheet.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// D-14 / M15-3 / M15-4: Gizlilik ve guvenlik ayarlari — gizlilik seviyesi ve
-/// "diger oturumlari sonlandir" politikasi gercek backend'e yazilir.
 class PrivacySettingsPage extends StatelessWidget {
-  const PrivacySettingsPage({super.key, this.cubit});
-
-  /// Testlerde hazir bir cubit verilebilir; uretimde DI'dan uretilir.
+  const PrivacySettingsPage({super.key, this.cubit, this.setupFailed = false});
   final SettingsCubit? cubit;
-
+  final bool setupFailed;
   @override
   Widget build(BuildContext context) {
     final userId = context.select((AuthCubit c) => c.state.session?.userId);
-
+    final l = AppLocalizations.of(context);
     if (userId == null) {
-      return const SettingsScaffold(
-        title: 'Gizlilik ve güvenlik',
-        child: EmptyStateView(
-          title: 'Oturum bulunamadi',
-          subtitle: 'Ayarlarini gormek icin giris yapmalisin.',
-        ),
+      return SettingsScaffold(
+        title: l.p21privacy_title,
+        child: Center(child: Text(l.auth_loginTitle)),
       );
     }
-
     return BlocProvider<SettingsCubit>(
-      create: (_) => (cubit ?? SettingsCubit.create())..load(userId),
-      child: const _PrivacySettingsView(),
+      key: ValueKey(userId),
+      create: (_) => (cubit ?? SettingsCubit.create())
+        ..setLocalizations(l)
+        ..load(userId),
+      child: _PrivacyView(setupFailed: setupFailed),
     );
   }
 }
 
-class _PrivacySettingsView extends StatelessWidget {
-  const _PrivacySettingsView();
-
+class _PrivacyView extends StatelessWidget {
+  const _PrivacyView({required this.setupFailed});
+  final bool setupFailed;
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return SettingsScaffold(
-      title: 'Gizlilik ve güvenlik',
-      child: BlocConsumer<SettingsCubit, SettingsState>(
-        listener: settingsErrorListener,
+      title: l.p21privacy_title,
+      child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) {
+          final c = context.read<SettingsCubit>()..setLocalizations(l);
           if (state.isLoading) {
-            return const LoadingStateView(message: 'Ayarlar yükleniyor...');
+            return LoadingStateView(message: l.p21privacy_loading);
           }
-
-          final settings = state.settings;
-          if (settings == null) {
+          final s = state.settings;
+          if (s == null) {
             return ErrorStateView(
-              message: state.errorMessage ?? 'Ayarlar yüklenemedi.',
-              onRetry: context.read<SettingsCubit>().refresh,
+              message: state.errorMessage ?? l.p21privacy_loadFailed,
+              retryLabel: l.p21schedule_refresh,
+              onRetry: c.refresh,
             );
           }
-
-          final cubit = context.read<SettingsCubit>();
-
+          final titles = {
+            PrivacyLevel.standard: l.p21privacy_standard,
+            PrivacyLevel.limited: l.p21privacy_limited,
+            PrivacyLevel.hidden: l.p21privacy_hidden,
+          };
+          final hints = {
+            PrivacyLevel.standard: l.p21privacy_standardHint,
+            PrivacyLevel.limited: l.p21privacy_limitedHint,
+            PrivacyLevel.hidden: l.p21privacy_hiddenHint,
+          };
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            children: <Widget>[
-              const SettingsSectionTitle('Çalışma verisi gizliliği'),
-              SettingsPanel(
-                children: <Widget>[
-                  for (final level in PrivacyLevel.values) ...<Widget>[
-                    SettingsChoiceRow(
-                      title: level.label,
-                      subtitle: level.description,
-                      selected: settings.privacyLevel == level,
-                      isSaving: state.isSaving,
-                      onTap: () => cubit.setPrivacyLevel(level),
-                    ),
-                    if (level != PrivacyLevel.values.last)
-                      const SettingsDivider(),
-                  ],
-                ],
+            children: [
+              if (setupFailed) SettingsHint(l.p21consent_setupFailed),
+              if (state.isSaving) const LinearProgressIndicator(),
+              if (state.errorMessage != null)
+                ErrorStateView(
+                  message: state.errorMessage!,
+                  retryLabel: l.p21schedule_refresh,
+                  onRetry: c.refresh,
+                ),
+              TextButton(
+                onPressed: () => showLegalText(context),
+                child: Text(l.p21consent_notice),
               ),
-              const SizedBox(height: 14),
-              const SettingsHint(
-                'Öğretmen ve onaylı veli yalnızca burada izin verdiğin kadarını görür. '
-                'Ders, ödev ve ödeme bilgileri bu ayardan etkilenmez.',
+              TextButton(
+                onPressed: () => showLegalText(context, sharing: true),
+                child: Text(l.p21consent_sharing),
+              ),
+              SettingsHint(l.p21consent_draft),
+              SwitchListTile(
+                title: Text(l.p21consent_teacher),
+                value: s.shareStudyDataWithTeacher,
+                onChanged: state.isSaving
+                    ? null
+                    : (v) => c.setStudySharing(
+                        teacher: v,
+                        parent: s.shareStudyDataWithParent,
+                      ),
+              ),
+              SwitchListTile(
+                title: Text(l.p21consent_parent),
+                value: s.shareStudyDataWithParent,
+                onChanged: state.isSaving
+                    ? null
+                    : (v) => c.setStudySharing(
+                        teacher: s.shareStudyDataWithTeacher,
+                        parent: v,
+                      ),
+              ),
+              SettingsHint(l.p21consent_withdrawHint),
+              const SizedBox(height: 18),
+              SettingsSectionTitle(l.p21privacy_scope),
+              SettingsPanel(
+                children: [
+                  for (final level in PrivacyLevel.values)
+                    SettingsChoiceRow(
+                      title: titles[level]!,
+                      subtitle: hints[level]!,
+                      selected: s.privacyLevel == level,
+                      isSaving: state.isSaving,
+                      onTap: () => c.setPrivacyLevel(level),
+                    ),
+                ],
               ),
               const SizedBox(height: 18),
-              const SettingsSectionTitle('Oturum guvenligi'),
+              SettingsSectionTitle(l.p21privacy_sessions),
               SettingsPanel(
-                children: <Widget>[
-                  for (final policy in SessionTerminationPolicy.values) ...<Widget>[
+                children: [
+                  for (final policy in SessionTerminationPolicy.values)
                     SettingsChoiceRow(
-                      title: policy.label,
-                      subtitle: policy.description,
-                      selected: settings.sessionTerminationPolicy == policy,
+                      title: policy == SessionTerminationPolicy.keepLatest
+                          ? l.p21privacy_keep
+                          : l.p21privacy_latest,
+                      subtitle: policy == SessionTerminationPolicy.keepLatest
+                          ? l.p21privacy_keepHint
+                          : l.p21privacy_latestHint,
+                      selected: s.sessionTerminationPolicy == policy,
                       isSaving: state.isSaving,
-                      onTap: () => cubit.setSessionTerminationPolicy(policy),
+                      onTap: () => c.setSessionTerminationPolicy(policy),
                     ),
-                    if (policy != SessionTerminationPolicy.values.last)
-                      const SettingsDivider(),
-                  ],
                 ],
-              ),
-              const SizedBox(height: 14),
-              const SettingsHint(
-                '"Yalniz son cihazda kal" secildiginde, bir sonraki girisinde diger '
-                'cihazlardaki oturumlarin kapanir.',
               ),
             ],
           );

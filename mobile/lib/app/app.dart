@@ -13,8 +13,10 @@ import 'package:egitim_ussu_mobile/features/membership/domain/membership_contrac
 import 'package:egitim_ussu_mobile/features/membership/presentation/cubit/membership_cubit.dart';
 import 'package:egitim_ussu_mobile/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/role_header/header_profile_cubit.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/stale_data_banner.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:syncfusion_localizations/syncfusion_localizations.dart';
@@ -26,6 +28,7 @@ class EgitimUssuApp extends StatefulWidget {
     this.appRouter,
     this.notificationsCubit,
     this.membershipCubit,
+    this.headerProfileCubit,
     this.pushTaps,
   });
 
@@ -35,6 +38,9 @@ class EgitimUssuApp extends StatefulWidget {
 
   /// D-10: Premium kilidinin tek doğruluk kaynağı; uygulama kökünde tek örnek yaşar.
   final MembershipCubit? membershipCubit;
+
+  /// Rol başlığı (1D) verisi (branş/sınıf/çocuk sayısı/foto); uygulama kökünde tek örnek.
+  final HeaderProfileCubit? headerProfileCubit;
 
   /// A-04: bildirime dokunma akışı. Verilmezse DI'daki [PushService] kullanılır
   /// (testlerde Firebase'e bağlanmamak için dışarıdan verilebilir).
@@ -49,6 +55,7 @@ class _EgitimUssuAppState extends State<EgitimUssuApp> {
   late final AppRouter _appRouter;
   late final NotificationsCubit _notificationsCubit;
   late final MembershipCubit _membershipCubit;
+  late final HeaderProfileCubit _headerProfileCubit;
   StreamSubscription<PushTap>? _pushTapSubscription;
   PushTap? _pendingPushTap;
   bool _pushNavigationScheduled = false;
@@ -61,6 +68,8 @@ class _EgitimUssuAppState extends State<EgitimUssuApp> {
     _notificationsCubit =
         widget.notificationsCubit ?? NotificationsCubit.create();
     _membershipCubit = widget.membershipCubit ?? MembershipCubit.create();
+    _headerProfileCubit =
+        widget.headerProfileCubit ?? HeaderProfileCubit.create();
     _authCubit.restoreSession();
     _listenToPushTaps();
   }
@@ -120,6 +129,9 @@ class _EgitimUssuAppState extends State<EgitimUssuApp> {
     if (widget.membershipCubit == null) {
       _membershipCubit.close();
     }
+    if (widget.headerProfileCubit == null) {
+      _headerProfileCubit.close();
+    }
     super.dispose();
   }
 
@@ -130,6 +142,7 @@ class _EgitimUssuAppState extends State<EgitimUssuApp> {
         BlocProvider<AuthCubit>.value(value: _authCubit),
         BlocProvider<NotificationsCubit>.value(value: _notificationsCubit),
         BlocProvider<MembershipCubit>.value(value: _membershipCubit),
+        BlocProvider<HeaderProfileCubit>.value(value: _headerProfileCubit),
       ],
       child: BlocListener<AuthCubit, AuthState>(
         listenWhen: (previous, current) =>
@@ -138,6 +151,7 @@ class _EgitimUssuAppState extends State<EgitimUssuApp> {
           _notificationsCubit.reset();
           _membershipCubit.reset();
           final session = state.session;
+          _headerProfileCubit.loadFor(session);
           if (session != null) {
             _openPendingPush();
             _notificationsCubit.load(session.userId);
@@ -165,15 +179,24 @@ class _EgitimUssuAppState extends State<EgitimUssuApp> {
             AppLocalizations.delegate,
           ],
           builder: (context, child) {
-            if (!injector.isRegistered<CacheStore>()) return child!;
-            return ValueListenableBuilder<DateTime?>(
-              valueListenable: injector<CacheStore>().staleSince,
-              builder: (context, savedAt, _) => Column(
-                children: [
-                  if (savedAt != null) StaleDataBanner(savedAt: savedAt),
-                  Expanded(child: child!),
-                ],
-              ),
+            // Varsayilan durum cubugu stili koyu ikon (acik zeminler icin);
+            // lacivert basligin (RoleScaffold) acik stili yalniz kendi
+            // ekraninda gecerli, cikinca (or. cikis yapinca) buna doner.
+            Widget content = child!;
+            if (injector.isRegistered<CacheStore>()) {
+              content = ValueListenableBuilder<DateTime?>(
+                valueListenable: injector<CacheStore>().staleSince,
+                builder: (context, savedAt, _) => Column(
+                  children: [
+                    if (savedAt != null) StaleDataBanner(savedAt: savedAt),
+                    Expanded(child: child),
+                  ],
+                ),
+              );
+            }
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle.dark,
+              child: content,
             );
           },
           theme: AppTheme.lightTheme,

@@ -22,6 +22,8 @@ class ConversationSummary {
     required this.lastMessagePreview,
     required this.unreadCount,
     required this.isBlocked,
+    this.isReadOnly = false,
+    this.counterpartDisplayName,
   });
 
   final String id;
@@ -36,6 +38,8 @@ class ConversationSummary {
 
   /// Taraflardan biri engellemiş — gönderim kapalı.
   final bool isBlocked;
+  final bool isReadOnly;
+  final String? counterpartDisplayName;
 
   bool get hasUnread => unreadCount > 0;
 }
@@ -51,17 +55,23 @@ class ConversationDetail {
     required this.lastMessageOnUtc,
     required this.lastMessagePreview,
     required this.isBlocked,
+    this.isReadOnly = false,
+    this.counterpartDisplayName,
     required this.blockedByMe,
+    this.teacherDisplayName,
   });
 
   final String id;
   final String teacherUserId;
+  final String? teacherDisplayName;
   final String counterpartUserId;
   final String counterpartRole;
   final String studentId;
   final DateTime lastMessageOnUtc;
   final String? lastMessagePreview;
   final bool isBlocked;
+  final bool isReadOnly;
+  final String? counterpartDisplayName;
 
   /// Engeli isteği yapan taraf koydu — "engeli kaldır" düğmesi buna bakar.
   /// Karşı tarafın koyduğu engeli kaldırmak sunucuda da mümkün değildir.
@@ -141,7 +151,16 @@ class ChatMessage {
 /// ⚠️ Şikayet (`report`) ve sohbet susturma (`mute`) metotları **bilinçli olarak yok**:
 /// karşılık gelen uçlar sunucuda da yok (şikayet M18/P12'de gelecek). Var olmayan bir uca
 /// istek atan metot yazmak "sessiz başarısızlık yok" ilkesini çiğnerdi.
+class StudentTeacher {
+  const StudentTeacher(this.teacherUserId, this.displayName);
+  final String teacherUserId;
+  final String? displayName;
+}
+
 abstract interface class MessagingRepository {
+  Future<ConversationDetail> getConversation(String id);
+  Future<List<StudentTeacher>> listStudentTeachers(String studentId);
+
   /// Gelen kutusu (son mesaja göre azalan).
   Future<List<ConversationSummary>> conversations({int skip, int take});
 

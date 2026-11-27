@@ -41,6 +41,7 @@ class TeacherRepositoryImpl implements TeacherRepository {
       final response = await _apiClient.post(
         '/api/teachers/profiles',
         data: model.toCreatePayload(),
+        idempotent: true,
       );
       return TeacherProfileModel.fromJson(response);
     } on ApiException {

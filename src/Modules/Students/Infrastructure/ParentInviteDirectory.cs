@@ -33,7 +33,7 @@ internal sealed class ParentInviteDirectory : IParentInviteDirectory
 
         return invite is null
             ? null
-            : new ParentInviteInfo(invite.Id, invite.StudentId, invite.ChildDisplayName, invite.TeacherUserId, invite.ExpiresOnUtc);
+            : new ParentInviteInfo(invite.Id, invite.StudentId, invite.ChildDisplayName, invite.InviterUserId, invite.ExpiresOnUtc);
     }
 
     /// <inheritdoc />

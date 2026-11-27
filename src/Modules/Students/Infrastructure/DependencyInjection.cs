@@ -12,7 +12,15 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddStudentsModule(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddScoped<IStudentTeacherListReader, StudentTeacherListReader>();
+        services.AddScoped<IQueryHandler<ListStudentTeachersQuery, Result<IReadOnlyList<StudentTeacherResponse>>>, ListStudentTeachersQueryHandler>();
+        services.AddScoped<IQueryAuthorizer<ListStudentTeachersQuery>, ListStudentTeachersAuthorizer>();
         services.AddModuleDbContext<StudentsDbContext>(configuration, "Students", StudentsDbContext.SchemaName);
+        services.AddScoped<ICommandHandler<UpdateOwnStudentProfileCommand, Result<StudentProfileResponse>>, StudentSelfProfileHandler>();
+        services.AddScoped<ICommandHandler<CreateSelfParentInviteCommand, Result<ParentInviteResponse>>, StudentSelfProfileHandler>();
+        services.AddScoped<ICommandValidator<UpdateOwnStudentProfileCommand>, UpdateOwnStudentProfileValidator>();
+        services.AddScoped<ICommandAuthorizer<UpdateOwnStudentProfileCommand>, StudentSelfProfileAuthorizer>();
+        services.AddScoped<ICommandAuthorizer<CreateSelfParentInviteCommand>, StudentSelfProfileAuthorizer>();
         services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
         services.AddScoped<ITeacherStudentLinkRepository, TeacherStudentLinkRepository>();
         services.AddScoped<IStudentDirectory, StudentDirectory>();
@@ -35,7 +43,7 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<SetTeacherStudentRateCommand, Result>, SetTeacherStudentRateCommandHandler>();
         services.AddScoped<ICommandAuthorizer<ArchiveTeacherStudentLinkCommand>, TeacherStudentLinkAuthorizer>();
         services.AddScoped<ICommandAuthorizer<SetTeacherStudentRateCommand>, TeacherStudentLinkAuthorizer>();
-        services.AddScoped<ICommandHandler<InviteStudentCommand, Result>, InviteStudentCommandHandler>();
+        services.AddScoped<ICommandHandler<InviteStudentCommand, Result<StudentInviteResponse>>, InviteStudentCommandHandler>();
         services.AddScoped<ICommandHandler<AcceptTeacherStudentLinkCommand, Result>, AcceptTeacherStudentLinkCommandHandler>();
         services.AddScoped<ICommandHandler<RejectTeacherStudentLinkCommand, Result>, RejectTeacherStudentLinkCommandHandler>();
         services.AddScoped<ICommandHandler<ClaimStudentLinkCommand, Result>, ClaimStudentLinkCommandHandler>();
@@ -58,6 +66,12 @@ public static class DependencyInjection
         services.AddScoped<EgitimUssu.Shared.Infrastructure.Messaging.IIntegrationEventHandler, ParentChildLinkEndedIntegrationEventHandler>();
 
         // Veli davet kodu (Veli V-D)
+        services.AddScoped<IQueryHandler<ListStudentInvitationsQuery, Result<IReadOnlyCollection<StudentInvitationResponse>>>, StudentInvitationHandlers>();
+        services.AddScoped<ICommandHandler<CancelStudentInviteCommand, Result>, StudentInvitationHandlers>();
+        services.AddScoped<ICommandHandler<CancelParentInviteCommand, Result>, StudentInvitationHandlers>();
+        services.AddScoped<IQueryAuthorizer<ListStudentInvitationsQuery>, StudentInvitationAuthorizer>();
+        services.AddScoped<ICommandAuthorizer<CancelStudentInviteCommand>, StudentInvitationAuthorizer>();
+        services.AddScoped<ICommandAuthorizer<CancelParentInviteCommand>, StudentInvitationAuthorizer>();
         services.AddScoped<IStudentParentInviteRepository, StudentParentInviteRepository>();
         services.AddScoped<IParentInviteDirectory, ParentInviteDirectory>();
         services.AddScoped<ICommandHandler<CreateParentInviteCommand, Result<ParentInviteResponse>>, CreateParentInviteCommandHandler>();

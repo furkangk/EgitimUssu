@@ -63,6 +63,9 @@ public sealed class StudentClaimTests
     {
         public Task<IReadOnlyCollection<StudentParentInvite>> ListPendingByStudentAsync(Guid studentId, CancellationToken cancellationToken)
             => Task.FromResult<IReadOnlyCollection<StudentParentInvite>>([]);
+        public Task ReplacePendingAsync(StudentParentInvite invite, CancellationToken ct) => AddAsync(invite, ct);
+        public Task<bool> TryCancelAsync(Guid inviteId, CancellationToken ct) => throw new NotImplementedException();
+        public Task<IReadOnlyCollection<StudentParentInvite>> ListByTeacherAsync(Guid teacherUserId, CancellationToken ct) => throw new NotImplementedException();
         public Task AddAsync(StudentParentInvite invite, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task<StudentParentInvite?> GetByInviteCodeAsync(string inviteCode, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task<StudentParentInvite?> GetByIdAsync(Guid inviteId, CancellationToken cancellationToken) => throw new NotImplementedException();

@@ -69,3 +69,5 @@ Bugün Premium olmanın **çalışan** iki yolu var ve ikisi de bu ekranda: **ü
 *Sayfa dokümanı | Güncelleme: 2026-11-15*
 
 Paywall sayfasının ve ortak plan kartlarının sabit metinleri tr/en ARB’dedir (P20 T1).
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

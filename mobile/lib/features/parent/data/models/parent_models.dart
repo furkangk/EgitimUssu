@@ -1,3 +1,4 @@
+import 'package:egitim_ussu_mobile/core/money/money.dart';
 import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart';
 
 /// `/api/parents` JSON yanıtlarını domain entity'lerine çeviren yardımcılar.
@@ -7,10 +8,8 @@ class ParentMappers {
     return DateTime.tryParse(value.toString());
   }
 
-  static double _toDouble(dynamic value) =>
-      value == null ? 0 : (value as num).toDouble();
-
-  static int _toInt(dynamic value) => value == null ? 0 : (value as num).toInt();
+  static int _toInt(dynamic value) =>
+      value == null ? 0 : (value as num).toInt();
 
   static ParentNotificationPreferences preferences(Map<String, dynamic> json) {
     return ParentNotificationPreferences(
@@ -55,6 +54,7 @@ class ParentMappers {
       studentId: json['studentId'] as String,
       childDisplayName: json['childDisplayName'] as String?,
       relationship: json['relationship'] as String?,
+      parentDisplayName: json['parentDisplayName'] as String?,
       status: json['status'] as String? ?? 'Pending',
       isPrimaryContact: json['isPrimaryContact'] as bool? ?? false,
       requestedOnUtc:
@@ -72,6 +72,26 @@ class ParentMappers {
     final payments = json['payments'] as Map<String, dynamic>? ?? const {};
     return ChildDashboard(
       studentId: json['studentId'] as String,
+      paymentSummaries: (json['paymentSummaries'] as List? ?? []).map((v) {
+        final j = v as Map<String, dynamic>;
+        return PaymentSummary(
+          currency: j['currency'] as String,
+          expectedTotal: Money.fromJson(j['expectedTotal']).minor,
+          collectedTotal: Money.fromJson(j['collectedTotal']).minor,
+          outstandingTotal: Money.fromJson(j['outstandingTotal']).minor,
+        );
+      }).toList(),
+      paymentLines: (json['paymentLines'] as List? ?? []).map((v) {
+        final j = v as Map<String, dynamic>;
+        return ParentPaymentLine(
+          id: j['id'] as String,
+          description: j['description'] as String,
+          currency: j['currency'] as String,
+          expectedAmount: Money.fromJson(j['expectedAmount']).minor,
+          collectedAmount: Money.fromJson(j['collectedAmount']).minor,
+          status: j['status'] as String,
+        );
+      }).toList(),
       childDisplayName: json['childDisplayName'] as String?,
       linkStatus: json['linkStatus'] as String? ?? 'Approved',
       updatedOnUtc: _dateOrNull(json['updatedOnUtc']),
@@ -79,6 +99,7 @@ class ParentMappers {
         weeklyStudyMinutes: _toInt(study['weeklyStudyMinutes']),
         streakDays: _toInt(study['streakDays']),
         hasData: study['hasData'] as bool? ?? false,
+        isShared: study['isShared'] as bool? ?? false,
       ),
       lessons: LessonSummary(
         completedLessonCount: _toInt(lessons['completedLessonCount']),
@@ -94,9 +115,9 @@ class ParentMappers {
       ),
       payments: PaymentSummary(
         currency: payments['currency'] as String? ?? 'TRY',
-        expectedTotal: _toDouble(payments['expectedTotal']),
-        collectedTotal: _toDouble(payments['collectedTotal']),
-        outstandingTotal: _toDouble(payments['outstandingTotal']),
+        expectedTotal: Money.fromJson(payments['expectedTotal']).minor,
+        collectedTotal: Money.fromJson(payments['collectedTotal']).minor,
+        outstandingTotal: Money.fromJson(payments['outstandingTotal']).minor,
         lastUpdatedAtUtc: _dateOrNull(payments['lastUpdatedAtUtc']),
       ),
     );

@@ -3,7 +3,7 @@ title: "Sayfa (Ekran) Dokümanları — İndeks"
 summary: "doc/pages/ altındaki tüm sayfa dokümanlarının indeksi: route, dosya, veri durumu tablosu (Auth/Dashboard/Students/Study/Lesson Sessions/Scheduling/Payments/Assignments/Teacher Profile/Progress/Reporting/Membership/Messaging/More/Notifications/Parent)"
 tags: [sayfa-index, indeks, mobil]
 authority: derived
-updated: 2026-11-15
+updated: 2026-11-27
 ---
 
 # 📱 Sayfa (Ekran) Dokümanları — İndeks
@@ -11,7 +11,7 @@ updated: 2026-11-15
 > Her dosya, kodda **var olan** bir Flutter ekranını belgeler (route, dosya, state, veri kaynağı, durum).
 > Kaynak: `mobile/lib/core/routing/app_router.dart` + feature klasörleri.
 > **Yeni ekran eklendiğinde buraya bir satır + ekranın md'si eklenir** (bkz. kökteki `CLAUDE.md`).
-> **Son güncelleme:** 2026-09-05 (P13 Task 7: `device_sessions` sayfa md'si eklendi; `/account/sessions` rotası ve `/more` → "Cihaz oturumları" girişi — M01-4/D-03) · 2026-09-04 (P10 Task 4: `messaging_inbox` + `messaging_chat` sayfa md'leri eklendi; `/messages` ve `/messages/:conversationId` rotaları; giriş noktaları — öğretmen `/more` "Mesajlar", öğretmen öğrenci detayı "Mesaj Gonder", öğrenci `/student/profile` "Mesajlar" ve `/student/teacher` kartında "Mesaj gönder", veli ana sayfa başlık ikonu — D-08) · 2026-09-04 (P09 Task 6: `membership` + `paywall` sayfa md'leri eklendi; `/membership` ve `/membership/paywall` rotaları; `/more` "Uyelik" aktif — D-10/D-15) · 2026-09-04 (P08 Task 5: `progress_overview` + `teacher_reports` sayfa md'leri eklendi; `/student/reports` ve `/teacher/reports` rotaları; `/more` "Raporlar" aktif; veli çocuk detayına gelişim grafikleri) · 2026-09-03 (P05/D-14..D-17: `/settings/notifications` + `/settings/privacy` eklendi; `/more` sahte kartlardan temizlendi; veli ekranlarındaki `mock-parent-user` sentinel'i kaldırıldı) · 2026-09-03 (P04/M06-1: ders detayına "Kaynaklar" sekmesi — 🔴 → 🟡) · 2026-09-03 (P03/D-11: `/notifications` bildirim merkezine dönüştü — sayfa md'si eklendi, 🟡 → 🟢) · 2026-09-02 (P02/D-01, D-02: şifre sıfırlama + e-posta doğrulama ekranları ve `egitimussu://` derin bağlantısı) · 2026-08-20 (kod-drift düzeltmesi: payments_list/students_list rozetleri 🔴→🟡 — gerçek API + demo fallback) · 2026-08-19 (temizlik Geçiş 3 — kod-senkron: eksik `/notifications` ekranı eklendi; ekran envanteri koddan doğrulandı)
+> **Son güncelleme:** 2026-11-27 (rol başlığı + S2 alt menü: tüm oturumlu ekranlar `RoleScaffold` kullanır, AppBar/geri düğmesi yok; öğrenci Çalışma sekmesi "Ç7" ana sayfa ve Kronometre "K6" yenilendi — ayrıntı ilgili sayfa md'lerinde) · 2026-11-16 (57 rota ekran onarımı; ayrıntılar aşağıda) · 2026-09-05 (P13 Task 7: `device_sessions` sayfa md'si eklendi; `/account/sessions` rotası ve `/more` → "Cihaz oturumları" girişi — M01-4/D-03) · 2026-09-04 (P10 Task 4: `messaging_inbox` + `messaging_chat` sayfa md'leri eklendi; `/messages` ve `/messages/:conversationId` rotaları; giriş noktaları — öğretmen `/more` "Mesajlar", öğretmen öğrenci detayı "Mesaj Gonder", öğrenci `/student/profile` "Mesajlar" ve `/student/teacher` kartında "Mesaj gönder", veli ana sayfa başlık ikonu — D-08) · 2026-09-04 (P09 Task 6: `membership` + `paywall` sayfa md'leri eklendi; `/membership` ve `/membership/paywall` rotaları; `/more` "Uyelik" aktif — D-10/D-15) · 2026-09-04 (P08 Task 5: `progress_overview` + `teacher_reports` sayfa md'leri eklendi; `/student/reports` ve `/teacher/reports` rotaları; `/more` "Raporlar" aktif; veli çocuk detayına gelişim grafikleri) · 2026-09-03 (P05/D-14..D-17: `/settings/notifications` + `/settings/privacy` eklendi; `/more` sahte kartlardan temizlendi; veli ekranlarındaki `mock-parent-user` sentinel'i kaldırıldı) · 2026-09-03 (P04/M06-1: ders detayına "Kaynaklar" sekmesi — 🔴 → 🟡) · 2026-09-03 (P03/D-11: `/notifications` bildirim merkezine dönüştü — sayfa md'si eklendi, 🟡 → 🟢) · 2026-09-02 (P02/D-01, D-02: şifre sıfırlama + e-posta doğrulama ekranları ve `egitimussu://` derin bağlantısı) · 2026-08-20 (kod-drift düzeltmesi: payments_list/students_list rozetleri 🔴→🟡 — gerçek API + demo fallback) · 2026-08-19 (temizlik Geçiş 3 — kod-senkron: eksik `/notifications` ekranı eklendi; ekran envanteri koddan doğrulandı)
 
 **Veri durumu:** 🟢 gerçek API'ye bağlı · 🟡 karışık (kısmen demo) · 🔴 tamamen demo/UI.
 
@@ -61,9 +61,9 @@ updated: 2026-11-15
 | Ekran | Route | md | Veri |
 |-------|-------|-----|------|
 | Dersler | `/lesson-sessions` | [lesson_sessions_list](lesson_sessions_list.md) | 🟡 |
-| Ders detayı | `/lesson-sessions/detail` | [lesson_detail](lesson_detail.md) | 🟡 (Kaynaklar sekmesi gerçek API — M06-1 2026-09-03; not/ödev sekmeleri demo) |
+| Ders detayı | `/lesson-sessions/detail` | [lesson_detail](lesson_detail.md) | 🟢 gerçek oluşuma bağlı not/ödev/kaynak/ödeme |
 | Ders notu formu | `/lesson-notes/new` | [lesson_note_form](lesson_note_form.md) | 🟡 gerçek API; tamamlanmış oturumlarda not kaydı, ödev içeren takip güncellemesi kapalı |
-| Ders notu görüntüleme | `/lesson-sessions/detail/note` | [lesson_note_view](lesson_note_view.md) | 🔴 |
+| Ders notu görüntüleme | `/lesson-sessions/detail/note` | [lesson_note_view](lesson_note_view.md) | 🟡 payload görüntüleme; demo fallback yok |
 
 ## Scheduling
 | Ekran | Route | md | Veri |
@@ -111,7 +111,7 @@ updated: 2026-11-15
 | Bildirim ayarları | `/settings/notifications` | [settings_notifications](settings_notifications.md) | 🟢 |
 | Gizlilik ve güvenlik | `/settings/privacy` | [settings_privacy](settings_privacy.md) | 🟢 |
 | **Cihaz oturumları** | `/account/sessions` | [device_sessions](device_sessions.md) | 🟢 (M01-4/D-03) |
-| Hesap bilgileri | `/account-info` (+ `/account-info-preview` alias) | [account_info](account_info.md) | 🔴 |
+| Hesap bilgileri | `/account-info` (üretim); `/account-info-preview` (debug) | [account_info](account_info.md) | 🟢 |
 
 ## Messaging (Mesajlaşma)
 > `mobile/lib/features/messaging/` · `ConversationsCubit` / `ChatCubit` · `MessagingRepository` · üç rol de aynı ekranları kullanır.
@@ -144,4 +144,83 @@ updated: 2026-11-15
 > [`../roles/ogrenci.md`](../roles/ogrenci.md), [`../roles/veli.md`](../roles/veli.md), [`../modules/00_genel_bakis.md`](../modules/00_genel_bakis.md).
 > Yeni ekran kodda eklendikçe buraya bir satır + ekranın md'si eklenir (bkz. kökteki `CLAUDE.md`).
 
-*Güncelleme: 2026-11-15 — P19 Task 7: ödev listeleri belgesi ve sonsuz kaydırma.*
+*Güncelleme: 2026-11-17 — P19 Task 7: ödev listeleri belgesi ve sonsuz kaydırma.*
+
+## 16 Kasım 2026 — Mevcut ekranlarda taslak uyumu
+
+Yeni ürün rotası eklenmedi. Program, mevcut `/scheduling` ve `/lesson-sessions` için ortak kabuktur. Öğrenci detayı ve Diğer ekranlarının güncel düzeni ilgili sayfa belgelerinde açıklanır. Görsel kaynak 55 sayfalık EğitimÜssü Ekran Taslakları PDF'idir; örnek içerikler ürün verisine taşınmadı.
+
+Güncelleme: 2026-11-16
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Gerçek router üzerinde **57 ürün rotası × 3 görüntü koşulu = 171 senaryo** tarandı. Misafir, öğretmen, öğrenci ve veli ekranları; 390 dp tr/en ve 320 dp / 1,5× tr. `all_pages_behavior_test.dart` kayıt ilişkileri, eksik payload, ödev kaydı ve para kesilmesini doğrular. Önizleme/redirect alias’ları ayrı ürün sayfası sayılmadı. Yerel görsel rapor `output/page-audit/review.html`; fiziksel cihaz ve tüm sunucu yazma senaryoları bu matrisin kanıtı değildir.
+
+## P21 T1 — Davetler
+
+| Sayfa | Rota | Rol |
+|---|---|---|
+| [Davetler](student_invitations.md) | `/student-invitations` | Teacher |
+
+Güncelleme: 2026-11-16
+
+## P21 Task 2 ekranları
+
+| Sayfa | Rota | Kapsam |
+|---|---|---|
+| [Velim](student_parents.md) | `/student/parents` | Student, gerçek veli bağları ve davet kodu |
+| Profilimi düzenle | `/student/profile/edit` | Student, sahiplik PATCH formu |
+
+Güncelleme: 2026-11-16
+
+
+## P21 Task 3 — Veli katılımı ve panel
+
+Mevcut `/parent/children`, `/parent/child-detail`, `/parent/profile` ve ana panel güncellendi: satır içi kod, bağlantı geçmişi, gerçek hata/erişim durumları ve hesap menüleri. Yeni rota yoktur; ayrıntılar [veli ekranı](parent.md).
+
+Güncelleme: 2026-11-16
+
+
+## P21 Task 4 — Öğretmen takvim işlemleri
+
+| Ekran | Rota | Belge |
+|---|---|---|
+| Öğretmen ders talepleri | `/lesson-requests` | [Ders talepleri](lesson_requests.md) |
+
+Güncelleme: 2026-11-17
+
+- [Ödeme beyanları](payment_declarations.md): veli beyan durumu ve öğretmen onay/ret (`/payment-declarations`).
+
+
+## P21 T6 — Oluşum talebi ve kaynak erişimi
+
+Öğrenci ders detayı erteleme/iptal talebi ve kalıcı durumları; öğretmen `/lesson-requests` tür ve iptal ücreti teyidini içerir. Yeni bağımsız rota eklenmedi; mevcut ders detay linki orijinal oluşum anahtarını taşır.
+
+Güncelleme: 2026-11-17
+
+
+## P21 T7 — Gerçek hesap ve amaç bazlı rıza
+
+/account-info artık üretimde üç rolün ortak hesap ekranıdır; preview flag gerektirmez. /account-info-preview debug tercihi arkasında kalır. Kayıt ve Gizlilik sayfaları sürümlü metin/ayrı rıza seçimleriyle güncellendi.
+
+Güncelleme: 2026-11-17
+
+
+## P21 T8 — Sohbet kimliği ve veli başlatma
+
+Güncelleme: 2026-11-17
+
+Sohbet listesi gerçek karşı adı ve rolü gösterir. Identity `IUserDisplayNameDirectory` yalnız görünen adları toplu okur; kapatılmış hesap için null döner ve mobil bunu yerelleştirir. E-posta/telefon paylaşılmaz. Yetkili GET `/api/messaging/conversations/{id}` katılımcı denetiminden sonra teacher/counterpart adlarını ve güncel `isReadOnly` durumunu döner; kimlik alanlarının anlamı değişmedi. Gelen kutusunda sayfa başına tek ad sorgusu vardır.
+
+GET `/api/students/profiles/{studentId}/teachers` yalnız profil sahibi, onaylı veli veya Admin içindir. Yaşayan Private bağlar listelenir (arşivsiz Linked veya öğretmenin kendi TeacherManaged profilindeki Manual/InviteSent); genel öğretmen araması değildir. Veli çocuk detayında öğretmeni seçer; mevcut sohbet açma yanıtı başarılı olduktan sonra navigasyon yapılır. Aynı öğretmenle iki çocuk ayrı sohbet bağlamıdır.
+
+Mobil sohbet yüklemesi ve görünürlük poll'u ayrıntıyı yeniler. İlişki bitince geçmiş kalır, composer gizlenir ve açıklama görünür; 403 `messaging.relationship_ended` gönderimi/yeniden denemeyi hemen kapatır. Bekleyen mesaj metni ve composer taslağı korunur. Kuşak ve izin revizyonu gecikmiş poll'un daha yeni engeli/kimliği geri almasını önler. Dar görünüm ve tr/en üç rol widget testleri vardır. Şikayet/moderasyon P12, fiziksel cihaz/FCM yayın öncesi doğrulama olarak açıktır.
+
+
+## P21 T9 — Üç rol kapanış doğrulaması
+
+Güncelleme: 2026-11-17
+
+Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
+
+Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.

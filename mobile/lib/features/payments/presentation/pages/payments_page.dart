@@ -12,7 +12,7 @@ import 'package:egitim_ussu_mobile/features/payments/presentation/widgets/paymen
 import 'package:egitim_ussu_mobile/features/students/presentation/cubit/students_cubit.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/app_bottom_nav.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -154,8 +154,8 @@ class _PaymentsPageState extends State<PaymentsPage> {
           final currency = currencies.contains(_currency)
               ? _currency
               : (currencies.firstOrNull ?? 'TRY');
-          return Scaffold(
-            backgroundColor: AppColors.background,
+          return RoleScaffold(
+            semanticTitle: teacherName,
             floatingActionButton: FloatingActionButton.extended(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -175,6 +175,7 @@ class _PaymentsPageState extends State<PaymentsPage> {
             ),
             bottomNavigationBar: const AppBottomNav(current: AppNavTab.finance),
             body: SafeArea(
+              top: false,
               child: RefreshIndicator(
                 color: AppColors.primary,
                 onRefresh: () {
@@ -192,11 +193,28 @@ class _PaymentsPageState extends State<PaymentsPage> {
                   slivers: <Widget>[
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
-                            AppPageHeader(title: teacherName),
+                            TextButton.icon(
+                              icon: const Icon(Icons.fact_check_outlined),
+                              label: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).p21pay_declarations,
+                              ),
+                              onPressed: () async {
+                                await context.push('/payment-declarations');
+                                if (!context.mounted) return;
+                                final id = context
+                                    .read<AuthCubit>()
+                                    .state
+                                    .session
+                                    ?.userId;
+                                if (id != null) await _cubit.load(id);
+                              },
+                            ),
                             const SizedBox(height: 22),
                             if (state.summary == null && state.isLoading)
                               const _ShimmerSummary()

@@ -1,6 +1,6 @@
 ---
 title: "M16 — Mesajlaşma"
-summary: "Mesajlaşma modülü uçtan uca çalışıyor (P10 Task 1-5, gerçek Postgres+Redis'te doğrulandı); açık: karşı tarafın adı, veli sohbet başlatma, şikayet (P12), cihaza push (Q8), gerçek zamanlı (v2)"
+summary: "Mesajlaşma modülü uçtan uca çalışıyor (P10 Task 1-5, gerçek Postgres+Redis'te doğrulandı); P21 T8: gerçek ad ve veli başlatma tamam; açık: şikayet (P12), cihaza push (Q8), gerçek zamanlı (v2)"
 tags: [modul, messaging, faz-2, faz-3]
 status: "🟡"
 authority: code
@@ -10,14 +10,13 @@ code_refs:
   - src/Modules/Messaging/Application/MessagingPolicies.cs
   - src/Modules/Messaging/Infrastructure/MessagingStudentMergedHandler.cs
   - src/Modules/Messaging/API/MessagingModule.cs
-updated: 2026-11-15
+updated: 2026-11-17
 ---
 
 # 💬 Mesajlaşma Modülü (M16) — Detaylı Tasarım Dokümanı
 
 > **PRD: M16** · **Faz 2-3** · **Durum: 🟡 Kısmi (bilerek)** — zincir uçtan uca çalışıyor ve gerçek
-> Postgres + Redis'te doğrulandı (P10 Task 1-5). **🟢 değil** çünkü: karşı tarafın **adı** sunucudan gelmiyor,
-> **veli sohbet başlatamıyor**, mesaj **şikayeti** (M18) P12'de ve cihaza **push** Q8'e bloke — bkz. §7-§8.
+> Postgres + Redis'te doğrulandı (P10 Task 1-5). **P21 T8:** gerçek ad ve veli başlatma tamamlandı. Açık: mesaj **şikayeti** (M18) P12'de ve cihaza **push** Q8'e bloke — bkz. §7-§8.
 >
 > **Amaç:** Öğretmen ile öğrenci/veli arasında, ders bağlamına bağlı, güvenli ve denetlenebilir
 > uygulama içi mesajlaşma. Bugün bu iletişim telefon/WhatsApp üzerinden, sistem dışında yürüyor
@@ -221,7 +220,7 @@ DELETE /api/messaging/messages/{messageId}                  (auth) → yumuşak 
 | # | Kural | Nerede zorlanıyor | Durum |
 |---|-------|-------------------|-------|
 | 1 | **Çift kuralı (en kritik):** yalnız öğretmen↔öğrenci ve öğretmen↔veli. Tam olarak bir taraf öğretmen olmalı | `Conversation.Create` → `messaging.pair_not_allowed` | 🟢 |
-| 2 | **İlişki önkoşulu:** öğretmenin o öğrenciyle yaşayan **özel ders** bağı olmalı (`GetScopeAsync == Private`; sınıf kapsamı yetmez — K-17); karşı taraf öğrenciyse o profilin **sahibi**, veliyse **onaylı** veli olmalı | `ConversationRelationshipPolicy` (`ITeacherStudentAccess` + `IStudentDirectory` + `IParentAccessDirectory`) → `messaging.relationship_required` | 🟢 |
+| 2 | Veli sohbet başlatma | ✅ P21 T8 çocuk detayında yetkili öğretmen seçimi | Tamam |
 | 3 | **Tekillik:** aynı `(TeacherUserId, CounterpartUserId, StudentId)` için tek sohbet; "aç" çağrısı varsa mevcudu döner | `OpenConversationCommandHandler` (get-or-create) + UNIQUE indeks | 🟢 |
 | 4 | **Gönderim:** yalnız katılımcı gönderebilir | `Conversation.SendMessage` → `messaging.not_participant` | 🟢 |
 | 5 | **Engelleme:** taraflardan biri engellerse gönderim **iki taraf için de** kapanır; engeli yalnız koyan taraf kaldırır | `Conversation.CanSend` / `Block` / `Unblock` → `messaging.blocked` | 🟢 |
@@ -328,9 +327,7 @@ kökteki push dinleyicisi `data.route`'u olduğu gibi `push` eder (P03 Task 5).
 | "sustur" ve "şikayet et" | Uçları yok — susturma bildirim tercihlerine (M15) devredildi, şikayet M18 (P12) |
 | Gelen kutusunda reklam yerleşimi | `AdPlacement` hâlâ yok (M17-2 / P09 Task 5, Q3'e bloke) |
 
-> ⚠️ **Karşı tarafın adı gösterilemiyor:** `GET /conversations` yalnız `counterpartUserId` döner.
-> Uydurma ad yazmak yerine rol etiketi ("Öğrenci"/"Veli"/"Öğretmen") gösterilir; ad alanı sunucuya
-> eklenene kadar bu böyle kalır.
+> ✅ **P21 T8:** Gerçek ad, baş harf ve rol gösterilir; kapatılmış hesap null karşılığı yerelleştirilir.
 
 ---
 
@@ -372,8 +369,8 @@ bildirim entegrasyonu (in-app) ✅ · hız sınırı ✅ · mobil gelen kutusu +
 
 | # | Eksik | Neden açık | Nerede |
 |---|-------|-----------|--------|
-| 1 | **Karşı tarafın adı** (`GET /conversations` yalnız `counterpartUserId` döner) | Ad, Identity/Teachers/Students'ın gerçeğidir; sözleşme genişletilmeli. Şimdilik rol etiketi gösteriliyor — **uydurma ad yazılmıyor** | M16 sonraki tur |
-| 2 | **Veli sohbeti başlatamıyor** | Veli paneli sözleşmesi (`ParentChildDashboard`) öğretmenin kullanıcı kimliğini taşımıyor; veli okur ve yanıtlar, öğretmen başlatır | M09 sözleşmesine `teacherUserId` |
+| 1 | Gerçek karşı ad | ✅ P21 T8 toplu Identity sözleşmesi | Tamam |
+| 2 | Veli sohbet başlatma | ✅ P21 T8 çocuk detayında yetkili öğretmen seçimi | Tamam |
 | 3 | **Şikayet entegrasyonu (M18)** — mesaj → `AbuseReport` | M18 uçları yok | **P12** |
 | 4 | **Cihaza push doğrulaması** | Q8 (Firebase projesi) cevaplanmadı — M11'in genel borcu | Q8 |
 | 5 | **Mesaj silme düğmesi (mobil)** | Uç var (`DELETE /messages/{id}`), UI tetikleyicisi yok | M16 sonraki tur |
@@ -403,7 +400,7 @@ bildirim entegrasyonu (in-app) ✅ · hız sınırı ✅ · mobil gelen kutusu +
 
 ---
 
-*Mesajlaşma Modülü (M16) — Detaylı Tasarım | Faz 2-3 | Güncelleme: 2026-11-15 (P19 T2: açık outbox tüketim sonuçları) · 2026-11-14 (**P15 Task 5 / N-46, K-28**: ilişki her gönderimde kaynaktan yeniden sorulur — bitince `403 messaging.relationship_ended`, geçmiş okunur, yanıtlarda `isReadOnly`; kapı `ITeacherStudentAccess == Private`'a geçti; Messaging `StudentProfilesMerged`'i tüketir (#189 — sohbet kanoniğe taşınır, çakışmada mesajlar kanoniğe katılır); §1–§5, §7 #11–12, §8 #10) · 2026-10-16 (denetim: silinen mesaj metninin gelen kutusu önizlemesinde kalması düzeltildi; gönderen/Admin silme, eski mesaj silme ve yetkisiz erişim `MessageDeletionPreviewTests` ile kapsandı) · 2026-09-04 (P10 Task 5 — **KAPANIŞ**: zincir gerçek Postgres + Redis'te uçtan uca doğrulandı (`RealMessagingChainTests`, 3 test / 12 adım); doğrulama **bir hata çıkardı** — kullanıcı başına mesaj kotası `UseAuthentication` sırası yüzünden sessizce IP'ye düşüyordu, düzeltildi. §7 kabul kriterleri ve §8 eksikler gerçeğe göre yeniden yazıldı. **M16 bilerek 🟡** — karşı tarafın adı sunucudan gelmiyor, veli sohbet başlatamıyor, şikayet (M18) P12'de, cihaza push Q8'e bloke. Önceki not — P10 Task 4: mobil gelen kutusu + sohbet ekranı, üç rolde giriş noktaları, keyset sayfalama + iyimser gönderim; §6 koda göre yeniden yazıldı, `flutter_chat_ui` kullanılmadı ve pubspec'ten kaldırıldı (D-18). Önceki not — P10 Task 3: yeni mesajda alıcıya in-app bildirim — `MessageSentNotificationHandler`; §5 olay akışı koda göre yeniden yazıldı, ayrı integration-event sınıfı ve ilişki projeksiyonu **bilerek yazılmadı**. Önceki not — P10 Task 2: 8 uç + ilişki kapısı + katılımcı yetkisi + keyset sayfalama + kullanıcı başına 30/dk hız sınırı; §3-§4 koda göre yeniden yazıldı. Önceki not — P10 Task 1: modül iskeleti + `Conversation`/`Message` domain'i + `messaging` şeması kodda; §1-§2 koda göre yeniden yazıldı, durum 🔴 → 🟡)*
+*Mesajlaşma Modülü (M16) — Detaylı Tasarım | Faz 2-3 | Güncelleme: 2026-11-17 (P19 T2: açık outbox tüketim sonuçları) · 2026-11-14 (**P15 Task 5 / N-46, K-28**: ilişki her gönderimde kaynaktan yeniden sorulur — bitince `403 messaging.relationship_ended`, geçmiş okunur, yanıtlarda `isReadOnly`; kapı `ITeacherStudentAccess == Private`'a geçti; Messaging `StudentProfilesMerged`'i tüketir (#189 — sohbet kanoniğe taşınır, çakışmada mesajlar kanoniğe katılır); §1–§5, §7 #11–12, §8 #10) · 2026-10-16 (denetim: silinen mesaj metninin gelen kutusu önizlemesinde kalması düzeltildi; gönderen/Admin silme, eski mesaj silme ve yetkisiz erişim `MessageDeletionPreviewTests` ile kapsandı) · 2026-09-04 (P10 Task 5 — **KAPANIŞ**: zincir gerçek Postgres + Redis'te uçtan uca doğrulandı (`RealMessagingChainTests`, 3 test / 12 adım); doğrulama **bir hata çıkardı** — kullanıcı başına mesaj kotası `UseAuthentication` sırası yüzünden sessizce IP'ye düşüyordu, düzeltildi. §7 kabul kriterleri ve §8 eksikler gerçeğe göre yeniden yazıldı. **M16 bilerek 🟡** — karşı tarafın adı sunucudan gelmiyor, veli sohbet başlatamıyor, şikayet (M18) P12'de, cihaza push Q8'e bloke. Önceki not — P10 Task 4: mobil gelen kutusu + sohbet ekranı, üç rolde giriş noktaları, keyset sayfalama + iyimser gönderim; §6 koda göre yeniden yazıldı, `flutter_chat_ui` kullanılmadı ve pubspec'ten kaldırıldı (D-18). Önceki not — P10 Task 3: yeni mesajda alıcıya in-app bildirim — `MessageSentNotificationHandler`; §5 olay akışı koda göre yeniden yazıldı, ayrı integration-event sınıfı ve ilişki projeksiyonu **bilerek yazılmadı**. Önceki not — P10 Task 2: 8 uç + ilişki kapısı + katılımcı yetkisi + keyset sayfalama + kullanıcı başına 30/dk hız sınırı; §3-§4 koda göre yeniden yazıldı. Önceki not — P10 Task 1: modül iskeleti + `Conversation`/`Message` domain'i + `messaging` şeması kodda; §1-§2 koda göre yeniden yazıldı, durum 🔴 → 🟡)*
 
 **Outbox teslimi (P19 T2 / N-42):** Profil birleşme tüketicisinde null yük açık poison hatasıdır. MessageSent bildirim tüketicisinde bozuk yük artık sessiz başarılı sayılmaz; dead-letter kaydı Notifications handler adını taşır. Ortak teslim, retry ve hata yalıtımı sözleşmesi: [Backend §7](../architecture/backend.md#7-outbox--event-akışı).
 
@@ -434,3 +431,23 @@ Güncelleme: 2026-11-15
 Ortak `ApiClient` eski oturum isteğinin geç başarı/hata sonucuyla yeni oturumun bekleyen mesaj anahtarını silemez; silme yalnız aynı oturum kuşağı ve anahtar sahibi için yapılır. Aynı hesaba yeniden girişte belirsiz gönderimin manuel tekrarı ilk anahtarı korur. Mesaj endpoint veya repository arayüzü değişmedi.
 
 Güncelleme: 2026-11-15
+
+
+## P21 T8 — Sohbet kimliği ve veli başlatma
+
+Güncelleme: 2026-11-17
+
+Sohbet listesi gerçek karşı adı ve rolü gösterir. Identity `IUserDisplayNameDirectory` yalnız görünen adları toplu okur; kapatılmış hesap için null döner ve mobil bunu yerelleştirir. E-posta/telefon paylaşılmaz. Yetkili GET `/api/messaging/conversations/{id}` katılımcı denetiminden sonra teacher/counterpart adlarını ve güncel `isReadOnly` durumunu döner; kimlik alanlarının anlamı değişmedi. Gelen kutusunda sayfa başına tek ad sorgusu vardır.
+
+GET `/api/students/profiles/{studentId}/teachers` yalnız profil sahibi, onaylı veli veya Admin içindir. Yaşayan Private bağlar listelenir (arşivsiz Linked veya öğretmenin kendi TeacherManaged profilindeki Manual/InviteSent); genel öğretmen araması değildir. Veli çocuk detayında öğretmeni seçer; mevcut sohbet açma yanıtı başarılı olduktan sonra navigasyon yapılır. Aynı öğretmenle iki çocuk ayrı sohbet bağlamıdır.
+
+Mobil sohbet yüklemesi ve görünürlük poll'u ayrıntıyı yeniler. İlişki bitince geçmiş kalır, composer gizlenir ve açıklama görünür; 403 `messaging.relationship_ended` gönderimi/yeniden denemeyi hemen kapatır. Bekleyen mesaj metni ve composer taslağı korunur. Kuşak ve izin revizyonu gecikmiş poll'un daha yeni engeli/kimliği geri almasını önler. Dar görünüm ve tr/en üç rol widget testleri vardır. Şikayet/moderasyon P12, fiziksel cihaz/FCM yayın öncesi doğrulama olarak açıktır.
+
+
+## P21 T9 — Üç rol kapanış doğrulaması
+
+Güncelleme: 2026-11-17
+
+Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
+
+Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.

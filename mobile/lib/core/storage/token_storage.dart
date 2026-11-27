@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 abstract interface class TokenStorage {
@@ -13,6 +14,9 @@ class SecureTokenStorage implements TokenStorage {
   SecureTokenStorage()
     : _storage = const FlutterSecureStorage(
         aOptions: AndroidOptions(encryptedSharedPreferences: true),
+        // Ad-hoc macOS debug/profile builds have no development provisioning profile.
+        // Keep tokens in the system Keychain; signed builds use Data Protection.
+        mOptions: MacOsOptions(useDataProtectionKeyChain: kReleaseMode),
       );
 
   final FlutterSecureStorage _storage;

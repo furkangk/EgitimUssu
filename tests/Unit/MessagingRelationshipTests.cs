@@ -343,7 +343,7 @@ public sealed class MessagingRelationshipTests
         }
 
         public Task<Result<ConversationResponse>> OpenAsync(Guid counterpartUserId, string role, Guid studentId)
-            => new OpenConversationCommandHandler(
+            => new OpenConversationCommandHandler(new MessagingNames(),
                     CurrentUser(), Repository, Policy(), new MessagingClock(Now), new MessagingIdGenerator())
                 .Handle(new OpenConversationCommand(counterpartUserId, role, studentId), CancellationToken.None);
 
@@ -358,9 +358,12 @@ public sealed class MessagingRelationshipTests
 
         public async Task<IReadOnlyList<ConversationSummaryResponse>> InboxAsync()
         {
-            var result = await new ListConversationsQueryHandler(CurrentUser(), Repository, Policy())
+            var names = new MessagingNames();
+            var result = await new ListConversationsQueryHandler(names, CurrentUser(), Repository, Policy())
                 .Handle(new ListConversationsQuery(0, 20), CancellationToken.None);
             Assert.True(result.IsSuccess);
+            Assert.Equal(1, names.Calls);
+            Assert.All(result.Value!, row => Assert.Equal("Test", row.CounterpartDisplayName));
             return result.Value!;
         }
 
@@ -369,7 +372,7 @@ public sealed class MessagingRelationshipTests
                 .Handle(new MarkConversationReadCommand(conversationId, Repository.Messages.Where(m => m.ConversationId == conversationId).OrderByDescending(m => m.SentOnUtc).FirstOrDefault()?.Id), CancellationToken.None);
 
         public Task<Result<ConversationResponse>> BlockAsync(Guid conversationId, bool blocked)
-            => new SetConversationBlockCommandHandler(CurrentUser(), Repository, Policy(), new MessagingClock(Now))
+            => new SetConversationBlockCommandHandler(new MessagingNames(), CurrentUser(), Repository, Policy(), new MessagingClock(Now))
                 .Handle(new SetConversationBlockCommand(conversationId, blocked), CancellationToken.None);
 
         public Task<Result> DeleteAsync(Guid messageId)

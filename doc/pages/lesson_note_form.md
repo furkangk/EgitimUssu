@@ -39,3 +39,5 @@ updated: 2026-10-16
 - Modül: [`m06_assignments`](../modules/m06_assignments.md) · [UX kuralları](../architecture/ux_rules.md)
 
 *Güncelleme: 2026-10-16 — sahte kayıt bildirimi kaldırıldı, mevcut API akışı bağlandı.*
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

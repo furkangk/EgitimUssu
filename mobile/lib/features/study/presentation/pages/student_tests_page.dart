@@ -10,7 +10,8 @@ import 'package:egitim_ussu_mobile/features/study/presentation/study_format.dart
 import 'package:egitim_ussu_mobile/features/study/presentation/widgets/student_bottom_nav.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/widgets/study_tab_widgets.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/app_page_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -90,9 +91,10 @@ class _StudentTestsPageState extends State<StudentTestsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return RoleScaffold(
+      semanticTitle: AppLocalizations.of(context).finance_performans,
       body: SafeArea(
+        top: false,
         bottom: false,
         child: _loading
             ? LoadingStateView(
@@ -137,54 +139,35 @@ class _StudentTestsPageState extends State<StudentTestsPage> {
       color: AppColors.primary,
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: <Widget>[
-          AppPageHeader(
-            title: AppLocalizations.of(context).finance_performans,
-            subtitle: AppLocalizations.of(
-              context,
-            ).study_viewYourNetScoresStudyAnalysisAndProgress,
-          ),
-          const SizedBox(height: 20),
-
           // 2) Özet istatistik satırı.
-          Row(
+          AdaptiveCardGrid(
             children: <Widget>[
-              Expanded(
-                child: StudyStatTile(
-                  icon: Icons.assignment_turned_in_rounded,
-                  color: AppColors.accentBlue,
-                  value: '${_tests.length}',
-                  label: AppLocalizations.of(context).study_practiceExam,
-                ),
+              StudyStatTile(
+                icon: Icons.assignment_turned_in_rounded,
+                color: AppColors.accentBlue,
+                value: '${_tests.length}',
+                label: AppLocalizations.of(context).study_practiceExam,
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: StudyStatTile(
-                  icon: Icons.calculate_rounded,
-                  color: AppColors.accentTeal,
-                  value: StudyFormat.net(avg),
-                  label: AppLocalizations.of(context).study_avgNet,
-                ),
+              StudyStatTile(
+                icon: Icons.calculate_rounded,
+                color: AppColors.accentTeal,
+                value: StudyFormat.net(avg),
+                label: AppLocalizations.of(context).study_avgNet,
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: StudyStatTile(
-                  icon: Icons.emoji_events_rounded,
-                  color: AppColors.accentGreen,
-                  value: StudyFormat.net(best),
-                  label: AppLocalizations.of(context).study_bestNetScore,
-                ),
+              StudyStatTile(
+                icon: Icons.emoji_events_rounded,
+                color: AppColors.accentGreen,
+                value: StudyFormat.net(best),
+                label: AppLocalizations.of(context).study_bestNetScore,
               ),
               if (realTarget != null) ...<Widget>[
-                const SizedBox(width: 10),
-                Expanded(
-                  child: StudyStatTile(
-                    icon: Icons.flag_rounded,
-                    color: AppColors.accentOrange,
-                    value: StudyFormat.net(remaining),
-                    label: AppLocalizations.of(context).study_remainingToGoal,
-                  ),
+                StudyStatTile(
+                  icon: Icons.flag_rounded,
+                  color: AppColors.accentOrange,
+                  value: StudyFormat.net(remaining),
+                  label: AppLocalizations.of(context).study_remainingToGoal,
                 ),
               ],
             ],
@@ -587,7 +570,7 @@ class _NetTrendChart extends StatelessWidget {
         .fold<double>(1, (double m, double n) => n > m ? n : m);
     return StudyCard(
       child: SizedBox(
-        height: 150,
+        height: 120 + MediaQuery.textScalerOf(context).scale(32),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: points.map((TestResult t) {
@@ -1363,13 +1346,7 @@ class _RecordsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DateTime? day = records.mostStudiedDay;
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      childAspectRatio: 1.35,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
+    return AdaptiveCardGrid(
       children: <Widget>[
         StudyStatTile(
           icon: Icons.emoji_events_rounded,

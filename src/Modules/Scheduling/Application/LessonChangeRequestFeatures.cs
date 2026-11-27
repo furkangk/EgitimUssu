@@ -14,10 +14,11 @@ public sealed record CreateLessonChangeRequestCommand(
     string Reason,
     DateTime? ProposedStartAtUtc,
     DateTime? ProposedEndAtUtc,
-    DateTime? OccurrenceStartAtUtc = null) : ICommand<Result<LessonChangeRequestResponse>>;
+    DateTime? OccurrenceStartAtUtc = null,
+    LessonChangeRequestKind Kind = LessonChangeRequestKind.Reschedule) : ICommand<Result<LessonChangeRequestResponse>>;
 
 /// <summary>Öğretmen erteleme talebini kabul eder; alternatif tarih doluysa mevcut Reschedule akışı çalışır.</summary>
-public sealed record AcceptLessonChangeRequestCommand(Guid RequestId) : ICommand<Result<LessonChangeRequestResponse>>;
+public sealed record AcceptLessonChangeRequestCommand(Guid RequestId, bool IsChargeable = false) : ICommand<Result<LessonChangeRequestResponse>>;
 
 /// <summary>Öğretmen erteleme talebini reddeder; talep kapanır, ders değişmez.</summary>
 public sealed record RejectLessonChangeRequestCommand(Guid RequestId) : ICommand<Result<LessonChangeRequestResponse>>;
@@ -38,7 +39,8 @@ public sealed record LessonChangeRequestResponse(
     DateTime? OccurrenceStartAtUtc,
     string Status,
     DateTime CreatedOnUtc,
-    DateTime? ResolvedOnUtc);
+    DateTime? ResolvedOnUtc,
+    string Kind = "Reschedule");
 
 public interface ILessonChangeRequestRepository
 {
@@ -61,7 +63,10 @@ public sealed class CreateLessonChangeRequestCommandValidator : ICommandValidato
     {
         var isValid = command.StudentId != Guid.Empty
             && command.LessonScheduleId != Guid.Empty
-            && !string.IsNullOrWhiteSpace(command.Reason);
+            && !string.IsNullOrWhiteSpace(command.Reason)
+            && command.Reason.Trim().Length <= 500
+            && Enum.IsDefined(command.Kind)
+            && (command.Kind != LessonChangeRequestKind.Cancel || (command.ProposedStartAtUtc is null && command.ProposedEndAtUtc is null));
 
         return Task.FromResult(isValid ? Result.Success() : Result.Failure(InvalidRequest));
     }
@@ -157,7 +162,8 @@ public sealed class CreateLessonChangeRequestCommandHandler : ICommandHandler<Cr
             command.ProposedStartAtUtc,
             command.ProposedEndAtUtc,
             occurrenceStartAtUtc,
-            _clock.UtcNow);
+            _clock.UtcNow,
+            command.Kind);
 
         await _repository.AddAsync(request, cancellationToken);
         await _repository.SaveChangesAsync(cancellationToken);
@@ -228,7 +234,14 @@ public sealed class AcceptLessonChangeRequestCommandHandler : ICommandHandler<Ac
 
         // Alternatif tarih önerildiyse: dersi taşımak için MEVCUT Reschedule akışını yeniden kullan (DRY, çakışma/edit kontrolü dahil).
         // Erteleme başarısızsa talep kabul edilmez; hata olduğu gibi döndürülür.
-        if (request.ProposedStartAtUtc is { } start && request.ProposedEndAtUtc is { } end)
+        if (request.Kind == LessonChangeRequestKind.Cancel)
+        {
+            var cancellation = await _dispatcher.Dispatch(new CancelLessonScheduleCommand(
+                request.LessonScheduleId, CancellationReason.StudentCancelled, command.IsChargeable,
+                request.Reason, OccurrenceScope.Single, key), cancellationToken);
+            if (cancellation.IsFailure) return Result<LessonChangeRequestResponse>.Failure(cancellation.Error);
+        }
+        else if (request.ProposedStartAtUtc is { } start && request.ProposedEndAtUtc is { } end)
         {
             // P17 T1 / N-01: tekrarlı derste yalnız talebin oluşumu taşınır (Single + orijinal anahtar) — eskiden kapsamsız
             // erteleme bütün seriyi kaydırıyordu. Anahtarı göçte kurtarılamamış eski talep seriyi kaydırmaz, açıkça reddedilir.
@@ -264,14 +277,23 @@ public sealed class RejectLessonChangeRequestCommandHandler : ICommandHandler<Re
     private static readonly Error NotPending = new("scheduling.request_not_pending", "Talep zaten sonuçlandırılmış.");
     private readonly ILessonChangeRequestRepository _repository;
     private readonly IClock _clock;
+    private readonly ITeacherScheduleLock _scheduleLock;
 
-    public RejectLessonChangeRequestCommandHandler(ILessonChangeRequestRepository repository, IClock clock)
+    public RejectLessonChangeRequestCommandHandler(ILessonChangeRequestRepository repository, IClock clock, ITeacherScheduleLock scheduleLock)
     {
         _repository = repository;
         _clock = clock;
+        _scheduleLock = scheduleLock;
     }
 
     public async Task<Result<LessonChangeRequestResponse>> Handle(RejectLessonChangeRequestCommand command, CancellationToken cancellationToken)
+    {
+        var initial = await _repository.GetByIdAsync(command.RequestId, cancellationToken);
+        if (initial is null) return Result<LessonChangeRequestResponse>.Failure(NotFound);
+        return await _scheduleLock.RunExclusiveAsync(initial.TeacherUserId, token => HandleLocked(command, token), cancellationToken);
+    }
+
+    private async Task<Result<LessonChangeRequestResponse>> HandleLocked(RejectLessonChangeRequestCommand command, CancellationToken cancellationToken)
     {
         var request = await _repository.GetByIdAsync(command.RequestId, cancellationToken);
         if (request is null)
@@ -327,7 +349,8 @@ internal static class LessonChangeRequestMappings
             request.OccurrenceStartAtUtc,
             request.Status.ToString(),
             request.CreatedOnUtc,
-            request.ResolvedOnUtc);
+            request.ResolvedOnUtc,
+            request.Kind.ToString());
     }
 }
 
@@ -343,5 +366,15 @@ internal static class ChangeRequestOccurrenceRules
             || (occurrence?.OverrideStartAtUtc ?? key) <= now)
             return new("scheduling.occurrence_not_active", "Yalnızca gelecek ve aktif bir ders için talep açılabilir.");
         return null;
+    }
+}
+
+public sealed record ListLessonChangeRequestsForStudentQuery(Guid StudentId) : IQuery<Result<IReadOnlyCollection<LessonChangeRequestResponse>>>;
+public sealed class ListLessonChangeRequestsForStudentQueryHandler(ILessonChangeRequestRepository repository) : IQueryHandler<ListLessonChangeRequestsForStudentQuery, Result<IReadOnlyCollection<LessonChangeRequestResponse>>>
+{
+    public async Task<Result<IReadOnlyCollection<LessonChangeRequestResponse>>> Handle(ListLessonChangeRequestsForStudentQuery query, CancellationToken cancellationToken)
+    {
+        var requests = await repository.ListForStudentAsync(query.StudentId, cancellationToken);
+        return Result<IReadOnlyCollection<LessonChangeRequestResponse>>.Success(requests.OrderByDescending(r => r.CreatedOnUtc).Select(r => r.ToResponse()).ToArray());
     }
 }

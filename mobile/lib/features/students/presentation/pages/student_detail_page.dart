@@ -12,6 +12,9 @@ import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.da
 import 'package:egitim_ussu_mobile/features/students/presentation/cubit/student_detail_cubit.dart';
 import 'package:egitim_ussu_mobile/features/students/presentation/cubit/student_detail_state.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_header.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -85,68 +88,71 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
           final student = state.student;
 
           if (state.isLoading && student == null) {
-            return Scaffold(
-              backgroundColor: AppColors.background,
-              body: SafeArea(
-                child: Column(
-                  children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                      child: _TopBar(onBack: () => context.pop()),
-                    ),
-                    const Expanded(
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+            return RoleScaffold(
+              semanticTitle: AppLocalizations.of(context).finance_ogrenciDetayi,
+              body: const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
               ),
             );
           }
 
           if (student == null) {
-            return Scaffold(
-              backgroundColor: AppColors.background,
-              body: SafeArea(
-                child: Column(
-                  children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                      child: _TopBar(onBack: () => context.pop()),
-                    ),
-                    Expanded(
-                      child: EmptyStateView(
-                        title: AppLocalizations.of(
-                          context,
-                        ).finance_ogrenciBulunamadi,
-                        subtitle:
-                            state.errorMessage ??
-                            AppLocalizations.of(
-                              context,
-                            ).finance_lutfenYenidenDeneyin,
-                      ),
-                    ),
-                  ],
-                ),
+            return RoleScaffold(
+              semanticTitle: AppLocalizations.of(context).finance_ogrenciDetayi,
+              body: EmptyStateView(
+                title: AppLocalizations.of(context).finance_ogrenciBulunamadi,
+                subtitle:
+                    state.errorMessage ??
+                    AppLocalizations.of(context).finance_lutfenYenidenDeneyin,
               ),
             );
           }
 
-          return Scaffold(
-            backgroundColor: AppColors.background,
+          return RoleScaffold(
+            semanticTitle: AppLocalizations.of(context).finance_ogrenciDetayi,
+            actions: <RoleHeaderAction>[
+              RoleHeaderAction(
+                icon: Icons.more_horiz_rounded,
+                tooltip: AppLocalizations.of(context).rolehdr_more,
+                onPressed: () => _showMoreMenu(context, student),
+              ),
+            ],
             body: SafeArea(
+              top: false,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                 children: <Widget>[
-                  _TopBar(
-                    onBack: () => context.pop(),
-                    onMore: () => _showMoreMenu(context, student),
-                  ),
-                  const SizedBox(height: 12),
                   _ProfileHero(student: student),
+                  ListTile(
+                    title: Text(AppLocalizations.of(context).p21pay_rate),
+                    subtitle: Text(
+                      student.agreedRateAmount == null
+                          ? AppLocalizations.of(context).p21pay_noRate
+                          : Money(
+                              student.agreedRateAmount!,
+                              student.currency ?? 'TRY',
+                            ).formatTr(),
+                    ),
+                    trailing: student.isArchived
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.edit),
+                            onPressed: () => _showRate(context, student),
+                          ),
+                  ),
+                  if (student.isArchived)
+                    Text(AppLocalizations.of(context).p21pay_archived),
+                  const SizedBox(height: 14),
+                  _StudentQuickActions(
+                    student: student,
+                    onPlanLesson: student.isArchived
+                        ? null
+                        : () =>
+                              _openLessonForm(context, student, state.lessons),
+                    onAddPayment: student.isArchived
+                        ? null
+                        : () => context.push('/payments'),
+                  ),
                   const SizedBox(height: 14),
                   _StudentDetailTabs(
                     tabs: _tabs,
@@ -297,6 +303,47 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
     ).whenComplete(parentCtrl.dispose);
   }
 
+  void _showRate(BuildContext context, StudentProfile student) {
+    final cubit = context.read<StudentDetailCubit>();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _RateSheet(student: student, cubit: cubit),
+    );
+  }
+
+  Future<void> _toggleArchive(
+    BuildContext context,
+    StudentProfile student,
+    StudentDetailCubit cubit,
+  ) async {
+    final l = AppLocalizations.of(context);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(student.isArchived ? l.p21pay_unarchive : l.p21pay_archive),
+        content: Text(
+          student.isArchived ? l.p21pay_unarchiveHint : l.p21pay_archiveHint,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: Text(l.common_cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(
+              student.isArchived ? l.p21pay_unarchive : l.p21pay_archive,
+            ),
+          ),
+        ],
+      ),
+    );
+    if (yes == true && !cubit.isClosed) {
+      await cubit.setArchived(!student.isArchived);
+    }
+  }
+
   void _showMoreMenu(BuildContext context, StudentProfile student) {
     final cubit = context.read<StudentDetailCubit>();
     showModalBottomSheet<void>(
@@ -319,6 +366,18 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                 onTap: () {
                   Navigator.pop(context);
                   _showEditSheet(context, student, cubit);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.archive_outlined),
+                title: Text(
+                  student.isArchived
+                      ? AppLocalizations.of(context).p21pay_unarchive
+                      : AppLocalizations.of(context).p21pay_archive,
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  _toggleArchive(context, student, cubit);
                 },
               ),
               ListTile(
@@ -422,8 +481,6 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
         student: student,
         lessons: lessons,
         payments: payments,
-        onPlanLesson: () => _openLessonForm(context, student, lessons),
-        onAddPayment: () => context.push('/payments'),
         onAddSubject: () => _showAddSubjectSheet(context),
         onRemoveSubject: (subjectId) =>
             context.read<StudentDetailCubit>().removeSubject(subjectId),
@@ -431,12 +488,16 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
       ),
       1 => _LessonsTab(
         lessons: lessons,
-        onPlanLesson: () => _openLessonForm(context, student, lessons),
+        onPlanLesson: student.isArchived
+            ? null
+            : () => _openLessonForm(context, student, lessons),
       ),
       2 => _PerformanceTab(student: student, lessons: lessons),
       3 => _PaymentsTab(
         payments: payments,
-        onAddPayment: () => context.push('/payments'),
+        onAddPayment: student.isArchived
+            ? null
+            : () => context.push('/payments'),
       ),
       _ => const SizedBox.shrink(),
     };
@@ -478,59 +539,6 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
         teacherUserId: teacherUserId,
       );
     }
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.onBack, this.onMore});
-
-  final VoidCallback onBack;
-  final VoidCallback? onMore;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        _RoundIconButton(icon: Icons.arrow_back_rounded, onTap: onBack),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            AppLocalizations.of(context).finance_ogrenciDetayi,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        _RoundIconButton(icon: Icons.more_horiz_rounded, onTap: onMore),
-      ],
-    );
-  }
-}
-
-class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({required this.icon, this.onTap});
-
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-          boxShadow: AppShadows.soft,
-        ),
-        child: Icon(icon, color: AppColors.textPrimary),
-      ),
-    );
   }
 }
 
@@ -638,43 +646,110 @@ class _StudentDetailTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 42,
+      height: 24 + MediaQuery.textScalerOf(context).scale(18),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: AppColors.tabBackground,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
-      child: Row(
-        children: List<Widget>.generate(tabs.length, (index) {
-          final selected = selectedIndex == index;
-          return Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onChanged(index),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.primary : Colors.transparent,
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Text(
-                  tabs[index],
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                    color: selected ? Colors.white : AppColors.textSecondary,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: List<Widget>.generate(tabs.length, (index) {
+            final selected = selectedIndex == index;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onChanged(index),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: selected ? AppColors.primary : Colors.transparent,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Text(
+                    tabs[index],
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                      color: selected ? Colors.white : AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        }),
+            );
+          }),
+        ),
       ),
+    );
+  }
+}
+
+class _StudentQuickActions extends StatelessWidget {
+  const _StudentQuickActions({
+    required this.student,
+    required this.onPlanLesson,
+    required this.onAddPayment,
+  });
+  final StudentProfile student;
+  final VoidCallback? onPlanLesson;
+  final VoidCallback? onAddPayment;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final actions = [
+      _ActionButton(
+        label: l10n.finance_yeniDers,
+        icon: Icons.calendar_month_rounded,
+        onTap: onPlanLesson,
+      ),
+      _ActionButton(
+        label: l10n.finance_odemeEkle,
+        icon: Icons.payments_rounded,
+        onTap: onAddPayment,
+      ),
+      _ActionButton(
+        label: l10n.finance_mesajGonder,
+        primary: true,
+        icon: Icons.chat_bubble_outline_rounded,
+        onTap: () => openConversationAndGo(
+          context,
+          counterpartRole: kParticipantRoleStudent,
+          studentId: student.id,
+        ),
+      ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stacked =
+            constraints.maxWidth < 350 ||
+            MediaQuery.textScalerOf(context).scale(14) > 18;
+        if (stacked) {
+          return Column(
+            children: [
+              for (final action in actions)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: action,
+                ),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            for (var i = 0; i < actions.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(child: actions[i]),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -684,8 +759,6 @@ class _OverviewTab extends StatelessWidget {
     required this.student,
     required this.lessons,
     required this.payments,
-    required this.onPlanLesson,
-    required this.onAddPayment,
     required this.onAddSubject,
     required this.onRemoveSubject,
     required this.onLinkParent,
@@ -694,8 +767,6 @@ class _OverviewTab extends StatelessWidget {
   final StudentProfile student;
   final List<LessonSchedule> lessons;
   final List<PaymentRecord> payments;
-  final VoidCallback onPlanLesson;
-  final VoidCallback onAddPayment;
   final VoidCallback onAddSubject;
   final ValueChanged<String> onRemoveSubject;
   final VoidCallback onLinkParent;
@@ -706,54 +777,39 @@ class _OverviewTab extends StatelessWidget {
 
     return Column(
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _MetricCard(
-                label: AppLocalizations.of(context).finance_ders,
-                value: lessons.length.toString(),
-                caption: AppLocalizations.of(context).finance_toplamKayit,
-                color: AppColors.accentBlue,
-              ),
+        AdaptiveCardGrid(
+          children: [
+            _MetricCard(
+              label: AppLocalizations.of(context).finance_ders,
+              value: lessons.length.toString(),
+              caption: AppLocalizations.of(context).finance_toplamKayit,
+              color: AppColors.accentBlue,
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _MetricCard(
-                label: AppLocalizations.of(context).finance_odeme,
-                value: outstanding,
-                caption: AppLocalizations.of(context).finance_bekleyen,
-                color: payments.any((p) => p.outstandingAmount > 0)
-                    ? AppColors.amber
-                    : AppColors.accentGreen,
-              ),
+            _MetricCard(
+              label: AppLocalizations.of(context).finance_odeme,
+              value: outstanding,
+              caption: AppLocalizations.of(context).finance_bekleyen,
+              color: payments.any((p) => p.outstandingAmount > 0)
+                  ? AppColors.amber
+                  : AppColors.accentGreen,
             ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _MetricCard(
-                label: AppLocalizations.of(context).finance_hedef,
-                value: student.subjects.length.toString(),
-                caption: AppLocalizations.of(context).finance_dersHedefi,
-                color: AppColors.accentTeal,
-              ),
+            _MetricCard(
+              label: AppLocalizations.of(context).finance_hedef,
+              value: student.subjects.length.toString(),
+              caption: AppLocalizations.of(context).finance_dersHedefi,
+              color: AppColors.accentTeal,
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _MetricCard(
-                label: AppLocalizations.of(context).finance_durum,
-                value: payments.any((p) => p.outstandingAmount > 0)
-                    ? AppLocalizations.of(context).finance_takip
-                    : AppLocalizations.of(context).finance_temiz,
-                caption: payments.any((p) => p.outstandingAmount > 0)
-                    ? AppLocalizations.of(context).finance_odemeVar
-                    : AppLocalizations.of(context).finance_borcsuz,
-                color: payments.any((p) => p.outstandingAmount > 0)
-                    ? AppColors.accentRed
-                    : AppColors.accentGreen,
-              ),
+            _MetricCard(
+              label: AppLocalizations.of(context).finance_durum,
+              value: payments.any((p) => p.outstandingAmount > 0)
+                  ? AppLocalizations.of(context).finance_takip
+                  : AppLocalizations.of(context).finance_temiz,
+              caption: payments.any((p) => p.outstandingAmount > 0)
+                  ? AppLocalizations.of(context).finance_odemeVar
+                  : AppLocalizations.of(context).finance_borcsuz,
+              color: payments.any((p) => p.outstandingAmount > 0)
+                  ? AppColors.accentRed
+                  : AppColors.accentGreen,
             ),
           ],
         ),
@@ -790,39 +846,7 @@ class _OverviewTab extends StatelessWidget {
           onRemove: onRemoveSubject,
         ),
         const SizedBox(height: 16),
-        _ParentLinkCard(onLinkParent: onLinkParent),
-        const SizedBox(height: 16),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _ActionButton(
-                label: AppLocalizations.of(context).finance_yeniDers,
-                icon: Icons.calendar_month_rounded,
-                onTap: onPlanLesson,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _ActionButton(
-                label: AppLocalizations.of(context).finance_odemeEkle,
-                icon: Icons.payments_rounded,
-                onTap: onAddPayment,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        // D-08 (M16): Ogrenciyle sohbet. Ogrencinin KULLANICI kimligi bu ekranda yok
-        // (profil kimligi var); karsi tarafi sunucu studentId'den cozer.
-        _ActionButton(
-          label: AppLocalizations.of(context).finance_mesajGonder,
-          icon: Icons.chat_bubble_outline_rounded,
-          onTap: () => openConversationAndGo(
-            context,
-            counterpartRole: kParticipantRoleStudent,
-            studentId: student.id,
-          ),
-        ),
+        if (!student.isArchived) _ParentLinkCard(onLinkParent: onLinkParent),
       ],
     );
   }
@@ -840,7 +864,7 @@ class _LessonsTab extends StatelessWidget {
   const _LessonsTab({required this.lessons, required this.onPlanLesson});
 
   final List<LessonSchedule> lessons;
-  final VoidCallback onPlanLesson;
+  final VoidCallback? onPlanLesson;
 
   @override
   Widget build(BuildContext context) {
@@ -959,7 +983,7 @@ class _PaymentsTab extends StatelessWidget {
   const _PaymentsTab({required this.payments, required this.onAddPayment});
 
   final List<PaymentRecord> payments;
-  final VoidCallback onAddPayment;
+  final VoidCallback? onAddPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -1055,8 +1079,6 @@ class _MetricCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               color: color,
               fontWeight: FontWeight.w900,
@@ -1264,36 +1286,40 @@ class _ActionButton extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onTap,
+    this.primary = false,
   });
-
   final String label;
   final IconData icon;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final bool primary;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 48,
       width: double.infinity,
       child: FilledButton(
         onPressed: onTap,
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+          backgroundColor: primary ? AppColors.primary : AppColors.surface,
+          foregroundColor: primary ? AppColors.surface : AppColors.primary,
+          minimumSize: const Size(0, 64),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          side: BorderSide(
+            color: primary ? AppColors.primary : AppColors.border,
           ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(icon, size: 18),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
+          children: [
+            Icon(icon, size: 20),
+            const SizedBox(height: 6),
+            Text(label, textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -1930,7 +1956,114 @@ String _paymentTotals(List<PaymentRecord> payments, {required bool collected}) {
       ifAbsent: () => collected ? p.collectedAmount : p.outstandingAmount,
     );
   }
+  if (totals.isEmpty) return '—';
   return totals.entries
       .map((e) => Money(e.value, e.key).formatTr())
       .join(' · ');
+}
+
+class _RateSheet extends StatefulWidget {
+  const _RateSheet({required this.student, required this.cubit});
+  final StudentProfile student;
+  final StudentDetailCubit cubit;
+  @override
+  State<_RateSheet> createState() => _RateSheetState();
+}
+
+class _RateSheetState extends State<_RateSheet> {
+  late final amount = TextEditingController(
+    text: widget.student.agreedRateAmount == null
+        ? ''
+        : Money(widget.student.agreedRateAmount!).formatTr(withCurrency: false),
+  );
+  late String currency = widget.student.currency ?? 'TRY';
+  final form = GlobalKey<FormState>();
+  bool saving = false;
+  String? error;
+  @override
+  void dispose() {
+    amount.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          20,
+          20,
+          20 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Form(
+          key: form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l.p21pay_rate,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              TextFormField(
+                controller: amount,
+                enabled: !saving,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(labelText: l.p21pay_amount),
+                validator: (v) {
+                  try {
+                    if (Money.parseTr(v ?? '').minor <= 0) {
+                      return l.p21pay_rateInvalid;
+                    }
+                    return null;
+                  } on FormatException {
+                    return l.p21pay_rateInvalid;
+                  }
+                },
+              ),
+              DropdownButtonFormField<String>(
+                initialValue: currency,
+                decoration: InputDecoration(labelText: l.p21pay_currency),
+                items: {'TRY', 'EUR', 'USD', currency}
+                    .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                    .toList(),
+                onChanged: saving ? null : (v) => setState(() => currency = v!),
+              ),
+              if (error != null) Text(error!),
+              if (saving) const LinearProgressIndicator(),
+              FilledButton(
+                onPressed: saving
+                    ? null
+                    : () async {
+                        if (!form.currentState!.validate()) return;
+                        setState(() {
+                          saving = true;
+                          error = null;
+                        });
+                        final ok = await widget.cubit.setRate(
+                          Money.parseTr(amount.text).minor,
+                          currency,
+                        );
+                        if (!context.mounted) return;
+                        if (ok) {
+                          Navigator.pop(context);
+                        } else {
+                          setState(() {
+                            saving = false;
+                            error = widget.cubit.state.errorMessage;
+                          });
+                        }
+                      },
+                child: Text(l.common_save),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

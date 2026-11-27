@@ -480,6 +480,18 @@ public sealed class TeacherStudentLink : AggregateRoot<Guid>, IVersioned
     /// <summary>Davetin süresi dolmuş mu? Süre bilgisi olmayan davet (göç öncesi) dolmuş sayılmaz.</summary>
     /// <param name="nowUtc">Şu an.</param>
     /// <returns>Dolmuşsa <c>true</c>.</returns>
+    public Result CancelInvite(DateTime nowUtc)
+    {
+        if (Status != TeacherStudentLinkStatus.InviteSent)
+            return Result.Failure(StudentErrors.InvalidLinkTransition);
+        Status = TeacherStudentLinkStatus.Manual;
+        InviteCode = null;
+        InviteTargetUserId = null;
+        InviteExpiresOnUtc = null;
+        UpdatedOnUtc = nowUtc;
+        return Result.Success();
+    }
+
     public bool IsInviteExpired(DateTime nowUtc) => InviteExpiresOnUtc is { } expires && nowUtc >= expires;
 
     /// <summary>
@@ -669,11 +681,11 @@ public sealed class StudentParentInvite : AggregateRoot<Guid>
 {
     private StudentParentInvite() { }
 
-    public StudentParentInvite(Guid id, Guid studentId, Guid teacherUserId, string inviteCode, string? childDisplayName, DateTime createdOnUtc, DateTime expiresOnUtc)
+    public StudentParentInvite(Guid id, Guid studentId, Guid inviterUserId, string inviteCode, string? childDisplayName, DateTime createdOnUtc, DateTime expiresOnUtc)
     {
         Id = id;
         StudentId = studentId;
-        TeacherUserId = teacherUserId;
+        InviterUserId = inviterUserId;
         InviteCode = SecureCode.Normalize(inviteCode);
         ChildDisplayName = childDisplayName?.Trim();
         Status = ParentInviteStatus.Pending;
@@ -690,7 +702,7 @@ public sealed class StudentParentInvite : AggregateRoot<Guid>
     public bool IsExpired(DateTime nowUtc) => nowUtc >= ExpiresOnUtc;
 
     public Guid StudentId { get; private set; }
-    public Guid TeacherUserId { get; private set; }
+    public Guid InviterUserId { get; private set; }
     public string InviteCode { get; private set; } = string.Empty;
     public string? ChildDisplayName { get; private set; }
 
@@ -716,6 +728,13 @@ public sealed class StudentParentInvite : AggregateRoot<Guid>
     public void ReassignStudent(Guid canonicalStudentId)
     {
         StudentId = canonicalStudentId;
+    }
+
+    public bool Cancel()
+    {
+        if (Status != ParentInviteStatus.Pending) return false;
+        Status = ParentInviteStatus.Cancelled;
+        return true;
     }
 
     public void Claim(Guid parentUserId, DateTime nowUtc)
@@ -752,5 +771,6 @@ public sealed class StudentParentInvite : AggregateRoot<Guid>
 public enum ParentInviteStatus
 {
     Pending = 1,
-    Claimed = 2
+    Claimed = 2,
+    Cancelled = 3
 }

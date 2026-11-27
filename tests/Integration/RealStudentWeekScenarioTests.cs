@@ -205,6 +205,7 @@ public sealed class RealStudentWeekScenarioTests(ContainerFixture fixture)
                     AssignmentStatus.Pending, null, now, null)); await assignments.SaveChangesAsync();
             }
             await Drain(factory);
+            await Json(await studentClient.PutAsJsonAsync($"/api/settings/users/{student}/study-sharing", new { shareWithTeacher=true, shareWithParent=true, consentVersion=ConsentDocuments.Version }));
             await Json(await studentClient.PutAsJsonAsync($"/api/study/students/{student}/goals", new { dailyGoalMinutes = 60, streakThresholdPercent = 100 }));
             foreach (var at in new[] { calendar.ToUtc(day.AddDays(-2), new TimeOnly(12, 0)),
                 calendar.ToUtc(day, new TimeOnly(1, 30)), now.AddMinutes(-1) })

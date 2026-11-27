@@ -206,10 +206,12 @@ public sealed class ListLessonResourcesQueryHandler
     : IQueryHandler<ListLessonResourcesQuery, Result<IReadOnlyCollection<LessonResourceResponse>>>
 {
     private readonly ILessonResourceRepository _repository;
+    private readonly LessonResourceAuthorizer _authorizer;
 
-    public ListLessonResourcesQueryHandler(ILessonResourceRepository repository)
+    public ListLessonResourcesQueryHandler(ILessonResourceRepository repository, LessonResourceAuthorizer authorizer)
     {
         _repository = repository;
+        _authorizer = authorizer;
     }
 
     public async Task<Result<IReadOnlyCollection<LessonResourceResponse>>> Handle(
@@ -222,8 +224,11 @@ public sealed class ListLessonResourcesQueryHandler
             query.LessonSessionId,
             cancellationToken);
 
+        var visible = new List<LessonResource>();
+        foreach (var resource in resources)
+            if (await _authorizer.CanReadAsync(resource, query.StudentId, cancellationToken)) visible.Add(resource);
         return Result<IReadOnlyCollection<LessonResourceResponse>>.Success(
-            resources
+            visible
                 .OrderByDescending(resource => resource.CreatedOnUtc)
                 .Select(resource => resource.ToResponse())
                 .ToArray());

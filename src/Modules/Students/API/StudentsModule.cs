@@ -29,6 +29,13 @@ public sealed class StudentsModule : ModuleDefinition
         var group = CreateModuleGroup(endpoints);
         group.RequireAuthorization("AuthenticatedUser");
 
+        group.MapGet("/profiles/{studentId:guid}/teachers", async (HttpContext context, Guid studentId, IQueryDispatcher dispatcher, CancellationToken ct) =>
+            ToHttpResult(context, await dispatcher.Dispatch(new ListStudentTeachersQuery(studentId), ct)));
+        group.MapPatch("/profiles/{studentId:guid}/self", async (HttpContext context, Guid studentId, UpdateOwnStudentProfileRequest request, ICommandDispatcher dispatcher, CancellationToken ct) =>
+            ToHttpResult(context, await dispatcher.Dispatch(new UpdateOwnStudentProfileCommand(studentId, request.FullName, request.GradeLevel,
+                request.ContactEmail, request.ContactPhone, request.GoalSummary, request.TargetExam, request.DateOfBirth), ct)));
+        group.MapPost("/profiles/{studentId:guid}/self-parent-invite", async (HttpContext context, Guid studentId, ICommandDispatcher dispatcher, CancellationToken ct) =>
+            ToHttpResult(context, await dispatcher.Dispatch(new CreateSelfParentInviteCommand(studentId), ct)));
         group.MapPost("/profiles", CreateStudentProfileAsync)
         .WithSummary("Öğrenci profili oluşturur");
 
@@ -55,6 +62,19 @@ public sealed class StudentsModule : ModuleDefinition
 
         group.MapPost("/teachers/{teacherUserId:guid}/students/{studentId:guid}/invite", InviteStudentAsync)
         .WithSummary("Öğrenciyi gerçek kullanıcı hesabına bağlanmaya davet eder");
+
+        group.MapGet("/teachers/{teacherUserId:guid}/invitations", async (HttpContext context, Guid teacherUserId, IQueryDispatcher dispatcher, CancellationToken ct) =>
+            ToHttpResult(context, await dispatcher.Dispatch(new ListStudentInvitationsQuery(teacherUserId), ct)));
+        group.MapPost("/links/{linkId:guid}/cancel-invite", async (HttpContext context, Guid linkId, ICommandDispatcher dispatcher, CancellationToken ct) =>
+        {
+            var result = await dispatcher.Dispatch(new CancelStudentInviteCommand(linkId), ct);
+            return result.IsSuccess ? Results.NoContent() : MapLinkError(context, result);
+        });
+        group.MapPost("/parent-invites/{inviteId:guid}/cancel", async (HttpContext context, Guid inviteId, ICommandDispatcher dispatcher, CancellationToken ct) =>
+        {
+            var result = await dispatcher.Dispatch(new CancelParentInviteCommand(inviteId), ct);
+            return result.IsSuccess ? Results.NoContent() : MapLinkError(context, result);
+        });
 
         group.MapPost("/links/{linkId:guid}/accept", AcceptLinkAsync)
         .WithSummary("Öğretmen davetini kabul eder (öğrenci)");
@@ -279,7 +299,7 @@ public sealed class StudentsModule : ModuleDefinition
         var result = await dispatcher.Dispatch(
             new InviteStudentCommand(teacherUserId, studentId, request.TargetUserId),
             cancellationToken);
-        return result.IsSuccess ? Results.NoContent() : MapLinkError(context, result);
+        return result.IsSuccess ? Results.Ok(result.Value) : MapLinkError(context, result);
     }
 
     /// <summary>
@@ -505,3 +525,6 @@ public sealed record CreateStudentProfileRequest(
             DateOfBirth);
     }
 }
+
+public sealed record UpdateOwnStudentProfileRequest(string FullName, string GradeLevel, string? ContactEmail,
+    string? ContactPhone, string? GoalSummary, TargetExam TargetExam = TargetExam.None, DateTime? DateOfBirth = null);

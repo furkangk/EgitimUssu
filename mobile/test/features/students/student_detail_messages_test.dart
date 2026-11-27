@@ -40,6 +40,23 @@ void main() {
 }
 
 class _Students implements StudentRepository {
+  @override
+  Future<void> setRate(
+    String studentId,
+    String teacherUserId,
+    int amountMinor,
+    String currency,
+  ) async => throw UnimplementedError();
+  @override
+  Future<void> archive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> unarchive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
+      throw UnimplementedError();
   final profile = const StudentProfile(
     id: 'student',
     fullName: 'Gerçek Öğrenci',
@@ -49,6 +66,11 @@ class _Students implements StudentRepository {
   );
   @override
   Future<StudentProfile> getStudent(String studentId) async => profile;
+  @override
+  Future<List<StudentProfile>> listByTeacher(
+    String teacherId, {
+    bool includeArchived = false,
+  }) async => [profile];
   @override
   Future<StudentProfile> updateStudent(StudentProfile studentProfile) async =>
       studentProfile;
@@ -77,6 +99,25 @@ class _Students implements StudentRepository {
 }
 
 class _Payments implements PaymentRepository {
+  @override
+  Future<PaymentDeclaration> declarePaid(
+    String recordId,
+    int amount, {
+    String? note,
+  }) async => throw UnimplementedError();
+  @override
+  Future<PaymentDeclaration?> getMyDeclaration(String recordId) async => null;
+  @override
+  Future<List<PaymentDeclaration>> listTeacherDeclarations(
+    String teacherUserId, {
+    bool onlyPending = true,
+  }) async => [];
+  @override
+  Future<void> confirmDeclaration(String id) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> rejectDeclaration(String id) async => throw UnimplementedError();
+
   @override
   Future<List<PaymentRecord>> listTeacherRecords(String teacherUserId) async =>
       [];

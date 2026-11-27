@@ -14,6 +14,13 @@ public static class DependencyInjection
     {
         services.AddModuleDbContext<IdentityDbContext>(configuration, "Identity", IdentityDbContext.SchemaName);
         services.AddScoped<IUserAccountRepository, UserAccountRepository>();
+        services.AddScoped<EgitimUssu.Shared.Contracts.IUserDisplayNameDirectory, UserDisplayNameDirectory>();
+        services.AddScoped<IConsentRepository, ConsentRepository>();
+        services.AddScoped<EgitimUssu.Shared.Contracts.IUserConsentDirectory, UserConsentDirectory>();
+        services.AddScoped<ICommandHandler<RecordConsentCommand, Result<ConsentResponse>>, RecordConsentHandler>();
+        services.AddScoped<IQueryHandler<ListConsentsQuery, Result<IReadOnlyCollection<ConsentResponse>>>, ListConsentsHandler>();
+        services.AddScoped<ICommandAuthorizer<RecordConsentCommand>, ConsentAuthorizer>();
+        services.AddScoped<IQueryAuthorizer<ListConsentsQuery>, ConsentAuthorizer>();
         services.AddScoped<IPasswordHasher, AspNetPasswordHasher>();
         services.AddScoped<ITokenIssuer, JwtTokenIssuer>();
         services.AddScoped<ITokenProtector, Sha256TokenProtector>();

@@ -60,3 +60,5 @@ istemci yalnız doğru ucu seçer.
 ---
 
 *Gelişim Ekranı | Güncelleme: 2026-09-04*
+
+*Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

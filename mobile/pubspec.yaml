@@ -39,6 +39,7 @@ dependencies:
   url_launcher: ^6.3.2
   # PDF raporu cihazin sistem goruntuleyicisiyle acmak icin (P08 / M14-4).
   open_filex: ^4.7.0
+  share_plus: 11.0.0
 
 dev_dependencies:
   flutter_test:
@@ -50,3 +51,9 @@ flutter:
   uses-material-design: true
   # D-19: lib/l10n/*.arb dosyalarindan AppLocalizations uretilir (l10n.yaml).
   generate: true
+  assets:
+    - assets/legal/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/Inter.ttf

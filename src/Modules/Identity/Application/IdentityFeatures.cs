@@ -5,7 +5,7 @@ using EgitimUssu.Shared.Kernel;
 
 namespace EgitimUssu.Modules.Identity.Application;
 
-public sealed record RegisterUserCommand(string Email, string Password, string FirstName, string LastName, string? PhoneNumber, IReadOnlyCollection<UserRole> Roles) : ICommand<Result<AuthResponse>>, IAllowAnonymous;
+public sealed record RegisterUserCommand(string Email, string Password, string FirstName, string LastName, string? PhoneNumber, IReadOnlyCollection<UserRole> Roles, string? NoticeVersion = null, bool ShareWithTeacher = false, bool ShareWithParent = false, string Channel = "api") : ICommand<Result<AuthResponse>>, IAllowAnonymous;
 public sealed record LoginUserCommand(string Email, string Password, string? DeviceName) : ICommand<Result<AuthResponse>>, IAllowAnonymous;
 public sealed record RefreshTokenCommand(string RefreshToken, string? DeviceName) : ICommand<Result<AuthResponse>>, IAllowAnonymous;
 public sealed record LogoutCommand(string RefreshToken) : ICommand<Result>, IAllowAnonymous;
@@ -19,7 +19,7 @@ public sealed record AssignRolesCommand(Guid UserId, IReadOnlyCollection<UserRol
 public sealed record AuthResponse(Guid UserId, string Email, string FullName, IReadOnlyCollection<string> Roles, string AccessToken, DateTime ExpiresAtUtc, string RefreshToken);
 public sealed record GetCurrentUserQuery : IQuery<Result<CurrentUserResponse>>;
 
-public sealed record CurrentUserResponse(Guid UserId, string Email, string FullName, IReadOnlyCollection<string> Roles, bool IsEmailConfirmed, string Status);
+public sealed record CurrentUserResponse(Guid UserId, string Email, string FullName, IReadOnlyCollection<string> Roles, bool IsEmailConfirmed, string Status, DateTime? CreatedOnUtc = null);
 
 public sealed record UserAccountResponse(Guid UserId, string Email, string FirstName, string LastName, string? PhoneNumber, string Status, bool IsEmailConfirmed, bool IsProfileVerified, IReadOnlyCollection<string> Roles, DateTime CreatedOnUtc, DateTime UpdatedOnUtc);
 
@@ -128,6 +128,8 @@ public sealed class RegisterUserCommandHandler : ICommandHandler<RegisterUserCom
         if (string.IsNullOrWhiteSpace(command.Password) || command.Password.Length < 8) return Result<AuthResponse>.Failure(InvalidPassword);
         if (command.Roles is not { Count: > 0 }) return Result<AuthResponse>.Failure(MissingRole);
         if (command.Roles.Any(role => !SelfAssignableRoles.Contains(role))) return Result<AuthResponse>.Failure(RoleNotSelfAssignable);
+        if ((command.NoticeVersion is not null && !ConsentRules.Valid(ConsentDocuments.Notice, ConsentDocuments.Account, command.NoticeVersion, "acknowledged", command.Channel)) ||
+            (command.NoticeVersion is null && (command.ShareWithTeacher || command.ShareWithParent))) return Result<AuthResponse>.Failure(ConsentRules.Invalid);
         var normalizedEmail = command.Email.Trim().ToUpperInvariant();
         if (await _repository.GetByEmailAsync(normalizedEmail, cancellationToken) is not null) return Result<AuthResponse>.Failure(DuplicateEmail);
         var now = _clock.UtcNow;
@@ -138,13 +140,20 @@ public sealed class RegisterUserCommandHandler : ICommandHandler<RegisterUserCom
         user.RefreshSessions.Add(session);
         var verificationToken = _tokenProtector.GenerateToken();
         user.SecurityTokens.Add(new UserSecurityToken(_idGenerator.New(), user.Id, SecurityTokenPurpose.EmailVerification, _tokenProtector.Hash(verificationToken), now, now.AddHours(24)));
+        if (command.NoticeVersion is { } version)
+        {
+            user.Consents.Add(new ConsentRecord(_idGenerator.New(), user.Id, ConsentDocuments.Notice, ConsentDocuments.Account, version, "acknowledged", command.Channel, now));
+            if (command.ShareWithTeacher) user.Consents.Add(new ConsentRecord(_idGenerator.New(), user.Id, ConsentDocuments.Sharing, ConsentDocuments.Teacher, version, "granted", command.Channel, now));
+            if (command.ShareWithParent) user.Consents.Add(new ConsentRecord(_idGenerator.New(), user.Id, ConsentDocuments.Sharing, ConsentDocuments.Parent, version, "granted", command.Channel, now));
+        }
         await _repository.AddAsync(user, cancellationToken);
         // A-04: E-posta, kullanıcı yazımıyla AYNI transaction'da kuyruğa girer — bu yüzden
         // SaveChanges'ten ÖNCE. Eskiden kayıt commit edildikten sonra SMTP'ye gidiliyordu:
         // sağlayıcı düşükse kullanıcı oluşmuş ama istek 500 dönüyor, tekrar deneme
         // duplicate_email veriyordu. Artık ya ikisi de yazılır ya hiçbiri.
         await _notificationService.SendEmailVerificationAsync(user.Email, verificationToken, cancellationToken);
-        await _repository.SaveChangesAsync(cancellationToken);
+        try { await _repository.SaveChangesAsync(cancellationToken); }
+        catch (DuplicateEmailException) { return Result<AuthResponse>.Failure(DuplicateEmail); }
         var access = _tokenIssuer.Issue(user, session.Id);
         return Result<AuthResponse>.Success(IdentityMappings.ToAuthResponse(user, access.AccessToken, access.ExpiresAtUtc, refreshToken));
     }
@@ -423,7 +432,7 @@ public sealed class GetCurrentUserQueryHandler : IQueryHandler<GetCurrentUserQue
             $"{user.FirstName} {user.LastName}".Trim(),
             user.RoleMemberships.Select(membership => membership.Role.ToString()).ToArray(),
             user.IsEmailConfirmed,
-            user.Status.ToString()));
+            user.Status.ToString(), user.CreatedOnUtc));
     }
 }
 

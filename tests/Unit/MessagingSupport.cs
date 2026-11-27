@@ -180,3 +180,10 @@ internal sealed class MessagingIdGenerator(params Guid[] ids) : IIdGenerator
 
     public Guid New() => _ids.Count > 0 ? _ids.Dequeue() : Guid.NewGuid();
 }
+
+internal sealed class MessagingNames : EgitimUssu.Shared.Contracts.IUserDisplayNameDirectory
+{
+    public int Calls { get; private set; }
+    public Task<IReadOnlyDictionary<Guid, string>> GetManyAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken)
+    { Calls++; return Task.FromResult<IReadOnlyDictionary<Guid, string>>(userIds.Distinct().ToDictionary(x => x, x => "Test")); }
+}

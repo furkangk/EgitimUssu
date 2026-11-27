@@ -85,7 +85,7 @@ public sealed class UserSettingTests
     {
         var userId = Guid.NewGuid();
         var repository = new FakeUserSettingRepository();
-        var handler = new GetUserSettingsQueryHandler(repository, new FakeClock(Now));
+        var handler = new GetUserSettingsQueryHandler(repository, new FakeClock(Now), new EgitimUssu.Tests.Unit.TestDoubles.FakeUserConsentDirectory());
 
         var result = await handler.Handle(new GetUserSettingsQuery(userId), CancellationToken.None);
 
@@ -103,7 +103,7 @@ public sealed class UserSettingTests
     {
         var userId = Guid.NewGuid();
         var repository = new FakeUserSettingRepository();
-        var handler = new UpdateUserSettingsCommandHandler(repository, new FakeIdGenerator(), new FakeClock(Now));
+        var handler = new UpdateUserSettingsCommandHandler(repository, new FakeIdGenerator(), new FakeClock(Now), new EgitimUssu.Tests.Unit.TestDoubles.FakeUserConsentDirectory());
 
         var result = await handler.Handle(
             new UpdateUserSettingsCommand(userId, false, true, false, true, false, true,
@@ -130,7 +130,7 @@ public sealed class UserSettingTests
             PrivacyLevel.Standard, SessionTerminationPolicy.KeepLatest, Now.AddDays(-1));
         var repository = new FakeUserSettingRepository();
         repository.Settings.Add(existing);
-        var handler = new UpdateUserSettingsCommandHandler(repository, new FakeIdGenerator(), new FakeClock(Now));
+        var handler = new UpdateUserSettingsCommandHandler(repository, new FakeIdGenerator(), new FakeClock(Now), new EgitimUssu.Tests.Unit.TestDoubles.FakeUserConsentDirectory());
 
         var result = await handler.Handle(
             new UpdateUserSettingsCommand(userId, true, false, true, false, true, false,

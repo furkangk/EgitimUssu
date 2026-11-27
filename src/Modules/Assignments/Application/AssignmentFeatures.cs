@@ -83,11 +83,13 @@ public sealed class ListAssignmentsQueryHandler : IQueryHandler<ListAssignmentsQ
     private static readonly Error Forbidden = new("shared.forbidden", "Bu işlemi yapma yetkiniz yok.");
     private readonly IAssignmentRepository _repository;
     private readonly ICurrentUser _currentUser;
+    private readonly IStudentDirectory _studentDirectory;
 
-    public ListAssignmentsQueryHandler(IAssignmentRepository repository, ICurrentUser currentUser)
+    public ListAssignmentsQueryHandler(IAssignmentRepository repository, ICurrentUser currentUser, IStudentDirectory studentDirectory)
     {
         _repository = repository;
         _currentUser = currentUser;
+        _studentDirectory = studentDirectory;
     }
 
     public async Task<Result<PagedResult<AssignmentResponse>>> Handle(ListAssignmentsQuery query, CancellationToken cancellationToken)
@@ -109,7 +111,11 @@ public sealed class ListAssignmentsQueryHandler : IQueryHandler<ListAssignmentsQ
             }
             else
             {
-                studentFilter = currentUserId;
+                if (!_currentUser.Roles.Contains("Student") || !studentFilter.HasValue ||
+                    await _studentDirectory.GetOwnerUserIdAsync(studentFilter.Value, cancellationToken) != currentUserId)
+                {
+                    return Result<PagedResult<AssignmentResponse>>.Failure(Forbidden);
+                }
             }
         }
 

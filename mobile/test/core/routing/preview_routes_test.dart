@@ -15,7 +15,7 @@ void main() {
       );
       expect(paths.contains('/teacher-panel-preview'), enabled);
       expect(paths.contains('/account-info-preview'), enabled);
-      expect(paths.contains('/account-info'), enabled);
+      expect(paths.contains('/account-info'), true);
       app.dispose();
       await auth.close();
     });

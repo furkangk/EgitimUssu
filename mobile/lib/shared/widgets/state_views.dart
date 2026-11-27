@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 
 class ErrorStateView extends StatelessWidget {
-  const ErrorStateView({super.key, required this.message, this.onRetry});
+  const ErrorStateView({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.retryLabel = 'Tekrar dene',
+  });
 
   final String message;
   final VoidCallback? onRetry;
+  final String retryLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +48,7 @@ class ErrorStateView extends StatelessWidget {
               alignment: AlignmentDirectional.centerEnd,
               child: TextButton(
                 onPressed: onRetry,
-                child: const Text('Tekrar dene', textAlign: TextAlign.center),
+                child: Text(retryLabel, textAlign: TextAlign.center),
               ),
             ),
           ],

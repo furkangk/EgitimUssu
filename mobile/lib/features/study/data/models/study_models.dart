@@ -14,24 +14,25 @@ class StudyMappers {
       v == null ? null : DateTime.tryParse('$v')?.toUtc();
 
   static StudyNote note(Map<String, dynamic> j) => StudyNote(
-        id: '${j['id']}',
-        title: '${j['title']}',
-        body: '${j['body']}',
-        subject: j['subject'] as String?,
-        topic: j['topic'] as String?,
-        attachmentUrl: j['attachmentUrl'] as String?,
-        updatedOnUtc: _date(j['updatedOnUtc']),
-      );
+    id: '${j['id']}',
+    title: '${j['title']}',
+    body: '${j['body']}',
+    subject: j['subject'] as String?,
+    topic: j['topic'] as String?,
+    attachmentUrl: j['attachmentUrl'] as String?,
+    updatedOnUtc: _date(j['updatedOnUtc']),
+  );
 
   static TopicCatalog topicCatalog(Map<String, dynamic> j) => TopicCatalog(
-        id: '${j['id']}',
-        subjectId: '${j['subjectId']}',
-        name: '${j['name']}',
-        orderIndex: _int(j['orderIndex']),
-        isActive: j['isActive'] as bool? ?? true,
-      );
+    id: '${j['id']}',
+    subjectId: '${j['subjectId']}',
+    name: '${j['name']}',
+    orderIndex: _int(j['orderIndex']),
+    isActive: j['isActive'] as bool? ?? true,
+  );
 
-  static SubjectCatalog subjectCatalog(Map<String, dynamic> j) => SubjectCatalog(
+  static SubjectCatalog subjectCatalog(Map<String, dynamic> j) =>
+      SubjectCatalog(
         id: '${j['id']}',
         studentId: '${j['studentId']}',
         name: '${j['name']}',
@@ -44,43 +45,44 @@ class StudyMappers {
       );
 
   static StudySession session(Map<String, dynamic> j) => StudySession(
-        id: '${j['id']}',
-        studentId: '${j['studentId']}',
-        subject: '${j['subject']}',
-        topic: j['topic'] as String?,
-        status: '${j['status']}',
-        source: '${j['source']}',
-        effectiveMinutes: _int(j['effectiveMinutes']),
-        breakMinutes: _int(j['breakMinutes']),
-        startedAtUtc: _date(j['startedAtUtc']),
-        endedAtUtc: _dateOrNull(j['endedAtUtc']),
-        personalNote: j['personalNote'] as String?,
-        lessonId: j['lessonId'] as String?,
-      );
+    id: '${j['id']}',
+    studentId: '${j['studentId']}',
+    subject: '${j['subject']}',
+    topic: j['topic'] as String?,
+    status: '${j['status']}',
+    source: '${j['source']}',
+    effectiveMinutes: _int(j['effectiveMinutes']),
+    breakMinutes: _int(j['breakMinutes']),
+    startedAtUtc: _date(j['startedAtUtc']),
+    endedAtUtc: _dateOrNull(j['endedAtUtc']),
+    personalNote: j['personalNote'] as String?,
+    lessonId: j['lessonId'] as String?,
+  );
 
   static TestResult test(Map<String, dynamic> j) => TestResult(
-        id: '${j['id']}',
-        subject: '${j['subject']}',
-        topic: j['topic'] as String?,
-        testName: j['testName'] as String?,
-        testType: '${j['testType']}',
-        totalQuestions: _int(j['totalQuestions']),
-        correct: _int(j['correct']),
-        wrong: _int(j['wrong']),
-        blank: _int(j['blank']),
-        net: _double(j['net']),
-        durationMinutes: j['durationMinutes'] == null
-            ? null
-            : _int(j['durationMinutes']),
-        takenOnUtc: _date(j['takenOnUtc']),
-      );
+    id: '${j['id']}',
+    subject: '${j['subject']}',
+    topic: j['topic'] as String?,
+    testName: j['testName'] as String?,
+    testType: '${j['testType']}',
+    totalQuestions: _int(j['totalQuestions']),
+    correct: _int(j['correct']),
+    wrong: _int(j['wrong']),
+    blank: _int(j['blank']),
+    net: _double(j['net']),
+    durationMinutes: j['durationMinutes'] == null
+        ? null
+        : _int(j['durationMinutes']),
+    takenOnUtc: _date(j['takenOnUtc']),
+  );
 
   static StudyGoal? goal(Map<String, dynamic>? j) {
     if (j == null) return null;
     return StudyGoal(
       dailyGoalMinutes: _int(j['dailyGoalMinutes']),
-      weeklyGoalMinutes:
-          j['weeklyGoalMinutes'] == null ? null : _int(j['weeklyGoalMinutes']),
+      weeklyGoalMinutes: j['weeklyGoalMinutes'] == null
+          ? null
+          : _int(j['weeklyGoalMinutes']),
       targetNet: j['targetNet'] == null ? null : _double(j['targetNet']),
       subject: j['subject'] as String?,
       isActive: j['isActive'] as bool? ?? true,
@@ -88,14 +90,15 @@ class StudyMappers {
   }
 
   static StudyStreak streak(Map<String, dynamic> j) => StudyStreak(
-        currentStreakDays: _int(j['currentStreakDays']),
-        longestStreakDays: _int(j['longestStreakDays']),
-        totalStudyDays: _int(j['totalStudyDays']),
-        studiedToday: j['studiedToday'] as bool? ?? false,
-        todayEffectiveMinutes: _int(j['todayEffectiveMinutes']),
-      );
+    currentStreakDays: _int(j['currentStreakDays']),
+    longestStreakDays: _int(j['longestStreakDays']),
+    totalStudyDays: _int(j['totalStudyDays']),
+    studiedToday: j['studiedToday'] as bool? ?? false,
+    todayEffectiveMinutes: _int(j['todayEffectiveMinutes']),
+  );
 
-  static StudyAchievement achievement(Map<String, dynamic> j) => StudyAchievement(
+  static StudyAchievement achievement(Map<String, dynamic> j) =>
+      StudyAchievement(
         code: '${j['code']}',
         title: '${j['title']}',
         description: '${j['description']}',
@@ -108,34 +111,38 @@ class StudyMappers {
       );
 
   static WeeklySummary weekly(Map<String, dynamic> j) => WeeklySummary(
-        weekStartDate: _date(j['weekStartDate']),
-        totalEffectiveMinutes: _int(j['totalEffectiveMinutes']),
-        totalBreakMinutes: _int(j['totalBreakMinutes']),
-        sessionCount: _int(j['sessionCount']),
-        perSubject: (j['perSubject'] as List<dynamic>? ?? <dynamic>[])
-            .whereType<Map<String, dynamic>>()
-            .map((s) => SubjectMinutes(
-                  subject: '${s['subject']}',
-                  effectiveMinutes: _int(s['effectiveMinutes']),
-                  sessionCount: _int(s['sessionCount']),
-                ))
-            .toList(),
-        perDay: (j['perDay'] as List<dynamic>? ?? <dynamic>[])
-            .whereType<Map<String, dynamic>>()
-            .map((d) => DayMinutes(
-                  date: _date(d['date']),
-                  effectiveMinutes: _int(d['effectiveMinutes']),
-                  sessionCount: _int(d['sessionCount']),
-                ))
-            .toList(),
-      );
+    weekStartDate: _date(j['weekStartDate']),
+    totalEffectiveMinutes: _int(j['totalEffectiveMinutes']),
+    totalBreakMinutes: _int(j['totalBreakMinutes']),
+    sessionCount: _int(j['sessionCount']),
+    perSubject: (j['perSubject'] as List<dynamic>? ?? <dynamic>[])
+        .whereType<Map<String, dynamic>>()
+        .map(
+          (s) => SubjectMinutes(
+            subject: '${s['subject']}',
+            effectiveMinutes: _int(s['effectiveMinutes']),
+            sessionCount: _int(s['sessionCount']),
+          ),
+        )
+        .toList(),
+    perDay: (j['perDay'] as List<dynamic>? ?? <dynamic>[])
+        .whereType<Map<String, dynamic>>()
+        .map(
+          (d) => DayMinutes(
+            date: _date(d['date']),
+            effectiveMinutes: _int(d['effectiveMinutes']),
+            sessionCount: _int(d['sessionCount']),
+          ),
+        )
+        .toList(),
+  );
 
   static StudySharing sharing(Map<String, dynamic> j) => StudySharing(
-        shareStudyWithParent: j['shareStudyWithParent'] as bool? ?? false,
-        shareTestsWithParent: j['shareTestsWithParent'] as bool? ?? false,
-        shareStudyWithTeacher: j['shareStudyWithTeacher'] as bool? ?? false,
-        shareTestsWithTeacher: j['shareTestsWithTeacher'] as bool? ?? false,
-      );
+    shareStudyWithParent: j['shareStudyWithParent'] as bool? ?? false,
+    shareTestsWithParent: j['shareTestsWithParent'] as bool? ?? false,
+    shareStudyWithTeacher: j['shareStudyWithTeacher'] as bool? ?? false,
+    shareTestsWithTeacher: j['shareTestsWithTeacher'] as bool? ?? false,
+  );
 
   static StudyDashboard dashboard(Map<String, dynamic> j) {
     final lastTest = j['lastTest'];

@@ -81,6 +81,9 @@ class FakeAuthRepository implements AuthRepository {
     required String lastName,
     String? phoneNumber,
     int roleId = 2,
+    String? noticeVersion,
+    bool shareWithTeacher = false,
+    bool shareWithParent = false,
   }) async {
     registerCallCount++;
     return _session;

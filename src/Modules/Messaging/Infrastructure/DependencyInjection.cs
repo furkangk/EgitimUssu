@@ -15,6 +15,8 @@ public static class DependencyInjection
     {
         services.AddModuleDbContext<MessagingDbContext>(configuration, "Messaging", MessagingDbContext.SchemaName);
 
+        services.AddScoped<IQueryHandler<GetConversationQuery, Result<ConversationResponse>>, GetConversationQueryHandler>();
+        services.AddScoped<IQueryAuthorizer<GetConversationQuery>, AuthenticatedMessagingAuthorizer>();
         services.AddScoped<IMessagingRepository, MessagingRepository>();
         services.AddScoped<IConversationRelationshipPolicy, ConversationRelationshipPolicy>();
 

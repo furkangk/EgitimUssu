@@ -5,9 +5,49 @@ import 'package:egitim_ussu_mobile/features/parent/data/models/parent_models.dar
 import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart';
 
 class ParentRepositoryImpl implements ParentRepository {
-  ParentRepositoryImpl({required ApiClient apiClient, required AppConfig config})
-    : _apiClient = apiClient,
-      _config = config;
+  @override
+  Future<ChildLink> claimInvite(String inviteCode) async =>
+      ParentMappers.childLink(
+        await _apiClient.post(
+          '/api/parents/children/claim-invite',
+          data: {'inviteCode': inviteCode.trim().toUpperCase()},
+          idempotent: true,
+        ),
+      );
+  @override
+  Future<List<ChildLink>> listStudentLinks(String studentId) async =>
+      (await _apiClient.getList('/api/parents/students/$studentId/links'))
+          .map((x) => ParentMappers.childLink(x as Map<String, dynamic>))
+          .toList();
+  @override
+  Future<ChildLink> approveLink(String linkId) async => ParentMappers.childLink(
+    await _apiClient.post(
+      '/api/parents/children/$linkId/approve',
+      data: <String, dynamic>{},
+      idempotent: true,
+    ),
+  );
+  @override
+  Future<ChildLink> rejectLink(String linkId) async => ParentMappers.childLink(
+    await _apiClient.post(
+      '/api/parents/children/$linkId/reject',
+      data: <String, dynamic>{},
+      idempotent: true,
+    ),
+  );
+  @override
+  Future<ChildLink> revokeLink(String linkId) async => ParentMappers.childLink(
+    await _apiClient.post(
+      '/api/parents/children/$linkId/revoke',
+      data: <String, dynamic>{},
+      idempotent: true,
+    ),
+  );
+  ParentRepositoryImpl({
+    required ApiClient apiClient,
+    required AppConfig config,
+  }) : _apiClient = apiClient,
+       _config = config;
 
   final ApiClient _apiClient;
   final AppConfig _config;
@@ -222,11 +262,20 @@ class ParentRepositoryImpl implements ParentRepository {
       ),
       payments: PaymentSummary(
         currency: 'TRY',
-        expectedTotal: isSecond ? 2000 : 4500,
-        collectedTotal: isSecond ? 1000 : 4000,
-        outstandingTotal: isSecond ? 1000 : 500,
+        expectedTotal: isSecond ? 200000 : 450000,
+        collectedTotal: isSecond ? 100000 : 400000,
+        outstandingTotal: isSecond ? 100000 : 50000,
         lastUpdatedAtUtc: now.subtract(const Duration(days: 3)),
       ),
+      paymentSummaries: [
+        PaymentSummary(
+          currency: 'TRY',
+          expectedTotal: isSecond ? 200000 : 450000,
+          collectedTotal: isSecond ? 100000 : 400000,
+          outstandingTotal: isSecond ? 100000 : 50000,
+          lastUpdatedAtUtc: now.subtract(const Duration(days: 3)),
+        ),
+      ],
     );
   }
 }

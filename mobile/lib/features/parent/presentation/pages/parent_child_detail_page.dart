@@ -1,11 +1,14 @@
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:egitim_ussu_mobile/features/messaging/presentation/widgets/teacher_conversation_picker.dart';
 import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_cubit.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_state.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/widgets/parent_widgets.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/cubit/student_report_cubit.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/widgets/report_charts.dart';
+import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -25,36 +28,41 @@ class ParentChildDetailPage extends StatelessWidget {
       return const SessionRequiredView();
     }
 
-
     return BlocProvider<ParentCubit>(
       create: (_) => ParentCubit.create()..focusChild(userId, studentId),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.textPrimary,
-          elevation: 0,
-          title: const Text('Gelişim detayı'),
-        ),
+      child: RoleScaffold(
+        semanticTitle: AppLocalizations.of(context).p21parent_detail,
         body: SafeArea(
+          top: false,
           child: BlocBuilder<ParentCubit, ParentState>(
             builder: (context, state) {
               if (state.isLoading || state.dashboardLoading) {
                 return const LoadingStateView();
               }
-              final dashboard = state.dashboard;
-              if (dashboard == null) {
-                return const EmptyStateView(
-                  title: 'Veri yok',
-                  subtitle:
-                      'Bu çocuğun verilerine erişmek için bağın onaylı olması '
-                      'gerekir.',
+              if (state.accessDenied) {
+                return EmptyStateView(
+                  title: AppLocalizations.of(context).p21parent_accessEnded,
+                  subtitle: AppLocalizations.of(context).p21parent_childrenHint,
                 );
               }
-              return _DetailBody(
-                dashboard: dashboard,
-                studentId: studentId,
-              );
+              if (state.status == ParentStatus.error ||
+                  state.errorMessage != null) {
+                return ErrorStateView(
+                  message:
+                      state.errorMessage ??
+                      AppLocalizations.of(context).p20parent_error,
+                  onRetry: () =>
+                      context.read<ParentCubit>().focusChild(userId, studentId),
+                );
+              }
+              final dashboard = state.dashboard;
+              if (dashboard == null) {
+                return EmptyStateView(
+                  title: AppLocalizations.of(context).p20parent_error,
+                  subtitle: AppLocalizations.of(context).p21parent_accessEnded,
+                );
+              }
+              return _DetailBody(dashboard: dashboard, studentId: studentId);
             },
           ),
         ),
@@ -74,74 +82,92 @@ class _DetailBody extends StatelessWidget {
     final study = dashboard.study;
     final lessons = dashboard.lessons;
     final assignments = dashboard.assignments;
-    final payments = dashboard.payments;
-    final dateFormat = DateFormat('d MMM yyyy', 'tr_TR');
+    final dateFormat = DateFormat.yMMMd(
+      Localizations.localeOf(context).toString(),
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: <Widget>[
         Text(
-          dashboard.childDisplayName ?? 'Öğrenci',
+          dashboard.childDisplayName ??
+              AppLocalizations.of(context).finance_ogrenci,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 16),
+        TeacherConversationPicker(studentId: studentId),
+        const SizedBox(height: 16),
         ParentCard(
-          title: 'Bireysel çalışma',
+          title: AppLocalizations.of(context).p21parent_study,
           icon: Icons.timer_rounded,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _InlineMetric(
-                      value: formatMinutes(study.weeklyStudyMinutes),
-                      label: 'Bu hafta',
+          child: !study.isShared
+              ? Text(AppLocalizations.of(context).p21parent_unavailable)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: _InlineMetric(
+                            value: formatMinutes(
+                              context,
+                              study.weeklyStudyMinutes,
+                            ),
+                            label: AppLocalizations.of(
+                              context,
+                            ).p21parent_thisWeek,
+                          ),
+                        ),
+                        Expanded(
+                          child: _InlineMetric(
+                            value: AppLocalizations.of(
+                              context,
+                            ).p20parent_days(study.streakDays),
+                            label: AppLocalizations.of(
+                              context,
+                            ).p20parent_streak,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  Expanded(
-                    child: _InlineMetric(
-                      value: '${study.streakDays} gün',
-                      label: 'Seri',
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (study.hasData && study.weeklyBreakdownMinutes.isNotEmpty)
-                ParentWeeklyBars(minutesPerDay: study.weeklyBreakdownMinutes)
-              else
-                Text(
-                  'Bireysel çalışma verisi henüz paylaşılmadı.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+                    const SizedBox(height: 12),
+                    if (study.hasData &&
+                        study.weeklyBreakdownMinutes.isNotEmpty)
+                      ParentWeeklyBars(
+                        minutesPerDay: study.weeklyBreakdownMinutes,
+                      )
+                    else
+                      Text(
+                        AppLocalizations.of(context).p21parent_noStudy,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                  ],
                 ),
-            ],
-          ),
         ),
         const SizedBox(height: 14),
         _ChildProgressSection(studentId: studentId),
         const SizedBox(height: 14),
         ParentCard(
-          title: 'Dersler',
+          title: AppLocalizations.of(context).p20parent_lessons,
           icon: Icons.menu_book_rounded,
           iconColor: AppColors.accentGreen,
           child: Column(
             children: <Widget>[
               _DetailRow(
-                label: 'Tamamlanan ders',
+                label: AppLocalizations.of(context).p20parent_completedLessons,
                 value: '${lessons.completedLessonCount}',
               ),
               _DetailRow(
-                label: 'Planlanan ders',
+                label: AppLocalizations.of(context).p20parent_plannedLessons,
                 value: '${lessons.plannedLessonCount}',
               ),
               _DetailRow(
-                label: 'Son ders',
+                label: AppLocalizations.of(context).p21parent_lastLesson,
                 value: lessons.lastLessonCompletedAtUtc != null
                     ? dateFormat.format(
                         lessons.lastLessonCompletedAtUtc!.toLocal(),
@@ -153,21 +179,21 @@ class _DetailBody extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         ParentCard(
-          title: 'Ödevler',
+          title: AppLocalizations.of(context).p20parent_assignments,
           icon: Icons.assignment_rounded,
           iconColor: AppColors.accentOrange,
           child: Column(
             children: <Widget>[
               _DetailRow(
-                label: 'Toplam ödev',
+                label: AppLocalizations.of(context).p20parent_totalAssignments,
                 value: '${assignments.totalCount}',
               ),
               _DetailRow(
-                label: 'Tamamlanan',
+                label: AppLocalizations.of(context).p20parent_completed,
                 value: '${assignments.completedCount}',
               ),
               _DetailRow(
-                label: 'Açık ödev',
+                label: AppLocalizations.of(context).p20parent_openAssignments,
                 value: '${assignments.openCount}',
                 valueColor: assignments.openCount > 0
                     ? AppColors.accentRed
@@ -177,30 +203,7 @@ class _DetailBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        ParentCard(
-          title: 'Ödemeler',
-          icon: Icons.account_balance_wallet_rounded,
-          child: Column(
-            children: <Widget>[
-              _DetailRow(
-                label: 'Beklenen',
-                value: '${payments.expectedTotal.toStringAsFixed(0)} ${payments.currency}',
-              ),
-              _DetailRow(
-                label: 'Tahsil edilen',
-                value: '${payments.collectedTotal.toStringAsFixed(0)} ${payments.currency}',
-                valueColor: AppColors.accentGreen,
-              ),
-              _DetailRow(
-                label: 'Kalan',
-                value: '${payments.outstandingTotal.toStringAsFixed(0)} ${payments.currency}',
-                valueColor: payments.outstandingTotal > 0
-                    ? AppColors.accentRed
-                    : AppColors.textSecondary,
-              ),
-            ],
-          ),
-        ),
+        ParentPaymentSection(dashboard: dashboard),
       ],
     );
   }
@@ -226,9 +229,9 @@ class _InlineMetric extends StatelessWidget {
         ),
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: AppColors.textSecondary,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
         ),
       ],
     );
@@ -236,11 +239,7 @@ class _InlineMetric extends StatelessWidget {
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({
-    required this.label,
-    required this.value,
-    this.valueColor,
-  });
+  const _DetailRow({required this.label, required this.value, this.valueColor});
 
   final String label;
   final String value;
@@ -255,9 +254,9 @@ class _DetailRow extends StatelessWidget {
         children: <Widget>[
           Text(
             label,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
           ),
           Text(
             value,
@@ -290,8 +289,8 @@ class _ChildProgressSection extends StatelessWidget {
       child: BlocBuilder<StudentReportCubit, StudentReportState>(
         builder: (context, state) {
           if (state.isLoading || state.status == ReportingStatus.initial) {
-            return const ParentCard(
-              title: 'Gelişim',
+            return ParentCard(
+              title: AppLocalizations.of(context).p21parent_progress,
               icon: Icons.insights_rounded,
               iconColor: AppColors.accentTeal,
               child: Center(
@@ -305,14 +304,14 @@ class _ChildProgressSection extends StatelessWidget {
 
           if (state.status == ReportingStatus.failure || state.isEmpty) {
             return ParentCard(
-              title: 'Gelişim',
+              title: AppLocalizations.of(context).p21parent_progress,
               icon: Icons.insights_rounded,
               iconColor: AppColors.accentTeal,
               child: Text(
                 state.status == ReportingStatus.failure
-                    ? (state.errorMessage ?? 'Gelişim verisi alınamadı.')
-                    : 'Gelişim verisi henüz yok. Öğrenci veli paylaşımını '
-                        'kapatmış da olabilir.',
+                    ? (state.errorMessage ??
+                          AppLocalizations.of(context).p21parent_noProgress)
+                    : AppLocalizations.of(context).p21parent_noProgress,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppColors.textSecondary,
                 ),
@@ -324,7 +323,7 @@ class _ChildProgressSection extends StatelessWidget {
             children: <Widget>[
               if (state.weeks.isNotEmpty)
                 ParentCard(
-                  title: 'Haftalık çalışma',
+                  title: AppLocalizations.of(context).p20parent_weekly,
                   icon: Icons.timeline_rounded,
                   iconColor: AppColors.accentTeal,
                   child: WeeklyStudyBarChart(weeks: state.weeks),
@@ -332,7 +331,7 @@ class _ChildProgressSection extends StatelessWidget {
               if (state.performance.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 14),
                 ParentCard(
-                  title: 'Ders bazlı net',
+                  title: AppLocalizations.of(context).p21parent_subjectNet,
                   icon: Icons.school_rounded,
                   iconColor: AppColors.accentBlue,
                   child: SubjectNetChart(performance: state.performance),

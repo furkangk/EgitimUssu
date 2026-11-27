@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Study/**
-updated: 2026-11-15
+updated: 2026-11-26
 ---
 
 # 📚 M08 — Bireysel Çalışma (Study) Modülü — Detaylı Tasarım Dokümanı
@@ -464,9 +464,9 @@ RegisterStudyDay → seri devam/kırılma → StreakMilestoneReached / StreakBro
 > Feature klasörü: `mobile/lib/features/study/` (`data` / `domain` / `presentation`).
 
 - `study_dashboard` — bugünkü çalışma, haftalık özet kartı, streak göstergesi, son test, aktif hedef.
-- `study_timer` — konu seç → başlat / mola / devam / bitir; canlı kronometre + mola sayacı; seans sonu özet + not.
+- `study_timer` — konu seç → başlat / mola / devam / bitir; canlı kronometre + mola sayacı; seans sonu özet + not. **K6 (2026-11-26):** iki sekme — Kronometre (Programdan/Serbest/Elle gir hazırlığı, "Kaldığın yerden devam et", hedef süre) ve Kayıtlarım (son tamamlanmış seanslar + unutulan çalışmayı `POST …/sessions/manual` ile ekleme); ayrıntı [`../pages/study_student.md`](../pages/study_student.md). Aktif seans K6: 60 çentikli hedef kadranı, yuvarlak Mola ver / Bitir (molada yalnız Devam et), × → onay sayfası olmadan `discard` yok, özet → "Kayıtlarıma git". Hedef süre sunucuda tutulmaz; mobil cihazda `krono_target_<sessionId>` olarak saklar (yeniden açılışta geri yüklenir, tamamla/iptalde silinir).
 - `study_history` — geçmiş seanslar listesi + haftalık süre grafiği + konu dağılımı (pasta/çubuk).
-- `manual_session` — kronometresiz geçmiş çalışma girişi.
+- `manual_session` — kronometresiz geçmiş çalışma girişi (`study_history` ve K6 ile kronometrenin Kayıtlarım sekmesi; aynı uç).
 - `test_entry` — deneme/test girişi (doğru/yanlış/boş → net otomatik).
 - `test_performance` — konu/ders bazlı net trend grafiği (artış/azalış).
 - `goals_streak` — günlük/haftalık hedef belirleme, streak ve kişisel rekor, motivasyon.
@@ -530,7 +530,7 @@ PRD §Faz 2: "Öğrenci kendi çalışmalarını öğretmen olmadan takip eder."
 
 ---
 
-*M08 Bireysel Çalışma (Study) Modülü — Detaylı Tasarım | Faz 2 | Durum: 🟢 Uçtan uca | Güncelleme: 2026-11-15 (P16 Task 5 / N-11: `StudyPlanCompletionReader` yerel gün — aralık yerel günlerin UTC karşılığıyla süzülür, tarih seans başlangıcının yerel günü) · 2026-11-14 (P16 Task 1 / K-19: yerel gün hesapları `ILocalCalendar` üzerine taşındı, `StudyLocalTime.StreakDate` → `StudyDay`; davranış aynı). Önceki: 2026-10-16 (test sonucu düzenlemede gönderilmeyen ceza böleni korunur). Önceki: 2026-09-04 (P06/M08-1: bireysel plan ↔ özel ders çakışma uyarısı — `ConflictsWithLesson` + mobil etiket) · 2026-08-19 (kod-senkron: API 38 endpoint doğrulandı — seans 13 + test/deneme 7 + hedef/streak/dashboard 5 + paylaşım GET/PUT 2 + katalog 7 + not 4; §3.4'e GET /sharing eklendi). Önceki not — Ç-06: `StudySession.LessonId` (plana bağ) + `/sessions/start`·`/manual` `lessonId`/`subjectId`/`topicId`; `IStudyPlanCompletionReader` yayını (tamamlanmış+LessonId'li seanslardan completion); `AddLessonIdToStudySession` migration · Veli V-F: `IStudyDigestDirectory` — veli paneli için son 7 gün çalışma dk + streak + ders dağılımı canlı okuması; Shared.Contracts)*
+*M08 Bireysel Çalışma (Study) Modülü — Detaylı Tasarım | Faz 2 | Durum: 🟢 Uçtan uca | Güncelleme: 2026-11-16 (P16 Task 5 / N-11: `StudyPlanCompletionReader` yerel gün — aralık yerel günlerin UTC karşılığıyla süzülür, tarih seans başlangıcının yerel günü) · 2026-11-14 (P16 Task 1 / K-19: yerel gün hesapları `ILocalCalendar` üzerine taşındı, `StudyLocalTime.StreakDate` → `StudyDay`; davranış aynı). Önceki: 2026-10-16 (test sonucu düzenlemede gönderilmeyen ceza böleni korunur). Önceki: 2026-09-04 (P06/M08-1: bireysel plan ↔ özel ders çakışma uyarısı — `ConflictsWithLesson` + mobil etiket) · 2026-08-19 (kod-senkron: API 38 endpoint doğrulandı — seans 13 + test/deneme 7 + hedef/streak/dashboard 5 + paylaşım GET/PUT 2 + katalog 7 + not 4; §3.4'e GET /sharing eklendi). Önceki not — Ç-06: `StudySession.LessonId` (plana bağ) + `/sessions/start`·`/manual` `lessonId`/`subjectId`/`topicId`; `IStudyPlanCompletionReader` yayını (tamamlanmış+LessonId'li seanslardan completion); `AddLessonIdToStudySession` migration · Veli V-F: `IStudyDigestDirectory` — veli paneli için son 7 gün çalışma dk + streak + ders dağılımı canlı okuması; Shared.Contracts)*
 
 <!-- Ö-B: MockExam (çok dersli deneme) + ExamPenalty (sınav tipine göre net böleni) eklendi; hedef sınav M03 TargetExam'de. -->
 <!-- Ö-D: Free/Premium kapıları (§4.7) — MembershipTier + MembershipGate; tier kaynağı P09 Task 2'den beri IEntitlementDirectory; Free geçmiş 30 gün, hedef net/puan Premium (study.premium_required → 402). -->
@@ -579,3 +579,9 @@ Deneme bileşeni değişikliği/silmesi ve TotalNet yazımı, outbox ile aynı t
 ## P20 T1 — mobil sahte veri temizliği
 
 Mobil ana sayfadaki sabit haftalık sayaçlar, tahmini net hedefi ve sabit konu puanları kaldırıldı. Hedef takibi yalnız gerçek hedefle gösterilir. Öğrenci profilindeki yer tutucu eylemler ve gerçek ders bağı bulunmayan test/konu listeleri gizlendi; mevcut gerçek çalışma, deneme, katalog, hedef, rozet ve gelişim akışları korunur. Ödev okuma hatası hata/tekrar deneme sunar.
+
+## 16 Kasım 2026 — Ekran onarımı
+
+Mobil çalışma/performans/ders detayı kartları, kronometre ve katalog çipleri dar ekran/büyük yazıya uyarlanmıştır. Backend ve Study sözleşmeleri değişmedi.
+
+*Güncelleme: 2026-11-26 — K6: kronometre Kronometre/Kayıtlarım sekmeleri; manuel seans Kayıtlarım'dan da eklenir; aktif seans kadranı, onaylı iptal, özet ve cihazda saklanan hedef süre (backend değişmedi).*

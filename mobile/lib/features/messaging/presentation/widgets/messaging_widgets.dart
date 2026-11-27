@@ -5,17 +5,19 @@ import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// D-08: Mesajlaşma ekranlarının ortak geri-başlıklı üst barı.
+/// D-08: Sohbet ekranında RoleHeader'ın altındaki karşı taraf satırı (geri düğmesi yok).
 class MessagingHeader extends StatelessWidget {
   const MessagingHeader({
     required this.title,
     super.key,
     this.subtitle,
+    this.avatarName,
     this.trailing,
   });
 
   final String title;
   final String? subtitle;
+  final String? avatarName;
   final Widget? trailing;
 
   @override
@@ -28,25 +30,10 @@ class MessagingHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => Navigator.of(context).pop(),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: const Icon(
-                Icons.arrow_back_rounded,
-                color: AppColors.primary,
-                size: 20,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
+          if (avatarName != null) ...[
+            CircleAvatar(radius: 18, child: Text(initialsOf(avatarName!))),
+            const SizedBox(width: 8),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,6 +136,15 @@ class ConversationTile extends StatelessWidget {
                           ),
                         ],
                       ),
+                      Text(switch (conversation.counterpartRole) {
+                        kParticipantRoleTeacher => AppLocalizations.of(
+                          context,
+                        ).chat_teacher,
+                        kParticipantRoleParent => AppLocalizations.of(
+                          context,
+                        ).chat_parent,
+                        _ => AppLocalizations.of(context).chat_student,
+                      }),
                       const SizedBox(height: 4),
                       Row(
                         children: [
@@ -171,6 +167,15 @@ class ConversationTile extends StatelessWidget {
                                   ),
                             ),
                           ),
+                          if (conversation.isReadOnly) ...[
+                            const SizedBox(width: 8),
+                            Tooltip(
+                              message: AppLocalizations.of(
+                                context,
+                              ).p21chat_readOnly,
+                              child: const Icon(Icons.lock_outline, size: 16),
+                            ),
+                          ],
                           if (conversation.isBlocked) ...[
                             const SizedBox(width: 8),
                             const Icon(

@@ -98,6 +98,7 @@ class _Scheduling extends FakeSchedulingRepository {
 }
 
 class _Sessions implements LessonSessionRepository {
+  @override Future<List<LessonSession>> listStudentSessions(String studentId, {required DateTime dateFromUtc,required DateTime dateToUtc}) async => [];
   final keys = <DateTime?>[];
   final completed = <LessonSession>[];
   @override

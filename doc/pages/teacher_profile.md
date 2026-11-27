@@ -9,13 +9,13 @@ code_refs:
   - mobile/lib/features/teacher_profile/data/repositories/teacher_repository_impl.dart
   - mobile/lib/features/teacher_profile/presentation/widgets/availability_editor.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # Öğretmen Profili (`/teacher-profile`)
 
 > **Feature:** `teacher_profile` · **Dosya:** `mobile/lib/features/teacher_profile/presentation/pages/teacher_profile_page.dart`
-> **State:** `TeacherProfileCubit` / `TeacherProfileState` + Stateful · **Veri:** Gerçek API · **Güncelleme:** 2026-11-15
+> **State:** `TeacherProfileCubit` / `TeacherProfileState` + Stateful · **Veri:** Gerçek API · **Güncelleme:** 2026-11-16
 
 ## Amaç
 Öğretmen profili düzenleyici: kişisel bilgiler, öğretmen bilgileri (başlık, branş, eğitim, deneyim, saatlik ücret, ders şekli), biyografi, uzmanlık alanları, ders tercihleri, uygunluk slotları.
@@ -55,3 +55,11 @@ updated: 2026-11-15
 Başlangıçta ad, uzmanlık ve uygunluk örneği üretilmez. İlk gerçek profil yüklenene kadar yükleme görünümü, başarısızlıkta hata ve tekrar deneme gösterilir; düzenleyici yalnız gerçek profil geldikten sonra açılır. Sabit 4.8 puanı, 126 yorum ve 18 aktif öğrenci kutuları kaldırılmıştır; gerçek yorum/sayaç kaynağı gelene kadar gösterilmez. Ekranın sabit metinleri tr/en ARB’dedir; `lessonFormat` içeride API kodu olarak korunur, gösterim etiketi UI’da çevrilir.
 
 P20 T1 inceleme düzeltmesi: `TeacherRepositoryImpl.getProfile` 404 yanıtını normal modda aynen hata olarak iletir; profil yokluğu demo öğretmen üretmez. Demo yalnız `AppConfig.isMockFallbackEnabled("teacher_profile")` açıkken mümkündür; production/beta bu bayrağı engeller. Başarılı gerçek profil yanıtı korunur, yeni profil oluşturma akışı bu göreve eklenmez.
+
+## P21 T1 — Yeni öğretmen
+
+Yalnız `404 teachers.profile_not_found` yanıtında boş `TeacherProfileForm` açılır. Gerekli alanlar doğrulanır; kullanıcı bilgileriyle gerçek createProfile çağrılır. Ağ ve sunucu hataları oluşturma izni vermez. Kaydet tek uçuşludur; POST idempotency anahtarı taşır; başarılı yanıttan sonra normal profil görünümü açılır.
+
+Güncelleme: 2026-11-16
+
+*Güncelleme: 2026-11-26 — `AppBar`/geri düğmesi kalktı (`RoleScaffold`); profil kaydı ve fotoğraf yüklemesi başarılı olunca `HeaderProfileCubit.reload()` çağrılır, başlıktaki ad/branş/foto tazelenir (sağlayıcı yoksa yutulur).*

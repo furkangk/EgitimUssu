@@ -51,6 +51,23 @@ LessonSchedule _lesson(String id, DateTime start) {
 
 class _FakeStudentRepository implements StudentRepository {
   @override
+  Future<void> setRate(
+    String studentId,
+    String teacherUserId,
+    int amountMinor,
+    String currency,
+  ) async => throw UnimplementedError();
+  @override
+  Future<void> archive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> unarchive(String studentId, String teacherUserId) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<StudentProfile> updateOwnProfile(StudentProfile profile) =>
+      throw UnimplementedError();
+  @override
   Future<StudentProfile> createStudent(StudentProfile studentProfile) {
     throw UnimplementedError();
   }
@@ -103,7 +120,10 @@ class _FakeStudentRepository implements StudentRepository {
   }
 
   @override
-  Future<List<StudentProfile>> listByTeacher(String teacherUserId) async {
+  Future<List<StudentProfile>> listByTeacher(
+    String teacherUserId, {
+    bool includeArchived = false,
+  }) async {
     return const <StudentProfile>[
       StudentProfile(
         id: 'student-1',
@@ -131,6 +151,25 @@ class _FakeDashboardRepository implements DashboardRepository {
 }
 
 class _FakePaymentRepository implements PaymentRepository {
+  @override
+  Future<PaymentDeclaration> declarePaid(
+    String recordId,
+    int amount, {
+    String? note,
+  }) async => throw UnimplementedError();
+  @override
+  Future<PaymentDeclaration?> getMyDeclaration(String recordId) async => null;
+  @override
+  Future<List<PaymentDeclaration>> listTeacherDeclarations(
+    String teacherUserId, {
+    bool onlyPending = true,
+  }) async => [];
+  @override
+  Future<void> confirmDeclaration(String id) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> rejectDeclaration(String id) async => throw UnimplementedError();
+
   @override
   Future<PaymentRecord> addCollection(
     String id,
