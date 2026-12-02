@@ -5,7 +5,7 @@ tags: [mimari, widget, flutter]
 authority: code
 code_refs:
   - mobile/lib/shared/widgets/**
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 
 # 🧩 Ortak Widget Kataloğu (Shared Widgets)
@@ -71,8 +71,8 @@ updated: 2026-11-27
 
 ## 2b. Öğrenci Çalışma Sekmesi Ortak Bileşenleri (`study_tab_widgets.dart`)
 
-> Konum: `mobile/lib/features/study/presentation/widgets/study_tab_widgets.dart` (öğrenci 4 sekme — Çalışma/Kronometre/
-> Ders Detayı/Derslerim/Performans/Profil — bunlara dayanır). `StudyCard`/`StudySectionHeader`/`StudyStatTile`/
+> Konum: `mobile/lib/features/study/presentation/widgets/study_tab_widgets.dart` (öğrenci ekranları — Çalışma/Kronometre/
+> Ders Detayı/Derslerim/Profil — bunlara dayanır; Performans PF1-B ile kendi `performance/` parçalarını kullanır, 2026-11-29). `StudyCard`/`StudySectionHeader`/`StudyStatTile`/
 > `StudyComingSoonCard`/`StudySessionTile` zaten burada tanımlıydı; aşağıdakiler Task 2 ile eklendi.
 
 | Katalog | Kod (sınıf @ dosya) | API (özet) | Kural / Varyant | Durum |

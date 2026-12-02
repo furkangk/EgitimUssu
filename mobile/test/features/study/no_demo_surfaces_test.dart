@@ -70,10 +70,18 @@ void main() {
     expect(find.text('0 / 0 badges earned'), findsOneWidget);
     expect(find.text('0 / 0 rozet kazanıldı'), findsNothing);
   });
-  testWidgets('İngilizce performansta ay seçimi Türkçe kalmaz', (tester) async {
-    await pump(tester, const StudentTestsPage(), locale: const Locale('en'));
-    expect(find.text('Month'), findsOneWidget);
-    expect(find.text('Ay'), findsNothing);
+  testWidgets('İngilizce performansta dönem seçimi Türkçe kalmaz', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const StudentTestsPage(),
+      locale: const Locale('en'),
+      study: _Study(sessions: [_recentSession()]),
+    );
+    expect(find.text('This month'), findsOneWidget);
+    expect(find.text('Bu ay'), findsNothing);
+    expect(find.text('Study time'), findsOneWidget);
   });
   testWidgets('ana sayfa yalnız gerçek çalışma sayılarını gösterir', (
     tester,
@@ -106,17 +114,34 @@ void main() {
       expect(find.text('Hedef net takibi'), findsNothing);
       expect(find.text('Konu eksiği'), findsNothing);
       expect(find.text('Demo'), findsNothing);
-      expect(find.text('Test / Deneme gir'), findsOneWidget);
+      expect(find.text('Test sonucu gir'), findsOneWidget);
     },
   );
-  testWidgets('gerçek net hedefi performansta korunur', (tester) async {
+  testWidgets('gerçek net hedefi performans grafiğinde çizilir', (tester) async {
     await pump(
       tester,
       const StudentTestsPage(),
-      study: _Study(goal: const StudyGoal(dailyGoalMinutes: 30, targetNet: 65)),
+      study: _Study(
+        goal: const StudyGoal(dailyGoalMinutes: 30, targetNet: 30),
+        tests: [_recentTest(daysAgo: 9, net: 22.5), _recentTest(net: 26)],
+      ),
     );
-    expect(find.text('Hedef net takibi'), findsOneWidget);
+    expect(find.text('Hedef 30'), findsOneWidget);
+    expect(find.text('Hedef net takibi'), findsNothing);
     expect(find.text('Demo'), findsNothing);
+  });
+  testWidgets('soru sayısını aşan net hedefi performansta çizilmez', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const StudentTestsPage(),
+      study: _Study(
+        goal: const StudyGoal(dailyGoalMinutes: 30, targetNet: 65),
+        tests: [_recentTest(daysAgo: 9, net: 22.5), _recentTest(net: 26)],
+      ),
+    );
+    expect(find.textContaining('Hedef'), findsNothing);
   });
   testWidgets('profil yalnız çalışan menüleri sunar', (tester) async {
     await pump(tester, const StudentProfilePage());
@@ -151,6 +176,31 @@ void main() {
   });
 }
 
+/// Bugün tamamlanmış bir seans: Performans'ın "Bu ay" döneminde her zaman görünür.
+StudySession _recentSession() => StudySession(
+  id: 'recent',
+  studentId: 'student',
+  subject: 'Matematik',
+  status: 'Completed',
+  source: 'Stopwatch',
+  effectiveMinutes: 45,
+  breakMinutes: 0,
+  startedAtUtc: DateTime.now().toUtc(),
+);
+
+/// 40 soruluk branş denemesi sonucu; iki sonuç tek seride grafik çizer.
+TestResult _recentTest({int daysAgo = 0, required double net}) => TestResult(
+  id: 'test-$daysAgo',
+  subject: 'Matematik',
+  testType: 'Branch',
+  totalQuestions: 40,
+  correct: 28,
+  wrong: 8,
+  blank: 4,
+  net: net,
+  takenOnUtc: DateTime.now().toUtc().subtract(Duration(days: daysAgo)),
+);
+
 class _Students implements StudentRepository {
   @override
   Future<void> setRate(
@@ -183,8 +233,10 @@ class _Students implements StudentRepository {
 }
 
 class _Study implements StudyRepository {
-  _Study({this.goal});
+  _Study({this.goal, this.tests = const [], this.sessions = const []});
   final StudyGoal? goal;
+  final List<TestResult> tests;
+  final List<StudySession> sessions;
   @override
   Future<StudyDashboard> getDashboard(String studentId) async => StudyDashboard(
     studentId: studentId,
@@ -199,9 +251,9 @@ class _Study implements StudyRepository {
     activeGoal: goal,
   );
   @override
-  Future<List<TestResult>> listTests(String studentId) async => [];
+  Future<List<TestResult>> listTests(String studentId) async => tests;
   @override
-  Future<List<StudySession>> listSessions(String studentId) async => [];
+  Future<List<StudySession>> listSessions(String studentId) async => sessions;
   @override
   Future<StudyGoal?> getGoals(String studentId) async => goal;
   @override

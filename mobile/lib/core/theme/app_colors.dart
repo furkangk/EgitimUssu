@@ -48,6 +48,10 @@ abstract final class AppColors {
   static const Color errorSurfaceStrong = Color(0xFFFFEBEE);
   static const Color errorBorder = Color(0xFFFFCDD2);
 
+  /// Açık hata zemini (`errorSurfaceStrong`) üzerindeki metin: `error` bu zeminde
+  /// 4.5:1'in altında kalır.
+  static const Color errorText = Color(0xFFB3261E);
+
   static const Color warning = Color(0xFFE65100);
   static const Color warningSurface = Color(0xFFFFF9F0);
   static const Color warningSurfaceStrong = Color(0xFFFFF3E0);

@@ -3,7 +3,7 @@ title: "UX Kuralları"
 summary: "Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları; rol bazlı öncelikler"
 tags: [mimari, ux, navigasyon]
 authority: derived
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 
 # 📐 UX Kuralları — EğitimÜssü
@@ -275,3 +275,15 @@ Güncelleme: 2026-11-26 — itilen ekranlarda başlık/geri kuralı (Task 3).
 Güncelleme: 2026-11-27 — Bottom Navigation maddesi S2'ye hizalandı.
 
 Güncelleme: 2026-11-27 — Son inceleme düzeltmeleri: sistem geri engellenmez (Ders Detayı `PopScope` kaldırıldı, çağıranlar dönüşte yenilenir), başlık düğmeleri aynı ekranı ikinci kez itmez, kök durum çubuğu stili koyu.
+
+## Performans sekmesi (PF1-B)
+
+Güncelleme: 2026-11-29
+
+- **Tek soru, başlıksız bölümler:** ekran "hangi derste nasılım?" sorusuna cevap verir; sayfa ve bölüm başlığı yoktur. Dönem düğmesi (Bu hafta / Bu ay) yalnız çalışma süresini ve genel özeti değiştirir; net grafikleri dönemden bağımsızdır.
+- **Ders kartları:** aynı anda tek kart açık kalır. Açılan kartın başlığı ekranın üstünde kalırsa görünür yere kaydırılır; zaten görünüyorsa ekran oynamaz.
+- **Netler karıştırılmaz:** farklı testlerin (konu testi, branş denemesi, genel deneme) neti tek ortalamada birleştirilmez. Ortak ölçü **net oranı**dır (her testin net / soru oranının ortalaması); net grafiği her zaman tek bir seriyi (ders + tür + konu) çizer.
+- **Dönüşte sessiz tazeleme:** alt ekrandan dönünce ve aşağı çekince sayfa yükleme görünümüne dönmeden yenilenir; hata olursa eldeki veri kalır ve mesaj snackbar'da gösterilir. Dönüşte seri / sonuç seçimi sıfırlanır ki yeni girilen sonuç görünsün.
+- **Eylemsiz ekran olmaz:** dönemde gösterilecek ders kartı yoksa "Çalışmaya başla" ve "Test sonucu gir" özetin altında sunulur.
+- **Ücretsiz üyelikte 30 gün:** liste son 30 günle sınırlı olduğu için "hiç test girmedin" denmez; "son 30 günde test yok" denir ve 30 gün notu + Plus bağlantısı gösterilir. Not yalnız üyelik gerçekten yüklenmiş ve ücretsizse çıkar.
+- **Dar ekran / büyük yazı:** ders adı ile süre iki satıra iner, iki eylem alt alta dizilir, grafik 44px aralıkla sığan en yeni sonuçları çizer (360 genişlikten itibaren altı sonucun tamamı).

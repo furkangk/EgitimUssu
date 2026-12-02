@@ -1023,107 +1023,7 @@
   "study_mySubjectNotes": "Branş notlarım",
   "study_allMyNotes": "Tüm notlarım",
   "study_youHaveNoNotesForThisSubject": "Bu branş için not eklemedin.",
-  "study_loadingYourPracticeExams": "Denemelerin yükleniyor...",
   "study_viewYourNetScoresStudyAnalysisAndProgress": "Net gelişimini, çalışma analizini ve eksik konuları gör.",
-  "study_avgNet": "Ort. net",
-  "study_bestNetScore": "En iyi net",
-  "study_remainingToGoal": "Hedefe kalan",
-  "study_targetNetTracking": "Hedef net takibi",
-  "study_targetNetScore": "Hedef net",
-  "study_averageNetScore": "Ortalama net",
-  "study_youReachedYourGoal": "Hedefine ulaştın!",
-  "study_netRemaining": "{value} net kaldı",
-  "@study_netRemaining": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "study_netScoreTrend": "Net gelişim grafiği",
-  "study_testStatistics": "Test istatistikleri",
-  "study_allTimeStudyTimeBySubjectAndTopic": "Tüm zamanlar · derse ve konuya göre çalışma süresi",
-  "study_noStudySessionsYet": "Henüz çalışma seansı yok.",
-  "study_practiceExamStatistics": "Deneme istatistikleri",
-  "study_noPracticeExamsYet": "Henüz deneme yok.",
-  "study_weeklyMonthlyAnalysis": "Haftalık/Aylık analiz",
-  "study_personalRecords": "Kişisel rekorlar",
-  "study_analysisProgress": "Analiz & Gelişim",
-  "study_detailedAnalysis": "Detaylı analiz",
-  "study_weeklyHistoryAndManualSessions": "Haftalık geçmiş, manuel seanslar",
-  "study_myProgress": "Gelişimim",
-  "study_topicMasteryStrengthsAndAreasToImprove": "Konu bazlı hâkimiyet, eksik/güçlü konular",
-  "study_addTestPracticeExam": "Test / Deneme gir",
-  "study_week": "Hafta",
-  "study_noPracticeExamsYetAddYourFirstExamTo": "Henüz deneme yok. İlk denemeni girerek net gelişimini takip et.",
-  "study_noPracticeExamsInThisPeriod": "Bu aralıkta deneme yok.",
-  "study_practiceExamsAvgNet": "{value} deneme · ort. {secondaryValue} net",
-  "@study_practiceExamsAvgNet": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      },
-      "secondaryValue": {
-        "type": "String"
-      }
-    }
-  },
-  "study_net2": "{value}{secondaryValue} net",
-  "@study_net2": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      },
-      "secondaryValue": {
-        "type": "String"
-      }
-    }
-  },
-  "study_total": "Toplam: {value}",
-  "@study_total": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "study_sessions": "{value} seans",
-  "@study_sessions": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "study_3WeeksAgo": "3 hafta önce",
-  "study_2WeeksAgo": "2 hafta önce",
-  "study_1WeekAgo": "1 hafta önce",
-  "study_thisWeek": "Bu hafta",
-  "study_noStudySessionsInTheLast28Days": "Son 28 günde çalışma yok.",
-  "study_sessionsLast28Days": "{value} seans · son 28 gün",
-  "@study_sessionsLast28Days": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "study_noTopicSpecified": "Konu belirtilmemiş",
-  "study_topicsSessions": "{value} konu · {secondaryValue} seans",
-  "@study_topicsSessions": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      },
-      "secondaryValue": {
-        "type": "String"
-      }
-    }
-  },
-  "study_longestStreakDays": "En uzun seri (gün)",
-  "study_longestSession": "En uzun tek seans",
-  "study_mostStudiedDay": "En çok çalışılan gün",
-  "study_bestPerformingSubject": "En verimli ders",
   "study_own": "Kendi",
   "membership_premium": "Premium",
   "membership_loadingPlans": "Planlar yükleniyor...",
@@ -1246,7 +1146,6 @@
       }
     }
   },
-  "study_month": "Ay",
   "study_badgesEarned": "{earned} / {total} rozet kazanıldı",
   "@study_badgesEarned": {
     "placeholders": {
@@ -1980,5 +1879,198 @@
     }
   },
   "krono_goalReached": "Ulaşıldı",
-  "krono_goToRecords": "Kayıtlarıma git"
+  "krono_goToRecords": "Kayıtlarıma git",
+  "perf_thisWeek": "Bu hafta",
+  "perf_thisMonth": "Bu ay",
+  "perf_studyTime": "Çalışma süresi",
+  "perf_daysSessions": "{days} gün · {sessions} çalışma",
+  "@perf_daysSessions": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "sessions": {
+        "type": "int"
+      }
+    }
+  },
+  "perf_questionsSolved": "Çözülen soru",
+  "perf_netRatio": "Net oranı %{value}",
+  "@perf_netRatio": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "perf_noTestsInPeriod": "Bu dönemde test sonucu yok",
+  "perf_answerSplit": "{correct} doğru · {wrong} yanlış · {blank} boş",
+  "@perf_answerSplit": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "wrong": {
+        "type": "int"
+      },
+      "blank": {
+        "type": "int"
+      }
+    }
+  },
+  "perf_sessionsLastNet": "{sessions} çalışma · son test {net} net",
+  "@perf_sessionsLastNet": {
+    "placeholders": {
+      "sessions": {
+        "type": "int"
+      },
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "perf_sessionsNoTest": "{sessions} çalışma · test yok",
+  "@perf_sessionsNoTest": {
+    "placeholders": {
+      "sessions": {
+        "type": "int"
+      }
+    }
+  },
+  "perf_diffSemantic": "Önceki sonuca göre {diff} net",
+  "@perf_diffSemantic": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "perf_typeGeneral": "Genel deneme",
+  "perf_typeBranch": "Branş denemesi",
+  "perf_typeSubject": "Ders denemesi",
+  "perf_typeTopic": "Konu testi",
+  "perf_typeOther": "Test",
+  "perf_seriesWithTopic": "{topic} · {type}",
+  "@perf_seriesWithTopic": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "perf_resultTitle": "{date} · {net} net",
+  "@perf_resultTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "perf_fromPrevious": "Öncekinden {diff}",
+  "@perf_fromPrevious": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "perf_same": "Aynı",
+  "perf_questionsAnswerSplit": "{total} soru · {correct} doğru · {wrong} yanlış · {blank} boş",
+  "@perf_questionsAnswerSplit": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "correct": {
+        "type": "int"
+      },
+      "wrong": {
+        "type": "int"
+      },
+      "blank": {
+        "type": "int"
+      }
+    }
+  },
+  "perf_oneMoreResult": "Gelişimi görmek için aynı testten bir sonuç daha gir.",
+  "perf_noTestsForSubject": "Bu dersten henüz test sonucu girmedin.",
+  "perf_freeNote": "Ücretsiz üyelikte son 30 günün sonuçları görünür.",
+  "perf_goPlus": "Plus'a geç",
+  "perf_topicsThisWeek": "Konulara göre süre · bu hafta",
+  "perf_topicsThisMonth": "Konulara göre süre · bu ay",
+  "perf_noTopic": "Konu belirtilmemiş",
+  "perf_noSubject": "Ders belirtilmemiş",
+  "perf_study": "Çalış",
+  "perf_addTest": "Test sonucu gir",
+  "perf_target": "Hedef {value}",
+  "@perf_target": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "perf_chartLabel": "{series} net grafiği, {count} sonuç",
+  "@perf_chartLabel": {
+    "placeholders": {
+      "series": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "perf_pointLabel": "{date}, {net} net",
+  "@perf_pointLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "perf_idleWeek": "Bu hafta çalışmadığın dersler: {subjects}",
+  "@perf_idleWeek": {
+    "placeholders": {
+      "subjects": {
+        "type": "String"
+      }
+    }
+  },
+  "perf_idleMonth": "Bu ay çalışmadığın dersler: {subjects}",
+  "@perf_idleMonth": {
+    "placeholders": {
+      "subjects": {
+        "type": "String"
+      }
+    }
+  },
+  "perf_topicProgress": "Konu gelişimi",
+  "perf_topicProgressSub": "Güçlü ve eksik konuların",
+  "perf_history": "Çalışma geçmişi",
+  "perf_historySub": "Tüm çalışma ve test kayıtların",
+  "perf_emptyTitle": "Henüz gösterecek bir şey yok",
+  "perf_emptyBody": "İlk çalışmanı ya da test sonucunu kaydettiğinde derslerin burada sıralanır.",
+  "perf_startStudying": "Çalışmaya başla",
+  "perf_loading": "Performansın yükleniyor",
+  "perf_summaryLabelWeek": "Bu hafta genel özeti",
+  "perf_summaryLabelMonth": "Bu ay genel özeti",
+  "perf_noTestsForSubjectFree": "Son 30 günde bu dersten test sonucu yok.",
+  "perf_sessionsNoTestFree": "{sessions} çalışma · son 30 günde test yok",
+  "@perf_sessionsNoTestFree": {
+    "placeholders": {
+      "sessions": {
+        "type": "int"
+      }
+    }
+  }
 }

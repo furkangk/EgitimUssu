@@ -3,7 +3,7 @@ title: "Tasarım Sistemi (Design System) — Platformlar Arası"
 summary: "Mobil ve web için ortak görsel dil: renk, tipografi, spacing, radius, gölge token'ları + Atomic/Bileşen Tabanlı Design ilkeleri"
 tags: [mimari, tasarim-sistemi, design-tokens]
 authority: derived
-updated: 2026-11-16
+updated: 2026-11-29
 ---
 
 # 🎨 Tasarım Sistemi (Design System) — Platformlar Arası
@@ -15,7 +15,7 @@ updated: 2026-11-16
 > **Platform uygulamaları:** Flutter → [`mobile_flutter.md`](mobile_flutter.md) §11-12 (Dart `app_colors.dart` vb.) ·
 > Angular → [`web_angular.md`](web_angular.md) (Tailwind `theme.extend`). Çelişki halinde **bu dosya esastır.**
 >
-> **Güncelleme:** 2026-11-26 (rol başlığı/alt menü renkleri; K6 kronometre `textBody`/`skyDashed`) · 2026-06-28
+> **Güncelleme:** 2026-11-29 (`errorText`) · 2026-11-26 (rol başlığı/alt menü renkleri; K6 kronometre `textBody`/`skyDashed`) · 2026-06-28
 
 ---
 
@@ -94,6 +94,7 @@ Aciliyet kademesi: **error > warning > info > success** (geciken → yaklaşan �
 | `errorSurface` | `#FFF5F5` | Hata — açık zemin |
 | `errorSurfaceStrong` | `#FFEBEE` | Hata — avatar/chip zemini |
 | `errorBorder` | `#FFCDD2` | Hata — kenarlık |
+| `errorText` | `#B3261E` | Açık hata zemini (`errorSurfaceStrong`) üzerindeki metin; `error` bu zeminde 4.5:1'in altında kalır (Performans fark hapı) |
 | `warning` | `#E65100` | Aciliyet/uyarı — accent |
 | `warningSurface` | `#FFF9F0` | Uyarı — açık zemin |
 | `warningSurfaceStrong` | `#FFF3E0` | Uyarı — avatar/chip zemini |

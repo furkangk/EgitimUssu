@@ -3,7 +3,7 @@ title: "Sayfa (Ekran) Dokümanları — İndeks"
 summary: "doc/pages/ altındaki tüm sayfa dokümanlarının indeksi: route, dosya, veri durumu tablosu (Auth/Dashboard/Students/Study/Lesson Sessions/Scheduling/Payments/Assignments/Teacher Profile/Progress/Reporting/Membership/Messaging/More/Notifications/Parent)"
 tags: [sayfa-index, indeks, mobil]
 authority: derived
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 
 # 📱 Sayfa (Ekran) Dokümanları — İndeks
@@ -44,7 +44,7 @@ updated: 2026-11-27
 | Çalışma (sekme) | `/student-home` | [study_student](study_student.md) | 🟢 |
 | Derslerim (sekme) | `/student/lessons` | [study_student](study_student.md) | 🟢 (eski `/student/calendar` redirect'lenir; 2026-07-08: birleşik ders programı — öğretmen dersleri + kendi programı) |
 | Ders Detayı (push) | `/student/lessons/:id` | [study_student](study_student.md) | 🟢 gerçek ders bilgisi/ödev/not; 🟡 test-deneme/konu derse `subject` eşleşmesiyle (demo rozetli) bağlanır (Task 5, 2026-08-19) |
-| Performans (sekme) | `/student/performance` | [study_student](study_student.md) | 🟢 (eski `/student/tests` redirect'lenir; Task 3: Çalışmalarım'ın haftalık/ders-konu analizi absorbe edildi — `/student/studies` sayfası silindi, rota `/student-home`'a redirect) |
+| Performans (sekme) | `/student/performance` | [study_student](study_student.md) | 🟢 (**PF1-B, 2026-11-29:** dönem düğmesi + genel özet + süreye göre ders kartları [net grafiği, doğru/yanlış/boş, konulara göre süre] + Konu gelişimi / Çalışma geçmişi bağlantıları; eski `/student/tests` redirect'lenir, `/student/studies` `/student-home`'a redirect) |
 | Profil (sekme) / İstatistik + Ayarlar | `/student/profile` | [study_student](study_student.md) | 🟢 (Task 6, 2026-07-21: Ayarlar menüsü + Çıkış eklendi, AppBar → sayfa içi başlık) |
 | Hedefler (Çalış sekmesi kısayolu) | `/student/goals-overview` | [study_student](study_student.md) | 🟢 (Task 6, 2026-07-21: erişim yolu Diğer yerine Çalış kısayolları) |
 | Öğretmenlerim (Derslerim → Ders araçları) | `/student/teacher` | [study_student](study_student.md) | 🟡 Yalnızca bağlı öğretmen bilgi kartı 🟢 (dersler Derslerim'de), ödev/not/mesaj yakında |

@@ -4,7 +4,7 @@ summary: "Öğrenci ekranlarının UX/UI vizyonu — günlük kullanım, hız, m
 tags: [rol, ogrenci, ux, tasarim]
 status: "🟡"
 authority: derived
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 
 # 🎓 Öğrenci Deneyimi (Student UX) — EğitimÜssü
@@ -121,13 +121,16 @@ Bottom Navigation kullanılacaktır — **maksimum 4 sekme**:
 > Velim/Gizlilik/Bildirim/Abonelik/Ayarlar & Güvenlik/Çıkış → Profil'in yeni **Ayarlar menüsü** (Task 6). **Profil**
 > artık ayrı sekme (`/student/profile`), `RoleScaffold` (lacivert rol başlığı) kullanır (AppBar yok).
 > Sekme içerikleri (mevcut kod):
-> - **Performans** (`/student/performance`) 🟢: Task 3'te genişledi — eski Testler içeriğine (deneme gir + net trend
->   grafiği + ders bazlı analiz (trend oku) + son denemeler, `listTests`'ten türetilir) ek olarak eski **Çalışmalarım**
->   ekranının (`/student/studies`, artık silindi) analiz bloklarını **absorbe etti**: **Haftalık analiz** (günlük çubuk
->   grafik, `getWeeklySummary`) + **Ders → konu kırılımı** (tüm zamanlar, açılır ders→konu, `listSessions`'tan
->   istemci tarafında hesaplanır) + **Analiz & Gelişim** girişleri (Detaylı analiz → `/study/history`, Gelişimim →
->   `/student/progress`). Çalışmalarım'ın sayaç/başlat/istatistik (seri/hafta/toplam gün) kısmı Task 2'de zaten
->   `/student-home`'a taşınmıştı; bu görevde kalan analiz widget'ları da taşındı ve kaynak sayfa silindi.
+> - **Performans** (`/student/performance`) 🟢: **PF1-B (2026-11-29)** — tek soru: "hangi derste nasılım?". Üstte
+>   **Bu hafta / Bu ay** dönem düğmesi ve **genel özet** kartı (çalışma süresi · gün · çalışma sayısı; çözülen soru ·
+>   net oranı; doğru / yanlış / boş çubuğu). Altında süreye göre sıralı **ders kartları**: kapalıyken süre + son test
+>   neti + önceki sonuca göre fark; açılınca test türü çipleri, net çizgi grafiği (son 6 sonuç, varsa hedef net
+>   çizgisi), seçili sonucun doğru / yanlış / boş dağılımı, konulara göre süre ve **Çalış** / **Test sonucu gir**.
+>   En altta **Konu gelişimi** (→ `/student/progress`) ve **Çalışma geçmişi** (→ `/study/history`). Hesap
+>   `listTests` + `listSessions` + `getGoals` üzerinden istemcide yapılır (`performance/performance_logic.dart`).
+>   Eski ekrandaki istatistik karoları, "Test / Deneme gir" bandı, Hedef net takibi kartı, Haftalık/Aylık analiz
+>   çubukları ve Kişisel rekorlar kaldırıldı (hafta çubukları Çalışma'da, haftalık/aylık süre Çalışma geçmişi'nde,
+>   hedef net Hedefler'de zaten var).
 > - **Derslerim** (eski Takvim) 🟢: öğrencinin birleşik ders programı — öğretmenin planladığı dersler (salt-okunur, "Öğretmen"
 >   rozeti, öncelikli) + öğrencinin kendi oluşturduğu dersler (renkli, düzenle/sil). Ay takvimi (`SfCalendar`) → seçili gün
 >   listesi. "Ders ekle" ile tek/tekrarlı (günlük/haftalık/aylık) kişisel ders eklenir; öğretmen dersinin saatine kendi dersi
@@ -244,8 +247,10 @@ Grafikler: **Pie Chart · Bar Chart · Timeline**
 ## 8. Testler (artık Performans sekmesi — Task 3, 2026-07-21)
 
 Test *eklemek* yerine **analiz** ekranı oluşturulacaktır. Kod gerçeğinde bu ekran `/student/performance`
-(`student_tests_page.dart`) — Task 3'te §7'deki Çalışmalarım analiz bloklarını (haftalık çubuk grafik +
-ders→konu kırılımı) absorbe etti + "Analiz & Gelişim" girişleri (Detaylı analiz, Gelişimim) eklendi. Bkz. §4 notu.
+(`student_tests_page.dart`) — **PF1-B (2026-11-29)** ile ders ders kuruludur: genel özet kartı + ders kartları
+(net grafiği, doğru / yanlış / boş dağılımı, konulara göre süre). Aşağıdaki kart ve konu bazlı başarı taslağı
+ilk vizyondur; güncel içerik için §4 notuna bakın. Farklı testlerin neti tek ortalamada karıştırılmaz: ortak ölçü
+**net oranı**dır (her testin net / soru oranının ortalaması).
 
 Kart:
 
@@ -421,4 +426,4 @@ AI yeni ekran tasarlarken aşağıdaki kurallara uymalıdır:
 
 *Öğrenci Deneyimi (Student UX) — Vizyon & Tasarım Hedefi | Güncelleme: 2026-08-19*
 
-Güncelleme: 2026-11-27 — `AppPageHeader` anıları `RoleScaffold`'a düzeltildi.
+Güncelleme: 2026-11-29 — Performans sekmesi PF1-B'ye göre yeniden anlatıldı (§4 notu, §8). · 2026-11-27 — `AppPageHeader` anıları `RoleScaffold`'a düzeltildi.
