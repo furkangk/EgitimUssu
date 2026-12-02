@@ -42,7 +42,7 @@ updated: 2026-11-29
 | Ekran | Route | md | Veri |
 |-------|-------|-----|------|
 | Çalışma (sekme) | `/student-home` | [study_student](study_student.md) | 🟢 |
-| Derslerim (sekme) | `/student/lessons` | [study_student](study_student.md) | 🟢 (eski `/student/calendar` redirect'lenir; 2026-07-08: birleşik ders programı — öğretmen dersleri + kendi programı) |
+| Derslerim (sekme) | `/student/lessons` | [study_student](study_student.md) | 🟢 (eski `/student/calendar` redirect'lenir; birleşik ders programı; 2026-11-28: D3-A düzeni — noktalı ay + zaman çizelgesi kartları, yerinde açılan kart eylemleri, ders formu v2) |
 | Ders Detayı (push) | `/student/lessons/:id` | [study_student](study_student.md) | 🟢 D2b (2026-11-28): özet kart (Katıl/Haritada aç, Mesaj, ⋯ talep) + kart içi kısayollar (Çalış · Not ekle · Testler · Konular) + Ödevler/Notlarım/Kaynaklar sekmeleri |
 | Performans (sekme) | `/student/performance` | [study_student](study_student.md) | 🟢 (**PF1-B, 2026-11-29:** dönem düğmesi + genel özet + süreye göre ders kartları [net grafiği, doğru/yanlış/boş, konulara göre süre] + Konu gelişimi / Çalışma geçmişi bağlantıları; eski `/student/tests` redirect'lenir, `/student/studies` `/student-home`'a redirect) |
 | Profil (sekme) / İstatistik + Ayarlar | `/student/profile` | [study_student](study_student.md) | 🟢 (Task 6, 2026-07-21: Ayarlar menüsü + Çıkış eklendi, AppBar → sayfa içi başlık) |

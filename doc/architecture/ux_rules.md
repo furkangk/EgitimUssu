@@ -306,3 +306,13 @@ Güncelleme: 2026-11-29 — §3 yazma sayfası: "Son değişiklikler kaydedileme
 - Dosya seçildikten sonra hemen gönderilmez: ad + boyut görünür, 10 MB üstünde Teslim et kapalıdır, son gün geçtiyse geç teslim uyarısı çıkar; gönderim "Teslim et" ile yapılır.
 
 Güncelleme: 2026-11-29
+
+## Derslerim — kart eylemi ve ekle düğmesi (2026-11-28)
+
+- Kart eylemleri (Başla/Düzenle/Sil) alttan seçenek sayfası veya açılır menü yerine **kartın içinde yerinde** açılır.
+- Listeyi örten yüzen "ekle" düğmesi yerine, listenin altında **satır içi tam genişlik** ekle düğmesi kullanılır (Derslerim).
+- Ders formu: taze formda boş ders adı hatası ("Ders adını yaz.") kullanıcı o alanı değiştirmeden kırmızı gösterilmez; Kaydet yine pasif kalır. Diğer doğrulama hataları hemen görünür.
+- Ders formu: kayıt sürerken × düğmesi pasiftir ama **sistem geri engellenmez** (`PopScope` yok; yanıt `mounted` denetimiyle karşılanır).
+- Görünüm modu (Takvim/Liste) "Bugün" ile değişmez.
+
+Güncelleme: 2026-11-28

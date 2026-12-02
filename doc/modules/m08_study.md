@@ -400,8 +400,8 @@ DELETE /api/study/notes/{noteId}                                       → 200
 - **Oluşturma anında** çakışan bireysel plan zaten reddedilir (`409 scheduling.teacher_conflict`, 2026-07-08).
 - **Sonradan oluşan** çakışma (öğretmen dersi sonradan açtı/erteledi) birleşik takvim yanıtındaki
   `ConflictsWithLesson` bayrağıyla yüzeye çıkar (M04-2/M08-1): bayrak yalnız `Self` kaynaklı occurrence'larda
-  hesaplanır; mobilde kart uyarı rengine döner ve **"Bu saatte özel dersin var"** etiketi gösterilir
-  (`student_calendar_page.dart` — hem takvim günü hem liste kartı).
+  hesaplanır; mobilde kart uyarı zeminine (`warningSurface`/`warningBorder`) döner, **"Çakışıyor"** hapı ve **"Özel dersinle çakışıyor"**
+  alt satırı gösterilir (`lesson_timeline_card.dart` — takvim ve liste görünümünde aynı kart).
 
 ### 4.7 Free/Premium kapıları (Ö-D — PRD §14.3 uyarlaması)
 Öğrencinin üyelik seviyesi `MembershipTier` (`Free=1` / `Premium=2`) M03 `StudentProfile`'da hafifçe tutulur (M17 tam modülü gelene kadar; [`m17_membership.md`](m17_membership.md)). ⚠️ **P09 Task 2:** Study artık tier'ı `IEntitlementDirectory`'den okuyor (`StudyMembershipResolver` gövdesi değişti, imzası aynı); `IMembershipDirectory` yalnız Membership'in okuduğu **geçici köprü** oldu. Karar: **Free geniş** (streak tam + son 30 gün) — büyüme önce; **Premium yalnız derinlik**. Kapı mantığı saf + birim testlidir (`MembershipGate`). ⚠️ **P08 Task 4:** `MembershipGate` ve `PremiumFeature` `Study.Application`'dan **`Shared.Contracts`'a taşındı** — M14-4 PDF raporu aynı kapıyı kullanıyor. Study'nin davranışı değişmedi; **P09 Task 2**'de `IEntitlementDirectory` devraldı — `MembershipGate` (saf kapı mantığı) yerinde duruyor, yalnız tier'ın kaynağı değişti.
@@ -608,3 +608,5 @@ Free üyelikte `MembershipGate.ClampFrom` son 30 günü döndürdüğü için ta
 *Güncelleme: 2026-11-28 — Notlarım N2: mobil not listesi sayfalamıyor, tümünü yükleyip son düzenlemeye göre grupluyor (backend değişmedi).*
 
 *Güncelleme: 2026-11-28 — Deneme gir T1: `GET /students/{studentId}/mock-exams` liste ucu (Study uç sayısı 38 → 39).*
+
+*Güncelleme: 2026-11-28 — Derslerim D3-A: çakışan kendi dersi kartı "Çakışıyor" hapı + "Özel dersinle çakışıyor" satırıyla gösterilir.*

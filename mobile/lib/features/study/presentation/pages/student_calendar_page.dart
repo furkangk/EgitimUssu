@@ -1,139 +1,201 @@
+import 'dart:ui' show PathMetric;
+
 import 'package:egitim_ussu_mobile/core/di/injector.dart';
 import 'package:egitim_ussu_mobile/core/network/api_exception.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
-import 'package:egitim_ussu_mobile/core/theme/app_shadows.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contracts.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/scheduling_format.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/presentation/widgets/study_entry_form_sheet.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/lessons/lesson_ownership.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/lessons/lesson_timeline_card.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/lessons/lessons_calendar_logic.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/lessons/lessons_month_grid.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/student_scope.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/widgets/student_bottom_nav.dart';
-import 'package:egitim_ussu_mobile/features/study/presentation/widgets/study_tab_widgets.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:syncfusion_flutter_calendar/calendar.dart';
 
-/// "Derslerim" sekmesi — öğrencinin birleşik ders programı (ogrenci_ux §9a).
-/// Öğretmen takvim ekranıyla **aynı** takvim: `SfCalendar` (Aylık/Haftalık/Günlük geçişi +
-/// tarih gezinme çubuğu) + altında seçili günün listesi. Öğretmenin planladığı dersler
-/// salt-okunur/öncelikli; öğrenci kendi dersini ekler/düzenler/siler. Liste sonunda
-/// "Ders araçları" bölümü (Task 4): ilgili ekranlara kısayol kartları.
+/// "Derslerim" sekmesi (D3-A) — öğrencinin birleşik ders programı.
+///
+/// Sıra: filtre çipleri (Tümü/Kendi/Öğretmen) + Takvim/Liste ikon düğmesi → ay satırı
+/// (‹ ay › Bugün) → **Takvim:** kompakt noktalı ay ([LessonsMonthGrid], "Yalnız bu haftayı
+/// göster" daraltmalı) + seçili günün zaman çizelgesi ([LessonTimelineCard]) + tam genişlik
+/// "Perşembe'ye ders ekle" → **Liste:** gün gün (içinde bulunulan ayda bugünden
+/// `max(ay sonu, bugün + 13 gün)`'e, diğer aylarda 1'inden ay sonuna) → başlıksız 2'li
+/// karo (Dersler ve konular · Ödevlerim). "Bugün" görünüm modunu korur.
+///
+/// Öğretmen dersi → Ders Detayı. Kendi dersi yerinde açılır: Başla (Kronometre) · Düzenle
+/// (form v2) · Sil (onaylı). Yüzen düğme, açılır menü ve alttan seçenek sayfası yoktur.
 class StudentCalendarPage extends StatefulWidget {
-  const StudentCalendarPage({super.key});
+  const StudentCalendarPage({super.key, this.clock = DateTime.now});
+
+  /// "Şimdi" kaynağı; testler sabit tarih verir.
+  @visibleForTesting
+  final DateTime Function() clock;
 
   @override
   State<StudentCalendarPage> createState() => _StudentCalendarPageState();
 }
 
-enum _CalendarView { day, week, month }
-
-/// Derslerim üst segmenti: Takvim (mevcut `SfCalendar` akışı, değişmez) / Liste
-/// (kronolojik + kendi/öğretmen gruplaması, Task 6).
-enum _ViewMode { calendar, list }
-
 /// `CalendarOccurrence`'ta gerçek bir `teacherUserId` alanı yok (yalnızca `source`:
-/// 'Teacher'/'Self', bkz. `scheduling_contracts.dart`). `lesson_ownership.dart`'ın
-/// `isOwnLesson`/`filterLessons`/`partitionLessons` saf fonksiyonları jenerik `teacherOf`
-/// çıkarıcı ile çalıştığından burada `isTeacher` bilgisini `isOwnLesson`in beklediği
-/// "boş dize = kendi" sözleşimine uyan sentetik bir dizeye çeviriyoruz (gerçek bir
-/// öğretmen kimliği değildir, yalnızca boş/boş-değil ayrımı için).
+/// 'Teacher'/'Self'). `filterLessons`'ın beklediği "boş dize = kendi" sözleşimine uyan
+/// sentetik dize (gerçek öğretmen kimliği değildir).
 String _occurrenceTeacherId(CalendarOccurrence occ) =>
     occ.isTeacher ? 'teacher' : '';
+
+DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+bool _sameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// "Perşembe, 26 Kasım".
+String _dayTitle(DateTime d) =>
+    '${SchedulingFormat.weekdayLong(d)}, ${d.day} '
+    '${SchedulingFormat.monthYear(d).split(' ').first}';
 
 class _StudentCalendarPageState extends State<StudentCalendarPage> {
   String? _studentId;
   List<CalendarOccurrence> _occurrences = const <CalendarOccurrence>[];
   bool _loading = true;
   String? _error;
-
-  _CalendarView _view = _CalendarView.month;
-  _ViewMode _mode = _ViewMode.calendar;
-  LessonFilter _filter = LessonFilter.all;
-  late DateTime _visibleDate;
   int? _loadedMonthKey;
+
+  /// Uçuştaki yüklemenin ayı; hızlı ay geçişinde eski yanıtın kabul edilmemesi için.
+  int? _requestedMonthKey;
+  int _loadSeq = 0;
+
+  LessonFilter _filter = LessonFilter.all;
+  bool _listMode = false;
+  bool _compact = false;
+
+  /// Görünen ayın 1'i.
+  late DateTime _month;
+
+  /// Seçili yerel gün (saatsiz); her zaman görünen aydadır.
+  late DateTime _selected;
+
+  /// Açık kendi ders kartı (oluşum anahtarı).
+  String? _expandedKey;
+
+  /// Düzenle akışı sürüyor (seri okunuyor ya da form açık); ikinci dokunuş yok sayılır.
+  bool _editing = false;
+
+  /// Düzenle için seri okunuyor; ince ilerleme çubuğu gösterilir.
+  bool _fetchingLesson = false;
+
+  DateTime get _today => _dateOnly(widget.clock());
 
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _visibleDate = DateTime(now.year, now.month, now.day);
+    _selected = _today;
+    _month = DateTime(_selected.year, _selected.month);
     _load();
   }
 
   int _monthKey(DateTime d) => d.year * 12 + d.month;
 
   Future<void> _load() async {
+    final int seq = ++_loadSeq;
+    final DateTime month = _month;
+    _requestedMonthKey = _monthKey(month);
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final session = context.read<AuthCubit>().state.session;
-      final studentId =
+      final String studentId =
           _studentId ??
           await StudentScope.resolve(
             userId: session?.userId ?? '',
             fullName: session?.fullName ?? '',
           );
-      // Görünen ayın 6 haftalık ızgarasını + tampon (haftanın ay sınırını aşması için) kapsar.
-      final start = DateTime(
-        _visibleDate.year,
-        _visibleDate.month,
-        1,
+      // Görünen ayın ızgarası + tampon (haftanın ay sınırını aşması için).
+      final DateTime start = DateTime(
+        month.year,
+        month.month,
       ).subtract(const Duration(days: 14));
-      final end = DateTime(
-        _visibleDate.year,
-        _visibleDate.month + 1,
-        1,
+      final DateTime end = DateTime(
+        month.year,
+        month.month + 1,
       ).add(const Duration(days: 14));
-      final occurrences = await injector<SchedulingRepository>()
-          .getStudentCalendar(
+      final List<CalendarOccurrence> occurrences =
+          await injector<SchedulingRepository>().getStudentCalendar(
             studentId: studentId,
             startAtUtc: start.toUtc(),
             endAtUtc: end.toUtc(),
           );
-      if (!mounted) return;
+      if (!mounted || seq != _loadSeq) return;
       setState(() {
         _studentId = studentId;
         _occurrences = occurrences;
-        _loadedMonthKey = _monthKey(_visibleDate);
+        _loadedMonthKey = _monthKey(month);
         _loading = false;
       });
     } on ApiException catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = e.message;
-          _loading = false;
-        });
-      }
+      if (!mounted || seq != _loadSeq) return;
+      setState(() {
+        _error = e.message;
+        _loading = false;
+      });
     }
   }
 
-  bool _isSameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
-
-  /// Filtre çipleri (Tümü/Kendi/Öğretmen) hem Takvim hem Liste modunda geçerlidir;
-  /// tek bir süzülmüş kaynak her ikisini besler.
-  List<CalendarOccurrence> get _filteredOccurrences =>
+  List<CalendarOccurrence> get _filtered =>
       filterLessons(_occurrences, _filter, _occurrenceTeacherId);
 
-  List<CalendarOccurrence> get _dayOccurrences {
-    final list =
-        _filteredOccurrences
-            .where((o) => _isSameDay(o.startAtUtc.toLocal(), _visibleDate))
-            .toList()
-          ..sort((a, b) => a.startAtUtc.compareTo(b.startAtUtc));
-    return list;
+  List<CalendarOccurrence> get _teacherOccurrences =>
+      _occurrences.where((o) => o.isTeacher).toList();
+
+  LessonStatus _statusOf(CalendarOccurrence occ) =>
+      lessonStatusOf(occ, widget.clock().toUtc());
+
+  String _occKey(CalendarOccurrence occ) =>
+      '${occ.entryId}@${occ.occurrenceKeyUtc.toUtc().toIso8601String()}';
+
+  Map<DateTime, List<Color>> _dots(List<CalendarOccurrence> list) {
+    final List<CalendarOccurrence> sorted = List<CalendarOccurrence>.from(list)
+      ..sort((a, b) => a.startAtUtc.compareTo(b.startAtUtc));
+    final Map<DateTime, List<Color>> map = <DateTime, List<Color>>{};
+    for (final CalendarOccurrence o in sorted) {
+      map
+          .putIfAbsent(_dateOnly(o.startAtUtc.toLocal()), () => <Color>[])
+          .add(lessonDotColor(o, _statusOf(o)));
+    }
+    return map;
   }
 
-  /// Ç-06: `CalendarOccurrence.entryId` = birleşik `LessonSchedule.Id` (hem Teacher hem
-  /// Self kaynaklı occurrence'lar için), bkz. backend `GetStudentCalendarQueryHandler`
-  /// (`lesson.Id` iki kaynak için de aynı alana yazılır). Bu yüzden Ders Detayı rotasında
-  /// doğrudan kullanılabilir.
+  /// Görünen ay değiştiyse ve veri o aya ait değilse yeniden yükler.
+  void _showMonth(DateTime month, DateTime selected) {
+    setState(() {
+      _month = DateTime(month.year, month.month);
+      _selected = _dateOnly(selected);
+    });
+    final int? current = _loading ? _requestedMonthKey : _loadedMonthKey;
+    if (current != _monthKey(_month)) _load();
+  }
+
+  void _selectDay(DateTime day) => _showMonth(day, day);
+
+  void _shiftMonth(int direction) {
+    final DateTime next = DateTime(_month.year, _month.month + direction);
+    final DateTime today = _today;
+    final bool isCurrent = next.year == today.year && next.month == today.month;
+    _showMonth(next, isCurrent ? today : next);
+  }
+
+  /// Görünüm modunu korur (Liste'de kalır); bugünün ayına/gününe döner.
+  void _goToday() {
+    final DateTime today = _today;
+    _showMonth(today, today);
+  }
+
+  /// Ç-06: `CalendarOccurrence.entryId` = birleşik `LessonSchedule.Id` (iki kaynak için de).
   void _openLessonDetail(CalendarOccurrence occ) {
     if (occ.entryId.isEmpty) return;
     context.push(
@@ -149,77 +211,108 @@ class _StudentCalendarPageState extends State<StudentCalendarPage> {
     );
   }
 
-  /// Görünen tarih değiştiğinde gerekirse (ay değişmişse) veriyi tazeler.
-  void _setVisibleDate(DateTime date) {
-    setState(() => _visibleDate = date);
-    if (_loadedMonthKey != _monthKey(date)) {
-      _load();
-    }
-  }
-
-  void _moveVisibleDate(int direction) {
-    final next = switch (_view) {
-      _CalendarView.day => _visibleDate.add(Duration(days: direction)),
-      _CalendarView.week => _visibleDate.add(Duration(days: direction * 7)),
-      _CalendarView.month => DateTime(
-        _visibleDate.year,
-        _visibleDate.month + direction,
-        _visibleDate.day.clamp(1, 28),
-      ),
-    };
-    _setVisibleDate(next);
-  }
-
-  void _onCalendarTap(CalendarTapDetails details) {
-    final date = details.date;
-    if (date == null) return;
-    final day = DateTime(date.year, date.month, date.day);
-    if (!_isSameDay(day, _visibleDate)) {
-      _setVisibleDate(day);
-    }
-  }
-
-  void _onViewChanged(ViewChangedDetails details) {
-    if (details.visibleDates.isEmpty) return;
-    final anchor = details.visibleDates[details.visibleDates.length ~/ 2];
-    if (_monthKey(anchor) == _loadedMonthKey) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _setVisibleDate(DateTime(anchor.year, anchor.month, anchor.day));
-    });
+  Future<void> _startStudy(CalendarOccurrence occ) async {
+    final String? studentId = _studentId;
+    if (studentId == null) return;
+    final String topic = (occ.topic ?? '').trim();
+    await context.push(
+      Uri(
+        path: '/study/timer',
+        queryParameters: <String, String>{
+          'studentId': studentId,
+          'subject': occ.subject,
+          if (topic.isNotEmpty) 'topic': topic,
+          'lessonId': occ.entryId,
+        },
+      ).toString(),
+    );
+    if (mounted) await _load();
   }
 
   Future<void> _addEntry() async {
-    final studentId = _studentId;
+    final String? studentId = _studentId;
     if (studentId == null) return;
-    final saved = await _openForm(
-      StudyEntryFormSheet(studentId: studentId, initialDate: _visibleDate),
+    final bool? saved = await _openForm(
+      StudyEntryFormSheet(
+        studentId: studentId,
+        initialDate: _selected,
+        teacherOccurrences: _teacherOccurrences,
+      ),
     );
-    if (saved == true) await _load();
+    if (saved == true && mounted) await _load();
   }
 
+  /// Düzenleme serinin gerçeğiyle açılır (başlangıç, kural, hatırlatma). `getLesson`
+  /// başarısızsa tek seferlik ders oluşumdan türetilir; tekrarlı derste oluşum seriyi
+  /// temsil etmediğinden form açılmaz, hata bildirilir. Akış sürerken ikinci dokunuş yok
+  /// sayılır.
   Future<void> _editEntry(CalendarOccurrence occ) async {
-    final studentId = _studentId;
-    if (studentId == null) return;
-    final saved = await _openForm(
-      StudyEntryFormSheet(studentId: studentId, initial: _toEntry(occ)),
+    final String? studentId = _studentId;
+    if (studentId == null || _editing) return;
+    _editing = true;
+    try {
+      await _openEdit(occ, studentId);
+    } finally {
+      _editing = false;
+      if (mounted && _fetchingLesson) setState(() => _fetchingLesson = false);
+    }
+  }
+
+  Future<void> _openEdit(CalendarOccurrence occ, String studentId) async {
+    setState(() => _fetchingLesson = true);
+    StudyScheduleEntry entry;
+    try {
+      final LessonSchedule lesson = await injector<SchedulingRepository>()
+          .getLesson(occ.entryId);
+      entry = StudyScheduleEntry(
+        id: lesson.id,
+        studentId: studentId,
+        subject: lesson.subject,
+        topic: occ.topic,
+        startAtUtc: lesson.startAtUtc,
+        endAtUtc: lesson.endAtUtc,
+        timeZone: lesson.timeZone,
+        recurrenceRule: lesson.recurrenceRule,
+        reminderOffsetMinutes: lesson.reminderOffsetMinutes,
+        colorHex: occ.colorHex,
+        notes: lesson.notes,
+      );
+    } on Object {
+      if (occ.isRecurring) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Ders bilgisi alınamadı. Tekrar dene.'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        return;
+      }
+      entry = _toEntry(occ, studentId);
+    }
+    if (!mounted) return;
+    setState(() => _fetchingLesson = false);
+    final bool? saved = await _openForm(
+      StudyEntryFormSheet(
+        studentId: studentId,
+        initial: entry,
+        teacherOccurrences: _teacherOccurrences,
+      ),
     );
-    if (saved == true) await _load();
+    if (saved == true && mounted) await _load();
   }
 
   Future<bool?> _openForm(Widget form) {
-    return Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        fullscreenDialog: true,
-        builder: (_) => Scaffold(backgroundColor: Colors.white, body: form),
-      ),
-    );
+    // Form kendi RoleScaffold'unu taşır; doğrudan itilir.
+    return Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute<bool>(builder: (_) => form));
   }
 
-  StudyScheduleEntry _toEntry(CalendarOccurrence occ) {
+  StudyScheduleEntry _toEntry(CalendarOccurrence occ, String studentId) {
     return StudyScheduleEntry(
       id: occ.entryId,
-      studentId: _studentId ?? '',
+      studentId: studentId,
       subject: occ.subject,
       topic: occ.topic,
       startAtUtc: occ.startAtUtc,
@@ -232,45 +325,37 @@ class _StudentCalendarPageState extends State<StudentCalendarPage> {
   }
 
   Future<void> _deleteEntry(CalendarOccurrence occ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Dersi sil'),
-        content: Text(
-          '"${occ.subject}" dersini programından silmek istiyor musun?'
-          '${occ.isRecurring ? '\n\nBu tekrarlı bir derstir; tüm tekrarları silinir.' : ''}',
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Vazgeç'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.accentRed),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Sil'),
-          ),
-        ],
-      ),
+    final String topic = (occ.topic ?? '').trim();
+    final String name = topic.isEmpty ? occ.subject : '${occ.subject} · $topic';
+    final DateTime start = occ.startAtUtc.toLocal();
+    final String month = SchedulingFormat.monthYear(start).split(' ').first;
+    final String title = occ.isRecurring
+        ? name
+        : '$name (${start.day} $month, ${SchedulingFormat.hm(occ.startAtUtc)})';
+    final bool confirmed = await confirmDeleteStudyEntry(
+      context,
+      title: title,
+      recurring: occ.isRecurring,
     );
-    if (confirmed != true) return;
+    if (!confirmed || !mounted) return;
     try {
       await injector<SchedulingRepository>().deleteStudyEntry(occ.entryId);
       if (!mounted) return;
+      setState(() => _expandedKey = null);
       await _load();
     } on ApiException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message), backgroundColor: AppColors.error),
-      );
+      _deleteFailed(e.message);
+    } catch (_) {
+      _deleteFailed('Ders silinemedi. Tekrar dene.');
     }
   }
 
-  String get _navTitle => switch (_view) {
-    _CalendarView.day => SchedulingFormat.dayHeader(_visibleDate),
-    _CalendarView.week => SchedulingFormat.weekRange(_visibleDate),
-    _CalendarView.month => SchedulingFormat.monthYear(_visibleDate),
-  };
+  void _deleteFailed(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: AppColors.error),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -279,21 +364,12 @@ class _StudentCalendarPageState extends State<StudentCalendarPage> {
       body: SafeArea(
         top: false,
         bottom: false,
-        child: _loading
+        child: _loading && _loadedMonthKey == null
             ? const LoadingStateView(message: 'Takvimin yükleniyor...')
             : _error != null
             ? ErrorStateView(message: _error!, onRetry: _load)
             : _content(),
       ),
-      floatingActionButton: (_loading || _error != null)
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: _addEntry,
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Ders ekle'),
-            ),
       bottomNavigationBar: const StudentBottomNav(
         current: StudentNavTab.lessons,
       ),
@@ -301,986 +377,595 @@ class _StudentCalendarPageState extends State<StudentCalendarPage> {
   }
 
   Widget _content() {
-    final dayItems = _dayOccurrences;
-    final bool isListMode = _mode == _ViewMode.list;
-
+    final List<CalendarOccurrence> filtered = _filtered;
     return RefreshIndicator(
       color: AppColors.primary,
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: <Widget>[
-          _ModeSwitcher(
-            value: _mode,
-            onChanged: (value) => setState(() => _mode = value),
-          ),
+          _toolbar(),
           const SizedBox(height: 12),
-          _FilterChips(
-            value: _filter,
-            onChanged: (value) => setState(() => _filter = value),
-          ),
-          const SizedBox(height: 14),
-          if (isListMode) ...<Widget>[
-            _LessonListView(
-              occurrences: _filteredOccurrences,
-              onTap: _openLessonDetail,
-            ),
-          ] else ...<Widget>[
-            _ViewSwitcher(
-              value: _view,
-              onChanged: (value) => setState(() => _view = value),
-            ),
-            const SizedBox(height: 14),
-            _DateNavigator(
-              label: _navTitle,
-              onPrevious: () => _moveVisibleDate(-1),
-              onToday: () {
-                final now = DateTime.now();
-                _setVisibleDate(DateTime(now.year, now.month, now.day));
-              },
-              onNext: () => _moveVisibleDate(1),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              height: _calendarHeight(context),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.border),
-                boxShadow: AppShadows.soft,
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: SfCalendar(
-                key: ValueKey<String>(
-                  'student-calendar-${_view.name}-${_visibleDate.year}-${_visibleDate.month}',
-                ),
-                view: _syncfusionView,
-                dataSource: _OccurrenceDataSource(_filteredOccurrences),
-                initialDisplayDate: _visibleDate,
-                initialSelectedDate: _visibleDate,
-                todayHighlightColor: AppColors.primary,
-                headerHeight: 0,
-                backgroundColor: Colors.white,
-                cellBorderColor: AppColors.border,
-                firstDayOfWeek: 1,
-                showCurrentTimeIndicator: true,
-                selectionDecoration: BoxDecoration(
-                  color: Colors.transparent,
-                  border: Border.all(color: AppColors.primary, width: 1.5),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                monthViewSettings: const MonthViewSettings(
-                  appointmentDisplayMode:
-                      MonthAppointmentDisplayMode.appointment,
-                  showAgenda: false,
-                ),
-                timeSlotViewSettings: const TimeSlotViewSettings(
-                  startHour: 8,
-                  endHour: 22,
-                  timeIntervalHeight: 62,
-                  timeFormat: 'HH:mm',
-                  dayFormat: 'EEE',
-                  dateFormat: 'dd',
-                ),
-                appointmentTextStyle:
-                    Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                    ) ??
-                    const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                    ),
-                onTap: _onCalendarTap,
-                onViewChanged: _onViewChanged,
+          _monthRow(),
+          if (_loading || _fetchingLesson)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: LinearProgressIndicator(
+                minHeight: 2,
+                color: AppColors.primary,
+                backgroundColor: AppColors.divider,
               ),
             ),
-            const SizedBox(height: 16),
-            _SelectedDayPanel(
-              date: _visibleDate,
-              items: dayItems,
-              onEdit: _editEntry,
-              onDelete: _deleteEntry,
-            ),
-          ],
-          const SizedBox(height: 20),
-          const Text(
-            'Ders araçları',
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
-              fontSize: 16,
-            ),
-          ),
           const SizedBox(height: 12),
-          _LessonToolTile(
-            icon: Icons.menu_book_rounded,
-            color: AppColors.accentTeal,
-            title: 'Dersler & Konular',
-            subtitle: 'Çalıştığın ders ve konuları yönet',
-            onTap: () {
-              final id = _studentId ?? '';
-              if (id.isNotEmpty) context.push('/study/catalog?studentId=$id');
-            },
-          ),
-          _LessonToolTile(
-            icon: Icons.assignment_turned_in_rounded,
-            color: AppColors.accentBlue,
-            title: 'Ödevlerim',
-            subtitle: 'Öğretmen ödevlerini yükle ve tamamla',
-            onTap: () => context.push('/student/assignments'),
-          ),
+          if (_listMode) _agenda(filtered) else ..._calendar(filtered),
+          const SizedBox(height: 16),
+          _tools(),
         ],
       ),
     );
   }
 
-  CalendarView get _syncfusionView => switch (_view) {
-    _CalendarView.day => CalendarView.day,
-    _CalendarView.week => CalendarView.week,
-    _CalendarView.month => CalendarView.month,
-  };
-
-  double _calendarHeight(BuildContext context) {
-    final available = MediaQuery.sizeOf(context).height - 320;
-    return switch (_view) {
-      _CalendarView.day => available.clamp(430.0, 620.0),
-      _CalendarView.week => available.clamp(430.0, 620.0),
-      _CalendarView.month => available.clamp(400.0, 520.0),
+  Widget _toolbar() {
+    String label(LessonFilter f) => switch (f) {
+      LessonFilter.all => 'Tümü',
+      LessonFilter.own => 'Kendi',
+      LessonFilter.teacher => 'Öğretmen',
     };
-  }
-}
-
-class _OccurrenceDataSource extends CalendarDataSource {
-  _OccurrenceDataSource(List<CalendarOccurrence> source) {
-    appointments = source;
-  }
-
-  CalendarOccurrence _at(int index) =>
-      appointments![index] as CalendarOccurrence;
-
-  @override
-  DateTime getStartTime(int index) => _at(index).startAtUtc.toLocal();
-
-  @override
-  DateTime getEndTime(int index) => _at(index).endAtUtc.toLocal();
-
-  @override
-  String getSubject(int index) => _at(index).subject;
-
-  @override
-  Color getColor(int index) {
-    final occ = _at(index);
-    return occ.isTeacher
-        ? AppColors.primary
-        : SchedulingFormat.colorFromHex(occ.colorHex);
-  }
-
-  @override
-  bool isAllDay(int index) => false;
-}
-
-class _ViewSwitcher extends StatelessWidget {
-  const _ViewSwitcher({required this.value, required this.onChanged});
-
-  final _CalendarView value;
-  final ValueChanged<_CalendarView> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children:
-            const <_CalendarView>[
-              _CalendarView.month,
-              _CalendarView.week,
-              _CalendarView.day,
-            ].map((view) {
-              final selected = view == value;
-              final label = switch (view) {
-                _CalendarView.day => 'Günlük',
-                _CalendarView.week => 'Haftalık',
-                _CalendarView.month => 'Aylık',
-              };
-              return Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => onChanged(view),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    height: 42,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: selected ? AppColors.primary : Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      label,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: selected
-                            ? Colors.white
-                            : AppColors.textSecondary,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: <Widget>[
+                for (final LessonFilter f in LessonFilter.values) ...<Widget>[
+                  if (f != LessonFilter.values.first) const SizedBox(width: 6),
+                  _FilterPill(
+                    label: label(f),
+                    selected: f == _filter,
+                    onTap: () => setState(() => _filter = f),
                   ),
-                ),
-              );
-            }).toList(),
-      ),
-    );
-  }
-}
-
-/// Derslerim üst segmenti — Takvim/Liste geçişi (Task 6).
-class _ModeSwitcher extends StatelessWidget {
-  const _ModeSwitcher({required this.value, required this.onChanged});
-
-  final _ViewMode value;
-  final ValueChanged<_ViewMode> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: const <_ViewMode>[_ViewMode.calendar, _ViewMode.list].map((
-          mode,
-        ) {
-          final selected = mode == value;
-          final label = mode == _ViewMode.calendar ? 'Takvim' : 'Liste';
-          final icon = mode == _ViewMode.calendar
-              ? Icons.calendar_month_rounded
-              : Icons.view_list_rounded;
-          return Expanded(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => onChanged(mode),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.primary : Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Icon(
-                      icon,
-                      size: 16,
-                      color: selected ? Colors.white : AppColors.textSecondary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      label,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: selected
-                            ? Colors.white
-                            : AppColors.textSecondary,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                ],
+              ],
             ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
-
-/// Ç-06 / Task 6: Tümü/Kendi/Öğretmen filtre çipleri — hem Takvim hem Liste modunda
-/// aynı `_filteredOccurrences` kaynağını süzer.
-class _FilterChips extends StatelessWidget {
-  const _FilterChips({required this.value, required this.onChanged});
-
-  final LessonFilter value;
-  final ValueChanged<LessonFilter> onChanged;
-
-  String _label(LessonFilter f) => switch (f) {
-    LessonFilter.all => 'Tümü',
-    LessonFilter.own => 'Kendi',
-    LessonFilter.teacher => 'Öğretmen',
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: LessonFilter.values.map((f) {
-        final selected = f == value;
-        return ChoiceChip(
-          label: Text(_label(f)),
-          selected: selected,
-          onSelected: (_) => onChanged(f),
-          showCheckmark: false,
-          selectedColor: AppColors.primary,
-          backgroundColor: Colors.white,
-          labelStyle: TextStyle(
-            color: selected ? Colors.white : AppColors.textSecondary,
-            fontWeight: FontWeight.w700,
-            fontSize: 12.5,
-          ),
-          side: BorderSide(
-            color: selected ? AppColors.primary : AppColors.border,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
-
-/// Liste modu — kronolojik "Kendi derslerim" / "Öğretmen dersleri" gruplaması
-/// (Task 6, `partitionLessons`). Boş grup gizlenir; hiçbir ders yoksa boş durum kartı.
-class _LessonListView extends StatelessWidget {
-  const _LessonListView({required this.occurrences, required this.onTap});
-
-  final List<CalendarOccurrence> occurrences;
-  final ValueChanged<CalendarOccurrence> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final partitioned = partitionLessons(occurrences, _occurrenceTeacherId);
-    final own = List<CalendarOccurrence>.from(partitioned.own)
-      ..sort((a, b) => a.startAtUtc.compareTo(b.startAtUtc));
-    final teacher = List<CalendarOccurrence>.from(partitioned.teacher)
-      ..sort((a, b) => a.startAtUtc.compareTo(b.startAtUtc));
-
-    if (own.isEmpty && teacher.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.border),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          'Bu aralıkta ders yok.',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: AppColors.textSecondary,
-            fontWeight: FontWeight.w600,
           ),
         ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        if (own.isNotEmpty)
-          _LessonGroup(title: 'Kendi derslerim', items: own, onTap: onTap),
-        if (own.isNotEmpty && teacher.isNotEmpty) const SizedBox(height: 20),
-        if (teacher.isNotEmpty)
-          _LessonGroup(
-            title: 'Öğretmen dersleri',
-            items: teacher,
-            onTap: onTap,
-          ),
-      ],
-    );
-  }
-}
-
-class _LessonGroup extends StatelessWidget {
-  const _LessonGroup({
-    required this.title,
-    required this.items,
-    required this.onTap,
-  });
-
-  final String title;
-  final List<CalendarOccurrence> items;
-  final ValueChanged<CalendarOccurrence> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: 10),
-        ...items.map(
-          (occ) => _LessonListTile(occ: occ, onTap: () => onTap(occ)),
-        ),
-      ],
-    );
-  }
-}
-
-/// Liste modu ders kartı — sahiplik rozeti ([StudyOwnershipBadge]) + tarih/saat +
-/// ders adı + bilgi satırı (tekrar/konum). `CalendarOccurrence`'ta öğretmen adı alanı
-/// yok (bkz. `_occurrenceTeacherId` dokümantasyonu), bu yüzden bilgi satırı Takvim
-/// modundaki `_DayEventTile` ile aynı desenle konum/tekrar bilgisini gösterir.
-class _LessonListTile extends StatelessWidget {
-  const _LessonListTile({required this.occ, required this.onTap});
-
-  final CalendarOccurrence occ;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool isOwn = isOwnLesson(_occurrenceTeacherId(occ));
-    // M04-2/M08-1: Özel dersle çakışan bireysel plan uyarı rengiyle vurgulanır.
-    final Color color = occ.conflictsWithLesson
-        ? AppColors.warning
-        : occ.isTeacher
-        ? AppColors.primary
-        : SchedulingFormat.colorFromHex(occ.colorHex);
-    final String title = occ.topic == null || occ.topic!.isEmpty
-        ? occ.subject
-        : '${occ.subject} · ${occ.topic}';
-    final String infoLine =
-        occ.isTeacher && (occ.locationLabel ?? '').isNotEmpty
-        ? '${SchedulingFormat.recurrenceSummary(occ.recurrenceRule)} · ${occ.locationLabel}'
-        : SchedulingFormat.recurrenceSummary(occ.recurrenceRule);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(12),
+        const SizedBox(width: 6),
+        Container(
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.border),
           ),
+          clipBehavior: Clip.antiAlias,
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Container(
-                width: 4,
-                height: 54,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(999),
-                ),
+              _ViewButton(
+                icon: Icons.calendar_month_outlined,
+                tooltip: 'Takvim görünümü',
+                selected: !_listMode,
+                onTap: () => setState(() => _listMode = false),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        StudyOwnershipBadge(isOwn: isOwn),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${SchedulingFormat.dayHeader(occ.startAtUtc.toLocal())} · '
-                            '${SchedulingFormat.timeRange(occ.startAtUtc, occ.endAtUtc)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(
-                                  color: AppColors.textSecondary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      infoLine,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    if (occ.conflictsWithLesson) ...<Widget>[
-                      const SizedBox(height: 6),
-                      const _StatusBadge(
-                        icon: Icons.warning_amber_rounded,
-                        label: 'Bu saatte özel dersin var',
-                        color: AppColors.warning,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.textSecondary,
+              _ViewButton(
+                icon: Icons.format_list_bulleted_rounded,
+                tooltip: 'Liste görünümü',
+                selected: _listMode,
+                onTap: () => setState(() => _listMode = true),
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
-}
 
-class _DateNavigator extends StatelessWidget {
-  const _DateNavigator({
-    required this.label,
-    required this.onPrevious,
-    required this.onToday,
-    required this.onNext,
-  });
-
-  final String label;
-  final VoidCallback onPrevious;
-  final VoidCallback onToday;
-  final VoidCallback onNext;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _monthRow() {
     return Row(
       children: <Widget>[
-        _IconSurface(icon: Icons.chevron_left_rounded, onTap: onPrevious),
-        const SizedBox(width: 10),
+        _OutlineIconButton(
+          icon: Icons.chevron_left_rounded,
+          tooltip: 'Önceki ay',
+          onTap: () => _shiftMonth(-1),
+        ),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
-            label,
+            SchedulingFormat.monthYear(_month),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.textPrimary,
+            style: const TextStyle(
+              fontSize: 16,
               fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
+        _OutlineIconButton(
+          icon: Icons.chevron_right_rounded,
+          tooltip: 'Sonraki ay',
+          onTap: () => _shiftMonth(1),
+        ),
+        const SizedBox(width: 8),
         OutlinedButton(
-          onPressed: onToday,
+          onPressed: _goToday,
           style: OutlinedButton.styleFrom(
-            minimumSize: const Size(70, 42),
+            minimumSize: const Size(44, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            backgroundColor: AppColors.surface,
+            foregroundColor: AppColors.primary,
             side: const BorderSide(color: AppColors.border),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
+            textStyle: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           child: const Text('Bugün'),
         ),
-        const SizedBox(width: 10),
-        _IconSurface(icon: Icons.chevron_right_rounded, onTap: onNext),
       ],
+    );
+  }
+
+  List<Widget> _calendar(List<CalendarOccurrence> filtered) {
+    final DateTime today = _today;
+    final List<CalendarOccurrence> items = occurrencesOn(filtered, _selected);
+    return <Widget>[
+      LessonsMonthGrid(
+        weeks: monthGrid(_month),
+        month: _month,
+        selected: _selected,
+        today: today,
+        dots: _dots(filtered),
+        compact: _compact,
+        onSelect: _selectDay,
+        onToggleCompact: () => setState(() => _compact = !_compact),
+      ),
+      const SizedBox(height: 16),
+      _DayHeader(
+        label:
+            '${_sameDay(_selected, today) ? 'Bugün · ' : ''}${_dayTitle(_selected)}',
+        count: items.isEmpty ? 'Ders yok' : '${items.length} ders',
+        highlight: false,
+        fontSize: 15,
+      ),
+      const SizedBox(height: 12),
+      if (items.isEmpty)
+        const _DashedBox(text: 'Bu güne ders eklenmemiş.')
+      else
+        ..._cards(items),
+      const SizedBox(height: 12),
+      FilledButton.icon(
+        onPressed: _addEntry,
+        icon: const Icon(Icons.add_rounded, size: 20),
+        label: Text('${weekdayDative(_selected)} ders ekle'),
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.surface,
+          minimumSize: const Size.fromHeight(48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+    ];
+  }
+
+  Widget _agenda(List<CalendarOccurrence> filtered) {
+    final DateTime today = _today;
+    final DateTime tomorrow = DateTime(today.year, today.month, today.day + 1);
+    final bool isCurrentMonth =
+        _month.year == today.year && _month.month == today.month;
+    final DateTime monthEnd = DateTime(_month.year, _month.month + 1, 0);
+    DateTime until = monthEnd;
+    if (isCurrentMonth) {
+      // Ay sonunda liste kısalmasın: en az iki hafta; yüklenen pencereyi (ay sonu + 14)
+      // aşmaz.
+      final DateTime twoWeeks = DateTime(
+        today.year,
+        today.month,
+        today.day + 13,
+      );
+      final DateTime loadedEnd = DateTime(
+        monthEnd.year,
+        monthEnd.month,
+        monthEnd.day + 14,
+      );
+      if (twoWeeks.isAfter(until)) until = twoWeeks;
+      if (until.isAfter(loadedEnd)) until = loadedEnd;
+    }
+    final List<AgendaDay> days = agendaDays(
+      filtered,
+      from: isCurrentMonth ? today : _month,
+      until: until,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (var i = 0; i < days.length; i++) ...<Widget>[
+          if (i > 0) const SizedBox(height: 16),
+          Semantics(
+            container: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _DayHeader(
+                  label: _sameDay(days[i].day, today)
+                      ? 'Bugün · ${_dayTitle(days[i].day)}'
+                      : _sameDay(days[i].day, tomorrow)
+                      ? 'Yarın · ${_dayTitle(days[i].day)}'
+                      : _dayTitle(days[i].day),
+                  count: days[i].items.isEmpty
+                      ? ''
+                      : '${days[i].items.length} ders',
+                  highlight: _sameDay(days[i].day, today),
+                  fontSize: 14,
+                ),
+                const SizedBox(height: 8),
+                if (days[i].items.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 2),
+                    child: Text(
+                      'Ders yok',
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 18 / 13,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  )
+                else
+                  ..._cards(days[i].items),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _cards(List<CalendarOccurrence> items) {
+    return <Widget>[
+      for (var i = 0; i < items.length; i++)
+        _card(items[i], isLast: i == items.length - 1),
+    ];
+  }
+
+  Widget _card(CalendarOccurrence occ, {required bool isLast}) {
+    final String key = _occKey(occ);
+    return LessonTimelineCard(
+      key: ValueKey<String>('lesson-$key'),
+      occ: occ,
+      status: _statusOf(occ),
+      expanded: _expandedKey == key,
+      isLast: isLast,
+      onTap: occ.isTeacher
+          ? () => _openLessonDetail(occ)
+          : () =>
+                setState(() => _expandedKey = _expandedKey == key ? null : key),
+      onStart: () => _startStudy(occ),
+      onEdit: () => _editEntry(occ),
+      onDelete: () => _deleteEntry(occ),
+    );
+  }
+
+  Widget _tools() {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: _ToolTile(
+              icon: Icons.menu_book_outlined,
+              bg: AppColors.tealSurface,
+              fg: AppColors.tealText,
+              label: 'Dersler ve konular',
+              onTap: () {
+                final String id = _studentId ?? '';
+                if (id.isNotEmpty) context.push('/study/catalog?studentId=$id');
+              },
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _ToolTile(
+              icon: Icons.assignment_outlined,
+              bg: AppColors.purpleSurface,
+              fg: AppColors.purpleText,
+              label: 'Ödevlerim',
+              onTap: () => context.push('/student/assignments'),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _IconSurface extends StatelessWidget {
-  const _IconSurface({required this.icon, required this.onTap});
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
-  final IconData icon;
+  final String label;
+  final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Container(
-        width: 46,
-        height: 42,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border),
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? AppColors.primary : AppColors.surface,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
         ),
-        child: Icon(icon, color: AppColors.textPrimary),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? AppColors.surface : AppColors.textBody,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-class _SelectedDayPanel extends StatelessWidget {
-  const _SelectedDayPanel({
-    required this.date,
-    required this.items,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  final DateTime date;
-  final List<CalendarOccurrence> items;
-  final ValueChanged<CalendarOccurrence> onEdit;
-  final ValueChanged<CalendarOccurrence> onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            SchedulingFormat.dayHeader(date),
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (items.isEmpty)
-            Text(
-              'Bu güne ait ders yok.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w600,
-              ),
-            )
-          else
-            ...items.map(
-              (occ) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _DayEventTile(
-                  occ: occ,
-                  onEdit: () => onEdit(occ),
-                  onDelete: () => onDelete(occ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DayEventTile extends StatelessWidget {
-  const _DayEventTile({
-    required this.occ,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  final CalendarOccurrence occ;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  /// Ç-06: çalışıldı (✓) / atlandı (○) rozeti. Çalışıldıysa yeşil ✓; geçmiş + çalışılmamış
-  /// + kendi dersi ise soluk ○ "atlandı". Aksi halde rozet gösterilmez.
-  List<Widget> _buildStatusBadge() {
-    final bool isPast = occ.endAtUtc.isBefore(DateTime.now().toUtc());
-    if (occ.completed) {
-      return const <Widget>[
-        SizedBox(width: 8),
-        _StatusBadge(
-          icon: Icons.check_circle_rounded,
-          label: 'Çalışıldı',
-          color: AppColors.accentGreen,
-        ),
-      ];
-    }
-    if (isPast && occ.isSelf) {
-      return const <Widget>[
-        SizedBox(width: 8),
-        _StatusBadge(
-          icon: Icons.radio_button_unchecked_rounded,
-          label: 'Atlandı',
-          color: AppColors.textMuted,
-        ),
-      ];
-    }
-    return const <Widget>[];
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bool teacher = occ.isTeacher;
-    // M04-2/M08-1: Özel dersle çakışan bireysel plan uyarı rengiyle vurgulanır.
-    final Color color = occ.conflictsWithLesson
-        ? AppColors.warning
-        : teacher
-        ? AppColors.primary
-        : SchedulingFormat.colorFromHex(occ.colorHex);
-    final String title = occ.topic == null || occ.topic!.isEmpty
-        ? occ.subject
-        : '${occ.subject} · ${occ.topic}';
-    final String subtitle = teacher && (occ.locationLabel ?? '').isNotEmpty
-        ? '${SchedulingFormat.recurrenceSummary(occ.recurrenceRule)} · ${occ.locationLabel}'
-        : SchedulingFormat.recurrenceSummary(occ.recurrenceRule);
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Container(
-          width: 4,
-          height: 52,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(999),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  _TimePill(
-                    label: teacher ? 'Öğretmen' : 'Kendi',
-                    color: color,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    SchedulingFormat.timeRange(occ.startAtUtc, occ.endAtUtc),
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  ..._buildStatusBadge(),
-                ],
-              ),
-              if (occ.conflictsWithLesson) ...<Widget>[
-                const SizedBox(height: 5),
-                const _StatusBadge(
-                  icon: Icons.warning_amber_rounded,
-                  label: 'Bu saatte özel dersin var',
-                  color: AppColors.warning,
-                ),
-              ],
-              const SizedBox(height: 5),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Row(
-                children: <Widget>[
-                  Icon(
-                    occ.isRecurring
-                        ? Icons.repeat_rounded
-                        : Icons.event_rounded,
-                    size: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        if (occ.isEditable)
-          PopupMenuButton<String>(
-            icon: const Icon(
-              Icons.more_vert_rounded,
-              color: AppColors.textSecondary,
-            ),
-            onSelected: (value) {
-              if (value == 'edit') onEdit();
-              if (value == 'delete') onDelete();
-            },
-            itemBuilder: (_) => const <PopupMenuEntry<String>>[
-              PopupMenuItem<String>(value: 'edit', child: Text('Düzenle')),
-              PopupMenuItem<String>(value: 'delete', child: Text('Sil')),
-            ],
-          )
-        else
-          const Padding(
-            padding: EdgeInsets.only(left: 4, top: 6),
-            child: Icon(
-              Icons.lock_outline_rounded,
-              size: 18,
-              color: AppColors.textMuted,
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// Ç-06: occurrence tamamlanma durumu rozeti (çalışıldı/atlandı).
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({
+class _ViewButton extends StatelessWidget {
+  const _ViewButton({
     required this.icon,
-    required this.label,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(icon, size: 13, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TimePill extends StatelessWidget {
-  const _TimePill({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: color,
-          fontWeight: FontWeight.w800,
-          fontSize: 11,
-        ),
-      ),
-    );
-  }
-}
-
-/// Derslerim sekmesi ders-araçları giriş kartı (tonlu ikon + başlık/alt + ok).
-class _LessonToolTile extends StatelessWidget {
-  const _LessonToolTile({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.subtitle,
+    required this.tooltip,
+    required this.selected,
     required this.onTap,
   });
 
   final IconData icon;
-  final Color color;
-  final String title;
-  final String subtitle;
+  final String tooltip;
+  final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      child: IconButton(
+        onPressed: onTap,
+        tooltip: tooltip,
+        icon: Icon(icon, size: 20),
+        style: IconButton.styleFrom(
+          backgroundColor: selected ? AppColors.primary : AppColors.surface,
+          foregroundColor: selected ? AppColors.surface : AppColors.textBody,
+          fixedSize: const Size(44, 44),
+          minimumSize: const Size(44, 44),
+          shape: const RoundedRectangleBorder(),
+        ),
+      ),
+    );
+  }
+}
+
+class _OutlineIconButton extends StatelessWidget {
+  const _OutlineIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: onTap,
+      tooltip: tooltip,
+      icon: Icon(icon, size: 22),
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.textPrimary,
+        fixedSize: const Size(44, 44),
+        minimumSize: const Size(44, 44),
+        side: const BorderSide(color: AppColors.border),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+}
+
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({
+    required this.label,
+    required this.count,
+    required this.highlight,
+    required this.fontSize,
+  });
+
+  final String label;
+  final String count;
+  final bool highlight;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border),
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: <Widget>[
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: fontSize,
+                  height: 20 / fontSize,
+                  fontWeight: FontWeight.w700,
+                  color: highlight ? AppColors.primary : AppColors.textPrimary,
+                ),
+              ),
+            ),
           ),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(icon, color: color, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
+          if (count.isNotEmpty) ...<Widget>[
+            const SizedBox(width: 8),
+            Text(
+              count,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 18 / 13,
+                fontWeight: FontWeight.w500,
                 color: AppColors.textSecondary,
               ),
-            ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DashedBox extends StatelessWidget {
+  const _DashedBox({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: const _DashedRRectPainter(color: AppColors.dashedBorder),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 14,
+            height: 20 / 14,
+            fontWeight: FontWeight.w500,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedRRectPainter extends CustomPainter {
+  const _DashedRRectPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final Path path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(16)),
+      );
+    for (final PathMetric metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        canvas.drawPath(metric.extractPath(distance, distance + 5), paint);
+        distance += 9;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedRRectPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+class _ToolTile extends StatelessWidget {
+  const _ToolTile({
+    required this.icon,
+    required this.bg,
+    required this.fg,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color bg;
+  final Color fg;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: <Widget>[
+                ExcludeSemantics(
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: bg,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, size: 18, color: fg),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
