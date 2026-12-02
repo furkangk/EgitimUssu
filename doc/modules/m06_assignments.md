@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Assignments/**
-updated: 2026-11-29
+updated: 2026-12-02
 ---
 
 # 📝 Ödev, Not & Kaynak (M06) — Detaylı Tasarım Dokümanı
@@ -248,7 +248,7 @@ Teslimler ayrı aggregate yerine Assignment'ın `(AssignmentId, Number)` anahtar
 
    **İndeks göçü:** `AssignmentDueScanIndexes` iki `(DueDateUtc,Id)` kısmi indeks ekler: `IX_assignments_due_soon_scan` ve `IX_assignments_missed_scan`. İkisi de teslimsiz, tarihli, Pending/Returned satırları ve yalnız ilgili boş uyarı damgasını içerir. Genel `(Status,DueDateUtc)` indeksi korunur. Yeni kolon veya veri dönüşümü yoktur; Down yalnız bu iki indeksi düşürür, mevcut teslim ve uyarı damgaları korunur.
 7a. **Puanlama (🟢 kodda, 2026-09-04 / M06-4):** Puan **0–100** ve yalnız `Approved` durumundaki ödeve verilir; tekrar puanlama serbesttir (son puan geçerlidir).
-8. **Teslim geçmişi (P19 T3):** Dosyalı/dosyasız her teslim sürümlenir. `IsLate` yerel son teslim gününe göre kaydedilir. Öğrenci mobilinde (ÖD2, 2026-11-29) ödev detayı sürümleri, sürüm dosyasını (`?version=N`) ve "Geç teslim" hapını gösterir; öğretmen ekranında sürüm/gecikme rozeti henüz yoktur.
+8. **Teslim geçmişi (P19 T3):** Dosyalı/dosyasız her teslim sürümlenir. `IsLate` yerel son teslim gününe göre kaydedilir. Öğrenci mobilinde (ÖD2 2026-11-29, ÖDD1 2026-12-02) ödev detayı katlı "Teslimlerin" bölümünde sürümleri, sürüm dosyasını (`?version=N`) ve "Geç teslim" hapını gösterir; öğretmen ekranında sürüm/gecikme rozeti henüz yoktur.
 9. **Sahiplik (yetki):** Öğretmen yalnızca kendi öğrencisine ödev/not verir; öğrenci yalnızca kendi ödev/not/kaynaklarını görür (`AssignmentPolicies.cs`).
 
 ---
@@ -293,7 +293,7 @@ POST /assignments/{id}/complete
 |-------|-------|----------|
 | `/assignments` | `AssignmentsPage` | Öğretmenin tüm ödevleri; filtre (Tümü/Bekleyen/Devam/Tamamlanan), özet kartı, shimmer yükleme. **Karta dokununca değerlendirme alt sayfası** (puan kaydırıcısı 0–100 + geri bildirim); ödev onaylı değilse önce `approve`, sonra `grade` çağrılır (M06-4). Puanlanmış ödevde puan rozeti görünür |
 | `/student/assignments` | `StudentAssignmentsPage` | **ÖD2 (2026-11-29):** öğrencinin ödevleri son güne göre gruplu (Gecikti/Bu hafta/Sonra/Tarihsiz/Öğretmende + katlanır Biten); öğretmen adı + branş |
-| `/student/assignments/:assignmentId` | `StudentAssignmentDetailPage` | **ÖD2:** tam sayfa ödev — durum bandı, teslim geçmişi (sürümler, geri bildirim, puan), duruma göre işlemler (Bitirdim onaylı yalnız Pending; Returned'da yalnız yeni çözüm; öğretmendeyken yeni dosya) |
+| `/student/assignments/:assignmentId` | `StudentAssignmentDetailPage` | **ÖDD1 (2026-12-02):** tam sayfa ödev — ödev kartı (ders · öğretmen · mesaj), 3 adımlı durum kartı (durum satırı, öğretmen notu, puan karosu, işlemler: Bitirdim onaylı yalnız Pending; Returned'da yalnız yeni çözüm; öğretmendeyken yeni dosya / dosyasızda "Dosya ekle"), katlı Teslimlerin (sürümler, eski sürümün geri bildirimi) |
 | `/assignments/new`, `/assignments/:lessonSessionId` | `AssignmentFollowUpPage` | Tamamlanmış ders seçimi + çoklu ödev formu; mevcut not alanları korunur |
 | `/lesson-notes/new` | `LessonNoteFormPage` | Gerçek tamamlanmış oturum/öğrenci seçimi; not API’ye kaydedilir. Mevcut konu/öneri/görünürlük korunur; ödev içeren takipte kayıt engellenir. Hata sonrası tekrar deneme girilen metni korur. Detay: [`lesson_note_form`](../pages/lesson_note_form.md) |
 | `/lesson-sessions/detail/note` | `LessonNoteViewPage` | Not görüntüleme |
@@ -422,3 +422,5 @@ Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti
 Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
 
 Güncelleme: 2026-11-29 — ÖD2: mobil `AssignmentItem` artık `teacherUserId`, `lessonSessionId`, `completedOnUtc`, `submittedOnUtc`, `isLate`, `submissionVersions` alanlarını ayrıştırır; öğrenci liste + detay ekranları (backend değişmedi).
+
+Güncelleme: 2026-12-02 — ÖDD1: öğrenci ödev detayı yeniden yerleşti (yalnız mobil; backend değişmedi).

@@ -4,6 +4,7 @@ import 'package:egitim_ussu_mobile/core/network/api_exception.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/assignments/domain/assignment_contracts.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/pages/student_assignments_page.dart';
+import 'package:egitim_ussu_mobile/features/assignments/presentation/student/assignment_detail_widgets.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/student/assignment_logic.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/student/assignment_teachers.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/student/assignment_widgets.dart';
@@ -11,7 +12,6 @@ import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.d
 import 'package:egitim_ussu_mobile/features/messaging/domain/messaging_contracts.dart';
 import 'package:egitim_ussu_mobile/features/messaging/presentation/open_conversation_action.dart';
 import 'package:egitim_ussu_mobile/features/reporting/data/services/device_report_file_opener.dart';
-import 'package:egitim_ussu_mobile/features/scheduling/presentation/scheduling_format.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/student_scope.dart';
 import 'package:egitim_ussu_mobile/features/teacher_profile/domain/teacher_profile_contracts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
@@ -47,8 +47,9 @@ Future<PickedSubmissionFile?> _pickWithSystem() async {
   );
 }
 
-/// ÖD2 (2026-11-29): Tam sayfa ödev — özet kartı (tarih karosu + durum bandı), ödev metni,
-/// teslim geçmişi ve altta duruma göre işlemler. Uygulama içi geri yok; sistem geri çalışır.
+/// ÖDD1 (2026-12-02): Tam sayfa ödev — ödev kartı (ders · öğretmen · mesaj, açıklama),
+/// durum kartı (3 adımlı yol, durum satırı, öğretmen notu, işlemler) ve katlı "Teslimlerin".
+/// Alt sabit çubuk yok. Uygulama içi geri yok; sistem geri çalışır.
 class StudentAssignmentDetailPage extends StatefulWidget {
   const StudentAssignmentDetailPage({
     super.key,
@@ -97,6 +98,7 @@ class _StudentAssignmentDetailPageState
   bool _notFound = false;
   PickedSubmissionFile? _picked;
   bool _busy = false;
+  bool _historyOpen = false;
 
   DateTime get _now => (widget.clock ?? DateTime.now)();
 
@@ -264,117 +266,88 @@ class _StudentAssignmentDetailPageState
               message: _error ?? l.myAssignments_notFound,
               onRetry: _load,
             )
-          : Column(
-              children: <Widget>[
-                Expanded(child: _content(item, l)),
-                _bottomBar(item, l),
-              ],
-            ),
+          : _content(item, l),
     );
   }
 
   Widget _content(AssignmentItem item, AppLocalizations l) {
-    final now = _now;
-    final events = timelineEvents(item);
+    final versions = effectiveVersions(item);
+    final teacherName = teacherNameOf(item, _teachers, l);
+    final bottom = MediaQuery.paddingOf(context).bottom;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottom),
       children: <Widget>[
-        _SummaryCard(
+        _TaskCard(
           item: item,
-          now: now,
-          teacherLine: teacherLineOf(item, _teachers, l),
-          teacherName: teacherNameOf(item, _teachers, l),
+          subject: _teachers[item.teacherUserId ?? '']?.subject,
+          teacherName: teacherName,
+          onMessage: _busy ? null : _message,
         ),
         const SizedBox(height: 12),
-        AssignmentBox(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              _CardLabel(l.myAssignments_sectionTask),
-              const SizedBox(height: 10),
-              Text(
-                item.description.trim().isEmpty
-                    ? l.myAssignments_noDescription
-                    : item.description.trim(),
-                style: TextStyle(
-                  fontSize: 15,
-                  height: 23 / 15,
-                  color: item.description.trim().isEmpty
-                      ? AppColors.textBody
-                      : AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (events.isNotEmpty) ...<Widget>[
+        _statusCard(item, l, teacherName),
+        if (versions.isNotEmpty) ...<Widget>[
           const SizedBox(height: 12),
-          AssignmentBox(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                _CardLabel(l.myAssignments_sectionHistory),
-                const SizedBox(height: 10),
-                for (var i = 0; i < events.length; i++)
-                  _TimelineRow(
-                    event: events[i],
-                    last: i == events.length - 1,
-                    teacherName: teacherNameOf(item, _teachers, l),
-                    onOpen: _openVersion,
-                  ),
-              ],
-            ),
+          AssignmentHistoryCard(
+            versions: versions,
+            open: _historyOpen,
+            onToggle: () => setState(() => _historyOpen = !_historyOpen),
+            onOpen: _openVersion,
           ),
         ],
       ],
     );
   }
 
-  Widget _bottomBar(AssignmentItem item, AppLocalizations l) {
+  Widget _statusCard(
+    AssignmentItem item,
+    AppLocalizations l,
+    String teacherName,
+  ) {
+    final now = _now;
+    final track = assignmentSteps(item, now);
+    final note = teacherNote(item);
     final actions = assignmentActions(item);
     final picked = _picked;
-    final teacherName = teacherNameOf(item, _teachers, l);
-    final bottom = MediaQuery.paddingOf(context).bottom;
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.navBorder)),
-      ),
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 20 + bottom),
-      child: picked != null
-          ? _FilePanel(
-              file: picked,
-              late: uploadWillBeLate(item, _now),
+    final hasActions = actions.canUpload || actions.canResend;
+    return AssignmentBox(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (track != null) ...<Widget>[
+            AssignmentStepTrackView(
+              key: const Key('assignment-steps'),
+              track: track,
+            ),
+            const SizedBox(height: 14),
+            const Divider(height: 1, thickness: 1, color: AppColors.navBorder),
+            const SizedBox(height: 14),
+          ],
+          AssignmentStatusLine(item: item, now: now, teacherName: teacherName),
+          if (note != null) ...<Widget>[
+            const SizedBox(height: 14),
+            AssignmentTeacherNote(
+              note: note,
+              teacherName: teacherName,
+              initials: initialsOf(_teachers[item.teacherUserId ?? '']?.name),
+            ),
+          ],
+          if (picked != null) ...<Widget>[
+            const SizedBox(height: 14),
+            AssignmentFilePanel(
+              name: picked.name,
+              sizeBytes: picked.sizeBytes,
+              late: uploadWillBeLate(item, now),
               busy: _busy,
               onCancel: () => setState(() => _picked = null),
               onSubmit: _submit,
-            )
-          : Row(
+            ),
+          ] else if (hasActions) ...<Widget>[
+            const SizedBox(height: 14),
+            Row(
               children: <Widget>[
-                if (!actions.wideMessage) ...<Widget>[
-                  _SquareButton(
-                    key: const Key('assignment-message'),
-                    label: l.myAssignments_messageLabel(teacherName),
-                    icon: Icons.chat_bubble_outline_rounded,
-                    onTap: _busy ? null : _message,
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                if (actions.canComplete) ...<Widget>[
-                  _BarButton(
-                    key: const Key('assignment-complete'),
-                    label: l.myAssignments_complete,
-                    icon: Icons.check_rounded,
-                    outlined: true,
-                    flex: 2,
-                    onTap: _busy ? null : _complete,
-                  ),
-                  const SizedBox(width: 10),
-                ],
                 if (actions.canUpload)
-                  _BarButton(
+                  AssignmentBarButton(
                     key: const Key('assignment-upload'),
                     flex: 3,
                     label: actions.isRevisionUpload
@@ -384,24 +357,33 @@ class _StudentAssignmentDetailPageState
                     busy: _busy,
                     onTap: _busy ? null : _pick,
                   ),
+                if (actions.canComplete) ...<Widget>[
+                  const SizedBox(width: 10),
+                  AssignmentBarButton(
+                    key: const Key('assignment-complete'),
+                    flex: 2,
+                    label: l.myAssignments_complete,
+                    icon: Icons.check_rounded,
+                    outlined: true,
+                    onTap: _busy ? null : _complete,
+                  ),
+                ],
                 if (actions.canResend)
-                  _BarButton(
+                  AssignmentBarButton(
                     key: const Key('assignment-resend'),
-                    label: l.myAssignments_resend,
+                    label: actions.resendAddsFile
+                        ? l.myAssignments_addFile
+                        : l.myAssignments_resend,
                     icon: Icons.upload_rounded,
                     outlined: true,
+                    busy: _busy,
                     onTap: _busy ? null : _pick,
-                  ),
-                if (actions.wideMessage)
-                  _BarButton(
-                    key: const Key('assignment-message-wide'),
-                    label: l.myAssignments_message,
-                    icon: Icons.chat_bubble_outline_rounded,
-                    outlined: true,
-                    onTap: _message,
                   ),
               ],
             ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -464,7 +446,7 @@ Future<bool> showCompleteConfirm(
             Row(
               children: <Widget>[
                 Expanded(
-                  child: _BarButton(
+                  child: AssignmentBarButton(
                     key: const Key('assignment-confirm-back'),
                     expand: false,
                     label: l.myAssignments_cancel,
@@ -473,7 +455,7 @@ Future<bool> showCompleteConfirm(
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _BarButton(
+                  child: AssignmentBarButton(
                     key: const Key('assignment-confirm-done'),
                     expand: false,
                     label: l.myAssignments_complete,
@@ -491,676 +473,124 @@ Future<bool> showCompleteConfirm(
   return result ?? false;
 }
 
-class _CardLabel extends StatelessWidget {
-  const _CardLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w700,
-        color: AppColors.textBody,
-      ),
-    ),
-  );
-}
-
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
+/// Ödev kartı: ders hapı · öğretmen · mesaj düğmesi, başlık, açıklama, verilme günü.
+class _TaskCard extends StatelessWidget {
+  const _TaskCard({
     required this.item,
-    required this.now,
-    required this.teacherLine,
+    required this.subject,
     required this.teacherName,
+    required this.onMessage,
   });
 
   final AssignmentItem item;
-  final DateTime now;
-  final String teacherLine;
+  final String? subject;
   final String teacherName;
+  final VoidCallback? onMessage;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final band = statusBand(item, now);
+    final s = subject?.trim();
+    final description = item.description.trim();
     final created = item.createdOnUtc;
     return AssignmentBox(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
-              DueTile(item: item, now: now, large: true),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        item.title,
-                        style: const TextStyle(
-                          fontSize: 19,
-                          height: 25 / 19,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      teacherLine,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textBody,
-                      ),
-                    ),
-                    if (created != null) ...<Widget>[
-                      const SizedBox(height: 3),
-                      Text(
-                        l.myAssignments_given(_dayMonth(created.toLocal())),
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          color: AppColors.textBody,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _Band(band: band, item: item, teacherName: teacherName),
-        ],
-      ),
-    );
-  }
-}
-
-/// "2 Aralık" (yerel).
-String _dayMonth(DateTime local) => SchedulingFormat.dayHeader(
-  local,
-).replaceFirst(' ${SchedulingFormat.weekdayLong(local)}', '');
-
-class _Band extends StatelessWidget {
-  const _Band({
-    required this.band,
-    required this.item,
-    required this.teacherName,
-  });
-
-  final StatusBand band;
-  final AssignmentItem item;
-  final String teacherName;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final due = band.dueDay;
-    final at = band.at;
-    final (Color bg, Color fg, String title, String sub) = switch (band.kind) {
-      StatusBandKind.revision => (
-        AppColors.warningSurfaceStrong,
-        AppColors.warningText,
-        l.myAssignments_bandRevision,
-        due == null
-            ? l.myAssignments_bandRevisionSubNoDue
-            : l.myAssignments_bandRevisionSub(dayHeaderOf(due)),
-      ),
-      StatusBandKind.noDue => (
-        AppColors.divider,
-        AppColors.textPrimary,
-        l.myAssignments_bandNoDue,
-        l.myAssignments_bandNoDueSub,
-      ),
-      StatusBandKind.overdue => (
-        AppColors.errorSurfaceStrong,
-        AppColors.error,
-        l.myAssignments_bandOverdue(band.days),
-        l.myAssignments_bandOverdueSub(dayHeaderOf(due!)),
-      ),
-      StatusBandKind.dueToday => (
-        AppColors.errorSurfaceStrong,
-        AppColors.error,
-        l.myAssignments_bandToday,
-        l.myAssignments_bandTodaySub,
-      ),
-      StatusBandKind.dueTomorrow => (
-        AppColors.errorSurfaceStrong,
-        AppColors.error,
-        l.myAssignments_bandTomorrow,
-        l.myAssignments_bandEndOfDay(dayHeaderOf(due!)),
-      ),
-      StatusBandKind.dueLater => (
-        AppColors.divider,
-        AppColors.textPrimary,
-        l.myAssignments_bandLater(_dayMonth(due!)),
-        l.myAssignments_bandLaterSub(
-          SchedulingFormat.weekdayLong(due),
-          band.days,
-        ),
-      ),
-      StatusBandKind.submitted => (
-        AppColors.infoSurface,
-        AppColors.infoText,
-        l.myAssignments_bandSubmitted,
-        at == null ? '' : stampOf(at),
-      ),
-      StatusBandKind.completedNoFile => (
-        AppColors.infoSurface,
-        AppColors.infoText,
-        l.myAssignments_bandCompleted,
-        at == null ? '' : l.myAssignments_bandCompletedSub(stampOf(at)),
-      ),
-      StatusBandKind.approved => (
-        AppColors.successSurface,
-        AppColors.successText,
-        item.score == null
-            ? l.myAssignments_bandApproved
-            : l.myAssignments_bandApprovedScore(item.score!),
-        at == null ? teacherName : '$teacherName · ${stampOf(at)}',
-      ),
-      StatusBandKind.cancelled => (
-        AppColors.divider,
-        AppColors.textBody,
-        l.myAssignments_bandCancelled,
-        l.myAssignments_bandCancelledSub,
-      ),
-    };
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: fg,
-              ),
-            ),
-            if (sub.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 2),
-              Text(
-                sub,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 18 / 13,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TimelineRow extends StatelessWidget {
-  const _TimelineRow({
-    required this.event,
-    required this.last,
-    required this.teacherName,
-    required this.onOpen,
-  });
-
-  final TimelineEvent event;
-  final bool last;
-  final String teacherName;
-  final ValueChanged<AssignmentSubmissionVersion> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final v = event.version;
-    final (
-      Color dot,
-      bool hollow,
-      String title,
-      String sub,
-      Color? quoteBg,
-    ) = switch (event.kind) {
-      TimelineKind.submission => (
-        AppColors.primary,
-        false,
-        l.myAssignments_evSubmission(v!.number),
-        v.hasFile
-            ? stampOf(v.submittedOnUtc)
-            : l.myAssignments_evNoFile(stampOf(v.submittedOnUtc)),
-        null,
-      ),
-      TimelineKind.revisionRequested => (
-        AppColors.amber,
-        false,
-        l.myAssignments_evRevision(teacherName),
-        '',
-        AppColors.warningSurfaceStrong,
-      ),
-      TimelineKind.yourTurn => (
-        AppColors.amber,
-        true,
-        l.myAssignments_evYourTurn,
-        l.myAssignments_evYourTurnSub,
-        null,
-      ),
-      TimelineKind.teacherReviewing => (
-        AppColors.accentBlue,
-        true,
-        l.myAssignments_evReviewing,
-        l.myAssignments_evReviewingSub(teacherName),
-        null,
-      ),
-      TimelineKind.approved => (
-        AppColors.successText,
-        false,
-        event.score == null
-            ? l.myAssignments_bandApproved
-            : l.myAssignments_bandApprovedScore(event.score!),
-        event.at == null ? '' : stampOf(event.at!),
-        AppColors.successSurface,
-      ),
-      TimelineKind.cancelled => (
-        AppColors.textBody,
-        false,
-        l.myAssignments_bandCancelled,
-        '',
-        null,
-      ),
-    };
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          SizedBox(
-            width: 14,
-            child: Column(
-              children: <Widget>[
-                const SizedBox(height: 4),
+              if (s != null && s.isNotEmpty) ...<Widget>[
                 Container(
-                  width: 12,
-                  height: 12,
+                  constraints: const BoxConstraints(minHeight: 24),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
-                    color: hollow ? AppColors.surface : dot,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: dot, width: 2),
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(999),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Expanded(
-                  child: Container(
-                    width: 2,
-                    color: last ? Colors.transparent : AppColors.border,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: <Widget>[
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      if (v != null &&
-                          v.isLate &&
-                          event.kind == TimelineKind.submission)
-                        AssignmentChipPill(
-                          chip: AssignmentChip.late,
-                          item: const AssignmentItem(
-                            title: '',
-                            description: '',
-                          ),
-                        ),
-                    ],
-                  ),
-                  if (sub.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 2),
-                    Text(
-                      sub,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: AppColors.textBody,
-                      ),
-                    ),
-                  ],
-                  if (v != null &&
-                      v.hasFile &&
-                      event.kind == TimelineKind.submission) ...<Widget>[
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.only(left: 10),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.navBorder),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        children: <Widget>[
-                          const Icon(
-                            Icons.insert_drive_file_outlined,
-                            size: 16,
-                            color: AppColors.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              v.fileName ??
-                                  l.myAssignments_evSubmission(v.number),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: l.myAssignments_download(
-                              v.fileName ??
-                                  l.myAssignments_evSubmission(v.number),
-                            ),
-                            onPressed: () => onOpen(v),
-                            icon: const Icon(
-                              Icons.download_rounded,
-                              size: 18,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  if (quoteBg != null && event.quote != null) ...<Widget>[
-                    const SizedBox(height: 6),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 9,
-                      ),
-                      decoration: BoxDecoration(
-                        color: quoteBg,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        event.quote!,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          height: 20 / 14,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FilePanel extends StatelessWidget {
-  const _FilePanel({
-    required this.file,
-    required this.late,
-    required this.busy,
-    required this.onCancel,
-    required this.onSubmit,
-  });
-
-  final PickedSubmissionFile file;
-  final bool late;
-  final bool busy;
-  final VoidCallback onCancel;
-  final VoidCallback onSubmit;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                border: Border.all(color: AppColors.border),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(
-                Icons.image_outlined,
-                size: 20,
-                color: AppColors.primary,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    file.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  Text(
-                    l.myAssignments_fileLimit(formatFileSize(file.sizeBytes)),
+                  child: Text(
+                    s,
                     style: const TextStyle(
                       fontSize: 12,
-                      color: AppColors.textBody,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
                     ),
                   ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        if (file.tooLarge) ...<Widget>[
-          const SizedBox(height: 10),
-          Text(
-            l.myAssignments_fileTooLarge,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.error,
-            ),
-          ),
-        ] else if (late) ...<Widget>[
-          const SizedBox(height: 10),
-          Text(
-            l.myAssignments_lateWarning,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.warningText,
-            ),
-          ),
-        ],
-        const SizedBox(height: 10),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _BarButton(
-                key: const Key('assignment-file-cancel'),
-                expand: false,
-                label: l.myAssignments_cancel,
-                outlined: true,
-                onTap: busy ? null : onCancel,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _BarButton(
-                key: const Key('assignment-file-submit'),
-                expand: false,
-                label: l.myAssignments_submit,
-                busy: busy,
-                onTap: (busy || file.tooLarge) ? null : onSubmit,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// 52px işlem düğmesi: dolu lacivert ya da beyaz çerçeveli.
-class _BarButton extends StatelessWidget {
-  const _BarButton({
-    super.key,
-    required this.label,
-    required this.onTap,
-    this.icon,
-    this.outlined = false,
-    this.expand = true,
-    this.flex = 1,
-    this.busy = false,
-  });
-
-  final String label;
-  final VoidCallback? onTap;
-  final IconData? icon;
-  final bool outlined;
-  final bool expand;
-  final int flex;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = outlined ? AppColors.primary : AppColors.surface;
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-    );
-    final child = busy
-        ? SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(fg),
-            ),
-          )
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (icon != null) ...<Widget>[
-                Icon(icon, size: 18),
+                ),
                 const SizedBox(width: 8),
               ],
-              Flexible(
+              Expanded(
                 child: Text(
-                  label,
-                  textAlign: TextAlign.center,
+                  teacherName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textBody,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 44,
+                height: 44,
+                child: OutlinedButton(
+                  key: const Key('assignment-message'),
+                  onPressed: onMessage,
+                  style: OutlinedButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.border),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    size: 19,
+                    semanticLabel: l.myAssignments_messageLabel(teacherName),
                   ),
                 ),
               ),
             ],
-          );
-    final button = outlined
-        ? OutlinedButton(
-            onPressed: onTap,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 52),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.border),
-              shape: shape,
-            ),
-            child: child,
-          )
-        : FilledButton(
-            onPressed: onTap,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 52),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.surface,
-              shape: shape,
-            ),
-            child: child,
-          );
-    return expand ? Expanded(flex: flex, child: button) : button;
-  }
-}
-
-class _SquareButton extends StatelessWidget {
-  const _SquareButton({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: SizedBox(
-        width: 52,
-        height: 52,
-        child: OutlinedButton(
-          onPressed: onTap,
-          style: OutlinedButton.styleFrom(
-            padding: EdgeInsets.zero,
-            foregroundColor: AppColors.primary,
-            side: const BorderSide(color: AppColors.border),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+          ),
+          const SizedBox(height: 10),
+          Semantics(
+            container: true,
+            header: true,
+            child: Text(
+              item.title,
+              style: const TextStyle(
+                fontSize: 20,
+                height: 26 / 20,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
-          child: ExcludeSemantics(child: Icon(icon, size: 20)),
-        ),
+          const SizedBox(height: 10),
+          Text(
+            description.isEmpty ? l.myAssignments_noDescription : description,
+            style: TextStyle(
+              fontSize: 15,
+              height: 23 / 15,
+              color: description.isEmpty
+                  ? AppColors.textBody
+                  : AppColors.textPrimary,
+            ),
+          ),
+          if (created != null) ...<Widget>[
+            const SizedBox(height: 10),
+            Text(
+              l.myAssignments_given(dayMonthOf(created.toLocal())),
+              style: const TextStyle(fontSize: 12.5, color: AppColors.textBody),
+            ),
+          ],
+        ],
       ),
     );
   }

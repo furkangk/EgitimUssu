@@ -270,81 +270,105 @@ StatusBand statusBand(AssignmentItem item, DateTime now) {
   return StatusBand(StatusBandKind.dueLater, days: d, dueDay: dueDay);
 }
 
-/// Teslim geçmişi zaman çizelgesi olayları.
-enum TimelineKind {
-  submission,
-  revisionRequested,
-  yourTurn,
-  teacherReviewing,
-  approved,
-  cancelled,
-}
+/// ÖDD1 adım yolunun bir adımı.
+enum AssignmentStepState { done, current, upcoming }
 
-class TimelineEvent {
-  const TimelineEvent(
-    this.kind, {
-    this.version,
-    this.quote,
-    this.at,
-    this.score,
+/// "Şimdi" adımının rengi.
+enum AssignmentStepTone { primary, urgent, revision, reviewing, approved }
+
+/// ÖDD1 (2026-12-02): Teslim et → Öğretmen bakıyor → Onaylandı.
+class AssignmentStepTrack {
+  const AssignmentStepTrack({
+    required this.states,
+    required this.tone,
+    required this.firstIsRevision,
   });
 
-  final TimelineKind kind;
-  final AssignmentSubmissionVersion? version;
-  final String? quote;
-  final DateTime? at;
-  final int? score;
+  /// Her zaman 3 öğe.
+  final List<AssignmentStepState> states;
+  final AssignmentStepTone tone;
+
+  /// İlk adım "Düzeltme" olarak adlanır.
+  final bool firstIsRevision;
+}
+
+/// İptal edilen ödevde yol yoktur (`null`).
+AssignmentStepTrack? assignmentSteps(AssignmentItem item, DateTime now) {
+  const done = AssignmentStepState.done;
+  const current = AssignmentStepState.current;
+  const upcoming = AssignmentStepState.upcoming;
+  if (item.status == 'Cancelled') return null;
+  if (item.status == 'Approved') {
+    return const AssignmentStepTrack(
+      states: <AssignmentStepState>[done, done, done],
+      tone: AssignmentStepTone.approved,
+      firstIsRevision: false,
+    );
+  }
+  if (assignmentPhase(item.status) == AssignmentPhase.withTeacher) {
+    return const AssignmentStepTrack(
+      states: <AssignmentStepState>[done, current, upcoming],
+      tone: AssignmentStepTone.reviewing,
+      firstIsRevision: false,
+    );
+  }
+  final revision = isRevision(item);
+  final d = daysUntilDue(item, now);
+  return AssignmentStepTrack(
+    states: const <AssignmentStepState>[current, upcoming, upcoming],
+    tone: revision
+        ? AssignmentStepTone.revision
+        : (d != null && d <= 1)
+        ? AssignmentStepTone.urgent
+        : AssignmentStepTone.primary,
+    firstIsRevision: revision,
+  );
 }
 
 String? _text(String? s) => (s == null || s.trim().isEmpty) ? null : s.trim();
 
-List<TimelineEvent> timelineEvents(AssignmentItem item) {
-  final events = <TimelineEvent>[];
-  final versions = effectiveVersions(item);
-  final revision = isRevision(item);
-  for (var i = 0; i < versions.length; i++) {
-    final v = versions[i];
-    final isLast = i == versions.length - 1;
-    events.add(
-      TimelineEvent(TimelineKind.submission, version: v, at: v.submittedOnUtc),
-    );
-    final feedback =
-        _text(v.teacherFeedback) ??
-        (isLast && revision ? _text(item.teacherFeedback) : null);
-    if (feedback != null && (!isLast || revision)) {
-      events.add(
-        TimelineEvent(TimelineKind.revisionRequested, quote: feedback),
-      );
-    }
-  }
-  switch (assignmentPhase(item.status)) {
-    case AssignmentPhase.todo:
-      if (revision) events.add(const TimelineEvent(TimelineKind.yourTurn));
-    case AssignmentPhase.withTeacher:
-      events.add(const TimelineEvent(TimelineKind.teacherReviewing));
-    case AssignmentPhase.done:
-      events.add(
-        item.status == 'Cancelled'
-            ? const TimelineEvent(TimelineKind.cancelled)
-            : TimelineEvent(
-                TimelineKind.approved,
-                quote: _text(item.teacherFeedback),
-                at: item.gradedOnUtc,
-                score: item.score,
-              ),
-      );
-  }
-  return events;
+enum TeacherNoteKind { revision, approved }
+
+/// Durum kartındaki öğretmen notu.
+class TeacherNote {
+  const TeacherNote(this.kind, this.text);
+
+  final TeacherNoteKind kind;
+  final String text;
 }
 
-/// Detayın alt çubuğundaki izinli işlemler (backend geçiş tablosuyla aynı).
+/// Düzeltmede ödevin notu (yoksa son sürümün notu); onayda ödevin notu. Diğer
+/// durumlarda ve not boşsa `null`.
+TeacherNote? teacherNote(AssignmentItem item) {
+  if (isRevision(item)) {
+    final versions = effectiveVersions(item);
+    final text =
+        _text(item.teacherFeedback) ??
+        (versions.isEmpty ? null : _text(versions.last.teacherFeedback));
+    return text == null ? null : TeacherNote(TeacherNoteKind.revision, text);
+  }
+  if (item.status == 'Approved') {
+    final text = _text(item.teacherFeedback);
+    return text == null ? null : TeacherNote(TeacherNoteKind.approved, text);
+  }
+  return null;
+}
+
+/// "Teslimlerin" satırındaki "Düzeltme istedi" notu: yalnız son olmayan sürümün
+/// geri bildirimi (son sürümün notu durum kartında gösterilir).
+String? versionFeedback(List<AssignmentSubmissionVersion> versions, int index) {
+  if (index >= versions.length - 1) return null;
+  return _text(versions[index].teacherFeedback);
+}
+
+/// Detayın durum kartındaki izinli işlemler (backend geçiş tablosuyla aynı).
 class AssignmentActions {
   const AssignmentActions({
     required this.canUpload,
     required this.isRevisionUpload,
     required this.canComplete,
     required this.canResend,
-    required this.wideMessage,
+    required this.resendAddsFile,
   });
 
   /// Yapılacak ödev: "Çözüm yükle" / "Yeni çözüm yükle".
@@ -357,8 +381,8 @@ class AssignmentActions {
   /// Öğretmende: "Yeni dosya gönder" (yeni sürüm).
   final bool canResend;
 
-  /// Biten: yalnız geniş "Öğretmenine yaz".
-  final bool wideMessage;
+  /// Dosyasız bitirilmiş ödevde yeni sürüm düğmesi "Dosya ekle" olarak adlanır.
+  final bool resendAddsFile;
 }
 
 AssignmentActions assignmentActions(AssignmentItem item) {
@@ -368,7 +392,7 @@ AssignmentActions assignmentActions(AssignmentItem item) {
     isRevisionUpload: isRevision(item),
     canComplete: phase == AssignmentPhase.todo && !isRevision(item),
     canResend: phase == AssignmentPhase.withTeacher,
-    wideMessage: phase == AssignmentPhase.done,
+    resendAddsFile: item.status == 'Completed',
   );
 }
 

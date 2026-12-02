@@ -7,6 +7,7 @@ import 'package:egitim_ussu_mobile/features/messaging/domain/messaging_contracts
 import 'package:egitim_ussu_mobile/features/teacher_profile/domain/teacher_profile_contracts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -195,6 +196,10 @@ Future<void> _pumpDetail(
   Future<PickedSubmissionFile?> Function()? pick,
   Size size = const Size(390, 1400),
   double textScale = 1,
+  Map<String, AssignmentTeacher> teachers = const <String, AssignmentTeacher>{
+    't1': AssignmentTeacher(name: 'Ayşe Kaya', subject: 'Matematik'),
+  },
+  VoidCallback? onChat,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -206,14 +211,12 @@ Future<void> _pumpDetail(
         args: StudentAssignmentArgs(
           item: item,
           studentId: 's1',
-          teachers: const <String, AssignmentTeacher>{
-            't1': AssignmentTeacher(name: 'Ayşe Kaya', subject: 'Matematik'),
-          },
+          teachers: teachers,
         ),
         repository: repo,
         clock: clock,
         pickFile: pick,
-        openChat: (_, _, _) async {},
+        openChat: (_, _, _) async => onChat?.call(),
       ),
       textScale: textScale,
     ),
@@ -281,32 +284,48 @@ void main() {
   });
 
   group('Ödev detayı', () {
-    testWidgets('bekleyen ödev: Bitirdim onaylı, sonra öğretmende', (
+    Finder key(String k) => find.byKey(Key(k));
+
+    testWidgets('bekleyen ödev: ödev kartı, adım yolu, Bitirdim onaylı', (
       tester,
     ) async {
       final item = hw('a1', due: dueOn(27));
       final repo = _Repo(<AssignmentItem>[item]);
       await _pumpDetail(tester, repo, item);
 
-      expect(find.text('Yarın son gün'), findsOneWidget);
+      expect(find.text('Matematik'), findsOneWidget);
+      expect(find.text('Ayşe Kaya'), findsOneWidget);
+      expect(find.text('Açıklama a1'), findsOneWidget);
       expect(find.text('Verildi: 20 Kasım'), findsOneWidget);
-      expect(find.byKey(const Key('assignment-upload')), findsOneWidget);
+      expect(key('assignment-steps'), findsOneWidget);
+      expect(find.text('Teslim et'), findsOneWidget);
+      expect(find.text('Yarın son gün'), findsOneWidget);
+      expect(key('assignment-upload'), findsOneWidget);
+      expect(key('assignment-history'), findsNothing, reason: 'teslim yok');
 
-      await tester.tap(find.byKey(const Key('assignment-complete')));
+      await tester.tap(key('assignment-complete'));
       await tester.pumpAndSettle();
       expect(find.text('Dosya eklemeden bitirilsin mi?'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('assignment-confirm-back')));
+      await tester.tap(key('assignment-confirm-back'));
       await tester.pumpAndSettle();
       expect(repo.completed, isEmpty, reason: 'Vazgeç hiçbir şey göndermez');
 
-      await tester.tap(find.byKey(const Key('assignment-complete')));
+      await tester.tap(key('assignment-complete'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('assignment-confirm-done')));
+      await tester.tap(key('assignment-confirm-done'));
       await tester.pumpAndSettle();
       expect(repo.completed, <String>['a1']);
-      expect(find.text('Bitirdin · öğretmen bakıyor'), findsOneWidget);
-      expect(find.byKey(const Key('assignment-complete')), findsNothing);
-      expect(find.byKey(const Key('assignment-resend')), findsOneWidget);
+      expect(find.text('Öğretmen bakıyor'), findsNWidgets(2));
+      expect(find.textContaining('Dosya eklemeden bitirdin:'), findsOneWidget);
+      expect(key('assignment-complete'), findsNothing);
+      expect(
+        find.descendant(
+          of: key('assignment-resend'),
+          matching: find.text('Dosya ekle'),
+        ),
+        findsOneWidget,
+      );
+      expect(key('assignment-history'), findsOneWidget);
     });
 
     testWidgets('dosya seçilince ad + boyut, Teslim et ile gönderilir', (
@@ -325,20 +344,23 @@ void main() {
         ),
       );
       expect(find.text('1 gün gecikti'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('assignment-upload')));
+      await tester.tap(key('assignment-upload'));
       await tester.pumpAndSettle();
       expect(find.text('cozum.jpg'), findsOneWidget);
       expect(find.text('2,4 MB · en çok 10 MB'), findsOneWidget);
       expect(find.textContaining('geç teslim'), findsOneWidget);
+      expect(key('assignment-upload'), findsNothing);
 
-      await tester.tap(find.byKey(const Key('assignment-file-submit')));
+      await tester.tap(key('assignment-file-submit'));
       await tester.pumpAndSettle();
       expect(repo.submitted, <(String, String)>[('a1', '/tmp/cozum.jpg')]);
-      expect(find.text('Teslim ettin · öğretmen bakıyor'), findsOneWidget);
+      expect(find.text('Öğretmen bakıyor'), findsNWidgets(2));
+      expect(find.textContaining('Teslim: '), findsOneWidget);
       expect(
         find.text('Teslim edildi. Öğretmenine bildirildi.'),
         findsOneWidget,
       );
+      expect(find.text('Yeni dosya gönder'), findsOneWidget);
     });
 
     testWidgets('10 MB üstü dosyada Teslim et kapalı', (tester) async {
@@ -354,46 +376,84 @@ void main() {
           sizeBytes: 11 * 1024 * 1024,
         ),
       );
-      await tester.tap(find.byKey(const Key('assignment-upload')));
+      await tester.tap(key('assignment-upload'));
       await tester.pumpAndSettle();
       expect(find.textContaining('10 MB\'den büyük'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('assignment-file-submit')));
+      await tester.tap(key('assignment-file-submit'));
       await tester.pumpAndSettle();
       expect(repo.submitted, isEmpty);
     });
 
-    testWidgets(
-      'düzeltme istenen ödev: yalnız yeni çözüm, geçmişte geri bildirim',
-      (tester) async {
-        final item = hw(
-          'a2',
-          status: 'ReturnedForRevision',
-          due: dueOn(28),
-          feedback: '3. ve 7. soruların adımlarını ekle.',
-          versions: <AssignmentSubmissionVersion>[
-            AssignmentSubmissionVersion(
-              number: 1,
-              submittedOnUtc: DateTime.utc(2026, 11, 24, 18, 10),
-              fileName: 'limit_cozum.pdf',
-            ),
-          ],
-        );
-        await _pumpDetail(tester, _Repo(<AssignmentItem>[item]), item);
-        expect(find.text('Düzeltme istendi'), findsOneWidget);
-        expect(find.byKey(const Key('assignment-complete')), findsNothing);
-        expect(find.text('Yeni çözüm yükle'), findsOneWidget);
-        expect(find.text('1. teslim'), findsOneWidget);
-        expect(find.text('limit_cozum.pdf'), findsOneWidget);
-        expect(find.text('Ayşe Kaya düzeltme istedi'), findsOneWidget);
-        expect(
-          find.text('3. ve 7. soruların adımlarını ekle.'),
-          findsOneWidget,
-        );
-        expect(find.text('Sıra sende'), findsOneWidget);
-      },
-    );
+    testWidgets('düzeltme: Düzeltme adımı, öğretmen notu, katlı Teslimlerin', (
+      tester,
+    ) async {
+      final item = hw(
+        'a2',
+        status: 'ReturnedForRevision',
+        due: dueOn(28),
+        feedback: '3. ve 7. soruların adımlarını ekle.',
+        versions: <AssignmentSubmissionVersion>[
+          AssignmentSubmissionVersion(
+            number: 1,
+            submittedOnUtc: DateTime.utc(2026, 11, 24, 18, 10),
+            fileName: 'limit_cozum.pdf',
+            teacherFeedback: '3. ve 7. soruların adımlarını ekle.',
+          ),
+        ],
+      );
+      await _pumpDetail(tester, _Repo(<AssignmentItem>[item]), item);
+      expect(find.text('Düzeltme istendi'), findsOneWidget);
+      expect(find.text('Düzeltme'), findsOneWidget);
+      expect(find.text('Ayşe Kaya düzeltme istedi'), findsOneWidget);
+      expect(find.text('3. ve 7. soruların adımlarını ekle.'), findsOneWidget);
+      expect(find.text('AK'), findsOneWidget);
+      expect(find.text('Yeni çözüm yükle'), findsOneWidget);
+      expect(key('assignment-complete'), findsNothing);
 
-    testWidgets('onaylanan ödev: puanlı bant, yalnız Öğretmenine yaz', (
+      expect(find.text('Teslimlerin'), findsOneWidget);
+      expect(find.text('limit_cozum.pdf'), findsNothing, reason: 'katlı');
+      await tester.tap(key('assignment-history'));
+      await tester.pumpAndSettle();
+      expect(find.text('limit_cozum.pdf'), findsOneWidget);
+      expect(find.text('1.'), findsOneWidget);
+      expect(
+        find.text('3. ve 7. soruların adımlarını ekle.'),
+        findsOneWidget,
+        reason: 'son sürümün notu yalnız durum kartında',
+      );
+    });
+
+    testWidgets('yeniden teslim edilen ödevde eski sürümün notu geçmişte', (
+      tester,
+    ) async {
+      final item = hw(
+        'a3',
+        status: 'InProgress',
+        versions: <AssignmentSubmissionVersion>[
+          AssignmentSubmissionVersion(
+            number: 1,
+            submittedOnUtc: DateTime.utc(2026, 11, 24, 18, 10),
+            fileName: 'v1.pdf',
+            teacherFeedback: 'Adımları ekle.',
+          ),
+          AssignmentSubmissionVersion(
+            number: 2,
+            submittedOnUtc: DateTime.utc(2026, 11, 25, 18, 10),
+            fileName: 'v2.pdf',
+            isLate: true,
+          ),
+        ],
+      );
+      await _pumpDetail(tester, _Repo(<AssignmentItem>[item]), item);
+      await tester.tap(key('assignment-history'));
+      await tester.pumpAndSettle();
+      expect(find.text('v2.pdf'), findsOneWidget);
+      expect(find.text('v1.pdf'), findsOneWidget);
+      expect(find.textContaining('Adımları ekle.'), findsOneWidget);
+      expect(find.text('Geç teslim'), findsOneWidget);
+    });
+
+    testWidgets('onaylanan ödev: puan karosu, onay notu, işlem yok', (
       tester,
     ) async {
       final item = hw(
@@ -410,10 +470,134 @@ void main() {
         ],
       );
       await _pumpDetail(tester, _Repo(<AssignmentItem>[item]), item);
-      expect(find.text('Onaylandı · 85 puan'), findsNWidgets(2));
-      expect(find.byKey(const Key('assignment-message-wide')), findsOneWidget);
-      expect(find.byKey(const Key('assignment-upload')), findsNothing);
-      expect(find.byKey(const Key('assignment-resend')), findsNothing);
+      expect(find.text('Onaylandı'), findsNWidgets(2));
+      expect(find.text('85'), findsOneWidget);
+      expect(find.text('puan'), findsOneWidget);
+      expect(find.text('Ayşe Kaya onayladı'), findsOneWidget);
+      expect(find.text('Çok iyi.'), findsOneWidget);
+      expect(key('assignment-upload'), findsNothing);
+      expect(key('assignment-resend'), findsNothing);
+      expect(key('assignment-complete'), findsNothing);
+      expect(key('assignment-message'), findsOneWidget);
+    });
+
+    testWidgets('iptal edilen ödev: adım yolu ve işlem yok, mesaj var', (
+      tester,
+    ) async {
+      final item = hw('x', status: 'Cancelled');
+      await _pumpDetail(tester, _Repo(<AssignmentItem>[item]), item);
+      expect(find.text('İptal edildi'), findsOneWidget);
+      expect(key('assignment-steps'), findsNothing);
+      expect(key('assignment-upload'), findsNothing);
+      expect(key('assignment-resend'), findsNothing);
+      expect(key('assignment-message'), findsOneWidget);
+    });
+
+    testWidgets('öğretmen çözülemezse yedek ad; sürümsüz kayıtta 1. teslim', (
+      tester,
+    ) async {
+      final item = AssignmentItem(
+        id: 'eski',
+        title: 'Eski ödev',
+        description: '',
+        teacherUserId: 't9',
+        status: 'InProgress',
+        submittedOnUtc: DateTime.utc(2026, 11, 23, 16),
+        attachmentUrl: '/api/assignments/eski/attachment',
+      );
+      await _pumpDetail(
+        tester,
+        _Repo(<AssignmentItem>[item]),
+        item,
+        teachers: const <String, AssignmentTeacher>{},
+      );
+      expect(find.text('Öğretmenin'), findsOneWidget);
+      expect(find.text('Matematik'), findsNothing);
+      expect(find.text('Öğretmenin açıklama yazmadı.'), findsOneWidget);
+      await tester.tap(key('assignment-history'));
+      await tester.pumpAndSettle();
+      expect(find.text('1. teslim'), findsOneWidget);
+    });
+
+    testWidgets(
+      'ekran okuyucu: mesaj düğmesi etiketli, başlık ayrı, geçmiş başlığı satırları yutmaz',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        final item = hw(
+          'a2',
+          status: 'ReturnedForRevision',
+          due: dueOn(28),
+          feedback: 'Ekle.',
+          versions: <AssignmentSubmissionVersion>[
+            AssignmentSubmissionVersion(
+              number: 1,
+              submittedOnUtc: DateTime.utc(2026, 11, 24, 18, 10),
+              fileName: 'limit_cozum.pdf',
+            ),
+          ],
+        );
+        await _pumpDetail(tester, _Repo(<AssignmentItem>[item]), item);
+
+        final message = tester.getSemantics(
+          find.bySemanticsLabel('Ayşe Kaya ile mesajlaş'),
+        );
+        expect(
+          message,
+          isSemantics(
+            label: 'Ayşe Kaya ile mesajlaş',
+            isButton: true,
+            hasTapAction: true,
+          ),
+        );
+        expect(
+          tester.getSemantics(find.text('Ödev a2')),
+          isSemantics(label: 'Ödev a2', isHeader: true),
+        );
+
+        await tester.tap(key('assignment-history'));
+        await tester.pumpAndSettle();
+        final header = tester.getSemantics(key('assignment-history'));
+        expect(header.label, isNot(contains('limit_cozum.pdf')));
+        expect(
+          header.getSemanticsData().hasAction(SemanticsAction.tap),
+          isTrue,
+        );
+        semantics.dispose();
+      },
+    );
+
+    testWidgets('öğretmende: olmayan bildirim vaat edilmez', (tester) async {
+      final item = hw(
+        'a6',
+        status: 'InProgress',
+        versions: <AssignmentSubmissionVersion>[
+          AssignmentSubmissionVersion(
+            number: 1,
+            submittedOnUtc: DateTime.utc(2026, 11, 25, 19, 40),
+            fileName: 'p.jpg',
+          ),
+        ],
+      );
+      await _pumpDetail(tester, _Repo(<AssignmentItem>[item]), item);
+      expect(find.textContaining('bildirim'), findsNothing);
+      expect(
+        find.textContaining('değerlendirince sonucu burada görürsün.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('mesaj düğmesi sohbeti açar', (tester) async {
+      var opened = 0;
+      final item = hw('a1', due: dueOn(27));
+      await _pumpDetail(
+        tester,
+        _Repo(<AssignmentItem>[item]),
+        item,
+        onChat: () => opened++,
+      );
+      await tester.tap(key('assignment-message'));
+      await tester.pumpAndSettle();
+      expect(opened, 1);
     });
   });
 
@@ -438,7 +622,7 @@ void main() {
       ],
     );
     for (final (name, size, scale) in cases) {
-      testWidgets('$name: bekleyen ödev alt çubuğu + dosya paneli', (
+      testWidgets('$name: bekleyen ödev işlemleri + dosya paneli', (
         tester,
       ) async {
         final item = hw('a1', due: dueOn(25));
@@ -455,7 +639,14 @@ void main() {
           ),
         );
         expect(tester.takeException(), isNull);
+        await tester.ensureVisible(find.byKey(const Key('assignment-upload')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('assignment-upload')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.ensureVisible(
+          find.byKey(const Key('assignment-file-submit')),
+        );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.byKey(const Key('assignment-file-submit')), findsOneWidget);
@@ -470,9 +661,21 @@ void main() {
           textScale: scale,
         );
         expect(tester.takeException(), isNull);
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('assignment-history')),
+          200,
+        );
+        await tester.ensureVisible(find.byKey(const Key('assignment-history')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('assignment-history')));
+        await tester.pumpAndSettle();
         await tester.drag(find.byType(ListView), const Offset(0, -800));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        expect(
+          find.text('cok_uzun_bir_dosya_adi_limit_konu_tekrari_cozumleri.pdf'),
+          findsOneWidget,
+        );
       });
 
       testWidgets('$name: liste + açık Biten', (tester) async {

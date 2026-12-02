@@ -301,11 +301,12 @@ Güncelleme: 2026-11-29 — §3 yazma sayfası: "Son değişiklikler kaydedileme
 
 - Liste son güne göre gruplanır; geçmiş son gün kırmızı başlık/karo ile, "Bu hafta" bugünden Pazar'a kadar. Biten ödevler katlanır bölümdedir (varsayılan kapalı).
 - Ödeve dokununca **tam sayfa** detay açılır (push); uygulama içi geri düğmesi yoktur, sistem geri / iOS kaydırma kullanılır. Detaydan dönünce liste sessizce yenilenir.
-- İşlemler backend geçiş tablosuna göre gösterilir: düzeltme istenen ödevde dosyasız tamamlama düğmesi **yoktur**; teslim edilmiş ödevde yükle/tamamla çifti yoktur, yalnız "Yeni dosya gönder".
+- İşlemler backend geçiş tablosuna göre gösterilir: düzeltme istenen ödevde dosyasız tamamlama düğmesi **yoktur**; teslim edilmiş ödevde yükle/tamamla çifti yoktur, yalnız "Yeni dosya gönder" (dosyasız bitirilmişse "Dosya ekle").
+- **ÖDD1 (2026-12-02):** detayda alt sabit çubuk yoktur; işlemler 3 adımlı durum kartının içindedir (durumun hemen altında). Mesaj düğmesi ödev kartındadır ve her durumda görünür. Teslim geçmişi ("Teslimlerin") varsayılan katlıdır; son sürümün öğretmen notu durum kartında, eski sürümlerin notu geçmiş satırında gösterilir (aynı not iki yerde tekrarlanmaz).
 - Geri alınamayan dosyasız "Bitirdim" K6 tarzı alttan onay ister ([Vazgeç] lacivert / [Bitirdim] çerçeveli).
-- Dosya seçildikten sonra hemen gönderilmez: ad + boyut görünür, 10 MB üstünde Teslim et kapalıdır, son gün geçtiyse geç teslim uyarısı çıkar; gönderim "Teslim et" ile yapılır.
+- Dosya seçildikten sonra hemen gönderilmez: işlemlerin yerinde ad + boyut görünür, 10 MB üstünde Teslim et kapalıdır, son gün geçtiyse geç teslim uyarısı çıkar; gönderim "Teslim et" ile yapılır.
 
-Güncelleme: 2026-11-29
+Güncelleme: 2026-12-02 — ÖDD1 detay kuralları (önceki: 2026-11-29)
 
 ## Derslerim — kart eylemi ve ekle düğmesi (2026-11-28)
 

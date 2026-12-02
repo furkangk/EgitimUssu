@@ -2168,16 +2168,6 @@
       }
     }
   },
-  "myAssignments_bandSubmitted": "Teslim ettin · öğretmen bakıyor",
-  "myAssignments_bandCompleted": "Bitirdin · öğretmen bakıyor",
-  "myAssignments_bandCompletedSub": "{date}, dosya eklemeden",
-  "@myAssignments_bandCompletedSub": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "myAssignments_bandApproved": "Onaylandı",
   "myAssignments_bandApprovedScore": "Onaylandı · {score} puan",
   "@myAssignments_bandApprovedScore": {
@@ -2189,22 +2179,12 @@
   },
   "myAssignments_bandCancelled": "İptal edildi",
   "myAssignments_bandCancelledSub": "Öğretmenin bu ödevi iptal etti.",
-  "myAssignments_sectionTask": "Ödev",
   "myAssignments_noDescription": "Öğretmenin açıklama yazmadı.",
-  "myAssignments_sectionHistory": "Teslim geçmişi",
   "myAssignments_evSubmission": "{number}. teslim",
   "@myAssignments_evSubmission": {
     "placeholders": {
       "number": {
         "type": "int"
-      }
-    }
-  },
-  "myAssignments_evNoFile": "{date} · dosya eklemeden bitirdin",
-  "@myAssignments_evNoFile": {
-    "placeholders": {
-      "date": {
-        "type": "String"
       }
     }
   },
@@ -2216,22 +2196,10 @@
       }
     }
   },
-  "myAssignments_evYourTurn": "Sıra sende",
-  "myAssignments_evYourTurnSub": "Düzeltilmiş çözümünü yükle",
-  "myAssignments_evReviewing": "Öğretmen bakıyor",
-  "myAssignments_evReviewingSub": "{teacher} henüz değerlendirmedi",
-  "@myAssignments_evReviewingSub": {
-    "placeholders": {
-      "teacher": {
-        "type": "String"
-      }
-    }
-  },
   "myAssignments_upload": "Çözüm yükle",
   "myAssignments_uploadRevision": "Yeni çözüm yükle",
   "myAssignments_resend": "Yeni dosya gönder",
   "myAssignments_complete": "Bitirdim",
-  "myAssignments_message": "Öğretmenine yaz",
   "myAssignments_messageLabel": "{teacher} ile mesajlaş",
   "@myAssignments_messageLabel": {
     "placeholders": {
@@ -2281,6 +2249,47 @@
   },
   "myAssignments_downloadFailed": "Dosya açılamadı. Tekrar dene.",
   "myAssignments_notFound": "Ödev bulunamadı.",
+  "myAssignments_stepSubmit": "Teslim et",
+  "myAssignments_stepRevision": "Düzeltme",
+  "myAssignments_stepReviewing": "Öğretmen bakıyor",
+  "myAssignments_stepApproved": "Onaylandı",
+  "myAssignments_stepsLabel": "Ödevin adımları",
+  "myAssignments_stepDone": "tamamlandı",
+  "myAssignments_stepCurrent": "şu an burada",
+  "myAssignments_stepUpcoming": "sırada",
+  "myAssignments_statusReviewing": "Öğretmen bakıyor",
+  "myAssignments_statusSubmittedSub": "Teslim: {date}. {teacher} değerlendirince sonucu burada görürsün.",
+  "@myAssignments_statusSubmittedSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_statusCompletedSub": "Dosya eklemeden bitirdin: {date}. İstersen yine dosya ekleyebilirsin.",
+  "@myAssignments_statusCompletedSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_noteApproved": "{teacher} onayladı",
+  "@myAssignments_noteApproved": {
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_scoreUnit": "puan",
+  "myAssignments_history": "Teslimlerin",
+  "myAssignments_historyNoFile": "Dosya eklemeden bitirdin",
+  "myAssignments_historyRevision": "Düzeltme istedi:",
+  "myAssignments_addFile": "Dosya ekle",
   "notes_today": "bugün",
   "notes_yesterday": "dün",
   "notes_yesterdayCap": "Dün",

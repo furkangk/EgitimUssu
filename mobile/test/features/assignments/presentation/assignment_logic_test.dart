@@ -260,91 +260,125 @@ void main() {
     });
   });
 
-  group('timelineEvents', () {
-    test('geri gönderilip yeniden teslim edilen ödev', () {
-      final events = timelineEvents(
-        item(
-          'limit',
-          status: 'InProgress',
-          versions: <AssignmentSubmissionVersion>[
-            version(
-              1,
-              DateTime.utc(2026, 11, 24, 18),
-              file: 'v1.pdf',
-              feedback: 'Adımları ekle.',
-            ),
-            version(2, DateTime.utc(2026, 11, 26, 12), file: 'v2.pdf'),
-          ],
-        ),
+  group('assignmentSteps', () {
+    const cur = AssignmentStepState.current;
+    const up = AssignmentStepState.upcoming;
+    const done = AssignmentStepState.done;
+
+    test('bekleyen ödev: ilk adım şimdi, son güne göre ton', () {
+      final later = assignmentSteps(item('a', due: dueOn(2, month: 12)), now)!;
+      expect(later.states, <AssignmentStepState>[cur, up, up]);
+      expect(later.tone, AssignmentStepTone.primary);
+      expect(later.firstIsRevision, isFalse);
+      expect(
+        assignmentSteps(item('a', due: dueOn(27)), now)!.tone,
+        AssignmentStepTone.urgent,
       );
-      expect(events.map((e) => e.kind), <TimelineKind>[
-        TimelineKind.submission,
-        TimelineKind.revisionRequested,
-        TimelineKind.submission,
-        TimelineKind.teacherReviewing,
-      ]);
-      expect(events[1].quote, 'Adımları ekle.');
+      expect(
+        assignmentSteps(item('a', due: dueOn(25)), now)!.tone,
+        AssignmentStepTone.urgent,
+      );
+      expect(
+        assignmentSteps(item('a'), now)!.tone,
+        AssignmentStepTone.primary,
+        reason: 'tarihsiz ödev acil değil',
+      );
     });
 
-    test('düzeltme istenen ödevde son sürümün geri bildirimi + Sıra sende', () {
-      final events = timelineEvents(
+    test('düzeltme istenen ödev: ilk adım Düzeltme tonunda', () {
+      final t = assignmentSteps(
+        item('a', status: 'ReturnedForRevision', due: dueOn(27)),
+        now,
+      )!;
+      expect(t.states, <AssignmentStepState>[cur, up, up]);
+      expect(t.tone, AssignmentStepTone.revision);
+      expect(t.firstIsRevision, isTrue);
+    });
+
+    test('öğretmende: ikinci adım şimdi', () {
+      for (final s in <String>['InProgress', 'Completed']) {
+        final t = assignmentSteps(item('a', status: s), now)!;
+        expect(t.states, <AssignmentStepState>[done, cur, up], reason: s);
+        expect(t.tone, AssignmentStepTone.reviewing, reason: s);
+      }
+    });
+
+    test('onaylı: üç adım bitti; iptalde yol yok', () {
+      final t = assignmentSteps(item('a', status: 'Approved'), now)!;
+      expect(t.states, <AssignmentStepState>[done, done, done]);
+      expect(t.tone, AssignmentStepTone.approved);
+      expect(assignmentSteps(item('a', status: 'Cancelled'), now), isNull);
+    });
+  });
+
+  group('teacherNote', () {
+    test('düzeltmede ödevin notu, yoksa son sürümün notu', () {
+      final a = teacherNote(
+        item('a', status: 'ReturnedForRevision', feedback: ' Ekle. '),
+      )!;
+      expect(a.kind, TeacherNoteKind.revision);
+      expect(a.text, 'Ekle.');
+
+      final b = teacherNote(
         item(
-          'limit',
+          'a',
           status: 'ReturnedForRevision',
-          feedback: 'Güncel geri bildirim',
           versions: <AssignmentSubmissionVersion>[
-            version(1, DateTime.utc(2026, 11, 24, 18), file: 'v1.pdf'),
+            version(1, DateTime.utc(2026, 11, 24), feedback: 'Sürüm notu'),
           ],
         ),
-      );
-      expect(events.map((e) => e.kind), <TimelineKind>[
-        TimelineKind.submission,
-        TimelineKind.revisionRequested,
-        TimelineKind.yourTurn,
-      ]);
-      expect(events[1].quote, 'Güncel geri bildirim');
+      )!;
+      expect(b.kind, TeacherNoteKind.revision);
+      expect(b.text, 'Sürüm notu');
     });
 
-    test('onaylanan ödevde onay notu son sürümde tekrar sayılmaz', () {
-      final events = timelineEvents(
-        item(
-          'f',
-          status: 'Approved',
-          score: 85,
-          feedback: 'Çok iyi.',
-          versions: <AssignmentSubmissionVersion>[
-            version(
-              1,
-              DateTime.utc(2026, 11, 19),
-              file: 'f.pdf',
-              feedback: 'Çok iyi.',
-            ),
-          ],
-        ),
+    test('onayda yalnız not varsa; diğer durumlarda yok', () {
+      final a = teacherNote(
+        item('a', status: 'Approved', feedback: 'Çok iyi.'),
+      )!;
+      expect(a.kind, TeacherNoteKind.approved);
+      expect(a.text, 'Çok iyi.');
+      expect(teacherNote(item('a', status: 'Approved')), isNull);
+      expect(teacherNote(item('a', feedback: 'eski not')), isNull);
+      expect(
+        teacherNote(item('a', status: 'InProgress', feedback: 'x')),
+        isNull,
       );
-      expect(events.map((e) => e.kind), <TimelineKind>[
-        TimelineKind.submission,
-        TimelineKind.approved,
-      ]);
-      expect(events.last.score, 85);
-      expect(events.last.quote, 'Çok iyi.');
     });
+  });
 
-    test('sürümsüz eski kayıtta teslim anından tek sürüm türetilir', () {
-      final events = timelineEvents(
-        item(
-          'eski',
-          status: 'Completed',
-          submittedOn: DateTime.utc(2026, 11, 23, 16),
-        ),
+  group('versionFeedback', () {
+    test('yalnız son olmayan sürümün notu', () {
+      final versions = <AssignmentSubmissionVersion>[
+        version(1, DateTime.utc(2026, 11, 24), feedback: 'Düzelt'),
+        version(2, DateTime.utc(2026, 11, 25), feedback: 'x'),
+        version(3, DateTime.utc(2026, 11, 26), feedback: '  '),
+      ];
+      expect(versionFeedback(versions, 0), 'Düzelt');
+      expect(versionFeedback(versions, 1), 'x');
+      expect(versionFeedback(versions, 2), isNull, reason: 'son sürüm');
+      expect(
+        versionFeedback(<AssignmentSubmissionVersion>[
+          version(1, DateTime.utc(2026, 11, 24), feedback: '  '),
+          version(2, DateTime.utc(2026, 11, 25)),
+        ], 0),
+        isNull,
+        reason: 'boş not',
       );
-      expect(events.first.kind, TimelineKind.submission);
-      expect(events.first.version!.hasFile, isFalse);
     });
+  });
 
-    test('bekleyen ödevde olay yok', () {
-      expect(timelineEvents(item('a', due: dueOn(27))), isEmpty);
-    });
+  test('sürümsüz eski kayıtta teslim anından tek dosyasız sürüm türetilir', () {
+    final versions = effectiveVersions(
+      item(
+        'eski',
+        status: 'Completed',
+        submittedOn: DateTime.utc(2026, 11, 23, 16),
+      ),
+    );
+    expect(versions, hasLength(1));
+    expect(versions.first.number, 1);
+    expect(versions.first.hasFile, isFalse);
   });
 
   group('assignmentActions', () {
@@ -372,8 +406,15 @@ void main() {
       for (final s in <String>['Approved', 'Cancelled']) {
         final a = assignmentActions(item('a', status: s));
         expect(a.canUpload || a.canComplete || a.canResend, isFalse);
-        expect(a.wideMessage, isTrue);
       }
+      expect(
+        assignmentActions(item('a', status: 'Completed')).resendAddsFile,
+        isTrue,
+      );
+      expect(
+        assignmentActions(item('a', status: 'InProgress')).resendAddsFile,
+        isFalse,
+      );
     });
 
     test('geç teslim uyarısı yalnız son gün geçmişse', () {

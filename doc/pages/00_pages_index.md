@@ -84,7 +84,7 @@ updated: 2026-11-29
 | Ödevler (öğretmen) | `/assignments` | [assignments](assignments.md) | 🟢 (liste + filtre; 2026-09-04: karta dokununca **değerlendirme alt sayfası** — puan 0–100 + geri bildirim, M06-4) |
 | Ödev/takip | `/assignments/new`, `/assignments/:lessonSessionId` | [assignment_follow_up](assignment_follow_up.md) | 🟢 |
 | Ödevlerim (öğrenci) | `/student/assignments` | [assignments](assignments.md) | 🟢 (2026-11-29 **ÖD2**: son güne göre gruplar Gecikti/Bu hafta/Sonra/Tarihsiz/Öğretmende + katlanır Biten) |
-| Ödev detayı (öğrenci) | `/student/assignments/:assignmentId` | [assignments](assignments.md) | 🟢 (2026-11-29 ÖD2: durum bandı, teslim geçmişi, Bitirdim onayı, dosya seç → Teslim et) |
+| Ödev detayı (öğrenci) | `/student/assignments/:assignmentId` | [assignments](assignments.md) | 🟢 (2026-12-02 **ÖDD1**: ödev kartı + 3 adımlı durum kartı, işlemler kartta — Bitirdim onaylı, dosya seç → Teslim et; katlı Teslimlerin; alt çubuk yok) |
 
 ## Veli
 
@@ -237,3 +237,5 @@ Güncelleme: 2026-11-28 — Notlarım satırı: giriş "Ders detayı", N2 notu.
 Güncelleme: 2026-11-29 — ÖD2 öğrenci Ödevlerim + ödev detayı satırları.
 
 Güncelleme: 2026-12-02 — Profil PR2 satırı; Öğretmenlerim satırına giriş notu.
+
+Güncelleme: 2026-12-02 — Ödev detayı (öğrenci) satırı: ÖDD1.
