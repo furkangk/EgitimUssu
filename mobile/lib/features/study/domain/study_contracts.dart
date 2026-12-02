@@ -372,6 +372,37 @@ abstract interface class StudyRepository {
     String? personalNote,
   });
 
+  /// Çalışma geçmişi takvimi (G3): `[fromUtc, toUtc)` aralığında başlayan
+  /// seansların tamamı (imleçle tüm sayfalar; iptal edilenler sunucuda düşer).
+  Future<List<StudySession>> listSessionsBetween(
+    String studentId, {
+    required DateTime fromUtc,
+    required DateTime toUtc,
+  });
+
+  /// Tamamlanmış seansı düzenler (tarih değişmez; sunucu kuralı).
+  Future<StudySession> editSession(
+    String sessionId, {
+    required String subject,
+    String? topic,
+    required int effectiveMinutes,
+    String? personalNote,
+  });
+
+  Future<void> deleteSession(String sessionId);
+
+  /// Sonucun soru/doğru/yanlış/boş sayılarını düzenler; diğer alanlar
+  /// [original]'den aynen gider, ceza böleni gönderilmez (sunucu korur).
+  Future<TestResult> editTest(
+    TestResult original, {
+    required int totalQuestions,
+    required int correct,
+    required int wrong,
+    required int blank,
+  });
+
+  Future<void> deleteTest(String testResultId);
+
   Future<List<TestResult>> listTests(String studentId);
   Future<TestResult> recordTest(
     String studentId, {

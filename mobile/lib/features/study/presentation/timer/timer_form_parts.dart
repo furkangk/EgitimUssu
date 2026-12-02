@@ -1,3 +1,5 @@
+import 'dart:ui' show PathMetric;
+
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -9,12 +11,16 @@ class TimerTextField extends StatelessWidget {
     required this.hintText,
     this.semanticLabel,
     this.onChanged,
+    this.maxLines = 1,
   });
 
   final TextEditingController controller;
   final String hintText;
   final String? semanticLabel;
   final ValueChanged<String>? onChanged;
+
+  /// 1'den büyükse çok satırlı not alanı (G3 geçmiş düzenleme "Not").
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +34,8 @@ class TimerTextField extends StatelessWidget {
       child: TextField(
         controller: controller,
         onChanged: onChanged,
+        minLines: maxLines > 1 ? 2 : 1,
+        maxLines: maxLines,
         textCapitalization: TextCapitalization.sentences,
         style: const TextStyle(
           fontSize: 14,
@@ -108,6 +116,7 @@ class TimerStepper extends StatelessWidget {
     ),
     this.decreaseKey,
     this.increaseKey,
+    this.stackedLabel = false,
   });
 
   final String label;
@@ -122,8 +131,63 @@ class TimerStepper extends StatelessWidget {
   final Key? decreaseKey;
   final Key? increaseKey;
 
+  /// `true` → etiket üstte ayrı satır, değer düğmeler arasında ortalanır
+  /// ("1 sa 10 dk" gibi uzun değerler dar ekranda sığsın; G3 geçmiş formları).
+  final bool stackedLabel;
+
+  Widget _value({required double maxWidth}) => ConstrainedBox(
+    constraints: BoxConstraints(minWidth: 64, maxWidth: maxWidth),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        valueText,
+        maxLines: 1,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 20,
+          height: 1.2,
+          fontWeight: FontWeight.w800,
+          color: AppColors.textPrimary,
+          fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    final Widget decrease = _StepButton(
+      key: decreaseKey,
+      icon: Icons.remove_rounded,
+      tooltip: decreaseLabel,
+      onPressed: onDecrease,
+    );
+    final Widget increase = _StepButton(
+      key: increaseKey,
+      icon: Icons.add_rounded,
+      tooltip: increaseLabel,
+      onPressed: onIncrease,
+    );
+    if (stackedLabel) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(label, style: labelStyle),
+          const SizedBox(height: 6),
+          Row(
+            children: <Widget>[
+              decrease,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Center(child: _value(maxWidth: double.infinity)),
+              ),
+              const SizedBox(width: 12),
+              increase,
+            ],
+          ),
+        ],
+      );
+    }
     return Row(
       children: <Widget>[
         Expanded(
@@ -135,35 +199,11 @@ class TimerStepper extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        _StepButton(
-          key: decreaseKey,
-          icon: Icons.remove_rounded,
-          tooltip: decreaseLabel,
-          onPressed: onDecrease,
-        ),
+        decrease,
         const SizedBox(width: 12),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 64),
-          child: Text(
-            valueText,
-            maxLines: 1,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 20,
-              height: 1.2,
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
-              fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
-            ),
-          ),
-        ),
+        _value(maxWidth: 120),
         const SizedBox(width: 12),
-        _StepButton(
-          key: increaseKey,
-          icon: Icons.add_rounded,
-          tooltip: increaseLabel,
-          onPressed: onIncrease,
-        ),
+        increase,
       ],
     );
   }
@@ -281,6 +321,158 @@ class TimerPrimaryButton extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kesik kenarlı ekleme düğmesi (K6 "Unuttuğun bir çalışmayı ekle", G3 geçmiş).
+class TimerDashedButton extends StatelessWidget {
+  const TimerDashedButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: CustomPaint(
+            painter: const _DashedRRectPainter(
+              color: AppColors.skyDashed,
+              radius: 12,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    const Icon(
+                      Icons.add_rounded,
+                      size: 18,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 1px kesik çizgili yuvarlatılmış dikdörtgen kenar.
+class _DashedRRectPainter extends CustomPainter {
+  const _DashedRRectPainter({required this.color, required this.radius});
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final Path path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          (Offset.zero & size).deflate(0.5),
+          Radius.circular(radius),
+        ),
+      );
+    const double dash = 6;
+    const double gap = 4;
+    for (final PathMetric metric in path.computeMetrics()) {
+      double distance = 0;
+      while (distance < metric.length) {
+        canvas.drawPath(metric.extractPath(distance, distance + dash), paint);
+        distance += dash + gap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedRRectPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.radius != radius;
+}
+
+/// 48px beyaz, gri çerçeveli ikincil düğme (Vazgeç).
+class TimerOutlineButton extends StatelessWidget {
+  const TimerOutlineButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      child: Material(
+        color: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: AppColors.border),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onPressed,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textBody,
+                  ),
+                ),
               ),
             ),
           ),

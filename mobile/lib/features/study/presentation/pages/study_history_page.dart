@@ -1,581 +1,642 @@
 import 'package:egitim_ussu_mobile/core/di/injector.dart';
-import 'package:egitim_ussu_mobile/core/network/api_exception.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
+import 'package:egitim_ussu_mobile/features/membership/presentation/cubit/membership_cubit.dart';
 import 'package:egitim_ussu_mobile/features/study/domain/study_contracts.dart';
-import 'package:egitim_ussu_mobile/features/study/presentation/study_format.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/history/history_add_form.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/history/history_format.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/history/history_logic.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/history/history_month_card.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/history/history_session_tile.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/history/history_test_card.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/history/study_history_cubit.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/home/week_card.dart'
+    show homeDuration;
+import 'package:egitim_ussu_mobile/features/study/presentation/timer/discard_confirm_sheet.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/timer/timer_form_parts.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/widgets/underline_tab_bar.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/app_primary_button.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/paged_list_boundary.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
-class StudyHistoryPage extends StatefulWidget {
-  const StudyHistoryPage({super.key, required this.studentId});
+/// Öğrenci çalışma geçmişi (G3): Çalışmalar (ay ısı takvimi + seçili günün
+/// kayıtları, yerinde düzenle / sil / ekle) ve Testler (fark hapı, yerinde
+/// düzenle / sil) sekmeleri. Giriş: Kronometre › Kayıtlarım › Tüm geçmişi gör.
+class StudyHistoryPage extends StatelessWidget {
+  const StudyHistoryPage({super.key, required this.studentId, this.clock});
 
   final String studentId;
 
+  /// Testlerde sabit "şimdi"; uygulamada `DateTime.now`.
+  @visibleForTesting
+  final DateTime Function()? clock;
+
   @override
-  State<StudyHistoryPage> createState() => _StudyHistoryPageState();
+  Widget build(BuildContext context) {
+    // `create` içinde dinleyerek okunamaz; dil metinleri build'de alınır.
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return BlocProvider<StudyHistoryCubit>(
+      create: (_) => StudyHistoryCubit(
+        injector<StudyRepository>(),
+        studentId: studentId,
+        clock: clock,
+        l10n: l10n,
+      )..load(),
+      child: _StudyHistoryView(
+        studentId: studentId,
+        clock: clock ?? DateTime.now,
+      ),
+    );
+  }
 }
 
-class _StudyHistoryPageState extends State<StudyHistoryPage> {
-  StudyRepository get _repo => injector<StudyRepository>();
+class _StudyHistoryView extends StatefulWidget {
+  const _StudyHistoryView({required this.studentId, required this.clock});
 
-  List<StudySession> _sessions = [];
-  List<TestResult> _tests = [];
-  WeeklySummary? _weekly;
-  bool _loading = true;
-  String? _error;
-
-  String? _sessionCursor;
-  String? _testCursor;
-  bool _sessionsMore = false;
-  bool _testsMore = false;
-  String? _sessionsError;
-  String? _testsError;
-  int _generation = 0;
-
-  Future<void> _loadMore(bool sessions) async {
-    final cursor = sessions ? _sessionCursor : _testCursor;
-    if (_loading || (sessions ? _sessionsMore : _testsMore) || cursor == null) {
-      return;
-    }
-    final generation = _generation;
-    setState(() {
-      if (sessions) {
-        _sessionsMore = true;
-        _sessionsError = null;
-      } else {
-        _testsMore = true;
-        _testsError = null;
-      }
-    });
-    try {
-      if (sessions) {
-        final page = await _repo.listSessionsPage(
-          widget.studentId,
-          after: cursor,
-        );
-        if (!mounted || generation != _generation) return;
-        setState(() {
-          final ids = _sessions.map((x) => x.id).toSet();
-          _sessions = [
-            ..._sessions,
-            ...page.items.where(
-              (x) => x.status == 'Completed' && !ids.contains(x.id),
-            ),
-          ];
-          _sessionCursor = page.nextCursor;
-          _sessionsMore = false;
-        });
-      } else {
-        final page = await _repo.listTestsPage(widget.studentId, after: cursor);
-        if (!mounted || generation != _generation) return;
-        setState(() {
-          final ids = _tests.map((x) => x.id).toSet();
-          _tests = [..._tests, ...page.items.where((x) => !ids.contains(x.id))];
-          _testCursor = page.nextCursor;
-          _testsMore = false;
-        });
-      }
-    } on ApiException catch (error) {
-      if (!mounted || generation != _generation) return;
-      setState(() {
-        if (sessions) {
-          _sessionsMore = false;
-          _sessionsError = error.message;
-        } else {
-          _testsMore = false;
-          _testsError = error.message;
-        }
-      });
-    }
-  }
+  final String studentId;
+  final DateTime Function() clock;
 
   @override
-  void initState() {
-    super.initState();
-    _load();
+  State<_StudyHistoryView> createState() => _StudyHistoryViewState();
+}
+
+class _StudyHistoryViewState extends State<_StudyHistoryView> {
+  int _tab = 0;
+  bool _compact = false;
+
+  // Çalışmalar: tek açık kart, tek düzenleme, ekleme formu.
+  String? _openId;
+  String? _editingId;
+  bool _adding = false;
+
+  // Testler.
+  String? _subject;
+  String? _openTestId;
+  String? _editingTestId;
+
+  StudyHistoryCubit get _cubit => context.read<StudyHistoryCubit>();
+
+  /// Gün, ay ya da sekme değişince açık kart/form kapanır.
+  void _resetUi() {
+    _openId = null;
+    _editingId = null;
+    _adding = false;
+    _openTestId = null;
+    _editingTestId = null;
   }
 
-  Future<void> _load() async {
-    final generation = ++_generation;
-    setState(() {
-      _loading = true;
-      _sessionsMore = false;
-      _testsMore = false;
-      _sessionsError = null;
-      _testsError = null;
-      _error = null;
-    });
+  /// Yalnız üyelik yüklendikten sonra ve ücretsizse `true`: yükleme bitmeden
+  /// Premium kullanıcıya "son 30 gün" notu gösterilmesin.
+  bool _isKnownFree(BuildContext context) {
     try {
-      final sessions = await _repo.listSessionsPage(widget.studentId);
-      final tests = await _repo.listTestsPage(widget.studentId);
-      final weekly = await _repo.getWeeklySummary(widget.studentId);
-      if (!mounted || generation != _generation) return;
-      setState(() {
-        _sessionCursor = sessions.nextCursor;
-        _testCursor = tests.nextCursor;
-        _sessions = sessions.items
-            .where((s) => s.status == 'Completed')
-            .toList();
-        _tests = tests.items;
-        _weekly = weekly;
-        _loading = false;
-      });
-    } on ApiException catch (e) {
-      if (mounted && generation == _generation) {
-        setState(() {
-          _error = e.message;
-          _loading = false;
-        });
-      }
+      return context.select<MembershipCubit, bool>(
+        (MembershipCubit c) =>
+            c.state.status == MembershipStatus.loaded && !c.state.isPremium,
+      );
+    } on ProviderNotFoundException {
+      // Test/izole ağaç: üyelik bilinmiyor → not gösterilmez.
+      return false;
     }
+  }
+
+  void _snack(ScaffoldMessengerState messenger, String text) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: RoleScaffold(
-        semanticTitle: AppLocalizations.of(context).p19list_history,
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: _openManualSheet,
-          icon: Icon(Icons.add),
-          label: Text(AppLocalizations.of(context).p19list_manualSession),
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return RoleScaffold(
+      semanticTitle: l10n.hist_title,
+      body: Column(
+        children: <Widget>[
+          UnderlineTabBar(
+            keyPrefix: 'hist-tab',
+            labels: <String>[l10n.hist_tabSessions, l10n.hist_tabTests],
+            selected: _tab,
+            onChanged: (int i) => setState(() {
+              _tab = i;
+              _resetUi();
+            }),
+          ),
+          Expanded(
+            child: BlocBuilder<StudyHistoryCubit, StudyHistoryState>(
+              builder: (BuildContext context, StudyHistoryState state) =>
+                  _tab == 0
+                  ? _sessions(context, state)
+                  : _tests(context, state),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------- Çalışmalar
+
+  Widget _sessions(BuildContext context, StudyHistoryState state) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String locale = Localizations.localeOf(context).toString();
+    final DateTime now = widget.clock();
+    final DateTime day = state.selectedDay;
+    final List<StudySession> daySessions = sessionsOn(state.sessions, day);
+    final int dayMinutes = daySessions.fold<int>(
+      0,
+      (int sum, StudySession s) => sum + s.effectiveMinutes,
+    );
+    final bool future = day.isAfter(dayOf(now));
+    final String dayLabel = historyDayLabel(l10n, locale, day, now);
+    final bool free = _isKnownFree(context);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      children: <Widget>[
+        HistoryMonthCard(
+          month: state.month,
+          now: now,
+          selectedDay: day,
+          minutesByDay: minutesByDay(state.sessions),
+          compact: _compact,
+          canGoPrevious: state.canGoPrevious,
+          canGoNext: state.canGoNext,
+          showFreeNote: free && monthNeedsFreeNote(state.month, now),
+          onPrevious: () {
+            setState(_resetUi);
+            _cubit.showPreviousMonth();
+          },
+          onNext: () {
+            setState(_resetUi);
+            _cubit.showNextMonth();
+          },
+          onSelectDay: (DateTime d) {
+            setState(_resetUi);
+            _cubit.selectDay(d);
+          },
+          onToggleCompact: () => setState(() => _compact = !_compact),
+          onUpgrade: () => context.push('/membership/paywall'),
         ),
-        body: Column(
-          children: <Widget>[
-            TabBar(
-              tabs: [
-                Tab(text: AppLocalizations.of(context).p19list_sessions),
-                Tab(text: AppLocalizations.of(context).p19list_tests),
-                Tab(text: AppLocalizations.of(context).p19list_weekly),
+        const SizedBox(height: 16),
+        _DayHeader(
+          label: dayLabel,
+          weekday: historyWeekday(locale, day),
+          total: dayMinutes > 0 ? homeDuration(l10n, dayMinutes) : '',
+        ),
+        const SizedBox(height: 8),
+        if (state.sessionsStatus == HistoryLoad.loading &&
+            state.sessions.isEmpty)
+          const _LoadingBox()
+        else if (state.sessionsStatus == HistoryLoad.failure)
+          _ErrorBox(
+            message: state.sessionsError ?? l10n.hist_loadError,
+            retryLabel: l10n.hist_retry,
+            onRetry: _cubit.reloadMonth,
+          )
+        else if (daySessions.isEmpty)
+          _MessageBox(text: l10n.hist_dayEmpty)
+        else
+          _WhiteBox(
+            child: Column(
+              children: <Widget>[
+                for (int i = 0; i < daySessions.length; i++)
+                  _sessionTile(daySessions[i], i == 0),
               ],
             ),
-            Expanded(
-              child: _loading
-                  ? LoadingStateView()
-                  : _error != null
-                  ? ErrorStateView(message: _error!, onRetry: _load)
-                  : TabBarView(
-                      children: [_sessionsTab(), _testsTab(), _weeklyTab()],
+          ),
+        if (!future) ...<Widget>[
+          const SizedBox(height: 12),
+          if (_adding)
+            HistoryAddForm(
+              title: l10n.hist_addFor(dayLabel),
+              onCancel: () => setState(() => _adding = false),
+              onSubmit: _add,
+            )
+          else
+            TimerDashedButton(
+              key: const Key('hist-add-open'),
+              label: l10n.hist_addFor(dayLabel),
+              onTap: () => setState(() {
+                _openId = null;
+                _editingId = null;
+                _adding = true;
+              }),
+            ),
+        ],
+      ],
+    );
+  }
+
+  Widget _sessionTile(StudySession s, bool first) {
+    return HistorySessionTile(
+      key: ValueKey<String>('tile-${s.id}'),
+      session: s,
+      first: first,
+      expanded: _openId == s.id,
+      editing: _editingId == s.id,
+      onToggle: () => setState(() {
+        _openId = _openId == s.id ? null : s.id;
+        _editingId = null;
+      }),
+      onEdit: () => setState(() {
+        _editingId = s.id;
+        _adding = false;
+      }),
+      onDelete: () => _deleteSession(s),
+      onCancelEdit: () => setState(() => _editingId = null),
+      onSave: (SessionEdit e) => _saveSession(s, e),
+    );
+  }
+
+  Future<bool> _add(String subject, String topic, int minutes) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final String? error = await _cubit.addManual(
+      subject: subject,
+      topic: topic,
+      minutes: minutes,
+    );
+    if (!mounted) return false;
+    _snack(messenger, error ?? l10n.hist_added(homeDuration(l10n, minutes)));
+    if (error == null) setState(() => _adding = false);
+    return error == null;
+  }
+
+  Future<bool> _saveSession(StudySession s, SessionEdit e) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final String? error = await _cubit.editSession(
+      s,
+      subject: e.subject,
+      topic: e.topic,
+      minutes: e.minutes,
+      note: e.note,
+    );
+    if (!mounted) return false;
+    _snack(messenger, error ?? l10n.hist_updated);
+    if (error == null) setState(() => _editingId = null);
+    return error == null;
+  }
+
+  Future<void> _deleteSession(StudySession s) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final StudyHistoryCubit cubit = _cubit;
+    final bool confirmed = await showDangerConfirm(
+      context,
+      title: l10n.hist_deleteSessionTitle,
+      body: l10n.hist_deleteSessionBody(
+        sessionTitle(s),
+        homeDuration(l10n, s.effectiveMinutes),
+      ),
+      keepLabel: l10n.hist_confirmKeep,
+      confirmLabel: l10n.hist_confirmDelete,
+      keepKey: const Key('hist-confirm-keep'),
+      confirmKey: const Key('hist-confirm-delete'),
+    );
+    if (!confirmed || !mounted) return;
+    final String? error = await cubit.deleteSession(s);
+    if (!mounted) return;
+    if (error == null) setState(() => _openId = null);
+    _snack(messenger, error ?? l10n.hist_deleted);
+  }
+
+  // ------------------------------------------------------------------- Testler
+
+  Widget _tests(BuildContext context, StudyHistoryState state) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String locale = Localizations.localeOf(context).toString();
+    final DateTime now = widget.clock();
+    final List<String> subjects = <String>[];
+    for (final TestResult t in state.tests) {
+      if (!subjects.contains(t.subject)) subjects.add(t.subject);
+    }
+    final String? subject = subjects.contains(_subject) ? _subject : null;
+    final List<TestResult> shown = state.tests
+        .where((TestResult t) => subject == null || t.subject == subject)
+        .toList();
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      children: <Widget>[
+        TimerDashedButton(
+          key: const Key('hist-add-test'),
+          label: l10n.hist_addTest,
+          onTap: _openTestEntry,
+        ),
+        if (subjects.length > 1) ...<Widget>[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: <Widget>[
+              for (final String? name in <String?>[null, ...subjects])
+                _SubjectPill(
+                  key: Key('hist-subject-${name ?? 'all'}'),
+                  label: name ?? l10n.hist_allSubjects,
+                  selected: name == subject,
+                  onTap: () => setState(() {
+                    _subject = name;
+                    _openTestId = null;
+                    _editingTestId = null;
+                  }),
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 12),
+        if (state.testsStatus == HistoryLoad.loading && state.tests.isEmpty)
+          const _LoadingBox()
+        else if (state.testsStatus == HistoryLoad.failure)
+          _ErrorBox(
+            message: state.testsError ?? l10n.hist_loadError,
+            retryLabel: l10n.hist_retry,
+            onRetry: _cubit.reloadTests,
+          )
+        else if (shown.isEmpty)
+          _MessageBox(text: l10n.hist_testsEmpty)
+        else
+          for (final TestResult t in shown) ...<Widget>[
+            HistoryTestCard(
+              key: ValueKey<String>('card-${t.id}'),
+              test: t,
+              previous: previousComparable(state.tests, t),
+              dayLabel: historyDayLabel(l10n, locale, t.takenOnUtc, now),
+              expanded: _openTestId == t.id,
+              editing: _editingTestId == t.id,
+              onToggle: () => setState(() {
+                _openTestId = _openTestId == t.id ? null : t.id;
+                _editingTestId = null;
+              }),
+              onEdit: () => setState(() => _editingTestId = t.id),
+              onDelete: () => _deleteTest(t),
+              onCancelEdit: () => setState(() => _editingTestId = null),
+              onSave: (int total, int correct, int wrong) =>
+                  _saveTest(t, total, correct, wrong),
+            ),
+            const SizedBox(height: 10),
+          ],
+      ],
+    );
+  }
+
+  Future<void> _openTestEntry() async {
+    final StudyHistoryCubit cubit = _cubit;
+    await context.push('/study/test?studentId=${widget.studentId}');
+    if (mounted) await cubit.reloadTests();
+  }
+
+  Future<bool> _saveTest(
+    TestResult t,
+    int total,
+    int correct,
+    int wrong,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final String? error = await _cubit.editTest(
+      t,
+      total: total,
+      correct: correct,
+      wrong: wrong,
+    );
+    if (!mounted) return false;
+    _snack(messenger, error ?? l10n.hist_testUpdated);
+    if (error == null) setState(() => _editingTestId = null);
+    return error == null;
+  }
+
+  Future<void> _deleteTest(TestResult t) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String locale = Localizations.localeOf(context).toString();
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final StudyHistoryCubit cubit = _cubit;
+    final bool confirmed = await showDangerConfirm(
+      context,
+      title: l10n.hist_deleteTestTitle,
+      body: l10n.hist_deleteTestBody(testTitle(t), formatNet(t.net, locale)),
+      keepLabel: l10n.hist_confirmKeep,
+      confirmLabel: l10n.hist_confirmDelete,
+      keepKey: const Key('hist-confirm-keep'),
+      confirmKey: const Key('hist-confirm-delete'),
+    );
+    if (!confirmed || !mounted) return;
+    final String? error = await cubit.deleteTest(t);
+    if (!mounted) return;
+    if (error == null) setState(() => _openTestId = null);
+    _snack(messenger, error ?? l10n.hist_testDeleted);
+  }
+}
+
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({
+    required this.label,
+    required this.weekday,
+    required this.total,
+  });
+
+  final String label;
+  final String weekday;
+  final String total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: <Widget>[
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text.rich(
+                TextSpan(
+                  children: <InlineSpan>[
+                    TextSpan(text: label),
+                    TextSpan(
+                      text: ' · $weekday',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
+                  ],
+                ),
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 20 / 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ),
+          if (total.isNotEmpty)
+            Text(
+              total,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 18 / 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textBody,
+                fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WhiteBox extends StatelessWidget {
+  const _WhiteBox({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Material(type: MaterialType.transparency, child: child),
+    );
+  }
+}
+
+class _MessageBox extends StatelessWidget {
+  const _MessageBox({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return _WhiteBox(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 14,
+            height: 20 / 14,
+            fontWeight: FontWeight.w500,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LoadingBox extends StatelessWidget {
+  const _LoadingBox();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.all(24),
+      child: Center(
+        child: SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorBox extends StatelessWidget {
+  const _ErrorBox({
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+  });
+
+  final String message;
+  final String retryLabel;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return _WhiteBox(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              message,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(44, 44),
+                padding: EdgeInsets.zero,
+              ),
+              onPressed: onRetry,
+              child: Text(retryLabel),
             ),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _sessionsTab() {
-    if (_sessions.isEmpty && _sessionCursor == null) {
-      return EmptyStateView(
-        title: AppLocalizations.of(context).p19list_noSessions,
-        subtitle: AppLocalizations.of(context).p19list_startSessionHint,
-      );
-    }
-    return PagedListBoundary(
-      hasMore: _sessionCursor != null,
-      isLoading: _sessionsMore,
-      errorMessage: _sessionsError,
-      onLoadMore: () => _loadMore(true),
-      builder: (controller) => ListView.builder(
-        controller: controller,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.all(16),
-        itemCount: _sessions.length,
-        itemBuilder: (context, i) {
-          final s = _sessions[i];
-          return Container(
-            margin: EdgeInsets.only(bottom: 10),
-            padding: EdgeInsets.all(14),
-            decoration: _cardDeco,
-            child: Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: AppColors.primaryLight,
-                  child: Icon(
-                    s.source == 'Manual' ? Icons.edit : Icons.timer,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
-                ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        s.topic == null
-                            ? s.subject
-                            : '${s.subject} · ${s.topic}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        _dateLabel(s.endedAtUtc ?? s.startedAtUtc),
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  StudyFormat.minutes(s.effectiveMinutes),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
+class _SubjectPill extends StatelessWidget {
+  const _SubjectPill({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
-  Widget _testsTab() {
-    if (_tests.isEmpty && _testCursor == null) {
-      return EmptyStateView(
-        title: AppLocalizations.of(context).p19list_noTests,
-        subtitle: AppLocalizations.of(context).p19list_startTestHint,
-      );
-    }
-    return PagedListBoundary(
-      hasMore: _testCursor != null,
-      isLoading: _testsMore,
-      errorMessage: _testsError,
-      onLoadMore: () => _loadMore(false),
-      builder: (controller) => ListView.builder(
-        controller: controller,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.all(16),
-        itemCount: _tests.length,
-        itemBuilder: (context, i) {
-          final t = _tests[i];
-          return Container(
-            margin: EdgeInsets.only(bottom: 10),
-            padding: EdgeInsets.all(14),
-            decoration: _cardDeco,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        t.testName ?? t.subject,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        AppLocalizations.of(context).p19list_testCounts(
-                          t.subject,
-                          t.correct.toString(),
-                          t.wrong.toString(),
-                          t.blank.toString(),
-                        ),
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12,
-                        ),
-                      ),
-                      Text(
-                        _dateLabel(t.takenOnUtc),
-                        style: TextStyle(
-                          color: AppColors.textMuted,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      StudyFormat.net(t.net),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
-                        fontSize: 18,
-                      ),
-                    ),
-                    Text(
-                      AppLocalizations.of(context).p19list_net,
-                      style: TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
-  Widget _weeklyTab() {
-    final w = _weekly;
-    if (w == null || w.perDay.isEmpty) {
-      return EmptyStateView(
-        title: AppLocalizations.of(context).p19list_noData,
-        subtitle: AppLocalizations.of(context).p19list_noStudyThisWeek,
-      );
-    }
-    final maxMinutes = w.perDay.fold<int>(
-      1,
-      (m, d) => d.effectiveMinutes > m ? d.effectiveMinutes : m,
-    );
-    final dayLabels = List.generate(
-      7,
-      (i) => DateFormat.E(
-        Localizations.localeOf(context).toString(),
-      ).format(DateTime(2026, 11, 9 + i)),
-    );
-    return ListView(
-      padding: EdgeInsets.all(16),
-      children: [
-        Container(
-          padding: EdgeInsets.all(16),
-          decoration: _cardDeco,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppLocalizations.of(context).p19list_weekTotal(
-                  StudyFormat.minutes(w.totalEffectiveMinutes),
-                ),
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              Text(
-                AppLocalizations.of(
-                  context,
-                ).p19list_sessionCount(w.sessionCount.toString()),
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-              ),
-              SizedBox(height: 16),
-              SizedBox(
-                height: 140,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: List.generate(w.perDay.length, (i) {
-                    final d = w.perDay[i];
-                    final h = (d.effectiveMinutes / maxMinutes) * 110;
-                    return Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            d.effectiveMinutes > 0
-                                ? '${d.effectiveMinutes}'
-                                : '',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Container(
-                            margin: EdgeInsets.symmetric(horizontal: 4),
-                            height: h < 4 ? 4 : h,
-                            decoration: BoxDecoration(
-                              color: d.effectiveMinutes > 0
-                                  ? AppColors.primary
-                                  : AppColors.divider,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                          ),
-                          SizedBox(height: 6),
-                          Text(
-                            i < dayLabels.length ? dayLabels[i] : '',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-                ),
-              ),
-            ],
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? AppColors.primary : AppColors.surface,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: selected ? AppColors.primary : AppColors.border,
           ),
         ),
-        SizedBox(height: 16),
-        if (w.perSubject.isNotEmpty) ...[
-          Text(
-            AppLocalizations.of(context).p19list_subjectDistribution,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          SizedBox(height: 8),
-          ...w.perSubject.map(
-            (s) => Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      s.subject,
-                      style: TextStyle(color: AppColors.textPrimary),
-                    ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: selected ? AppColors.surface : AppColors.textBody,
                   ),
-                  Text(
-                    StudyFormat.minutes(s.effectiveMinutes),
-                    style: TextStyle(color: AppColors.textSecondary),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-        ],
-      ],
+        ),
+      ),
     );
-  }
-
-  Future<void> _openManualSheet() async {
-    final subject = TextEditingController();
-    final topic = TextEditingController();
-    final minutes = TextEditingController();
-    var busy = false;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) {
-        return StatefulBuilder(
-          builder: (context, setSheet) {
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 16,
-                right: 16,
-                top: 16,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    AppLocalizations.of(context).p19list_addManual,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                  SizedBox(height: 12),
-                  TextField(
-                    controller: subject,
-                    decoration: InputDecoration(
-                      labelText: AppLocalizations.of(
-                        context,
-                      ).p19list_subjectRequired,
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  TextField(
-                    controller: topic,
-                    decoration: InputDecoration(
-                      labelText: AppLocalizations.of(
-                        context,
-                      ).p19list_topicOptional,
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  TextField(
-                    controller: minutes,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: AppLocalizations.of(
-                        context,
-                      ).p19list_minutesRequired,
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  SizedBox(height: 16),
-                  AppPrimaryButton(
-                    label: AppLocalizations.of(context).p19list_add,
-                    isLoading: busy,
-                    onPressed: () async {
-                      final subj = subject.text.trim();
-                      final mins = int.tryParse(minutes.text.trim()) ?? 0;
-                      if (subj.isEmpty || mins <= 0) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              AppLocalizations.of(
-                                context,
-                              ).p19list_subjectMinutesRequired,
-                            ),
-                          ),
-                        );
-                        return;
-                      }
-                      setSheet(() => busy = true);
-                      try {
-                        await _repo.createManualSession(
-                          widget.studentId,
-                          subject: subj,
-                          topic: topic.text.trim().isEmpty
-                              ? null
-                              : topic.text.trim(),
-                          effectiveMinutes: mins,
-                          studiedOnUtc: DateTime.now().toUtc(),
-                        );
-                        if (sheetContext.mounted) {
-                          Navigator.of(sheetContext).pop();
-                        }
-                        await _load();
-                      } on ApiException catch (e) {
-                        setSheet(() => busy = false);
-                        if (sheetContext.mounted) {
-                          ScaffoldMessenger.of(
-                            context,
-                          ).showSnackBar(SnackBar(content: Text(e.message)));
-                        }
-                      }
-                    },
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-    subject.dispose();
-    topic.dispose();
-    minutes.dispose();
-  }
-
-  static final BoxDecoration _cardDeco = BoxDecoration(
-    color: AppColors.surface,
-    borderRadius: BorderRadius.circular(14),
-    border: Border.all(color: AppColors.border),
-  );
-
-  String _dateLabel(DateTime utc) {
-    return DateFormat.yMd(
-      Localizations.localeOf(context).toString(),
-    ).add_Hm().format(utc.toLocal());
   }
 }

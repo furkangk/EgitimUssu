@@ -15,7 +15,7 @@ updated: 2026-11-29
 > **Platform uygulamaları:** Flutter → [`mobile_flutter.md`](mobile_flutter.md) §11-12 (Dart `app_colors.dart` vb.) ·
 > Angular → [`web_angular.md`](web_angular.md) (Tailwind `theme.extend`). Çelişki halinde **bu dosya esastır.**
 >
-> **Güncelleme:** 2026-11-29 (`errorText`) · 2026-11-26 (rol başlığı/alt menü renkleri; K6 kronometre `textBody`/`skyDashed`) · 2026-06-28
+> **Güncelleme:** 2026-11-29 (`errorText`) · 2026-11-28 (G3 geçmiş takvimi `heatMid`/`heatMidText`) · 2026-11-26 (rol başlığı/alt menü renkleri; K6 kronometre `textBody`/`skyDashed`) · 2026-06-28
 
 ---
 
@@ -83,6 +83,7 @@ Faz 0.6 hedefi olan "UI tasarım sistemi ve bileşen kütüphanesi" doğrultusun
 | `dashedBorder` | `#C7CDD6` | `0xFFC7CDD6` | Kesik çizgili kenar |
 | `textBody` | `#4B5563` | `0xFF4B5563` | Kronometre (K6): seçili olmayan segment yazısı, "Kaldığın yerden" etiketi, Vazgeç |
 | `skyDashed` | `#9CB4CF` | `0xFF9CB4CF` | Kronometre (K6): "Unuttuğun bir çalışmayı ekle" kesik kenarı |
+| `heatMid` / `heatMidText` | `#8FD3D5` / `#0B3B3D` | `0xFF8FD3D5` / `0xFF0B3B3D` | Çalışma geçmişi (G3) ay takvimi orta kademe (30–59 dk); az = `tealSurface`/`tealText`, çok = `tealText` zemin + beyaz |
 
 **Semantik durum renkleri (hata/aciliyet):** Aciliyet-kademeli kartlar (geciken ödev/ödeme) ve uyarı alanları için.
 Her durumun rolleri: `accent` (metin/ikon/chip) · `surface` (en açık kart zemini) · `surfaceStrong` (avatar/chip zemini) · `border`.
@@ -178,7 +179,7 @@ Tüm kart/sheet/panel **bu tek token'ı** kullanır; ekran başına ayrı `BoxSh
 
 ---
 
-*Tasarım Sistemi | Güncelleme: 2026-11-26*
+*Tasarım Sistemi | Güncelleme: 2026-11-28*
 
 ## 16 Kasım 2026 — PDF taslaklarıyla hizalama
 

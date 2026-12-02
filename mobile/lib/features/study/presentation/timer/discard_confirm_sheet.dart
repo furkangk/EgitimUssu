@@ -7,6 +7,30 @@ import 'package:flutter/material.dart';
 Future<bool> showDiscardConfirm(
   BuildContext context, {
   required int elapsedMinutes,
+}) {
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  return showDangerConfirm(
+    context,
+    title: l10n.krono_confirmTitle,
+    body: l10n.krono_confirmBody(elapsedMinutes),
+    keepLabel: l10n.krono_confirmBack,
+    confirmLabel: l10n.krono_confirmDiscard,
+    keepKey: const Key('krono-confirm-back'),
+    confirmKey: const Key('krono-confirm-discard'),
+  );
+}
+
+/// Geri alınamaz işlem için alttan açılan onay (K6 kalıbı): başlık, açıklama,
+/// [keepLabel] lacivert dolu, [confirmLabel] kırmızı çerçeveli. Yalnız onay
+/// `true` döner; vazgeç, dışarı dokunma ve sistem geri `false`.
+Future<bool> showDangerConfirm(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String keepLabel,
+  required String confirmLabel,
+  Key? keepKey,
+  Key? confirmKey,
 }) async {
   final bool? result = await showModalBottomSheet<bool>(
     context: context,
@@ -15,19 +39,37 @@ Future<bool> showDiscardConfirm(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (context) => _DiscardConfirmSheet(elapsedMinutes: elapsedMinutes),
+    builder: (context) => _DangerConfirmSheet(
+      title: title,
+      body: body,
+      keepLabel: keepLabel,
+      confirmLabel: confirmLabel,
+      keepKey: keepKey,
+      confirmKey: confirmKey,
+    ),
   );
   return result ?? false;
 }
 
-class _DiscardConfirmSheet extends StatelessWidget {
-  const _DiscardConfirmSheet({required this.elapsedMinutes});
+class _DangerConfirmSheet extends StatelessWidget {
+  const _DangerConfirmSheet({
+    required this.title,
+    required this.body,
+    required this.keepLabel,
+    required this.confirmLabel,
+    this.keepKey,
+    this.confirmKey,
+  });
 
-  final int elapsedMinutes;
+  final String title;
+  final String body;
+  final String keepLabel;
+  final String confirmLabel;
+  final Key? keepKey;
+  final Key? confirmKey;
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
     final double bottom = MediaQuery.paddingOf(context).bottom;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(16, 12, 16, 28 + bottom),
@@ -49,7 +91,7 @@ class _DiscardConfirmSheet extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(
-              l10n.krono_confirmTitle,
+              title,
               style: const TextStyle(
                 fontSize: 18,
                 height: 24 / 18,
@@ -60,7 +102,7 @@ class _DiscardConfirmSheet extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            l10n.krono_confirmBody(elapsedMinutes),
+            body,
             style: const TextStyle(
               fontSize: 14,
               height: 20 / 14,
@@ -74,8 +116,8 @@ class _DiscardConfirmSheet extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: _SheetButton(
-                  key: const Key('krono-confirm-back'),
-                  label: l10n.krono_confirmBack,
+                  key: keepKey,
+                  label: keepLabel,
                   background: AppColors.primary,
                   foreground: AppColors.surface,
                   onTap: () => Navigator.of(context).pop(false),
@@ -84,8 +126,8 @@ class _DiscardConfirmSheet extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _SheetButton(
-                  key: const Key('krono-confirm-discard'),
-                  label: l10n.krono_confirmDiscard,
+                  key: confirmKey,
+                  label: confirmLabel,
                   background: AppColors.surface,
                   foreground: AppColors.error,
                   border: AppColors.errorBorder,

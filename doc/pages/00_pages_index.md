@@ -53,7 +53,7 @@ updated: 2026-11-29
 | Kronometre | `/study/timer` | [study_student](study_student.md) | 🟢 |
 | Deneme gir | `/study/test` | [study_student](study_student.md) | 🟢 |
 | Hedefler & paylaşım | `/study/goals` | [study_student](study_student.md) | 🟢 |
-| Çalışma geçmişi | `/study/history` | [study_student](study_student.md) | 🟢 |
+| Çalışma geçmişi | `/study/history` | [study_student](study_student.md) §G3 (ay ısı takvimi + Testler, yerinde düzenle/sil) | 🟢 |
 | Rozetler (Profil › rozet özeti) | `/study/achievements` | [study_student](study_student.md) §R2 (seçili rozet paneli + vitrin) | 🟢 (R2 2026-11-28; giriş artık Profil'deki rozet özeti) |
 | Dersler & Konular (Derslerim → Ders araçları) | `/study/catalog` | [study_student](study_student.md) | 🟢 (2026-07-09: ders/konu kataloğu yönetimi) |
 | Notlarım (Derslerim → Ders araçları) | `/study/notes` | [study_student](study_student.md) | 🟢 (2026-07-09: öğrenci kendi ders notları) |
@@ -228,3 +228,5 @@ Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti
 Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
 
 Güncelleme: 2026-11-28 — Rozetler R2 (seçili rozet paneli + Tümü/Kazanılan/Yoldaki + 3 sütun vitrin).
+
+Güncelleme: 2026-11-28 — Çalışma geçmişi G3 (ay takvimi + seçili gün + Testler; Haftalık sekmesi ve yüzen manuel seans düğmesi kalktı).

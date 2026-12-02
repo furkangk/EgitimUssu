@@ -160,9 +160,9 @@ Türkçe karaktersiz yazım ("Cikis yap", "Odeme hatirlatmalari") ürünün öze
 
 ### Cursor ile liste devamı (P19 Task 7)
 
-Ödev, çalışma geçmişi/notlar ve bildirim merkezinde ilk sayfa50kayıttır; aşağı kaydırınca devam eder. Kısa ilk sayfa görünümü doldurur. Devam hatası yüklenmiş satırları silmez, yeniden deneme aynı cursor'u kullanır; hata varken otomatik tekrar döngüsü kurulmaz. Yenileme/filtre değişimi cursor'u ve istek neslini sıfırlar; gecikmiş eski sonuç atılır. Öğretmen ödev özet/filtre sayıları yalnız yüklenen kayıtlar içindir ve bu kapsam etiketle görünürdür. Genel öğretmen panelinin toplamı ise bütün sayfalardan gelir.
+Ödev, notlar ve bildirim merkezinde ilk sayfa 50 kayıttır (çalışma geçmişi 2026-11-28'den beri ay bazında tam yüklenir, sonsuz kaydırmaz); aşağı kaydırınca devam eder. Kısa ilk sayfa görünümü doldurur. Devam hatası yüklenmiş satırları silmez, yeniden deneme aynı cursor'u kullanır; hata varken otomatik tekrar döngüsü kurulmaz. Yenileme/filtre değişimi cursor'u ve istek neslini sıfırlar; gecikmiş eski sonuç atılır. Öğretmen ödev özet/filtre sayıları yalnız yüklenen kayıtlar içindir ve bu kapsam etiketle görünürdür. Genel öğretmen panelinin toplamı ise bütün sayfalardan gelir.
 
-*Güncelleme: 2026-11-16 — P19 Task 7.*
+*Güncelleme: 2026-11-28 — çalışma geçmişi ay bazında yüklenir (G3) · 2026-11-16 — P19 Task 7.*
 
 ## P20 T1 — gerçek veri ve kullanılabilir eylem
 

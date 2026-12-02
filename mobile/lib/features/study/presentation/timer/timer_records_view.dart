@@ -1,5 +1,3 @@
-import 'dart:ui' show PathMetric;
-
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/study/domain/study_contracts.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/timer/timer_form_parts.dart';
@@ -126,7 +124,7 @@ class _TimerRecordsViewState extends State<TimerRecordsView> {
             onSubmit: _submit,
           )
         else
-          _DashedAddButton(label: l10n.krono_addForgotten, onTap: _openForm),
+          TimerDashedButton(label: l10n.krono_addForgotten, onTap: _openForm),
         const SizedBox(height: 16),
         _RecordsList(
           state: state,
@@ -145,111 +143,21 @@ class _TimerRecordsViewState extends State<TimerRecordsView> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            onPressed: () =>
-                context.push('/study/history?studentId=${widget.studentId}'),
+            onPressed: () async {
+              final TimerRecordsCubit records = context
+                  .read<TimerRecordsCubit>();
+              await context.push(
+                '/study/history?studentId=${widget.studentId}',
+              );
+              // Geçmişte düzenlenen/silinen kayıt geri dönünce görünsün.
+              if (mounted) await records.load(widget.studentId);
+            },
             child: Text(l10n.krono_allHistory),
           ),
         ),
       ],
     );
   }
-}
-
-class _DashedAddButton extends StatelessWidget {
-  const _DashedAddButton({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: Material(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: CustomPaint(
-            painter: const _DashedRRectPainter(
-              color: AppColors.skyDashed,
-              radius: 12,
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 52),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    const Icon(
-                      Icons.add_rounded,
-                      size: 18,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 1px kesik çizgili yuvarlatılmış dikdörtgen kenar.
-class _DashedRRectPainter extends CustomPainter {
-  const _DashedRRectPainter({required this.color, required this.radius});
-
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Paint paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    final Path path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          (Offset.zero & size).deflate(0.5),
-          Radius.circular(radius),
-        ),
-      );
-    const double dash = 6;
-    const double gap = 4;
-    for (final PathMetric metric in path.computeMetrics()) {
-      double distance = 0;
-      while (distance < metric.length) {
-        canvas.drawPath(metric.extractPath(distance, distance + dash), paint);
-        distance += dash + gap;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedRRectPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.radius != radius;
 }
 
 class _AddForm extends StatelessWidget {
@@ -340,7 +248,7 @@ class _AddForm extends StatelessWidget {
             Row(
               children: <Widget>[
                 Expanded(
-                  child: _OutlineButton(
+                  child: TimerOutlineButton(
                     label: l10n.krono_cancel,
                     onPressed: saving ? null : onCancel,
                   ),
@@ -424,51 +332,6 @@ class _DateField extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                 ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _OutlineButton extends StatelessWidget {
-  const _OutlineButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      enabled: onPressed != null,
-      child: Material(
-        color: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppColors.border),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onPressed,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textBody,
-                  ),
-                ),
               ),
             ),
           ),
