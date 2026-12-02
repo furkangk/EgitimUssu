@@ -68,13 +68,17 @@ public sealed class RealTeacherDashboardOccurrenceTests(ContainerFixture fixture
     {
         Skip.IfNot(fixture.Available, "Docker gerekli.");
         using var infrastructure = RealInfrastructure.Use(fixture);
-        var clock = new Clock();
+        // Silme kuralı gerçek IClock'la "ders gelecekte mi" diye bakar (IClock testte gerçek kalır: JWT, kiralar).
+        // Bu yüzden zaman çizelgesi sabit bir tarihe değil, bugüne kurulur: takvimin "şimdi"si bugün 21:30Z
+        // (TR 00:30), seri ertesi gün 14:00Z'de başlar — gerçek saate göre de hep gelecekte kalır.
+        var now = DateTime.UtcNow.Date.AddHours(21).AddMinutes(30);
+        var clock = new Clock { UtcNow = now };
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.ConfigureTestServices(services => services.AddSingleton<ILocalCalendar>(new LocalCalendar("Europe/Istanbul", clock))));
         var (teacher, teacherId, student) = await Setup(factory, "10.194.2.1");
         using (teacher)
         {
-            var anchor = new DateTime(2026, 11, 15, 14, 0, 0, DateTimeKind.Utc);
+            var anchor = now.Date.AddDays(1).AddHours(14);
             var series = await Schedule(teacher, teacherId, student, anchor, "FREQ=DAILY;COUNT=30");
             await Task.WhenAll(Plan(factory), Plan(factory));
             Assert.Equal(15, (await Items(factory, teacherId)).Length);
@@ -93,12 +97,13 @@ public sealed class RealTeacherDashboardOccurrenceTests(ContainerFixture fixture
             Assert.Equal(13, rows.Count(i => i.ItemId == newId && !i.IsCancelled));
             Assert.All(rows.Where(i => i.ItemId == series && i.OccurrenceStartUtc >= cutoff), i => Assert.True(i.IsCancelled));
             // Yeni olay olmadan bir hafta ilerleme: yeni haftanın satırları üretilir, eskiler budanır.
-            clock.UtcNow = Now.AddDays(7);
+            clock.UtcNow = now.AddDays(7);
             await Plan(factory);
             rows = await Items(factory, teacherId);
             Assert.Equal(16, rows.Count(i => i.ItemId == newId && !i.IsCancelled));
             Assert.DoesNotContain(rows, i => i.ItemId == series && !i.IsCancelled);
-            Assert.All(rows, i => Assert.True(i.OccursAtUtc >= new DateTime(2026, 11, 20, 21, 0, 0, DateTimeKind.Utc)));
+            // Pencere yerel dünden başlar: bir hafta sonraki günün bir öncesi, TR 00:00 = 21:00Z.
+            Assert.All(rows, i => Assert.True(i.OccursAtUtc >= now.Date.AddDays(6).AddHours(21)));
             Assert.Equal(HttpStatusCode.NoContent, (await teacher.DeleteAsync($"/api/scheduling/lessons/{newId}")).StatusCode);
             await Replay(factory, newId, "LessonScheduleDeletedDomainEvent");
             Assert.All(await Items(factory, teacherId), i => Assert.True(i.IsCancelled));

@@ -41,9 +41,10 @@ public sealed class RealLocalDayBoundaryTests(ContainerFixture fixture)
         await ReadIdAsync(await CreateLessonAsync(teacher, teacherUserId, studentId, Utc(2026, 11, 17, 20, 0), 60));                // Sal 23:00–00:00 TR
 
         // Gecikmiş: en erken vadeli TRY (100 + 200) ve USD (50) — farklı para birimleri toplanmaz.
-        await CreateOverduePaymentAsync(teacher, teacherUserId, studentId, "TRY", 100m, daysAgo: 10);
-        await CreateOverduePaymentAsync(teacher, teacherUserId, studentId, "USD", 50m, daysAgo: 5);
-        await CreateOverduePaymentAsync(teacher, teacherUserId, studentId, "TRY", 200m, daysAgo: 3);
+        // Vadeler sabit "şimdi"ye göre kurulur: gecikme takvimin bugününe göre ölçülür, gerçek tarihe göre değil.
+        await CreateOverduePaymentAsync(teacher, teacherUserId, studentId, "TRY", 100m, WednesdayJustAfterMidnight.AddDays(-10));
+        await CreateOverduePaymentAsync(teacher, teacherUserId, studentId, "USD", 50m, WednesdayJustAfterMidnight.AddDays(-5));
+        await CreateOverduePaymentAsync(teacher, teacherUserId, studentId, "TRY", 200m, WednesdayJustAfterMidnight.AddDays(-3));
 
         using var summary = await GetJsonAsync(teacher, $"/api/teachers/profiles/{teacherUserId}/dashboard-summary");
         var root = summary.RootElement;
@@ -151,7 +152,7 @@ public sealed class RealLocalDayBoundaryTests(ContainerFixture fixture)
         });
 
     private static async Task CreateOverduePaymentAsync(
-        HttpClient teacher, Guid teacherUserId, Guid studentId, string currency, decimal amount, int daysAgo)
+        HttpClient teacher, Guid teacherUserId, Guid studentId, string currency, decimal amount, DateTime dueDateUtc)
     {
         var response = await teacher.PostAsJsonAsync("/api/payments/records", new
         {
@@ -163,7 +164,7 @@ public sealed class RealLocalDayBoundaryTests(ContainerFixture fixture)
             currency,
             expectedAmount = amount,
             collectedAmount = 0m,
-            dueDateUtc = DateTime.UtcNow.AddDays(-daysAgo),
+            dueDateUtc,
             collectedOnUtc = (DateTime?)null,
             status = 1,
             billingPeriodStartUtc = (DateTime?)null,
