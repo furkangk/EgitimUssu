@@ -113,16 +113,46 @@ class ConversationTile extends StatelessWidget {
                     children: [
                       Row(
                         children: [
+                          // MS4: rol ayrı satırda değil, adın hemen yanında hap.
+                          // Uzun ad kısalır, hap ve saat görünür kalır. Büyük yazıda
+                          // hap adın yanına sığmıyorsa adın altına iner (ad kaybolmasın).
                           Expanded(
-                            child: Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.titleSmall
-                                  ?.copyWith(
-                                    color: AppColors.textPrimary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final role = conversation.counterpartRole;
+                                final name = Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleSmall
+                                      ?.copyWith(
+                                        color: AppColors.textPrimary,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                );
+                                final fitsBeside =
+                                    _RolePill.widthOf(context, role) +
+                                        8 +
+                                        _minNameWidth <=
+                                    constraints.maxWidth;
+                                if (fitsBeside) {
+                                  return Row(
+                                    children: [
+                                      Flexible(child: name),
+                                      const SizedBox(width: 8),
+                                      _RolePill(role: role),
+                                    ],
+                                  );
+                                }
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    name,
+                                    const SizedBox(height: 4),
+                                    _RolePill(role: role),
+                                  ],
+                                );
+                              },
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -131,20 +161,12 @@ class ConversationTile extends StatelessWidget {
                               conversation.lastMessageOnUtc,
                               AppLocalizations.of(context),
                             ),
+                            // textMuted beyaz zeminde 4.5:1'in altında kalıyordu.
                             style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: AppColors.textMuted),
+                                ?.copyWith(color: AppColors.textSecondary),
                           ),
                         ],
                       ),
-                      Text(switch (conversation.counterpartRole) {
-                        kParticipantRoleTeacher => AppLocalizations.of(
-                          context,
-                        ).chat_teacher,
-                        kParticipantRoleParent => AppLocalizations.of(
-                          context,
-                        ).chat_parent,
-                        _ => AppLocalizations.of(context).chat_student,
-                      }),
                       const SizedBox(height: 4),
                       Row(
                         children: [
@@ -230,6 +252,83 @@ class _Avatar extends StatelessWidget {
           color: color,
           fontWeight: FontWeight.w800,
         ),
+      ),
+    );
+  }
+}
+
+/// Sohbet satırında adın hap yanında kalabilmesi için ada bırakılan en az genişlik.
+const double _minNameWidth = 72;
+
+/// Sohbet satırında karşı tarafın rolü: avatarla aynı renk ailesinde küçük hap.
+class _RolePill extends StatelessWidget {
+  const _RolePill({required this.role});
+
+  final String role;
+
+  static const double _horizontalPadding = 8;
+
+  static (String, Color, Color) _spec(String role, AppLocalizations l10n) =>
+      switch (role) {
+        kParticipantRoleTeacher => (
+          l10n.chat_teacher,
+          AppColors.primaryLight,
+          AppColors.primary,
+        ),
+        kParticipantRoleParent => (
+          l10n.chat_parent,
+          AppColors.tealSurface,
+          AppColors.tealText,
+        ),
+        _ => (l10n.chat_student, AppColors.infoSurface, AppColors.infoText),
+      };
+
+  static TextStyle? _textStyle(BuildContext context, Color color) =>
+      Theme.of(context).textTheme.labelSmall?.copyWith(
+        color: color,
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        height: 1,
+      );
+
+  /// Hapın bu bağlamdaki genişliği (kullanıcının yazı ölçeği dahil).
+  static double widthOf(BuildContext context, String role) {
+    final (label, _, foreground) = _spec(role, AppLocalizations.of(context));
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: _textStyle(context, foreground)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width + _horizontalPadding * 2;
+    painter.dispose();
+    return width;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, background, foreground) = _spec(
+      role,
+      AppLocalizations.of(context),
+    );
+
+    return Container(
+      // Sabit yükseklik değil: büyük yazıda hap yazıyla birlikte büyür (accessibility.md).
+      constraints: const BoxConstraints(minHeight: 20),
+      padding: const EdgeInsets.symmetric(
+        horizontal: _horizontalPadding,
+        vertical: 2,
+      ),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: _textStyle(context, foreground),
       ),
     );
   }

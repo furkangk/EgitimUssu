@@ -10,7 +10,7 @@ code_refs:
   - mobile/lib/features/messaging/domain/messaging_contracts.dart
   - mobile/lib/features/messaging/data/repositories/messaging_repository_impl.dart
   - mobile/lib/features/messaging/presentation/widgets/messaging_widgets.dart
-updated: 2026-11-17
+updated: 2026-12-02
 ---
 
 # Mesajlar (Gelen Kutusu)
@@ -27,7 +27,7 @@ updated: 2026-11-17
 | Bölüm | Kaynak | Not |
 |-------|--------|-----|
 | Başlık | `ConversationsState.totalUnread` | "N okunmamış mesaj"; sıfırsa alt başlık hiç çizilmez |
-| Sohbet satırı | `GET /conversations` | Avatar (baş harf) + karşı taraf + son mesaj önizlemesi + göreli zaman + okunmamış rozeti |
+| Sohbet satırı | `GET /conversations` | Avatar (baş harf) + karşı tarafın adı ve hemen yanında rol hapı (Öğrenci mavi / Veli teal / Öğretmen lacivert, avatarla aynı renk ailesi) + göreli zaman (`textSecondary`) · alt satırda son mesaj önizlemesi + okunmamış rozeti. Kart iki satırdır (MS4) |
 | Engel işareti | `isBlocked` | Satırda kırmızı 🚫; sohbete girilebilir ama yazılamaz |
 | Boş durum | — | "Henüz mesajın yok" + nereden sohbet başlatılacağı |
 
@@ -77,3 +77,9 @@ GET `/api/students/profiles/{studentId}/teachers` yalnız profil sahibi, onaylı
 Mobil sohbet yüklemesi ve görünürlük poll'u ayrıntıyı yeniler. İlişki bitince geçmiş kalır, composer gizlenir ve açıklama görünür; 403 `messaging.relationship_ended` gönderimi/yeniden denemeyi hemen kapatır. Bekleyen mesaj metni ve composer taslağı korunur. Kuşak ve izin revizyonu gecikmiş poll'un daha yeni engeli/kimliği geri almasını önler. Dar görünüm ve tr/en üç rol widget testleri vardır. Şikayet/moderasyon P12, fiziksel cihaz/FCM yayın öncesi doğrulama olarak açıktır.
 
 *Güncelleme: 2026-11-26 — `MessagingHeader` gelen kutusundan kaldırıldı (ortak `RoleScaffold` başlığı); "N okunmamış" satırı listenin üstünde, geri düğmesi yok.*
+
+## MS4 — Rol hapı (2026-12-02)
+
+Tasarım turunda (öneri tuvali `mesajlar` sayfası, MS4–MS6) MS4 seçildi ve ana tuvaldeki Mesajlar ekranına işlendi. Adın altındaki ayrı rol satırı ("Öğrenci" / "Veli" / "Öğretmen") kalktı; rol, adın hemen yanında avatarla aynı renk ailesinde küçük bir hap oldu (`_RolePill`). Kart üç satırdan ikiye indi. Uzun ad kısalır, hap ve saat her zaman görünür kalır. Hap sabit yükseklikte değildir (en az 20px), büyük yazıda büyür; hap ile en az 72px ad aynı satıra sığmıyorsa (ör. 320px + 2× yazı) hap adın altına iner, ad kaybolmaz ve satır taşmaz (tr/en 2× testleri). Saat rengi `textMuted`'tan `textSecondary`'ye koyulaştı (beyaz zeminde 4.5:1). Ayrı gölgeli kartlar, renkli avatar, kırmızı okunmamış rozeti ve kilit/engel ikonları değişmedi. Yalnız mobil; sunucu ya da ek istek yok.
+
+Güncelleme: 2026-12-02

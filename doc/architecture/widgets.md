@@ -5,7 +5,7 @@ tags: [mimari, widget, flutter]
 authority: code
 code_refs:
   - mobile/lib/shared/widgets/**
-updated: 2026-11-29
+updated: 2026-12-02
 ---
 
 # 🧩 Ortak Widget Kataloğu (Shared Widgets)
@@ -17,7 +17,7 @@ updated: 2026-11-29
 > **Otorite:** Bir widget kodda varsa **kod doğruluk kaynağıdır** (sınıf adı, parametreler buradan alınır). Token
 > değerleri → [`design_system.md`](design_system.md). Karmaşık widget'ın derin tasarımı kendi dosyasındadır (ör. tab → [`../tab_widget.md`](../tab_widget.md)).
 >
-> **Güncelleme:** 2026-11-28 (`NotSharedCard`; paylaşım kartı; ortak `AppSwitch`; Hedefler kart bileşenleri) · 2026-11-27 (RoleScaffold üst boşluk + başlık düğmesi tekrar itme/semantik düzeltmeleri) · 2026-11-26 (RoleHeader + RoleScaffold + S2NavBar alt menü) · 2026-11-16 (dar ekran ve %200 metin ölçeği: dropdown uzun seçenekleri satıra sarar, hata kartında tekrar düğmesi ayrı satırdadır, boş durum kısa alanda kaydırılabilir).
+> **Güncelleme:** 2026-12-02 (`ConversationTile` rol hapı, MS4) · 2026-11-28 (`NotSharedCard`; paylaşım kartı; ortak `AppSwitch`; Hedefler kart bileşenleri) · 2026-11-27 (RoleScaffold üst boşluk + başlık düğmesi tekrar itme/semantik düzeltmeleri) · 2026-11-26 (RoleHeader + RoleScaffold + S2NavBar alt menü) · 2026-11-16 (dar ekran ve %200 metin ölçeği: dropdown uzun seçenekleri satıra sarar, hata kartında tekrar düğmesi ayrı satırdadır, boş durum kısa alanda kaydırılabilir).
 
 ---
 
@@ -96,7 +96,7 @@ updated: 2026-11-29
 | Katalog | Kod (sınıf @ dosya) | API (özet) | Kural / Varyant | Durum |
 |---------|---------------------|------------|-----------------|-------|
 | MessagingHeader | `MessagingHeader` @ `messaging_widgets.dart` | `title, subtitle?, trailing?` | Geri düğmeli üst bar (bildirim merkezindekiyle aynı dil); `trailing` engelleme menüsünü taşır | 🟢 |
-| ConversationTile | `ConversationTile` @ `messaging_widgets.dart` | `conversation, title, onTap` | Gelen kutusu satırı: baş-harf avatarı + ad + önizleme + göreli zaman + okunmamış rozeti + engel ikonu. Min yükseklik 56 (ux_rules §6), `splashColor: primaryLight` | 🟢 |
+| ConversationTile | `ConversationTile` @ `messaging_widgets.dart` | `conversation, title, onTap` | Gelen kutusu satırı (MS4, 2026-12-02): baş-harf avatarı + ad ve hemen yanında rol hapı (`_RolePill`, 20px, 11/700: öğrenci `infoSurface`/`infoText`, veli `tealSurface`/`tealText`, öğretmen `primaryLight`/`primary`; en az 20px yükseklik, büyük yazıda büyür; uzun ad kısalır, hap ve saat görünür kalır; hap + 72px ad satıra sığmazsa (dar ekran + büyük yazı) hap adın altına iner) + göreli zaman (`textSecondary`) + önizleme + okunmamış rozeti + kilit/engel ikonu. Ayrı rol satırı yok, kart iki satır. Min yükseklik 56 (ux_rules §6), `splashColor: primaryLight` | 🟢 |
 | MessageBubble | `MessageBubble` @ `messaging_widgets.dart` | `message, isMine, onRetry` | Kendi mesajı sağda `primary` zeminde, karşı taraf solda `surface`; silinmişte `tabBackground` + italik "Bu mesaj silindi"; altında saat / "Gönderiliyor…" / hata + "Tekrar dene". Okundu ✓✓ **yalnız kendi** mesajında | 🟢 |
 | MessageComposer | `MessageComposer` @ `messaging_widgets.dart` | `enabled, onSend, disabledHint?` | 1-5 satır büyüyen alan + 48px yuvarlak gönder düğmesi. `enabled: false` iken alan **hiç çizilmez**, yerine `errorSurface` zeminli açıklama gelir — boşuna yazdırmak yerine neden söylenir | 🟢 |
 
