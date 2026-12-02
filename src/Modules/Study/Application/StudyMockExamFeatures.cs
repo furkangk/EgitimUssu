@@ -1,5 +1,6 @@
 using EgitimUssu.Modules.Study.Domain;
 using EgitimUssu.Shared.Application;
+using EgitimUssu.Shared.Contracts;
 using EgitimUssu.Shared.Kernel;
 
 namespace EgitimUssu.Modules.Study.Application;
@@ -129,5 +130,42 @@ public sealed class CreateMockExamCommandHandler
             testResults.Select(t => t.ToResponse()).ToArray());
 
         return Result<MockExamResponse>.Success(response);
+    }
+}
+
+public sealed record ListMockExamsQuery(Guid StudentId, string? ExamType, int? Limit)
+    : IQuery<Result<IReadOnlyList<MockExamSummaryResponse>>>, IStudentScopedRequest;
+
+public sealed record MockExamSummaryResponse(Guid Id, string ExamType, DateTime TakenOnUtc, decimal TotalNet);
+
+public sealed class ListMockExamsQueryHandler
+    : IQueryHandler<ListMockExamsQuery, Result<IReadOnlyList<MockExamSummaryResponse>>>
+{
+    private const int DefaultLimit = 20;
+    private const int MaxLimit = 100;
+
+    private readonly IStudyRepository _repository;
+    private readonly StudyMembershipResolver _membership;
+    private readonly IClock _clock;
+
+    public ListMockExamsQueryHandler(IStudyRepository repository, StudyMembershipResolver membership, IClock clock)
+    {
+        _repository = repository;
+        _membership = membership;
+        _clock = clock;
+    }
+
+    public async Task<Result<IReadOnlyList<MockExamSummaryResponse>>> Handle(ListMockExamsQuery query, CancellationToken cancellationToken)
+    {
+        // Free deneme geçmişi son 30 güne kısılır; Premium sınırsız (ListTestResults ile aynı kural).
+        var tier = await _membership.CurrentTierAsync(cancellationToken);
+        var fromUtc = MembershipGate.ClampFrom(tier, null, _clock.UtcNow);
+        var limit = Math.Clamp(query.Limit ?? DefaultLimit, 1, MaxLimit);
+
+        var exams = await _repository.ListMockExamsAsync(query.StudentId, query.ExamType, fromUtc, limit, cancellationToken);
+        IReadOnlyList<MockExamSummaryResponse> payload = exams
+            .Select(x => new MockExamSummaryResponse(x.Id, x.ExamType, x.TakenOnUtc, x.TotalNet))
+            .ToArray();
+        return Result<IReadOnlyList<MockExamSummaryResponse>>.Success(payload);
     }
 }

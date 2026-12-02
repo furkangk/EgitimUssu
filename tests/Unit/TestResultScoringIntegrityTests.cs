@@ -49,6 +49,7 @@ public sealed class TestResultScoringIntegrityTests
         public Task AddTestAsync(TestResult testResult, CancellationToken cancellationToken) => throw new NotImplementedException();
         public void RemoveTest(TestResult testResult) => throw new NotImplementedException();
         public Task AddMockExamAsync(MockExam mockExam, CancellationToken cancellationToken) => throw new NotImplementedException();
+        public Task<IReadOnlyList<MockExam>> ListMockExamsAsync(Guid studentId, string? examType, DateTime? fromUtc, int limit, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<MockExam>>(Array.Empty<MockExam>());
         public Task<StudyGoal?> GetActiveGoalAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task AddGoalAsync(StudyGoal goal, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task<StudyStreak?> GetStreakAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();

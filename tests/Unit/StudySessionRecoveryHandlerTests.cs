@@ -149,6 +149,7 @@ public sealed class StudySessionRecoveryHandlerTests
         public Task AddTestAsync(TestResult testResult, CancellationToken cancellationToken) => throw new NotImplementedException();
         public void RemoveTest(TestResult testResult) => throw new NotImplementedException();
         public Task AddMockExamAsync(MockExam mockExam, CancellationToken cancellationToken) => throw new NotImplementedException();
+        public Task<IReadOnlyList<MockExam>> ListMockExamsAsync(Guid studentId, string? examType, DateTime? fromUtc, int limit, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<MockExam>>(Array.Empty<MockExam>());
         public Task AddGoalAsync(StudyGoal goal, CancellationToken cancellationToken) => throw new NotImplementedException();
         public void RemoveTopic(StudyTopic topic) => throw new NotImplementedException();
         public Task<IReadOnlyList<StudentSubjectCatalog>> ListCatalogSubjectsAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();

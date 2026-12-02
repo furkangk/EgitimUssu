@@ -525,6 +525,120 @@ class StudyRepositoryImpl implements StudyRepository {
   }
 
   @override
+  Future<MockExamResult> createMockExam(
+    String studentId, {
+    required String examType,
+    required DateTime takenOnUtc,
+    required List<MockExamSectionInput> sections,
+  }) async {
+    if (_mock) {
+      final taken = takenOnUtc.toUtc();
+      final results = <TestResult>[
+        for (final (i, s) in sections.indexed)
+          TestResult(
+            id: 'mock-test-${DateTime.now().microsecondsSinceEpoch}-$i',
+            subject: s.subject,
+            testName: s.testName,
+            testType: 'MockExam',
+            totalQuestions: s.totalQuestions,
+            correct: s.correct,
+            wrong: s.wrong,
+            blank: s.blank,
+            net:
+                s.correct -
+                s.wrong / (s.penaltyDivisor <= 0 ? 4 : s.penaltyDivisor),
+            takenOnUtc: taken,
+          ),
+      ];
+      return MockExamResult(
+        id: 'mock-exam-${DateTime.now().microsecondsSinceEpoch}',
+        examType: examType,
+        takenOnUtc: taken,
+        totalNet: results.fold<double>(0, (a, r) => a + r.net),
+        sections: results,
+      );
+    }
+    final r = await _apiClient.post(
+      '$_base/students/$studentId/mock-exams',
+      data: <String, dynamic>{
+        'examType': examType,
+        'takenOnUtc': takenOnUtc.toUtc().toIso8601String(),
+        'subjects': [
+          for (final s in sections)
+            <String, dynamic>{
+              'subject': s.subject,
+              'testName': s.testName,
+              'totalQuestions': s.totalQuestions,
+              'correct': s.correct,
+              'wrong': s.wrong,
+              'blank': s.blank,
+              'penaltyDivisor': s.penaltyDivisor,
+            },
+        ],
+      },
+    );
+    return MockExamResult(
+      id: '${r['id']}',
+      examType: '${r['examType']}',
+      takenOnUtc: DateTime.parse('${r['takenOnUtc']}').toUtc(),
+      totalNet: (r['totalNet'] as num?)?.toDouble() ?? 0,
+      sections: (r['subjects'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(StudyMappers.test)
+          .toList(),
+    );
+  }
+
+  @override
+  Future<List<MockExamSummary>> listMockExams(
+    String studentId, {
+    String? examType,
+    int limit = 5,
+  }) async {
+    if (_mock) return const <MockExamSummary>[];
+    final r = await _apiClient.getList(
+      '$_base/students/$studentId/mock-exams',
+      queryParameters: {
+        if (examType != null) 'examType': examType,
+        'limit': limit,
+      },
+    );
+    return r
+        .whereType<Map<String, dynamic>>()
+        .map(
+          (j) => MockExamSummary(
+            id: '${j['id']}',
+            examType: '${j['examType']}',
+            takenOnUtc: DateTime.parse('${j['takenOnUtc']}').toUtc(),
+            totalNet: (j['totalNet'] as num?)?.toDouble() ?? 0,
+          ),
+        )
+        .toList();
+  }
+
+  @override
+  Future<List<TestResult>> listRecentTests(
+    String studentId, {
+    String? subject,
+    String? topic,
+    int limit = 20,
+  }) async {
+    if (_mock) return const <TestResult>[];
+    final r = await _apiClient.get(
+      '$_base/students/$studentId/test-results',
+      queryParameters: {
+        if (subject != null) 'subject': subject,
+        if (topic != null) 'topic': topic,
+        'limit': limit,
+      },
+    );
+    return (r['items'] as List<dynamic>)
+        .whereType<Map<String, dynamic>>()
+        .map(StudyMappers.test)
+        .toList();
+  }
+
+  @override
   Future<TestResult> recordTest(
     String studentId, {
     required String subject,

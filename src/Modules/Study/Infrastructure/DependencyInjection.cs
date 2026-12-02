@@ -45,6 +45,7 @@ public static class DependencyInjection
         AddStudentScopedQueryAuthorizer<ListStudySessionsQuery>(services);
         AddStudentScopedQueryAuthorizer<WeeklySummaryQuery>(services);
         AddStudentScopedQueryAuthorizer<ListTestResultsQuery>(services);
+        AddStudentScopedQueryAuthorizer<ListMockExamsQuery>(services);
         AddStudentScopedQueryAuthorizer<NetTrendQuery>(services);
         AddStudentScopedQueryAuthorizer<GetStudyGoalsQuery>(services);
         AddStudentScopedQueryAuthorizer<GetStreakQuery>(services);
@@ -105,6 +106,7 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<CreateMockExamCommand, Result<MockExamResponse>>, CreateMockExamCommandHandler>();
         services.AddScoped<IQueryHandler<GetTestResultQuery, Result<TestResultResponse>>, GetTestResultQueryHandler>();
         services.AddScoped<IQueryHandler<ListTestResultsQuery, Result<PagedResult<TestResultResponse>>>, ListTestResultsQueryHandler>();
+        services.AddScoped<IQueryHandler<ListMockExamsQuery, Result<IReadOnlyList<MockExamSummaryResponse>>>, ListMockExamsQueryHandler>();
         services.AddScoped<IQueryHandler<NetTrendQuery, Result<NetTrendResponse>>, NetTrendQueryHandler>();
 
         // Hedef / streak / başarım / paylaşım / dashboard

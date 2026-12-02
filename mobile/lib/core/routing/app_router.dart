@@ -230,6 +230,8 @@ class AppRouter {
           path: '/study/test',
           builder: (context, state) => TestEntryPage(
             studentId: state.uri.queryParameters['studentId'] ?? '',
+            initialSubject: state.uri.queryParameters['subject'],
+            initialType: state.uri.queryParameters['type'],
           ),
         ),
         GoRoute(
