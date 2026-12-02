@@ -4,7 +4,7 @@ summary: "Öğrenci ekranlarının UX/UI vizyonu — günlük kullanım, hız, m
 tags: [rol, ogrenci, ux, tasarim]
 status: "🟡"
 authority: derived
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 # 🎓 Öğrenci Deneyimi (Student UX) — EğitimÜssü
@@ -16,7 +16,7 @@ updated: 2026-11-27
 > teknik detay → [`ogrenci.md`](ogrenci.md), ekran envanteri → [`../pages/00_pages_index.md`](../pages/00_pages_index.md).
 >
 > İlgili: [`00_roller_genel_bakis.md`](00_roller_genel_bakis.md) · [`ogrenci.md`](ogrenci.md) · [`../architecture/design_system.md`](../architecture/design_system.md) · [`../architecture/ux_rules.md`](../architecture/ux_rules.md)
-> **Güncelleme:** 2026-08-19
+> **Güncelleme:** 2026-11-28
 
 ---
 
@@ -114,8 +114,8 @@ Bottom Navigation kullanılacaktır — **maksimum 4 sekme**:
 > keşif/arama işlevi Faz 4'te farklı bir giriş noktasıyla ele alınacak.
 > Eski rotalar geri-uyum için redirect'lenir: `/student/tests`→`/student/performance`, `/student/calendar`→`/student/lessons`,
 > `/student/studies`→`/student-home` (Task 3, sayfa silindi), `/student/more`→`/student/profile` (Task 6, sayfa silindi).
-> **Derslerim** sayfasının içeriği hâlâ eski Takvim ekranı (`student_calendar_page.dart`), artık liste sonunda
-> **Ders araçları** bölümüyle genişledi (Task 4). Eski **Diğer** hub'ı (`student_more_page.dart`) **kaldırıldı** (Task 6,
+> **Derslerim** sayfası (`student_calendar_page.dart`) 2026-11-28'de **D3-A** düzenine geçti (§9a); sonunda
+> **Ders araçları** bölümü (Dersler ve konular · Ödevlerim) yer alır. Eski **Diğer** hub'ı (`student_more_page.dart`) **kaldırıldı** (Task 6,
 > 2026-07-21): tüm girdileri diğer sekmelere dağıtıldı — Rozetler/Hedefler → Çalış kısayolları (Task 2), Öğretmenlerim/
 > Dersler & Konular/Ödevlerim/Notlarım → Derslerim "Ders araçları" (Task 4), Gelişimim → Performans (Task 3),
 > Velim/Gizlilik/Bildirim/Abonelik/Ayarlar & Güvenlik/Çıkış → Profil'in yeni **Ayarlar menüsü** (Task 6). **Profil**
@@ -129,10 +129,10 @@ Bottom Navigation kullanılacaktır — **maksimum 4 sekme**:
 >   `/student/progress`). Çalışmalarım'ın sayaç/başlat/istatistik (seri/hafta/toplam gün) kısmı Task 2'de zaten
 >   `/student-home`'a taşınmıştı; bu görevde kalan analiz widget'ları da taşındı ve kaynak sayfa silindi.
 > - **Derslerim** (eski Takvim) 🟢: öğrencinin birleşik ders programı — öğretmenin planladığı dersler (salt-okunur, "Öğretmen"
->   rozeti, öncelikli) + öğrencinin kendi oluşturduğu dersler (renkli, düzenle/sil). Ay takvimi (`SfCalendar`) → seçili gün
->   listesi. "Ders ekle" ile tek/tekrarlı (günlük/haftalık/aylık) kişisel ders eklenir; öğretmen dersinin saatine kendi dersi
+>   rozeti, öncelikli) + öğrencinin kendi oluşturduğu dersler (renkli, düzenle/sil). Kompakt noktalı ay takvimi → seçili gün
+>   zaman çizelgesi. Gün listesinin altındaki "Ders ekle" ile tek/haftalık kişisel ders eklenir; öğretmen dersinin saatine kendi dersi
 >   eklenemez (çakışma reddi). Bkz. m04 §2.3.
-> - **Öğretmenlerim** (artık Derslerim → "Ders araçları"nden açılır) 🟡: **yalnızca bağlı öğretmen(ler)i** gösterir. **Öğretmen(ler)im 🟢** gerçek — bağlı öğretmen(ler)
+> - **Öğretmenlerim** (Profil → Ayarlar menüsünden açılır) 🟡: **yalnızca bağlı öğretmen(ler)i** gösterir. **Öğretmen(ler)im 🟢** gerçek — bağlı öğretmen(ler)
 >   güvenli öğrenci-kapsamlı derslerin (`GET /scheduling/students/{id}/lessons`, sahiplik `IStudentDirectory` ile doğrulanır, IDOR koruması)
 >   `teacherUserId` kümesinden türetilir, profilleri `GET /api/teachers/profiles/{userId}` ile getirilip bilgi kartı olarak gösterilir
 >   (avatar hero + ad/doğrulama + branş/konum/format meta + deneyim/eğitim/ücret istatistik bloğu + "Hakkında"; öğrenci ekranlarıyla tutarlı, birden fazla öğretmen desteklenir). Dersler bu ekranda listelenmez (Derslerim'de).
@@ -285,21 +285,18 @@ Her hedef **Progress Bar** ile gösterilecektir.
 
 ---
 
-## 9a. Derslerim (2026-07-08; başlık + Ders araçları — Task 4, 2026-07-21)
+## 9a. Derslerim (2026-07-08; D3-A yeniden tasarımı — 2026-11-28)
 
 Öğrencinin **kişisel eğitim asistanı** vizyonunun (§1) merkez parçası: öğrenci bir öğretmeni olmasa bile kendi
 çalışma programını kurar ve her gün buradan yönetir.
 
-- **Birleşik görünüm:** Öğretmenin planladığı özel dersler + öğrencinin kendi oluşturduğu dersler bir arada.
-- **Öncelik:** Öğretmen dersleri salt-okunur ve "Öğretmen" rozetiyle öne çıkar; öğrenci o slota kendi dersini ekleyemez.
-- **Kendi programı:** "Ders ekle" (tam ekran form) ile ders adı, saat, hatırlatma ve tek/tekrarlı (günlük·haftalık·aylık,
-  bitiş tarihli) seçim. Örn. *her Pazartesi 15:00–16:00 Matematik*.
-- **Etkileşim:** Gerçek ay takvimi (`SfCalendar` ay görünümü, günlerde nokta göstergesi — öğretmen takvim sayfasıyla aynı bileşen) → seçilen günün listesi. Kendi dersinde düzenle/sil.
+- **Birleşik görünüm:** Öğretmenin planladığı özel dersler + öğrencinin kendi oluşturduğu dersler bir arada; Tümü/Kendi/Öğretmen filtre çipleri.
+- **Öncelik:** Öğretmen dersleri salt-okunur; öğrenci o slota kendi dersini ekleyemez (yalnız bilgi kutusu + sunucu reddi).
+- **Düzen:** Filtre çipleri + sağda Takvim/Liste ikon düğmesi → Takvim'de kompakt ay (günde en çok 3 renkli nokta; "Yalnız bu haftayı göster / Tüm ayı göster" daraltması) → seçili günün zaman çizelgesi kartları (solda saat, nokta + çizgi, sağda beyaz kart; sol şerit yok) → gün listesinin altında tam genişlik **"<Gün>'e ders ekle"** (yüzen düğme yok) → Ders araçları (Dersler ve konular · Ödevlerim). Ay satırı (‹ ay › Bugün) iki modda da vardır; Bugün modu değiştirmez. Liste modu gün gün gider: içinde bulunulan ayda bugünden en az iki hafta (ay sonunda kısalmaz), diğer aylarda ayın tamamı.
+- **Etkileşim:** Öğretmen dersine dokununca Ders Detayı; **kendi dersine dokununca kart yerinde açılır** — Başla (Kronometre) · Düzenle · çöp (alttan "Ders silinsin mi?" onayı). Açılır menü/seçenek sayfası yok.
+- **Kendi programı (form v2):** Ders (katalog çipleri veya "Yeni ders") + Konu · Zaman (Tek sefer / Her hafta; gün düğmeleri, başlangıç/bitiş tarihi, başlangıç/bitiş saati, otomatik süre) · Hatırlatma · Not. Hazır süre çipi yok; tarih/saat serbest seçilir. Doğrulama hataları kırmızı satırla gösterilir ve Kaydet pasifleşir; boş ders adı hatası ise öğrenci adı değiştirmeden kırmızı gösterilmez (taze formda süre satırı kalır). Formun ifade edemediği mevcut tekrarlar (aylık, her N hafta/gün, sayıyla biten, bitişsiz haftalık) dokunulmadıkça aynen korunur.
 - **Kronometre bağlantısı (§6):** Kronometre ders seçicisi takvimden beslenir; ders seçmeden başlatınca **serbest çalışma** kaydedilir.
-- **Ders araçları (Task 4, 2026-07-21):** takvim + seçili gün listesinin altında 4 tonlu-ikon giriş kartı ile
-  ilgili ekranlara kısayol: **Dersler & Konular** (→`/study/catalog`), **Ödevlerim** (→`/student/assignments`),
-  **Öğretmenlerim** (→`/student/teacher`), **Notlarım** (→`/study/notes`). Bu ekranlar hâlâ kendi rotalarında yaşar;
-  Derslerim yalnızca giriş noktası ekler (eski Diğer hub'ı kaldırıldı — Task 6, 2026-07-21).
+- **Ders araçları:** Dersler ve konular (→`/study/catalog`) ve Ödevlerim (→`/student/assignments`); Öğretmenlerim/Notlarım Profil'e taşındı (Task 6).
 
 Teknik: `GET /scheduling/students/{id}/calendar` (tekrarlar backend'de genişletilir) — bkz. [`../modules/m04_scheduling.md`](../modules/m04_scheduling.md) §2.3.
 
@@ -311,7 +308,7 @@ Bu sekme **yalnızca öğretmen bağlıysa** görünmelidir. Öğretmen(ler), ö
 `teacherUserId` kümesinden türetilir; hiç öğretmen yoksa boş durum kartı gösterilir.
 
 İçerik yalnızca bağlı öğretmen(ler)in bilgi kartıdır; dersler bu ekranda değil **Derslerim** ekranında listelenir
-(Derslerim'in Ders araçları bölümünden de bu ekrana kısayol var — §9a).
+(Derslerim'den Ders Detayı üzerinden ulaşılır — §9a).
 
 - **Öğretmen bilgi kartı 🟢** — açılır-kapanır gradient hero kartı: varsayılan yalnızca başlık (navy→mavi degrade band + avatar + ad + doğrulama rozeti + başlık + branş pill'i + sağda aç/kapat oku); oka/başlığa dokununca gövde açılır (deneyim/eğitim/ücret istatistik satırı + konum/format meta + "Hakkında" biyografi) (`GET /api/teachers/profiles/{userId}`). Birden fazla öğretmen desteklenir.
 - Ders notu (yakında)
@@ -419,6 +416,8 @@ AI yeni ekran tasarlarken aşağıdaki kurallara uymalıdır:
 
 ---
 
-*Öğrenci Deneyimi (Student UX) — Vizyon & Tasarım Hedefi | Güncelleme: 2026-08-19*
+*Öğrenci Deneyimi (Student UX) — Vizyon & Tasarım Hedefi | Güncelleme: 2026-11-28*
 
 Güncelleme: 2026-11-27 — `AppPageHeader` anıları `RoleScaffold`'a düzeltildi.
+
+Güncelleme: 2026-11-28 — Derslerim D3-A düzeni ve ders formu v2 (§9a).

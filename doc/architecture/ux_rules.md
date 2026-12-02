@@ -3,7 +3,7 @@ title: "UX Kuralları"
 summary: "Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları; rol bazlı öncelikler"
 tags: [mimari, ux, navigasyon]
 authority: derived
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 # 📐 UX Kuralları — EğitimÜssü
@@ -275,3 +275,13 @@ Güncelleme: 2026-11-26 — itilen ekranlarda başlık/geri kuralı (Task 3).
 Güncelleme: 2026-11-27 — Bottom Navigation maddesi S2'ye hizalandı.
 
 Güncelleme: 2026-11-27 — Son inceleme düzeltmeleri: sistem geri engellenmez (Ders Detayı `PopScope` kaldırıldı, çağıranlar dönüşte yenilenir), başlık düğmeleri aynı ekranı ikinci kez itmez, kök durum çubuğu stili koyu.
+
+## Derslerim — kart eylemi ve ekle düğmesi (2026-11-28)
+
+- Kart eylemleri (Başla/Düzenle/Sil) alttan seçenek sayfası veya açılır menü yerine **kartın içinde yerinde** açılır.
+- Listeyi örten yüzen "ekle" düğmesi yerine, listenin altında **satır içi tam genişlik** ekle düğmesi kullanılır (Derslerim).
+- Ders formu: taze formda boş ders adı hatası ("Ders adını yaz.") kullanıcı o alanı değiştirmeden kırmızı gösterilmez; Kaydet yine pasif kalır. Diğer doğrulama hataları hemen görünür.
+- Ders formu: kayıt sürerken × düğmesi pasiftir ama **sistem geri engellenmez** (`PopScope` yok; yanıt `mounted` denetimiyle karşılanır).
+- Görünüm modu (Takvim/Liste) "Bugün" ile değişmez.
+
+Güncelleme: 2026-11-28
