@@ -77,4 +77,9 @@ abstract final class AppColors {
   // Kronometre (K6) — 2026-11-26 tasarimi.
   static const Color textBody = Color(0xFF4B5563);
   static const Color skyDashed = Color(0xFF9CB4CF);
+
+  // Çalışma geçmişi (G3) ay takvimi ısı kademeleri: az = tealSurface /
+  // tealText, çok = tealText zemin + beyaz yazı; orta kademe:
+  static const Color heatMid = Color(0xFF8FD3D5);
+  static const Color heatMidText = Color(0xFF0B3B3D);
 }

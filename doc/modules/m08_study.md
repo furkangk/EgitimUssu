@@ -31,7 +31,7 @@ updated: 2026-11-26
 - **Application (CQRS)** (`StudyContracts/SessionFeatures/TestFeatures/ProgressFeatures/Policies`): Start/Pause/Resume/Complete/Discard/Manual seans komutları; RecordTest; UpdateGoals; UpdateSharing. Sorgular: session, list-sessions, weekly-summary, test, list-tests, net-trend, goals, streak, achievements, sharing, dashboard. `StudyCompletionService` (konu rollup + streak + başarım değerlendirme), `AchievementEvaluator`, `StudyOwnershipGuard`/`StudyLinkResolver`.
 - **Infrastructure**: `StudyDbContext` 8 `DbSet` + EF config'ler (snake_case, enum→string), `StudyRepository` (tek unit-of-work), `AddStudyModule` DI, `StudyDesignTimeDbContextFactory`, **`InitialStudy` migration** (`study` şeması + achievement katalog seed'i 10 rozet).
 - **API** (`API/StudyModule.cs`): §3'teki tüm uçlar, `AuthenticatedUser` politikası, sahiplik yetkilendirmesi, hata→HTTP eşlemesi.
-- **Mobil** (`mobile/lib/features/study/`): `student-home` (dashboard), `study/timer`, `study/test`, `study/goals` (+paylaşım), `study/history` (seans/deneme/haftalık + manuel), `study/achievements`. Rol bazlı `redirect` (öğrenci → `/student-home`). Self-register: profil yoksa `SelfRegistered` olarak otomatik oluşturulur.
+- **Mobil** (`mobile/lib/features/study/`): `student-home` (dashboard), `study/timer`, `study/test`, `study/goals` (+paylaşım), `study/history` (G3: ay ısı takvimi + seçili günün seansları, yerinde düzenle/sil/elle ekle; Testler: net farkı + yerinde düzenle/sil), `study/achievements`. Rol bazlı `redirect` (öğrenci → `/student-home`). Self-register: profil yoksa `SelfRegistered` olarak otomatik oluşturulur.
 
 ### ✅ Doğrulama (2026-07-04, InMemory + gerçek uçlar)
 Öğrenci kaydı → self profil → start/pause/resume/complete (mola muhasebesi), tek-aktif-seans **409**, manuel giriş, **test net=28** (30−8/4), günlük/haftalık özet, streak=1, dashboard, paylaşım güncelleme ve **sahiplik izolasyonu (başka öğrenci 403)** uçtan uca doğrulandı. Not: başarım kazanımı katalog seed'i migration ile geldiği için Postgres'te devrededir (InMemory'de seed uygulanmaz).
@@ -465,7 +465,7 @@ RegisterStudyDay → seri devam/kırılma → StreakMilestoneReached / StreakBro
 
 - `study_dashboard` — bugünkü çalışma, haftalık özet kartı, streak göstergesi, son test, aktif hedef.
 - `study_timer` — konu seç → başlat / mola / devam / bitir; canlı kronometre + mola sayacı; seans sonu özet + not. **K6 (2026-11-26):** iki sekme — Kronometre (Programdan/Serbest/Elle gir hazırlığı, "Kaldığın yerden devam et", hedef süre) ve Kayıtlarım (son tamamlanmış seanslar + unutulan çalışmayı `POST …/sessions/manual` ile ekleme); ayrıntı [`../pages/study_student.md`](../pages/study_student.md). Aktif seans K6: 60 çentikli hedef kadranı, yuvarlak Mola ver / Bitir (molada yalnız Devam et), × → onay sayfası olmadan `discard` yok, özet → "Kayıtlarıma git". Hedef süre sunucuda tutulmaz; mobil cihazda `krono_target_<sessionId>` olarak saklar (yeniden açılışta geri yüklenir, tamamla/iptalde silinir).
-- `study_history` — geçmiş seanslar listesi + haftalık süre grafiği + konu dağılımı (pasta/çubuk).
+- `study_history` — G3 (2026-11-28): ay ısı takvimi + seçili günün seansları (düzenle/sil/elle ekle) ve Testler (önceki sonuca göre net farkı, düzenle/sil); haftalık grafik Çalışma ekranında ve Performans'ta.
 - `manual_session` — kronometresiz geçmiş çalışma girişi (`study_history` ve K6 ile kronometrenin Kayıtlarım sekmesi; aynı uç).
 - `test_entry` — deneme/test girişi (doğru/yanlış/boş → net otomatik).
 - `test_performance` — konu/ders bazlı net trend grafiği (artış/azalış).
@@ -563,7 +563,7 @@ PRD §Faz 2: "Öğrenci kendi çalışmalarını öğretmen olmadan takip eder."
 
 `GET /students/{studentId}/sessions?from=&to=&subject=&after=&limit=&after=&limit=`, `/test-results?subject=&topic=&from=&to=&after=&limit=` ve `/notes?after=&limit=` sayfalıdır. Parametresiz çağrıda eski dizi biçimiyle ilk50 korunur. Seans StartedAtUtc, test TakenOnUtc, not CreatedOnUtc anahtarını kullanır; not düzenlemek sayfa sırasını değiştirmez. Free son30gün geçmiş kapısı seans/test sorgusunda **her sayfadan önce** uygulanır. Öğrenci önekli üç zaman+Id indeksi `ListKeysetIndexes` ile eklenir.
 
-Çalışma geçmişinin seans ve deneme sekmeleri bağımsız cursor; notlar ayrı cursor kullanır. Yükleme hatası yeniden denenebilir; yenilemeden önce başlayan eski istek yeni listeyi ezmez. Bu ekranlar tr/en ARB kullanır. Performans/analiz gibi tam geçmiş isteyen eski mobil repository metotları yeni sayfaları sırayla birleştirir; istatistikleri ilk50'de kesmez. İç seri/özet sorguları isteğe bağlı KeysetPage olmadan tam kaynağı okur.
+Notlar cursor ile sayfalanır. Çalışma geçmişi (G3, 2026-11-28) sayfalı listeyi ekranda kaydırmaz: görünen ayın seansları `from/to` ile tüm sayfaları okunarak, testler tam liste olarak yüklenir. Yükleme hatası yeniden denenebilir; yenilemeden önce başlayan eski istek yeni listeyi ezmez. Bu ekranlar tr/en ARB kullanır. Performans/analiz gibi tam geçmiş isteyen eski mobil repository metotları yeni sayfaları sırayla birleştirir; istatistikleri ilk50'de kesmez. İç seri/özet sorguları isteğe bağlı KeysetPage olmadan tam kaynağı okur.
 
 **#272 ölçümü:** Gerçek, ayrı PostgreSQL veritabanında 5.000 tamamlanmış seans +5.000 test için `StudyStatisticsReader` iki dar SELECT ile yaklaşık28–32ms ve4,5MB tahsis kullandı. Değerler yerel test ölçümüdür. Kesin M10/M14 yeniden hesap anlamını korumak için sözleşme ve tam kaynak okuması tutuldu; UI sınırı bu okuyucuya uygulanmaz. Bellek ve maliyet geçmişle doğrusal büyür; ölçek artışında P26'da SQL özet/streaming sözleşmesi ayrıca değerlendirilmelidir.
 
@@ -585,3 +585,19 @@ Mobil ana sayfadaki sabit haftalık sayaçlar, tahmini net hedefi ve sabit konu 
 Mobil çalışma/performans/ders detayı kartları, kronometre ve katalog çipleri dar ekran/büyük yazıya uyarlanmıştır. Backend ve Study sözleşmeleri değişmedi.
 
 *Güncelleme: 2026-11-26 — K6: kronometre Kronometre/Kayıtlarım sekmeleri; manuel seans Kayıtlarım'dan da eklenir; aktif seans kadranı, onaylı iptal, özet ve cihazda saklanan hedef süre (backend değişmedi).*
+
+## Mobil istemci — Çalışma geçmişi G3 (2026-11-28)
+
+`StudyRepository` artık backend'de zaten olan uçların istemcisini içerir (backend değişmedi):
+
+| Metot | Uç | Not |
+|---|---|---|
+| `listSessionsBetween(studentId, fromUtc, toUtc)` | `GET /students/{id}/sessions?from=&to=&after=&limit=100` | imleçle tüm sayfalar; ay takvimi (yerel ay başı → sonraki ay başı) |
+| `editSession(id, subject, topic, effectiveMinutes, personalNote)` | `PUT /sessions/{id}` | yalnız tamamlanmış seans; tarih alanı yok |
+| `deleteSession(id)` | `DELETE /sessions/{id}` | konu rollup sunucuda yeniden türetilir |
+| `editTest(original, total, correct, wrong, blank)` | `PUT /test-results/{id}` | diğer alanlar orijinalden; `penaltyDivisor: null` → sunucu mevcut böleni korur |
+| `deleteTest(id)` | `DELETE /test-results/{id}` | |
+
+Free üyelikte `MembershipGate.ClampFrom` son 30 günü döndürdüğü için takvimde daha eski ay seçilince bilgi notu gösterilir. Aylık toplam ucu yoktur; ay toplamı ve gün ısısı istemcide seans listesinden hesaplanır.
+
+*Güncelleme: 2026-11-28 — G3 mobil istemci uçları.*

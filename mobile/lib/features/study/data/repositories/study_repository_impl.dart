@@ -513,6 +513,130 @@ class StudyRepositoryImpl implements StudyRepository {
   }
 
   @override
+  Future<List<StudySession>> listSessionsBetween(
+    String studentId, {
+    required DateTime fromUtc,
+    required DateTime toUtc,
+  }) async {
+    final DateTime from = fromUtc.toUtc();
+    final DateTime to = toUtc.toUtc();
+    if (_mock) {
+      return _mockSessions(studentId)
+          .where(
+            (StudySession s) =>
+                !s.startedAtUtc.isBefore(from) && s.startedAtUtc.isBefore(to),
+          )
+          .toList();
+    }
+    final List<StudySession> items = <StudySession>[];
+    String? cursor;
+    do {
+      final Map<String, dynamic> response = await _apiClient.get(
+        '$_base/students/$studentId/sessions',
+        queryParameters: <String, dynamic>{
+          'from': from.toIso8601String(),
+          'to': to.toIso8601String(),
+          if (cursor != null) 'after': cursor,
+          'limit': 100,
+        },
+      );
+      items.addAll(
+        (response['items'] as List<dynamic>)
+            .whereType<Map<String, dynamic>>()
+            .map(StudyMappers.session),
+      );
+      cursor = response['nextCursor'] as String?;
+    } while (cursor != null);
+    return items;
+  }
+
+  @override
+  Future<StudySession> editSession(
+    String sessionId, {
+    required String subject,
+    String? topic,
+    required int effectiveMinutes,
+    String? personalNote,
+  }) async {
+    if (_mock) {
+      return _mockSession(
+        id: sessionId,
+        subject: subject,
+        topic: topic,
+        status: 'Completed',
+        effectiveMinutes: effectiveMinutes,
+        personalNote: personalNote,
+      );
+    }
+    final Map<String, dynamic> r = await _apiClient.put(
+      '$_base/sessions/$sessionId',
+      data: <String, dynamic>{
+        'subject': subject,
+        'topic': topic,
+        'effectiveMinutes': effectiveMinutes,
+        'personalNote': personalNote,
+      },
+    );
+    return StudyMappers.session(r);
+  }
+
+  @override
+  Future<void> deleteSession(String sessionId) async {
+    if (_mock) return;
+    await _apiClient.delete('$_base/sessions/$sessionId');
+  }
+
+  @override
+  Future<TestResult> editTest(
+    TestResult original, {
+    required int totalQuestions,
+    required int correct,
+    required int wrong,
+    required int blank,
+  }) async {
+    if (_mock) {
+      return TestResult(
+        id: original.id,
+        subject: original.subject,
+        topic: original.topic,
+        testName: original.testName,
+        testType: original.testType,
+        totalQuestions: totalQuestions,
+        correct: correct,
+        wrong: wrong,
+        blank: blank,
+        net: correct - wrong / 4,
+        durationMinutes: original.durationMinutes,
+        takenOnUtc: original.takenOnUtc,
+      );
+    }
+    final Map<String, dynamic> r = await _apiClient.put(
+      '$_base/test-results/${original.id}',
+      data: <String, dynamic>{
+        'subject': original.subject,
+        'topic': original.topic,
+        'testType': original.testType,
+        'testName': original.testName,
+        'totalQuestions': totalQuestions,
+        'correct': correct,
+        'wrong': wrong,
+        'blank': blank,
+        // null → sunucu mevcut ceza bölenini korur (LGS 3, YKS 4).
+        'penaltyDivisor': null,
+        'durationMinutes': original.durationMinutes,
+        'takenOnUtc': original.takenOnUtc.toUtc().toIso8601String(),
+      },
+    );
+    return StudyMappers.test(r);
+  }
+
+  @override
+  Future<void> deleteTest(String testResultId) async {
+    if (_mock) return;
+    await _apiClient.delete('$_base/test-results/$testResultId');
+  }
+
+  @override
   Future<List<TestResult>> listTests(String studentId) async {
     final items = <TestResult>[];
     String? cursor;
