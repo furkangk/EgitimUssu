@@ -405,12 +405,20 @@ void widgetTests() {
           ),
         );
         await tester.pumpAndSettle();
-        final action = find.widgetWithText(
-          OutlinedButton,
-          locale == 'tr' ? 'İptal talebi' : 'Cancellation request',
+        // D2b: talep özet kartın ⋯ düğmesinden, tür seçimiyle açılır.
+        final action = find.widgetWithIcon(
+          IconButton,
+          Icons.more_horiz_rounded,
         );
-        await tester.ensureVisible(action);
+        expect(
+          tester.widget<IconButton>(action).tooltip,
+          locale == 'tr' ? 'Ertele veya iptal et' : 'Reschedule or cancel',
+        );
         await tester.tap(action);
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.text(locale == 'tr' ? 'İptal talebi' : 'Cancellation request'),
+        );
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextFormField), 'Exam');
         await tester.tap(
@@ -424,7 +432,24 @@ void widgetTests() {
         expect(repo.sentKind, LessonChangeRequestKind.cancel);
         expect(repo.writes, 1);
         expect(sessions.reads, 2);
-        expect(tester.widget<OutlinedButton>(action).onPressed, isNull);
+        // Bekleyen talep varken ⋯ pasif, durum bandı görünür.
+        expect(tester.widget<IconButton>(action).onPressed, isNull);
+        expect(
+          find.text(
+            locale == 'tr'
+                ? 'Öğretmen yanıtı bekleniyor'
+                : AppLocalizations.of(
+                    tester.element(action),
+                  ).p21request_pending,
+          ),
+          findsOneWidget,
+        );
+        final resourcesTab = find.text(
+          locale == 'tr' ? 'Kaynaklar' : 'Resources',
+        );
+        await tester.ensureVisible(resourcesTab);
+        await tester.tap(resourcesTab);
+        await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
           find.text(locale == 'tr' ? 'Ders kaynakları' : 'Lesson resources'),
           300,

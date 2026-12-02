@@ -1702,6 +1702,58 @@
   },
   "krono_goalReached": "Reached",
   "krono_goToRecords": "Go to my records",
+  "studentLessonDetail_join": "Join lesson",
+  "studentLessonDetail_joinIn": "Join · {time}",
+  "@studentLessonDetail_joinIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "studentLessonDetail_inHoursMinutes": "{hours} h {minutes} min",
+  "@studentLessonDetail_inHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "studentLessonDetail_inMinutes": "{minutes} min",
+  "@studentLessonDetail_inMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "studentLessonDetail_openMap": "Open in maps",
+  "studentLessonDetail_message": "Message",
+  "studentLessonDetail_completed": "Lesson completed",
+  "studentLessonDetail_cancelled": "Lesson cancelled",
+  "studentLessonDetail_more": "Reschedule or cancel",
+  "studentLessonDetail_requestTitle": "Lesson request",
+  "studentLessonDetail_study": "Study",
+  "studentLessonDetail_addNote": "Add note",
+  "studentLessonDetail_tests": "Tests",
+  "studentLessonDetail_topics": "Topics",
+  "studentLessonDetail_shortcuts": "Shortcuts for this lesson",
+  "studentLessonDetail_tabAssignments": "Assignments",
+  "studentLessonDetail_tabNotes": "My notes",
+  "studentLessonDetail_tabResources": "Resources",
+  "studentLessonDetail_allAssignments": "All my assignments",
+  "studentLessonDetail_dueOn": "Due {date}",
+  "@studentLessonDetail_dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "studentLessonDetail_overdue": "Overdue",
   "hist_title": "Study history",
   "hist_tabSessions": "Sessions",
   "hist_tabTests": "Tests",

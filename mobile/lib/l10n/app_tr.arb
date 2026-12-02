@@ -1823,6 +1823,58 @@
   },
   "krono_goalReached": "Ulaşıldı",
   "krono_goToRecords": "Kayıtlarıma git",
+  "studentLessonDetail_join": "Derse katıl",
+  "studentLessonDetail_joinIn": "Katıl · {time}",
+  "@studentLessonDetail_joinIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "studentLessonDetail_inHoursMinutes": "{hours} sa {minutes} dk",
+  "@studentLessonDetail_inHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "studentLessonDetail_inMinutes": "{minutes} dk",
+  "@studentLessonDetail_inMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "studentLessonDetail_openMap": "Haritada aç",
+  "studentLessonDetail_message": "Mesaj",
+  "studentLessonDetail_completed": "Ders tamamlandı",
+  "studentLessonDetail_cancelled": "Ders iptal edildi",
+  "studentLessonDetail_more": "Ertele veya iptal et",
+  "studentLessonDetail_requestTitle": "Ders için talep",
+  "studentLessonDetail_study": "Çalış",
+  "studentLessonDetail_addNote": "Not ekle",
+  "studentLessonDetail_tests": "Testler",
+  "studentLessonDetail_topics": "Konular",
+  "studentLessonDetail_shortcuts": "Bu ders için kısayollar",
+  "studentLessonDetail_tabAssignments": "Ödevler",
+  "studentLessonDetail_tabNotes": "Notlarım",
+  "studentLessonDetail_tabResources": "Kaynaklar",
+  "studentLessonDetail_allAssignments": "Tüm ödevlerim",
+  "studentLessonDetail_dueOn": "Son gün: {date}",
+  "@studentLessonDetail_dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "studentLessonDetail_overdue": "Süresi geçti",
   "hist_title": "Çalışma geçmişi",
   "hist_tabSessions": "Çalışmalar",
   "hist_tabTests": "Testler",

@@ -11,10 +11,20 @@ import 'package:flutter/material.dart';
 
 /// Öğrencinin kendi ders notları. Öğretmenin ders notundan ayrı; öğrenci kendi dersleri için
 /// başlık + içerik (+ opsiyonel ders/konu) ile not ekler, düzenler, siler.
+///
+/// [openEditor] ders detayındaki "Not ekle" kısayolu içindir: sayfa açılır açılmaz yeni not
+/// editörü [initialSubject] dolu gelir (`/study/notes?subject=…&new=1`).
 class StudyNotesPage extends StatefulWidget {
-  const StudyNotesPage({super.key, required this.studentId});
+  const StudyNotesPage({
+    super.key,
+    required this.studentId,
+    this.initialSubject,
+    this.openEditor = false,
+  });
 
   final String studentId;
+  final String? initialSubject;
+  final bool openEditor;
 
   @override
   State<StudyNotesPage> createState() => _StudyNotesPageState();
@@ -64,6 +74,11 @@ class _StudyNotesPageState extends State<StudyNotesPage> {
   void initState() {
     super.initState();
     _load();
+    if (widget.openEditor) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openEditor(initialSubject: widget.initialSubject);
+      });
+    }
   }
 
   Future<void> _load() async {
@@ -93,7 +108,10 @@ class _StudyNotesPageState extends State<StudyNotesPage> {
     }
   }
 
-  Future<void> _openEditor({StudyNote? existing}) async {
+  Future<void> _openEditor({
+    StudyNote? existing,
+    String? initialSubject,
+  }) async {
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -101,8 +119,11 @@ class _StudyNotesPageState extends State<StudyNotesPage> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) =>
-          _NoteEditor(studentId: widget.studentId, existing: existing),
+      builder: (_) => _NoteEditor(
+        studentId: widget.studentId,
+        existing: existing,
+        initialSubject: initialSubject,
+      ),
     );
     if (saved == true) await _load();
   }
@@ -255,10 +276,15 @@ class _NoteCard extends StatelessWidget {
 }
 
 class _NoteEditor extends StatefulWidget {
-  const _NoteEditor({required this.studentId, this.existing});
+  const _NoteEditor({
+    required this.studentId,
+    this.existing,
+    this.initialSubject,
+  });
 
   final String studentId;
   final StudyNote? existing;
+  final String? initialSubject;
 
   @override
   State<_NoteEditor> createState() => _NoteEditorState();
@@ -280,7 +306,9 @@ class _NoteEditorState extends State<_NoteEditor> {
     super.initState();
     _title = TextEditingController(text: widget.existing?.title ?? '');
     _body = TextEditingController(text: widget.existing?.body ?? '');
-    _subject = TextEditingController(text: widget.existing?.subject ?? '');
+    _subject = TextEditingController(
+      text: widget.existing?.subject ?? widget.initialSubject?.trim() ?? '',
+    );
     _topic = TextEditingController(text: widget.existing?.topic ?? '');
   }
 

@@ -9,15 +9,15 @@ code_refs:
   - mobile/lib/features/messaging/presentation/cubit/chat_cubit.dart
   - mobile/lib/features/messaging/presentation/widgets/messaging_widgets.dart
   - mobile/lib/features/messaging/presentation/open_conversation_action.dart
-updated: 2026-11-17
+updated: 2026-11-28
 ---
 
 # Sohbet
 
 > **Route:** `/messages/:conversationId` · **Feature:** `messaging` · **Veri:** 🟢 `/api/messaging`
-> **Giriş:** gelen kutusundan satıra dokunma · "Mesaj gönder" düğmeleri · **push bildirimine dokunma**
+> **Giriş:** gelen kutusundan satıra dokunma · "Mesaj gönder" düğmeleri · öğrenci Ders Detayı özet kartındaki **Mesaj** (öğretmen dersi, 2026-11-28) · **push bildirimine dokunma**
 > **State:** `ChatCubit` (ekran ömrü)
-> **Güncelleme:** 2026-11-15
+> **Güncelleme:** 2026-11-28
 
 ---
 

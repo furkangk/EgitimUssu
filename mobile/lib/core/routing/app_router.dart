@@ -246,6 +246,8 @@ class AppRouter {
           path: '/study/test',
           builder: (context, state) => TestEntryPage(
             studentId: state.uri.queryParameters['studentId'] ?? '',
+            initialSubject: state.uri.queryParameters['subject'],
+            initialType: state.uri.queryParameters['type'],
           ),
         ),
         GoRoute(
@@ -258,6 +260,8 @@ class AppRouter {
           path: '/study/notes',
           builder: (context, state) => StudyNotesPage(
             studentId: state.uri.queryParameters['studentId'] ?? '',
+            initialSubject: state.uri.queryParameters['subject'],
+            openEditor: state.uri.queryParameters['new'] == '1',
           ),
         ),
         GoRoute(
