@@ -51,6 +51,7 @@ public sealed class StudyModule : ModuleDefinition
         group.MapGet("/students/{studentId:guid}/test-results", ListTestsAsync).WithSummary("Öğrencinin deneme sonuçlarını listeler");
         group.MapGet("/students/{studentId:guid}/net-trend", NetTrendAsync).WithSummary("Ders/konu bazlı net trendini getirir");
         group.MapPost("/students/{studentId:guid}/mock-exams", CreateMockExamAsync).WithSummary("Çok dersli deneme sınavı kaydeder (net dersler üzerinden toplanır)");
+        group.MapGet("/students/{studentId:guid}/mock-exams", ListMockExamsAsync).WithSummary("Öğrencinin deneme sınavlarını listeler (yeniden eskiye)");
 
         // Hedef / streak / başarım / paylaşım / dashboard
         group.MapGet("/students/{studentId:guid}/goals", GetGoalsAsync).WithSummary("Aktif çalışma hedeflerini getirir");
@@ -148,6 +149,12 @@ public sealed class StudyModule : ModuleDefinition
 
     private static async Task<IResult> NetTrendAsync(HttpContext ctx, Guid studentId, string? subject, string? topic, IQueryDispatcher dispatcher, CancellationToken ct)
         => ToHttpResult(ctx, await dispatcher.Dispatch(new NetTrendQuery(studentId, subject, topic), ct));
+
+    private static async Task<IResult> ListMockExamsAsync(HttpContext ctx, Guid studentId, string? examType, int? limit, IQueryDispatcher dispatcher, CancellationToken ct)
+    {
+        var result = await dispatcher.Dispatch(new ListMockExamsQuery(studentId, examType, limit), ct);
+        return result.IsSuccess ? Results.Ok(result.Value) : ToHttpResult(ctx, result);
+    }
 
     private static async Task<IResult> CreateMockExamAsync(HttpContext ctx, Guid studentId, CreateMockExamRequest req, ICommandDispatcher dispatcher, CancellationToken ct)
         => ToHttpResult(ctx, await dispatcher.Dispatch(new CreateMockExamCommand(

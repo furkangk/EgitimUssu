@@ -143,6 +143,24 @@ internal sealed class StudyRepository : IStudyRepository
     public Task AddMockExamAsync(MockExam mockExam, CancellationToken cancellationToken) =>
         _dbContext.MockExams.AddAsync(mockExam, cancellationToken).AsTask();
 
+    public async Task<IReadOnlyList<MockExam>> ListMockExamsAsync(
+        Guid studentId, string? examType, DateTime? fromUtc, int limit, CancellationToken cancellationToken)
+    {
+        var query = _dbContext.MockExams.AsNoTracking().Where(x => x.StudentId == studentId);
+        if (!string.IsNullOrWhiteSpace(examType))
+        {
+            var type = examType.Trim().ToUpperInvariant();
+            query = query.Where(x => x.ExamType.ToUpper() == type);
+        }
+
+        if (fromUtc is not null)
+        {
+            query = query.Where(x => x.TakenOnUtc >= fromUtc);
+        }
+
+        return await query.OrderByDescending(x => x.TakenOnUtc).Take(limit).ToListAsync(cancellationToken);
+    }
+
     public Task<StudyGoal?> GetActiveGoalAsync(Guid studentId, CancellationToken cancellationToken) =>
         _dbContext.StudyGoals
             .Where(x => x.StudentId == studentId && x.IsActive)

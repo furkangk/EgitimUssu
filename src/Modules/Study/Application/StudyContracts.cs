@@ -166,6 +166,7 @@ public interface IStudyRepository
 
     // Çok dersli deneme
     Task AddMockExamAsync(MockExam mockExam, CancellationToken cancellationToken);
+    Task<IReadOnlyList<MockExam>> ListMockExamsAsync(Guid studentId, string? examType, DateTime? fromUtc, int limit, CancellationToken cancellationToken);
 
     // Hedefler
     Task<StudyGoal?> GetActiveGoalAsync(Guid studentId, CancellationToken cancellationToken);

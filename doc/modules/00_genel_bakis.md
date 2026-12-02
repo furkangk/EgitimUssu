@@ -5,7 +5,7 @@ tags: [modul, indeks, genel-bakis]
 authority: code
 code_refs:
   - src/Modules/*/API/*Module.cs
-updated: 2026-11-17
+updated: 2026-11-28
 ---
 
 # 🗂️ Modüller — Genel Bakış ve Durum (Modül İndeksi)
@@ -21,7 +21,7 @@ updated: 2026-11-17
 > - [`../architecture/00_genel_bakis.md`](../architecture/00_genel_bakis.md) — Mimari (backend/mobil/web + genel bakış)
 > - [`mimari_inceleme.md`](mimari_inceleme.md) · [`veri_modeli.md`](veri_modeli.md)
 >
-> **Güncelleme:** 2026-11-17
+> **Güncelleme:** 2026-11-28
 
 ---
 
@@ -296,6 +296,7 @@ GET  /students/{studentId}/sessions?from=&to=&subject=&after=&limit=   /weekly-s
 POST /test-results   GET /test-results/{id}   PUT /test-results/{id}   DELETE /test-results/{id}
 GET  /students/{studentId}/test-results?subject=&topic=&from=&to=&after=&limit=   /net-trend?subject=&topic=
 POST /students/{studentId}/mock-exams   (çok dersli deneme; net ExamPenalty böleniyle)
+GET  /students/{studentId}/mock-exams?examType=&limit=   (deneme listesi, yeniden eskiye; Free son 30 gün)
 GET  /students/{studentId}/goals   PUT /students/{studentId}/goals
 GET  /students/{studentId}/streak   /achievements   /dashboard
 GET  /students/{studentId}/sharing   PUT /students/{studentId}/sharing
@@ -568,3 +569,5 @@ Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti
 Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
 
 P21 son kapısı: 19 mimari + 1325 birim + 245 Docker integration = **1589 başarılı**, başarısız/atlanan 0; **851 Flutter**, fatal-infos temiz, Release 0 uyarı/0 hata. Yerel gerçek API + Flutter web Release turunda üç rol, seçili haftanın erteleme tarihi, öğretmen onaylı iptal, 1.500,25 EUR veli beyanı/tek tahsilat/kalan 0,00 EUR, gerçek adla veli sohbeti ve hesap silme isteği/geri alma doğrulandı. Fiziksel cihaz/FCM ve yayın kapıları bu kanıtın kapsamında değildir.
+
+*Güncelleme: 2026-11-28 — Deneme gir T1: Study envanterine `GET /students/{studentId}/mock-exams` (uç sayısı 38 → 39).*

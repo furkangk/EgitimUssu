@@ -307,8 +307,11 @@ POST   /api/study/students/{studentId}/mock-exams
                subjects: [ { subject, topic?, testName?, totalQuestions,
                              correct, wrong, blank, penaltyDivisor?, targetExam? } ] }
                                                                 → 200 { id, examType, totalNet, subjects[] } (çok dersli deneme)
+GET    /api/study/students/{studentId}/mock-exams?examType=&limit=
+                                                                → 200 [ { id, examType, takenOnUtc, totalNet } ] (yeniden eskiye)
 ```
 > `test-results` (tekil) ve `mock-exams` (çok dersli) net'i aynı `ExamPenalty` böleniyle hesaplar (bkz. 4.3).
+> `GET mock-exams`: `examType` büyük/küçük harf duyarsız süzer; `limit` varsayılan 20, 1–100 aralığına kırpılır; Free üyelikte yalnız son 30 gün döner (`MembershipGate.ClampFrom`, `test-results` ile aynı), Premium sınırsız. Mobil "önceki denemene göre" karşılaştırması için eklendi.
 > `mock-exams`'te her ders satırının böleni: açık `penaltyDivisor` > yoksa satırın `targetExam`'ı > yoksa denemenin `examType`'ından türetilir.
 
 ### 3.3 Hedef, streak, başarım
@@ -467,7 +470,7 @@ RegisterStudyDay → seri devam/kırılma → StreakMilestoneReached / StreakBro
 - `study_timer` — konu seç → başlat / mola / devam / bitir; canlı kronometre + mola sayacı; seans sonu özet + not. **K6 (2026-11-26):** iki sekme — Kronometre (Programdan/Serbest/Elle gir hazırlığı, "Kaldığın yerden devam et", hedef süre) ve Kayıtlarım (son tamamlanmış seanslar + unutulan çalışmayı `POST …/sessions/manual` ile ekleme); ayrıntı [`../pages/study_student.md`](../pages/study_student.md). Aktif seans K6: 60 çentikli hedef kadranı, yuvarlak Mola ver / Bitir (molada yalnız Devam et), × → onay sayfası olmadan `discard` yok, özet → "Kayıtlarıma git". Hedef süre sunucuda tutulmaz; mobil cihazda `krono_target_<sessionId>` olarak saklar (yeniden açılışta geri yüklenir, tamamla/iptalde silinir).
 - `study_history` — G3 (2026-11-28): ay ısı takvimi + seçili günün seansları (düzenle/sil/elle ekle) ve Testler (önceki sonuca göre net farkı, düzenle/sil); haftalık grafik Çalışma ekranında ve Performans'ta.
 - `manual_session` — kronometresiz geçmiş çalışma girişi (`study_history` ve K6 ile kronometrenin Kayıtlarım sekmesi; aynı uç).
-- `test_entry` — deneme/test girişi (doğru/yanlış/boş → net otomatik).
+- `test_entry` — deneme/test girişi (Deneme gir T1): Konu/Branş → `POST test-results`; Genel deneme → sınav listesi (17 sınav) + Diğer → `POST students/{id}/mock-exams`; Boş kendiliğinden hesaplanır; kayıt sonrası özet + "önceki" karşılaştırması (`test-results` / `GET mock-exams`).
 - `test_performance` — konu/ders bazlı net trend grafiği (artış/azalış).
 - `goals_streak` — günlük/haftalık hedef belirleme, streak ve kişisel rekor, motivasyon.
 - `achievements` — R2 (2026-11-28): seçili rozet paneli + vitrin; kilitli rozette kalan miktar istemcide tür + eşik − değerden hesaplanır ("19 sa 20 dk daha"), backend değişmedi.
@@ -603,3 +606,5 @@ Free üyelikte `MembershipGate.ClampFrom` son 30 günü döndürdüğü için ta
 *Güncelleme: 2026-11-28 — G3 mobil istemci uçları.*
 
 *Güncelleme: 2026-11-28 — Notlarım N2: mobil not listesi sayfalamıyor, tümünü yükleyip son düzenlemeye göre grupluyor (backend değişmedi).*
+
+*Güncelleme: 2026-11-28 — Deneme gir T1: `GET /students/{studentId}/mock-exams` liste ucu (Study uç sayısı 38 → 39).*

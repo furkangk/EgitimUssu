@@ -404,6 +404,23 @@ abstract interface class StudyRepository {
   Future<void> deleteTest(String testResultId);
 
   Future<List<TestResult>> listTests(String studentId);
+  Future<MockExamResult> createMockExam(
+    String studentId, {
+    required String examType,
+    required DateTime takenOnUtc,
+    required List<MockExamSectionInput> sections,
+  });
+  Future<List<MockExamSummary>> listMockExams(
+    String studentId, {
+    String? examType,
+    int limit = 5,
+  });
+  Future<List<TestResult>> listRecentTests(
+    String studentId, {
+    String? subject,
+    String? topic,
+    int limit = 20,
+  });
   Future<TestResult> recordTest(
     String studentId, {
     required String subject,
@@ -429,4 +446,57 @@ abstract interface class StudyRepository {
     required bool shareStudyWithTeacher,
     required bool shareTestsWithTeacher,
   });
+}
+
+/// Deneme sınavının tek bölümü (ders) girdisi.
+class MockExamSectionInput {
+  const MockExamSectionInput({
+    required this.subject,
+    this.testName,
+    required this.totalQuestions,
+    required this.correct,
+    required this.wrong,
+    required this.blank,
+    required this.penaltyDivisor,
+  });
+
+  final String subject;
+  final String? testName;
+  final int totalQuestions;
+  final int correct;
+  final int wrong;
+  final int blank;
+  final int penaltyDivisor;
+}
+
+/// Deneme listesi özeti.
+class MockExamSummary {
+  const MockExamSummary({
+    required this.id,
+    required this.examType,
+    required this.takenOnUtc,
+    required this.totalNet,
+  });
+
+  final String id;
+  final String examType;
+  final DateTime takenOnUtc;
+  final double totalNet;
+}
+
+/// Kaydedilen deneme sonucu (bölümleriyle).
+class MockExamResult {
+  const MockExamResult({
+    required this.id,
+    required this.examType,
+    required this.takenOnUtc,
+    required this.totalNet,
+    required this.sections,
+  });
+
+  final String id;
+  final String examType;
+  final DateTime takenOnUtc;
+  final double totalNet;
+  final List<TestResult> sections;
 }
