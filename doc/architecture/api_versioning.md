@@ -146,9 +146,13 @@ yanıt sürümü taşır — istemci hata gördüğünde de hangi sözleşmeye b
   Sürüm başlığına bakıp kendini kilitleyen istemci, sunucu bir üst sürüme geçtiğinde sahadaki
   tüm eski kurulumları çöpe çevirir.
 
+## 7. Sürümsüz kaldırma istisnaları
+
+- 2026-11-28: M08 `GET`/`PUT /api/study/students/{studentId}/sharing` uçları ve `isSharedWithParent`/`isSharedWithTeacher` yanıt alanları sürümsüz kaldırıldı — sahada istemci yok (ILERLEME "Canlı üretim servisi yok"); paylaşım artık yalnız M15'tedir.
+
 ---
 
 > İlgili: backend mimari → [`backend.md`](backend.md) · gözlemlenebilirlik → [`backend.md` §11](backend.md) ·
 > modül envanteri → [`../modules/00_genel_bakis.md`](../modules/00_genel_bakis.md)
 
-*API Sürümleme | Güncelleme: 2026-09-05 (P13 Task 2 / C-10: ilk sürüm — `v1` sözleşmesi, `X-Api-Version` başlığı, kırıcı değişiklik tanımı ve ≥2 mobil sürüm / ≥90 gün kaldırma prosedürü)*
+*API Sürümleme | Güncelleme: 2026-11-28 (M08 sharing uçları sürümsüz kaldırma istisnası) · 2026-09-05 (P13 Task 2 / C-10: ilk sürüm — `v1` sözleşmesi, `X-Api-Version` başlığı, kırıcı değişiklik tanımı ve ≥2 mobil sürüm / ≥90 gün kaldırma prosedürü)*

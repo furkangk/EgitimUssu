@@ -1,5 +1,6 @@
 using EgitimUssu.Modules.Settings.Application;
 using EgitimUssu.Modules.Settings.Domain;
+using EgitimUssu.Shared.Contracts;
 using EgitimUssu.Shared.Kernel;
 
 namespace EgitimUssu.Tests.Unit;
@@ -14,21 +15,61 @@ public sealed class UserSettingTests
             upcomingLessonReminderEnabled: true, homeworkReminderEnabled: true,
             paymentReminderEnabled: true, weeklySummaryEnabled: true,
             shareStudyDataWithTeacher: true, shareStudyDataWithParent: true,
-            privacyLevel: PrivacyLevel.Standard,
+            shareTestsWithTeacher: true, shareTestsWithParent: true,
             sessionTerminationPolicy: SessionTerminationPolicy.KeepLatest,
             lastUpdatedOnUtc: Now);
 
     [Fact]
-    public void SetStudySharing_UpdatesFlagsAndTimestamp()
+    public void SetStudySharing_SetsFourFlagsAndTimestamp()
     {
         var s = New();
         var later = Now.AddMinutes(5);
 
-        s.SetStudySharing(shareWithTeacher: false, shareWithParent: false, later);
+        s.SetStudySharing(studyTeacher: true, testsTeacher: false, studyParent: false, testsParent: true, later);
 
-        Assert.False(s.ShareStudyDataWithTeacher);
+        Assert.True(s.ShareStudyDataWithTeacher);
+        Assert.False(s.ShareTestsWithTeacher);
         Assert.False(s.ShareStudyDataWithParent);
+        Assert.True(s.ShareTestsWithParent);
         Assert.Equal(later, s.LastUpdatedOnUtc);
+    }
+
+    [Fact]
+    public async Task SetStudySharing_RecordsConsent_AnyFlagGrantsAudience()
+    {
+        var repository = new FakeUserSettingRepository();
+        var consents = new CapturingConsentDirectory();
+        var handler = new SetStudySharingCommandHandler(repository, new FakeIdGenerator(), new FakeClock(Now), consents);
+
+        var result = await handler.Handle(
+            new SetStudySharingCommand(Guid.NewGuid(), false, true, false, false, ConsentDocuments.Version),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal((true, false), consents.Recorded);
+        var stored = Assert.Single(repository.Settings);
+        Assert.False(stored.ShareStudyDataWithTeacher);
+        Assert.True(stored.ShareTestsWithTeacher);
+    }
+
+    [Fact]
+    public async Task GetUserSettings_AndsTestFlagsWithConsent()
+    {
+        var userId = Guid.NewGuid();
+        var repository = new FakeUserSettingRepository();
+        repository.Settings.Add(new UserSetting(
+            Guid.NewGuid(), userId, true, true, true, true, true, true,
+            shareStudyDataWithTeacher: false, shareStudyDataWithParent: false,
+            shareTestsWithTeacher: true, shareTestsWithParent: true,
+            SessionTerminationPolicy.KeepLatest, Now));
+        var consents = new CapturingConsentDirectory { Grants = new StudyConsent(Teacher: false, Parent: true) };
+        var handler = new GetUserSettingsQueryHandler(repository, new FakeClock(Now), consents);
+
+        var result = await handler.Handle(new GetUserSettingsQuery(userId), CancellationToken.None);
+
+        Assert.NotNull(result.Value);
+        Assert.False(result.Value.ShareTestsWithTeacher);
+        Assert.True(result.Value.ShareTestsWithParent);
     }
 
     [Fact]
@@ -36,7 +77,7 @@ public sealed class UserSettingTests
     {
         var setting = new UserSetting(
             Guid.NewGuid(), Guid.NewGuid(), true, true, true, true, true, true, false, false,
-            PrivacyLevel.Standard, SessionTerminationPolicy.KeepLatest, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+            false, false, SessionTerminationPolicy.KeepLatest, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
 
         setting.UpdatePreferences(
             pushNotificationsEnabled: false,
@@ -45,13 +86,11 @@ public sealed class UserSettingTests
             homeworkReminderEnabled: true,
             paymentReminderEnabled: false,
             weeklySummaryEnabled: true,
-            privacyLevel: PrivacyLevel.Limited,
             sessionTerminationPolicy: SessionTerminationPolicy.TerminateOtherSessions,
             updatedOnUtc: new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc));
 
         Assert.False(setting.PushNotificationsEnabled);
         Assert.False(setting.UpcomingLessonReminderEnabled);
-        Assert.Equal(PrivacyLevel.Limited, setting.PrivacyLevel);
         Assert.Equal(SessionTerminationPolicy.TerminateOtherSessions, setting.SessionTerminationPolicy);
         Assert.Equal(new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc), setting.LastUpdatedOnUtc);
         // Çalışma paylaşımı bu komutla değişmez (ayrı uç):
@@ -74,7 +113,8 @@ public sealed class UserSettingTests
         Assert.True(setting.WeeklySummaryEnabled);
         Assert.False(setting.ShareStudyDataWithTeacher);
         Assert.False(setting.ShareStudyDataWithParent);
-        Assert.Equal(PrivacyLevel.Standard, setting.PrivacyLevel);
+        Assert.False(setting.ShareTestsWithTeacher);
+        Assert.False(setting.ShareTestsWithParent);
         Assert.Equal(SessionTerminationPolicy.KeepLatest, setting.SessionTerminationPolicy);
     }
 
@@ -94,7 +134,10 @@ public sealed class UserSettingTests
         var response = result.Value;
         Assert.Equal(userId, response.UserId);
         Assert.True(response.HomeworkReminderEnabled);
-        Assert.Equal("Standard", response.PrivacyLevel);
+        Assert.False(response.ShareStudyDataWithTeacher);
+        Assert.False(response.ShareStudyDataWithParent);
+        Assert.False(response.ShareTestsWithTeacher);
+        Assert.False(response.ShareTestsWithParent);
         Assert.Equal("KeepLatest", response.SessionTerminationPolicy);
     }
 
@@ -107,16 +150,15 @@ public sealed class UserSettingTests
 
         var result = await handler.Handle(
             new UpdateUserSettingsCommand(userId, false, true, false, true, false, true,
-                PrivacyLevel.Hidden, SessionTerminationPolicy.TerminateOtherSessions),
+                SessionTerminationPolicy.TerminateOtherSessions),
             CancellationToken.None);
 
         Assert.True(result.IsSuccess);
         var stored = Assert.Single(repository.Settings);
         Assert.False(stored.PushNotificationsEnabled);
-        Assert.Equal(PrivacyLevel.Hidden, stored.PrivacyLevel);
         Assert.False(stored.ShareStudyDataWithTeacher);
         Assert.NotNull(result.Value);
-        Assert.Equal("Hidden", result.Value.PrivacyLevel);
+        Assert.Equal("TerminateOtherSessions", result.Value.SessionTerminationPolicy);
         Assert.Equal(1, repository.SaveCount);
     }
 
@@ -127,20 +169,22 @@ public sealed class UserSettingTests
         var existing = new UserSetting(
             Guid.NewGuid(), userId, true, true, true, true, true, true,
             shareStudyDataWithTeacher: true, shareStudyDataWithParent: true,
-            PrivacyLevel.Standard, SessionTerminationPolicy.KeepLatest, Now.AddDays(-1));
+            shareTestsWithTeacher: true, shareTestsWithParent: true,
+            SessionTerminationPolicy.KeepLatest, Now.AddDays(-1));
         var repository = new FakeUserSettingRepository();
         repository.Settings.Add(existing);
         var handler = new UpdateUserSettingsCommandHandler(repository, new FakeIdGenerator(), new FakeClock(Now), new EgitimUssu.Tests.Unit.TestDoubles.FakeUserConsentDirectory());
 
         var result = await handler.Handle(
             new UpdateUserSettingsCommand(userId, true, false, true, false, true, false,
-                PrivacyLevel.Limited, SessionTerminationPolicy.KeepLatest),
+                SessionTerminationPolicy.KeepLatest),
             CancellationToken.None);
 
         Assert.True(result.IsSuccess);
         Assert.Single(repository.Settings);
         Assert.False(existing.EmailNotificationsEnabled);
-        Assert.Equal(PrivacyLevel.Limited, existing.PrivacyLevel);
+        Assert.True(existing.ShareTestsWithTeacher);
+        Assert.True(existing.ShareTestsWithParent);
         Assert.True(existing.ShareStudyDataWithTeacher);
         Assert.True(existing.ShareStudyDataWithParent);
         Assert.Equal(Now, existing.LastUpdatedOnUtc);
@@ -198,7 +242,7 @@ public sealed class UserSettingTests
 
         var result = await authorizer.Authorize(
             new UpdateUserSettingsCommand(Guid.NewGuid(), true, true, true, true, true, true,
-                PrivacyLevel.Standard, SessionTerminationPolicy.KeepLatest),
+                SessionTerminationPolicy.KeepLatest),
             CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -213,7 +257,7 @@ public sealed class UserSettingTests
 
         var result = await authorizer.Authorize(
             new UpdateUserSettingsCommand(userId, true, true, true, true, true, true,
-                PrivacyLevel.Standard, SessionTerminationPolicy.KeepLatest),
+                SessionTerminationPolicy.KeepLatest),
             CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -238,6 +282,20 @@ public sealed class UserSettingTests
             SaveCount++;
             return Task.CompletedTask;
         }
+    }
+
+    private sealed class CapturingConsentDirectory : IUserConsentDirectory
+    {
+        public (bool Teacher, bool Parent)? Recorded { get; private set; }
+        public StudyConsent Grants { get; init; } = new(Teacher: true, Parent: true);
+
+        public Task RecordStudyAsync(Guid userId, bool teacher, bool parent, string version, CancellationToken cancellationToken)
+        {
+            Recorded = (teacher, parent);
+            return Task.CompletedTask;
+        }
+
+        public Task<StudyConsent> GetStudyAsync(Guid userId, CancellationToken cancellationToken) => Task.FromResult(Grants);
     }
 
     private sealed class FakeClock(DateTime now) : IClock

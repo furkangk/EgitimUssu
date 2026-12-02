@@ -76,6 +76,7 @@ class StudyGoal {
     this.targetNet,
     this.subject,
     this.isActive = true,
+    this.streakThresholdPercent = 60,
   });
 
   final int dailyGoalMinutes;
@@ -83,6 +84,10 @@ class StudyGoal {
   final double? targetNet;
   final String? subject;
   final bool isActive;
+
+  /// Günün seriye sayılması için günlük hedefin yüzde kaçı gerekir (sunucu
+  /// belirler; yalnız okunur, hedef kaydında gönderilmez).
+  final int streakThresholdPercent;
 }
 
 class StudyStreak {
@@ -168,27 +173,6 @@ class WeeklySummary {
   final int sessionCount;
   final List<SubjectMinutes> perSubject;
   final List<DayMinutes> perDay;
-}
-
-class StudySharing {
-  const StudySharing({
-    required this.shareStudyWithParent,
-    required this.shareTestsWithParent,
-    required this.shareStudyWithTeacher,
-    required this.shareTestsWithTeacher,
-  });
-
-  final bool shareStudyWithParent;
-  final bool shareTestsWithParent;
-  final bool shareStudyWithTeacher;
-  final bool shareTestsWithTeacher;
-
-  static const StudySharing none = StudySharing(
-    shareStudyWithParent: false,
-    shareTestsWithParent: false,
-    shareStudyWithTeacher: false,
-    shareTestsWithTeacher: false,
-  );
 }
 
 class StudyDashboard {
@@ -390,12 +374,4 @@ abstract interface class StudyRepository {
 
   Future<List<StudyAchievement>> getAchievements(String studentId);
   Future<WeeklySummary> getWeeklySummary(String studentId);
-  Future<StudySharing> getSharing(String studentId);
-  Future<StudySharing> updateSharing(
-    String studentId, {
-    required bool shareStudyWithParent,
-    required bool shareTestsWithParent,
-    required bool shareStudyWithTeacher,
-    required bool shareTestsWithTeacher,
-  });
 }

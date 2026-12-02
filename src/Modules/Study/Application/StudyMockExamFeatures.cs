@@ -74,7 +74,7 @@ public sealed class CreateMockExamCommandHandler
             }
         }
 
-        var link = await _linkResolver.EnsureAsync(command.StudentId, cancellationToken);
+        await _linkResolver.EnsureAsync(command.StudentId, cancellationToken);
         var now = _clock.UtcNow;
         var takenOn = DateTime.SpecifyKind(command.TakenOnUtc, DateTimeKind.Utc);
         var examType = command.ExamType.Trim();
@@ -103,8 +103,6 @@ public sealed class CreateMockExamCommandHandler
                 penaltyDivisor,
                 durationMinutes: null,
                 takenOn,
-                link.ShareTestsWithParent,
-                link.ShareTestsWithTeacher,
                 now);
 
             mockExam.AddSubject(testResult);

@@ -206,8 +206,9 @@ Projeksiyon henüz beslenmediyse **404 `reporting.dashboard_not_ready`** döner 
 monthly         → { teacherUserId, year, month, completedLessonCount, cancelledLessonCount,
                     activeStudentCount, expectedAmount, collectedAmount, updatedOnUtc? }
 free-slots      → [ { startAtUtc, endAtUtc, durationMinutes } ]
-study-analysis  → [ { year, weekOfYear, weekStart, studyMinutes, sessionCount, testCount } ]
-performance     → [ { subject, year, month, masteryScore, averageNet, testCount, delta } ]
+study-analysis  → { isStudyShared, isTestsShared,
+                    weeks: [ { year, weekOfYear, weekStart, studyMinutes, sessionCount, testCount } ] }
+performance     → { isShared, months: [ { subject, year, month, masteryScore, averageNet, testCount, delta } ] }
 report (POST)   → { reportId, studentId, periodStart, periodEnd, fileName, sizeBytes, createdOnUtc }
                   gövde: { from?, to?, note? }
 report file     → application/pdf akışı (Content-Disposition: gelisim-raporu-<baslangic>_<bitis>.pdf)
@@ -225,9 +226,11 @@ report file     → application/pdf akışı (Content-Disposition: gelisim-rapor
 - **PDF raporu (M14-4):** dönem verilmezse son bir ay alınır, aralık en fazla **366 gün**
   (`400 reporting.invalid_range`). Sıra: aralık → premium kapısı (**402 `reporting.premium_required`**) →
   gizlilik kapısı (**403 `reporting.report_not_shared`**) → üretim → depo → kayıt; reddedilen istek depoya
-  hiçbir şey bırakmaz. `Limited` gizlilikte ders bazlı kırılım düşer, toplamlar kalır.
+  hiçbir şey bırakmaz. İki tür de (çalışma + deneme) gizliyse `report_not_shared`; yalnız biri gizliyse rapor üretilir
+  ve o bölüm PDF'te **"Paylaşılmıyor"** yazar (çalışma gizli → "Toplam çalışma" kutusu; deneme gizli → "Ders bazlı performans"
+  bölümü). Ders sayısı ve ödev tamamlama en az bir tür açıkken yazılır. `StudentReportData` sona `IsStudyShared`/`IsTestsShared` alır.
 - **İndirme yetkisi kayıttan çözülür:** rota yalnız `reportId` taşır, raporun hangi öğrenciye ait olduğu
-  `student_reports` satırından okunur; bilinmeyen rapor **404 `reporting.report_not_found`**.
+  `student_reports` satırından okunur; bilinmeyen rapor **404 `reporting.report_not_found`**. Erişim bağından sonra indirenin güncel paylaşımı denetlenir; PDF'in içerdiği bir bölüm (`IncludesStudy`/`IncludesTests`) artık paylaşılmıyorsa **403 `reporting.report_not_shared`**.
 - PDF içeriği modülün projeksiyonlarından + üç okuma sözleşmesinden toplanır:
   `IStudentDirectory.GetDisplayNameAsync`, `ITeacherDirectory.GetDisplayNameAsync`,
   `IStudentAssignmentDigestDirectory.GetCompletionAsync` (ödev tamamlama oranı).
@@ -252,16 +255,24 @@ GET  /api/reporting/teachers/{teacherUserId}/students-summary         → aktif 
 4. **İdempotent projeksiyon:** aynı event tekrar gelirse (Outbox at-least-once) sayaçlar bozulmamalı — event id ile tekilleştirme (inbox) önerilir.
 5. **Premium kısıtı (Faz 5):** gelir analizi, boş zaman analizi, PDF rapor, öğrenci performans analizi **premium** özelliktir; üyelik kontrolü ([`m17_membership.md`](m17_membership.md)) ile kapı tutulur.
 6. **Gizlilik (🟢 kodda — `StudentReportPrivacyGate`):** öğrenci çalışma/performans raporunun veliye/öğretmene
-   açılması Settings'teki `ShareStudyDataWithParent` / `ShareStudyDataWithTeacher` bayraklarına ve
-   `PrivacyLevel`'a saygı gösterir ([`m15_settings.md`](m15_settings.md)). Yetki "bakabilir mi?" (403), gizlilik
-   "ne kadarını görür?" sorusudur — kapalıyken **403 değil boş sonuç** döner (M10-2 ile aynı ayrım):
+   açılması Settings'teki **veri türüne göre** dört bayrağa saygı gösterir ([`m15_settings.md`](m15_settings.md)):
+   çalışma (`ShareStudyDataWith*`) ve deneme (`ShareTestsWith*`); izleyici veliyse `...Parent`, değilse `...Teacher`.
+   Düzey (`PrivacyLevel`/`Limited`) Hedefler H1'de kalktı. Yetki "bakabilir mi?" (403), gizlilik "ne kadarını görür?"
+   sorusudur — kapalıyken **403 değil boş/0 sonuç** döner (M10-2 ile aynı ayrım). Kapı
+   `StudentReportPrivacyGate.ResolveAsync` → `StudentReportVisibility(Study, Tests)` döner; her biri `Full` ya da `Hidden`
+   (öğrencinin kendisi, Admin ve kullanıcısı olmayan öğrenci → ikisi de `Full`).
 
-   | İzleyici / ayar | study-analysis | performance |
+   | Okuyucu / alan | Bayrak | Kapalıyken |
    |---|---|---|
-   | Öğrencinin kendisi, Admin | tam | tam |
-   | Paylaşım kapalı ya da `Hidden` | boş | boş |
-   | `Limited` | yalnız `studyMinutes` (seans/test sayısı 0) | boş — net/hâkimiyet zaten gizlenen detaydır |
-   | `Standard` | tam | tam |
+   | `study-analysis` `studyMinutes`, `sessionCount` | çalışma | `0` (`isStudyShared=false`) |
+   | `study-analysis` `testCount` | deneme | `0` (`isTestsShared=false`) |
+   | `study-analysis` | ikisi de kapalı | `weeks` boş |
+   | `performance` (aylık net/hâkimiyet) | deneme | `months` boş, `isShared=false` |
+   | PDF çalışma süresi | çalışma | "Paylaşılmıyor" |
+   | PDF ders bazlı performans | deneme | "Paylaşılmıyor" (tablo yerine) |
+   | PDF ders sayısı, ödev tamamlama | en az biri açık | ikisi de kapalıysa rapor reddedilir |
+
+   `isStudyShared`/`isTestsShared`/`isShared` "paylaşılmıyor" ile "veri yok"u ayırır; istemci kapalı türde "0 dk çalıştı" çizmez.
 
 7. **Dönem kovaları Türkiye yerel günüdür (P16 T5 / N-50, K-19 — 2026-11-15):** olay anı önce `ILocalCalendar` ile
    yerel tarihe çevrilir, kova o tarihten alınır — `ReportingPeriods.MonthOf/WeekOf(utc, calendar)` ya da doğrudan yerel
@@ -430,3 +441,7 @@ Yeni şema/migration/uç yoktur. Kaynak ile projeksiyonlar farklı modüllerde o
 StudentReportCubit ve TeacherReportsCubit `SafeEmit` kullanır. Ekran kapanınca geç sonuçlar state’e gönderilmez; sonraki performans/boş zaman okuması ve rapor indirme/açma adımları başlatılmaz. İndirme sürerken rapor ekranından çıkıldıysa dosya görüntüleyici açılmaz. Başlamış ağ işlemi iptal edilmiş sayılmaz; sunucuda üretilmiş rapor korunur.
 
 Güncelleme: 2026-11-15
+
+Güncelleme: 2026-11-28 — Hedefler H1 Task 2: okuyucular veri türüne göre (çalışma/deneme) paylaşım bayrağı kullanır; `ReportVisibility.Limited` kalktı; `study-analysis` ve `performance` yanıtları paylaşım bayrağı taşıyan zarfa döndü; PDF kapalı bölümü "Paylaşılmıyor" yazar.
+
+Güncelleme: 2026-11-28 — PDF indirmede güncel paylaşım denetimi: `StudentReport` üretimde `IncludesStudy`/`IncludesTests` kaydeder (bölüm yalnız o an paylaşılıyorsa dahil sayılır; migration `AddStudentReportSections`, mevcut satırlar `true`). `StudentReportFileAuthorizer` önce erişim bağını (404/403 hataları korunur), sonra indirenin **şimdiki** `StudentReportPrivacyGate` görünürlüğünü denetler: PDF bir bölümü içeriyor ve o bölüm artık paylaşılmıyorsa **403 `reporting.report_not_shared`** (`ReportingErrors.ReportNoLongerShared`, "Bu rapor artık paylaşılmıyor."). Bölümü içermeyen PDF, o bölüm kapansa da indirilebilir; öğrenci kendisi ve Admin her zaman indirir.

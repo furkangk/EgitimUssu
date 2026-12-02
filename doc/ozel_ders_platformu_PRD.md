@@ -3,7 +3,7 @@ title: "Özel Ders Platformu — PRD v2.1"
 summary: "Ürün gereksinim dokümanı: vizyon, kullanıcı tipleri, M01-M18 modül listesi, 6 fazlı yol haritası, iş modeli, free/premium"
 tags: [prd, urun, vizyon]
 authority: product
-updated: 2026-09-05
+updated: 2026-11-28
 ---
 
 # EğitimÜssü — Özel Ders Yönetim ve Eşleştirme Platformu
@@ -567,7 +567,7 @@ Hedef: Platforma dışarıdan öğretmen ve öğrenci çeken büyüme motoru.
 | Konu bazlı zayıflık analizi | ❌ | ✅ | `PremiumFeature.TopicWeakness` |
 | Streak dondurma (seri koruma hakkı) | ❌ | ✅ | `PremiumFeature.StreakFreeze` |
 | PDF gelişim raporu | ❌ | ✅ | `PremiumFeature.PdfReport` |
-| Öğretmenle veri paylaşımı | ✅ | ✅ | `GET/PUT /students/{id}/sharing` |
+| Öğretmenle veri paylaşımı | ✅ | ✅ | `PUT /api/settings/users/{userId}/study-sharing` (M15) |
 
 > **Tasarım kararı:** Alışkanlık kuran her şey (kronometre, streak, rozet, günlük hedef, son 30 gün)
 > **ücretsizdir**; ücretli olan **derinliktir** (sınırsız geçmiş, aylık/konu analizi, hedef takibi, PDF).

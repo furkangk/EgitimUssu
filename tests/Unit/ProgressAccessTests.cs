@@ -16,8 +16,8 @@ namespace EgitimUssu.Tests.Unit;
 /// Üç kural birlikte doğrulanır:
 /// <list type="bullet">
 ///   <item>Yetki: bağlı olmayan öğretmen ve onaysız veli 403 alır (varsayılan-deny).</item>
-///   <item>Gizlilik: <see cref="IStudentPrivacyDirectory"/> kapalıysa ya da
-///         <see cref="StudyPrivacyLevel.Hidden"/> ise özet boş döner; <c>Limited</c> yalnız sayaç bırakır.</item>
+///   <item>Gizlilik: <see cref="IStudentPrivacyDirectory"/> kapalıysa ise özet boş
+///         ve <c>IsShared=false</c> döner (gelişim özeti deneme verisidir: deneme bayrağı denetlenir).</item>
 ///   <item>Besleme: tamamlanan ders konuya katılım katkısı yazar, hedefe ulaşan konu otomatik kapanır.</item>
 /// </list>
 /// </para>
@@ -119,12 +119,12 @@ public sealed class ProgressAccessTests
     // --- Gizlilik ------------------------------------------------------------------------------
 
     [Fact]
-    public async Task Parent_Should_Get_Empty_Overview_When_Privacy_Is_Hidden()
+    public async Task Parent_Should_Get_Empty_Overview_When_All_Sharing_Is_Off()
     {
         var handler = new GetParentChildProgressOverviewQueryHandler(
             Repository(),
             new FakeStudentDirectory { OwnerUserId = StudentUserId },
-            new FakePrivacyDirectory(new StudentPrivacy(true, true, StudyPrivacyLevel.Hidden)));
+            new FakePrivacyDirectory(new StudentPrivacy(false, false, false, false)));
 
         var result = await handler.Handle(
             new GetParentChildProgressOverviewQuery(ParentUserId, StudentId), CancellationToken.None);
@@ -143,7 +143,7 @@ public sealed class ProgressAccessTests
         var handler = new GetParentChildProgressOverviewQueryHandler(
             Repository(),
             new FakeStudentDirectory { OwnerUserId = StudentUserId },
-            new FakePrivacyDirectory(new StudentPrivacy(ShareStudyDataWithParent: false, ShareStudyDataWithTeacher: true)));
+            new FakePrivacyDirectory(new StudentPrivacy(ShareStudyDataWithParent: true, ShareStudyDataWithTeacher: true, ShareTestsWithParent: false, ShareTestsWithTeacher: true)));
 
         var result = await handler.Handle(
             new GetParentChildProgressOverviewQuery(ParentUserId, StudentId), CancellationToken.None);
@@ -160,7 +160,7 @@ public sealed class ProgressAccessTests
         var handler = new GetTeacherStudentProgressOverviewQueryHandler(
             Repository(),
             new FakeStudentDirectory { OwnerUserId = StudentUserId },
-            new FakePrivacyDirectory(new StudentPrivacy(ShareStudyDataWithParent: true, ShareStudyDataWithTeacher: false)));
+            new FakePrivacyDirectory(new StudentPrivacy(ShareStudyDataWithParent: true, ShareStudyDataWithTeacher: true, ShareTestsWithParent: true, ShareTestsWithTeacher: false)));
 
         var result = await handler.Handle(
             new GetTeacherStudentProgressOverviewQuery(TeacherUserId, StudentId), CancellationToken.None);
@@ -172,22 +172,29 @@ public sealed class ProgressAccessTests
     }
 
     [Fact]
-    public async Task Limited_Privacy_Should_Keep_Counts_But_Hide_Detail_Lists()
+    public void Filter_TestsOff_StudyOn_ReturnsEmptyNotShared()
     {
-        var handler = new GetTeacherStudentProgressOverviewQueryHandler(
-            Repository(),
-            new FakeStudentDirectory { OwnerUserId = StudentUserId },
-            new FakePrivacyDirectory(new StudentPrivacy(true, true, StudyPrivacyLevel.Limited)));
+        var overview = new ProgressOverviewResponse(StudentId, 1, 1, 1, 1, 1, 2, [], []);
 
-        var result = await handler.Handle(
-            new GetTeacherStudentProgressOverviewQuery(TeacherUserId, StudentId), CancellationToken.None);
+        var filtered = ProgressPrivacyFilter.Apply(
+            overview, new StudentPrivacy(true, true, false, false), ProgressAudience.Teacher);
 
-        Assert.True(result.IsSuccess);
-        var overview = result.Value!;
-        Assert.Equal(1, overview.WeakCount);          // sayaçlar görünür
-        Assert.Equal(1, overview.ActiveGoalCount);
-        Assert.Empty(overview.WeakSpots);             // konu kırılımı gizli
-        Assert.Empty(overview.Strengths);
+        Assert.False(filtered.IsShared);
+        Assert.Equal(0, filtered.MasteredCount);
+        Assert.Equal(0, filtered.ActiveGoalCount);
+    }
+
+    [Fact]
+    public void Filter_TestsOn_ReturnsFullShared()
+    {
+        var overview = new ProgressOverviewResponse(StudentId, 1, 1, 1, 1, 1, 2, [], []);
+
+        var filtered = ProgressPrivacyFilter.Apply(
+            overview, new StudentPrivacy(false, false, true, true), ProgressAudience.Parent);
+
+        Assert.True(filtered.IsShared);
+        Assert.Equal(1, filtered.MasteredCount);
+        Assert.Equal(2, filtered.ActiveGoalCount);
     }
 
     [Fact]
@@ -196,13 +203,14 @@ public sealed class ProgressAccessTests
         var handler = new GetTeacherStudentProgressOverviewQueryHandler(
             Repository(),
             new FakeStudentDirectory { OwnerUserId = StudentUserId },
-            new FakePrivacyDirectory(new StudentPrivacy(true, true)));
+            new FakePrivacyDirectory(new StudentPrivacy(true, true, true, true)));
 
         var result = await handler.Handle(
             new GetTeacherStudentProgressOverviewQuery(TeacherUserId, StudentId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
         var overview = result.Value!;
+        Assert.True(overview.IsShared);
         Assert.Equal(1, overview.WeakCount);
         Assert.Single(overview.WeakSpots);
         Assert.Equal(1, overview.ActiveGoalCount);
@@ -215,7 +223,7 @@ public sealed class ProgressAccessTests
         var handler = new GetTeacherStudentProgressOverviewQueryHandler(
             Repository(),
             new FakeStudentDirectory { OwnerUserId = null },
-            new FakePrivacyDirectory(new StudentPrivacy(false, false, StudyPrivacyLevel.Hidden)));
+            new FakePrivacyDirectory(new StudentPrivacy(false, false, false, false)));
 
         var result = await handler.Handle(
             new GetTeacherStudentProgressOverviewQuery(TeacherUserId, StudentId), CancellationToken.None);

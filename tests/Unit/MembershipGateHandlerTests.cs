@@ -54,12 +54,66 @@ public sealed class MembershipGateHandlerTests
 
         var result = await handler.Handle(
             new UpdateStudyGoalsCommand(StudentId, DailyGoalMinutes: 60, WeeklyGoalMinutes: null,
-                TargetNet: 90m, TargetScore: null, Subject: null, StreakThresholdPercent: 60),
+                TargetNet: 90m, TargetScore: null, Subject: null, StreakThresholdPercent: null),
             CancellationToken.None);
 
         Assert.False(result.IsSuccess);
         Assert.Equal("study.premium_required", result.Error.Code);
     }
+
+    [Fact]
+    public async Task UpdateGoals_NullThreshold_KeepsStoredThreshold()
+    {
+        var repo = new CapturingStudyRepository { ActiveGoal = StoredGoal(targetNet: null, threshold: 75) };
+        var handler = new UpdateStudyGoalsCommandHandler(
+            repo, NoopLinkResolver(), Resolver(MembershipTier.Free), new FakeIds(), new FakeClock());
+
+        var result = await handler.Handle(
+            new UpdateStudyGoalsCommand(StudentId, DailyGoalMinutes: 90, WeeklyGoalMinutes: null,
+                TargetNet: null, TargetScore: null, Subject: null, StreakThresholdPercent: null),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(75, result.Value!.StreakThresholdPercent);
+        Assert.Equal(75, repo.ActiveGoal!.StreakThresholdPercent);
+    }
+
+    [Fact]
+    public async Task UpdateGoals_Free_UnchangedStoredTargetNet_Succeeds()
+    {
+        var repo = new CapturingStudyRepository { ActiveGoal = StoredGoal(targetNet: 30m, threshold: 60) };
+        var handler = new UpdateStudyGoalsCommandHandler(
+            repo, NoopLinkResolver(), Resolver(MembershipTier.Free), new FakeIds(), new FakeClock());
+
+        var result = await handler.Handle(
+            new UpdateStudyGoalsCommand(StudentId, DailyGoalMinutes: 90, WeeklyGoalMinutes: 300,
+                TargetNet: 30m, TargetScore: null, Subject: null, StreakThresholdPercent: null),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(30m, result.Value!.TargetNet);
+        Assert.Equal(30m, repo.ActiveGoal!.TargetNet);
+    }
+
+    [Fact]
+    public async Task UpdateGoals_Free_ChangedTargetNet_ReturnsPremiumRequired()
+    {
+        var repo = new CapturingStudyRepository { ActiveGoal = StoredGoal(targetNet: 30m, threshold: 60) };
+        var handler = new UpdateStudyGoalsCommandHandler(
+            repo, NoopLinkResolver(), Resolver(MembershipTier.Free), new FakeIds(), new FakeClock());
+
+        var result = await handler.Handle(
+            new UpdateStudyGoalsCommand(StudentId, DailyGoalMinutes: 90, WeeklyGoalMinutes: null,
+                TargetNet: 35m, TargetScore: null, Subject: null, StreakThresholdPercent: null),
+            CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal("study.premium_required", result.Error.Code);
+        Assert.Equal(30m, repo.ActiveGoal!.TargetNet);
+    }
+
+    private static StudyGoal StoredGoal(decimal? targetNet, int threshold) =>
+        new(Guid.NewGuid(), StudentId, 60, null, targetNet, null, null, threshold, Now);
 
     // ---- Fakes ----
 
@@ -92,6 +146,7 @@ public sealed class MembershipGateHandlerTests
     {
         public DateTime? CapturedSessionsFrom { get; private set; }
         public DateTime? CapturedTestsFrom { get; private set; }
+        public StudyGoal? ActiveGoal { get; set; }
 
         public Task<IReadOnlyList<StudySession>> ListSessionsAsync(
             Guid studentId, DateTime? fromUtc, DateTime? toUtc, string? subject, CancellationToken cancellationToken, EgitimUssu.Shared.Kernel.KeysetPage? page = null)
@@ -107,8 +162,8 @@ public sealed class MembershipGateHandlerTests
             return Task.FromResult<IReadOnlyList<TestResult>>(Array.Empty<TestResult>());
         }
 
-        public Task<StudyStudent?> GetLinkAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
-        public Task AddLinkAsync(StudyStudent link, CancellationToken cancellationToken) => throw new NotImplementedException();
+        public Task<StudyStudent?> GetLinkAsync(Guid studentId, CancellationToken cancellationToken) => Task.FromResult<StudyStudent?>(new StudyStudent(studentId, UserId, Now));
+        public Task AddLinkAsync(StudyStudent link, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task<StudySession?> GetSessionAsync(Guid sessionId, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task<StudySession?> GetActiveSessionAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task<IReadOnlyList<StudySession>> ListCompletedSessionsAsync(Guid studentId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken) => throw new NotImplementedException();
@@ -122,8 +177,8 @@ public sealed class MembershipGateHandlerTests
         public Task AddTestAsync(TestResult testResult, CancellationToken cancellationToken) => throw new NotImplementedException();
         public void RemoveTest(TestResult testResult) => throw new NotImplementedException();
         public Task AddMockExamAsync(MockExam mockExam, CancellationToken cancellationToken) => throw new NotImplementedException();
-        public Task<StudyGoal?> GetActiveGoalAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
-        public Task AddGoalAsync(StudyGoal goal, CancellationToken cancellationToken) => throw new NotImplementedException();
+        public Task<StudyGoal?> GetActiveGoalAsync(Guid studentId, CancellationToken cancellationToken) => Task.FromResult(ActiveGoal);
+        public Task AddGoalAsync(StudyGoal goal, CancellationToken cancellationToken) { ActiveGoal = goal; return Task.CompletedTask; }
         public Task<StudyStreak?> GetStreakAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task AddStreakAsync(StudyStreak streak, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task<StudyTopic?> GetTopicAsync(Guid studentId, string subject, string topic, CancellationToken cancellationToken) => throw new NotImplementedException();
@@ -145,6 +200,6 @@ public sealed class MembershipGateHandlerTests
         public Task<IReadOnlyList<Achievement>> ListCatalogAsync(CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task<IReadOnlyList<StudentAchievement>> ListEarnedAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task AddEarnedAsync(StudentAchievement earned, CancellationToken cancellationToken) => throw new NotImplementedException();
-        public Task SaveChangesAsync(CancellationToken cancellationToken) => throw new NotImplementedException();
+        public Task SaveChangesAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

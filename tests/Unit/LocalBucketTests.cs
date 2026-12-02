@@ -42,7 +42,7 @@ public sealed class LocalBucketTests
             new NoOpDomainEventMapper());
         var student = Guid.NewGuid();
         study.StudySessions.Add(EgitimUssu.Modules.Study.Domain.StudySession.CreateManual(
-            Guid.NewGuid(), student, "Matematik", null, 40, MondayNightUtc, null, false, false, MondayNightUtc));
+            Guid.NewGuid(), student, "Matematik", null, 40, MondayNightUtc, null, MondayNightUtc));
         await study.SaveChangesAsync();
         var handler = new StudyStatisticsProjectionHandler(dbContext, new EgitimUssu.Modules.Study.Infrastructure.StudyStatisticsReader(study), new FixedClock(MondayNightUtc), Istanbul);
 

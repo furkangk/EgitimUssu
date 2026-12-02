@@ -989,21 +989,10 @@
   "study_startStudyingToday": "Bugün çalışmaya başla",
   "study_goals": "Hedefler",
   "study_loadingYourGoals": "Hedeflerin yükleniyor...",
-  "study_smallGoalsBigProgress": "Küçük hedefler, büyük ilerleme.",
   "study_dailyGoal": "Günlük hedef",
   "study_weeklyGoal": "Haftalık hedef",
-  "study_netScoreGoal": "Net hedefi",
   "study_net": "{value} net",
   "@study_net": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "study_editGoals": "Hedefleri düzenle",
-  "study_goal": "Hedef: {value}",
-  "@study_goal": {
     "placeholders": {
       "value": {
         "type": "String"
@@ -1197,7 +1186,6 @@
       }
     }
   },
-  "study_notSet": "belirlenmedi",
   "membership_monthlyPeriod": "aylık",
   "membership_yearlyPeriod": "yıllık",
   "membership_linkableStudents": "Bağlanabilecek öğrenci",
@@ -1693,13 +1681,46 @@
   "p21privacy_loading": "Ayarlar yükleniyor…",
   "p21privacy_loadFailed": "Ayarlar yüklenemedi.",
   "p21privacy_saveFailed": "Ayar kaydedilemedi.",
-  "p21privacy_scope": "Çalışma verisi görünürlüğü",
-  "p21privacy_standard": "Standart",
-  "p21privacy_standardHint": "İzin verdiğiniz kişiler çalışma özeti ve detayını görür.",
-  "p21privacy_limited": "Sınırlı",
-  "p21privacy_limitedHint": "Yalnız haftalık toplam süre; seans ve test detayı paylaşılmaz.",
-  "p21privacy_hidden": "Gizli",
-  "p21privacy_hiddenHint": "Bireysel çalışma verileri paylaşılmaz.",
+  "sharing_title": "Kimler görebilir?",
+  "sharing_hint": "Anahtarı değiştirdiğinde hemen kaydedilir.",
+  "sharing_hintPrivacy": "Anahtarı değiştirdiğinde hemen kaydedilir. Hedefler sayfasında da aynı seçimler görünür.",
+  "sharing_parent": "Velin",
+  "sharing_teachers": "Öğretmenlerin",
+  "sharing_study": "Çalışma süren",
+  "sharing_studyHint": "Haftalık süre, seri ve ders dağılımı",
+  "sharing_tests": "Deneme sonuçların",
+  "sharing_testsHint": "Deneme ve test netlerin",
+  "sharing_statusBoth": "ikisini de görür",
+  "sharing_statusStudy": "yalnız çalışma süreni görür",
+  "sharing_statusTests": "yalnız deneme sonuçlarını görür",
+  "sharing_statusNone": "hiçbir şey görmez",
+  "sharing_noParent": "Henüz bağlı velin yok",
+  "sharing_noTeacher": "Henüz öğretmenin yok",
+  "sharing_parentCount": "{count} velin",
+  "@sharing_parentCount": {"placeholders": {"count": {"type": "int"}}},
+  "sharing_teacherCount": "{count} öğretmen",
+  "@sharing_teacherCount": {"placeholders": {"count": {"type": "int"}}},
+  "sharing_and": "ve",
+  "sharing_askParentTitle": "Velin çalışma verilerini görebilecek",
+  "sharing_askTeacherTitle": "Öğretmenlerin çalışma verilerini görebilecek",
+  "sharing_whoParentNamed": "{owner} veli ekranında",
+  "@sharing_whoParentNamed": {"placeholders": {"owner": {"type": "String"}}},
+  "sharing_whoTeacherNamed": "{owner} ekranında",
+  "@sharing_whoTeacherNamed": {"placeholders": {"owner": {"type": "String"}}},
+  "sharing_whoParentUnknown": "velinin ekranında",
+  "sharing_whoTeacherUnknown": "öğretmenlerinin ekranında",
+  "sharing_consentBody": "Açtığın bilgi {who} görünmeye başlar. İstediğin zaman buradan ya da {where} kapatabilirsin.",
+  "@sharing_consentBody": {"placeholders": {"who": {"type": "String"}, "where": {"type": "String"}}},
+  "sharing_locPrivacy": "Gizlilik ayarlarından",
+  "sharing_locGoals": "Hedefler sayfasından",
+  "sharing_willOpen": "Açılacak",
+  "sharing_readConsent": "Açık rıza metnini oku",
+  "sharing_cancel": "Vazgeç",
+  "sharing_confirm": "Onaylıyorum",
+  "sharing_toastUpdated": "Paylaşım güncellendi",
+  "sharing_toastOpened": "Paylaşım açıldı",
+  "sharing_toastParentClosed": "Velinle paylaşım kapandı",
+  "sharing_toastTeacherClosed": "Öğretmenlerinle paylaşım kapandı",
   "p21privacy_sessions": "Oturum güvenliği",
   "p21privacy_keep": "Tüm cihazlarda açık kal",
   "p21privacy_keepHint": "Birden fazla cihazda oturum açık kalabilir.",
@@ -1980,5 +2001,196 @@
     }
   },
   "krono_goalReached": "Ulaşıldı",
-  "krono_goToRecords": "Kayıtlarıma git"
+  "krono_goToRecords": "Kayıtlarıma git",
+  "goals_netTitle": "Deneme neti hedefi",
+  "goals_none": "Yok",
+  "goals_editDaily": "Günlük hedefi düzenle",
+  "goals_editWeekly": "Haftalık hedefi düzenle",
+  "goals_editNet": "Net hedefini düzenle",
+  "goals_progressToday": "Bugünkü ilerleme",
+  "goals_progressWeek": "Bu haftaki ilerleme",
+  "goals_progressNet": "Net hedefine ilerleme",
+  "goals_todayLeft": "Bugün {left} kaldı",
+  "@goals_todayLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_todayDone": "Bugün hedefe ulaştın",
+  "goals_weekLeft": "Bu hafta {left} kaldı",
+  "@goals_weekLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_weekDone": "Bu hafta hedefe ulaştın",
+  "goals_ratio": "{current} / {target}",
+  "@goals_ratio": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_netRatio": "{current} / {target} net",
+  "@goals_netRatio": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_netLeft": "Son deneme {last} net · {left} net kaldı",
+  "@goals_netLeft": {
+    "placeholders": {
+      "last": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_netDone": "Son denemede hedefe ulaştın",
+  "goals_netNoTest": "Henüz deneme sonucun yok.",
+  "goals_dailyEmpty": "Günlük hedef koymadın. Bugün şimdiye kadar {minutes} çalıştın.",
+  "@goals_dailyEmpty": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_weeklyEmpty": "Haftalık hedef koymadın. Bu hafta şimdiye kadar {minutes} çalıştın.",
+  "@goals_weeklyEmpty": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_netEmpty": "Net hedefi koymadın. Son denemen: {net} net.",
+  "@goals_netEmpty": {
+    "placeholders": {
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_netEmptyNoTest": "Net hedefi koymadın.",
+  "goals_lockedText": "Deneme netine hedef koy; her denemeden sonra hedefine ne kadar kaldığını gör. Son denemen: {net} net.",
+  "@goals_lockedText": {
+    "placeholders": {
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_lockedTextNoTest": "Deneme netine hedef koy; her denemeden sonra hedefine ne kadar kaldığını gör.",
+  "goals_premium": "Premium",
+  "goals_upgrade": "Premium'a geç",
+  "goals_perDay": "Günde",
+  "goals_perWeek": "Haftada",
+  "goals_netTarget": "Hedef",
+  "goals_weeklyOn": "Haftalık hedef koy",
+  "goals_netOn": "Net hedefi koy",
+  "goals_dailyHint": "Günün seriye sayılması için en az {minutes} çalışman gerekir.",
+  "@goals_dailyHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_weeklyHint": "Günlük hedefinle haftada {minutes} eder.",
+  "@goals_weeklyHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_decreaseMinutes": "{minutes} dakika azalt",
+  "@goals_decreaseMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "goals_increaseMinutes": "{minutes} dakika artır",
+  "@goals_increaseMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "goals_decreaseNet": "1 net azalt",
+  "goals_increaseNet": "1 net artır",
+  "goals_cancel": "Vazgeç",
+  "goals_save": "Kaydet",
+  "goals_savedDaily": "Günlük hedef kaydedildi",
+  "goals_savedWeekly": "Haftalık hedef kaydedildi",
+  "goals_removedWeekly": "Haftalık hedef kaldırıldı",
+  "goals_savedNet": "Net hedefi kaydedildi",
+  "goals_removedNet": "Net hedefi kaldırıldı",
+  "goals_saveFailed": "Hedef kaydedilemedi. Tekrar dene.",
+  "goals_loadFailed": "Hedeflerin alınamadı.",
+  "goals_retry": "Tekrar dene",
+  "goals_sharingHint": "Anahtarı değiştirdiğinde hemen kaydedilir. Gizlilik ayarlarında da aynı seçimler görünür.",
+  "share_studyHidden": "{name} çalışma süresini seninle paylaşmıyor.",
+  "@share_studyHidden": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "share_testsHidden": "{name} deneme sonuçlarını seninle paylaşmıyor.",
+  "@share_testsHidden": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "share_testsTitle": "Deneme sonuçları",
+  "share_last5": "Son 5",
+  "share_noTests": "Henüz deneme sonucu yok.",
+  "share_netValue": "{net} net",
+  "@share_netValue": {
+    "placeholders": {
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "share_topicTitle": "Konu gelişimi",
+  "share_topicHidden": "{name} deneme sonuçlarını seninle paylaşmıyor. Konu hâkimiyeti, eksik ve güçlü konular deneme sonuçlarıyla birlikte paylaşılır.",
+  "@share_topicHidden": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "share_reportBlocked": "{name} çalışma verisini paylaşmadığı için rapor oluşturulamaz.",
+  "@share_reportBlocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

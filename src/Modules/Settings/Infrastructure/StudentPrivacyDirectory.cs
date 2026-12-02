@@ -15,21 +15,16 @@ internal sealed class StudentPrivacyDirectory : IStudentPrivacyDirectory
     {
         var row = await _dbContext.UserSettings
             .Where(s => s.UserId == userId)
-            .Select(s => new { s.ShareStudyDataWithParent, s.ShareStudyDataWithTeacher, s.PrivacyLevel })
+            .Select(s => new { s.ShareStudyDataWithParent, s.ShareStudyDataWithTeacher, s.ShareTestsWithParent, s.ShareTestsWithTeacher })
             .FirstOrDefaultAsync(cancellationToken);
 
         var consent = await _consents.GetStudyAsync(userId, cancellationToken);
         return row is null
-            ? new StudentPrivacy(false, false, StudyPrivacyLevel.Standard)
-            : new StudentPrivacy(row.ShareStudyDataWithParent && consent.Parent, row.ShareStudyDataWithTeacher && consent.Teacher, ToContract(row.PrivacyLevel));
+            ? new StudentPrivacy(ShareStudyDataWithParent: false, ShareStudyDataWithTeacher: false, ShareTestsWithParent: false, ShareTestsWithTeacher: false)
+            : new StudentPrivacy(
+                ShareStudyDataWithParent: row.ShareStudyDataWithParent && consent.Parent,
+                ShareStudyDataWithTeacher: row.ShareStudyDataWithTeacher && consent.Teacher,
+                ShareTestsWithParent: row.ShareTestsWithParent && consent.Parent,
+                ShareTestsWithTeacher: row.ShareTestsWithTeacher && consent.Teacher);
     }
-
-    // M15-4: Settings.Domain enum'u → Shared.Contracts enum'u (modül sınırı).
-    private static StudyPrivacyLevel ToContract(PrivacyLevel level)
-        => level switch
-        {
-            PrivacyLevel.Limited => StudyPrivacyLevel.Limited,
-            PrivacyLevel.Hidden => StudyPrivacyLevel.Hidden,
-            _ => StudyPrivacyLevel.Standard
-        };
 }

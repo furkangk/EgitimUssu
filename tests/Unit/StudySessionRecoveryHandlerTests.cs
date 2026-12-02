@@ -15,7 +15,7 @@ public sealed class StudySessionRecoveryHandlerTests
     public async Task Recover_CompletesStuckSession_WithGivenMinutes()
     {
         var repo = new InMemoryStudyRepository();
-        var session = StudySession.StartStopwatch(Guid.NewGuid(), StudentId, "Mat", null, false, false, Start);
+        var session = StudySession.StartStopwatch(Guid.NewGuid(), StudentId, "Mat", null, Start);
         repo.Seed(session);
 
         var handler = new RecoverStudySessionCommandHandler(repo, Completion(repo), new FakeClock());
@@ -42,7 +42,7 @@ public sealed class StudySessionRecoveryHandlerTests
     public async Task ActiveSession_ReturnsSessionWithStaleFlag()
     {
         var repo = new InMemoryStudyRepository();
-        var session = StudySession.StartStopwatch(Guid.NewGuid(), StudentId, "Mat", null, false, false, Start);
+        var session = StudySession.StartStopwatch(Guid.NewGuid(), StudentId, "Mat", null, Start);
         repo.Seed(session);
 
         var handler = new GetActiveSessionQueryHandler(repo, new FakeClock());

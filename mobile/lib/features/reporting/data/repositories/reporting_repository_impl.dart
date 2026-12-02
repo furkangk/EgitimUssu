@@ -73,36 +73,44 @@ class ReportingRepositoryImpl implements ReportingRepository {
   }
 
   @override
-  Future<List<StudentStudyWeek>> studentStudyAnalysis({
+  Future<StudentStudyAnalysis> studentStudyAnalysis({
     required String studentId,
     DateTime? from,
     DateTime? to,
   }) async {
-    final r = await _apiClient.getList(
+    final body = await _apiClient.get(
       '$_base/students/$studentId/study-analysis',
       queryParameters: <String, dynamic>{
         if (from != null) 'from': _dateOnly(from),
         if (to != null) 'to': _dateOnly(to),
       },
     );
-    return r.whereType<Map<String, dynamic>>().map((j) => StudentStudyWeek(
-          year: _int(j['year']),
-          weekOfYear: _int(j['weekOfYear']),
-          weekStart: _date(j['weekStart']),
-          studyMinutes: _int(j['studyMinutes']),
-          sessionCount: _int(j['sessionCount']),
-          testCount: _int(j['testCount']),
-        )).toList();
+    final weeks = (body['weeks'] as List? ?? const <dynamic>[])
+        .whereType<Map<String, dynamic>>()
+        .map((j) => StudentStudyWeek(
+              year: _int(j['year']),
+              weekOfYear: _int(j['weekOfYear']),
+              weekStart: _date(j['weekStart']),
+              studyMinutes: _int(j['studyMinutes']),
+              sessionCount: _int(j['sessionCount']),
+              testCount: _int(j['testCount']),
+            ))
+        .toList();
+    return StudentStudyAnalysis(
+      isStudyShared: body['isStudyShared'] as bool? ?? false,
+      isTestsShared: body['isTestsShared'] as bool? ?? false,
+      weeks: weeks,
+    );
   }
 
   @override
-  Future<List<StudentPerformanceMonth>> studentPerformance({
+  Future<StudentPerformance> studentPerformance({
     required String studentId,
     String? subject,
     DateTime? from,
     DateTime? to,
   }) async {
-    final r = await _apiClient.getList(
+    final body = await _apiClient.get(
       '$_base/students/$studentId/performance',
       queryParameters: <String, dynamic>{
         if (subject != null) 'subject': subject,
@@ -110,15 +118,22 @@ class ReportingRepositoryImpl implements ReportingRepository {
         if (to != null) 'to': _dateOnly(to),
       },
     );
-    return r.whereType<Map<String, dynamic>>().map((j) => StudentPerformanceMonth(
-          subject: '${j['subject']}',
-          year: _int(j['year']),
-          month: _int(j['month']),
-          masteryScore: _int(j['masteryScore']),
-          averageNet: _double(j['averageNet']),
-          testCount: _int(j['testCount']),
-          delta: _int(j['delta']),
-        )).toList();
+    final months = (body['months'] as List? ?? const <dynamic>[])
+        .whereType<Map<String, dynamic>>()
+        .map((j) => StudentPerformanceMonth(
+              subject: '${j['subject']}',
+              year: _int(j['year']),
+              month: _int(j['month']),
+              masteryScore: _int(j['masteryScore']),
+              averageNet: _double(j['averageNet']),
+              testCount: _int(j['testCount']),
+              delta: _int(j['delta']),
+            ))
+        .toList();
+    return StudentPerformance(
+      isShared: body['isShared'] as bool? ?? false,
+      months: months,
+    );
   }
 
   @override

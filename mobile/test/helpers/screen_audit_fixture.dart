@@ -451,7 +451,7 @@ class _Devices implements DeviceSessionRepository {
 }
 
 class _Settings implements SettingsRepository {
-  @override Future<void> setStudySharing(String userId, {required bool teacher, required bool parent, required String consentVersion}) async {}
+  @override Future<void> setStudySharing(String userId, {required StudySharingChoice choice, required String consentVersion}) async {}
 
   @override
   Future<UserSettings> load(String id) async => UserSettings(
@@ -462,9 +462,7 @@ class _Settings implements SettingsRepository {
     homeworkReminderEnabled: true,
     paymentReminderEnabled: true,
     weeklySummaryEnabled: true,
-    shareStudyDataWithTeacher: true,
-    shareStudyDataWithParent: true,
-    privacyLevel: PrivacyLevel.standard,
+    sharing: StudySharingChoice(studyTeacher: true, testsTeacher: true, studyParent: true, testsParent: true),
     sessionTerminationPolicy: SessionTerminationPolicy.keepLatest,
   );
   @override
@@ -521,8 +519,6 @@ class _Study implements StudyRepository {
     String? after,
     int limit = 50,
   }) async => CursorPage(items: auditNotes);
-  @override
-  Future<StudySharing> getSharing(String id) async => StudySharing.none;
   @override
   Future<StudyStreak> getStreak(String id) async => const StudyStreak(
     currentStreakDays: 3,

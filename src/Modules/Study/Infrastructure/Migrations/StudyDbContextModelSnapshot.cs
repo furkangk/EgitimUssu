@@ -415,12 +415,6 @@ namespace EgitimUssu.Modules.Study.Infrastructure.Migrations
                     b.Property<DateTime?>("EndedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("IsSharedWithParent")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsSharedWithTeacher")
-                        .HasColumnType("boolean");
-
                     b.Property<DateTime?>("LastPausedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -521,18 +515,6 @@ namespace EgitimUssu.Modules.Study.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("ShareStudyWithParent")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("ShareStudyWithTeacher")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("ShareTestsWithParent")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("ShareTestsWithTeacher")
-                        .HasColumnType("boolean");
-
                     b.Property<DateTime>("UpdatedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -608,12 +590,6 @@ namespace EgitimUssu.Modules.Study.Infrastructure.Migrations
 
                     b.Property<int?>("DurationMinutes")
                         .HasColumnType("integer");
-
-                    b.Property<bool>("IsSharedWithParent")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsSharedWithTeacher")
-                        .HasColumnType("boolean");
 
                     b.Property<Guid?>("MockExamId")
                         .HasColumnType("uuid");

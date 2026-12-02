@@ -4,6 +4,8 @@ import 'package:egitim_ussu_mobile/features/progress/domain/progress_contracts.d
 import 'package:egitim_ussu_mobile/features/progress/presentation/cubit/progress_cubit.dart';
 import 'package:egitim_ussu_mobile/features/progress/presentation/widgets/progress_snapshot_chart.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/pages/student_analysis_page.dart';
+import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/not_shared_card.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
@@ -61,14 +63,14 @@ class ProgressOverviewPage extends StatelessWidget {
                 onRetry: cubit.refresh,
               );
             }
-            if (state.isEmpty) {
+            // Paylaşım kapalıyken özet sıfırdır; boş durum yerine paylaşılmıyor kartı.
+            if (state.isEmpty && (state.overview?.isShared ?? true)) {
               return EmptyStateView(
                 title: 'Henüz gelişim verisi yok',
                 subtitle: scope == ProgressScope.self
                     ? 'Kronometreyle çalışıp deneme girdikçe konularındaki '
                         'gelişimin burada oluşur.'
-                    : 'Bu dönem için kayıt bulunmuyor. Öğrenci çalışma verisi '
-                        'paylaşımını kapatmış da olabilir.',
+                    : 'Bu dönem için kayıt bulunmuyor.',
               );
             }
             return _Content(
@@ -118,6 +120,26 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final overview = state.overview!;
     final series = state.snapshotsBySubject;
+
+    if (!overview.isShared) {
+      final l10n = AppLocalizations.of(context);
+      return RefreshIndicator(
+        onRefresh: onRefresh,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          children: <Widget>[
+            NotSharedCard(
+              title: l10n.share_topicTitle,
+              icon: Icons.trending_up_rounded,
+              iconColor: AppColors.accentTeal,
+              message: l10n.share_topicHidden(l10n.finance_ogrenci),
+            ),
+            const SizedBox(height: 12),
+            _AnalysisLink(studentId: studentId),
+          ],
+        ),
+      );
+    }
 
     return RefreshIndicator(
       onRefresh: onRefresh,

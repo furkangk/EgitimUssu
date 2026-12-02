@@ -55,7 +55,6 @@ import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_pro
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_profile_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_teacher_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_tests_page.dart';
-import 'package:egitim_ussu_mobile/features/study/presentation/pages/study_goals_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/study_history_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/study_notes_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/study_timer_page.dart';
@@ -244,11 +243,11 @@ class AppRouter {
             studentId: state.uri.queryParameters['studentId'] ?? '',
           ),
         ),
+        // Eski "Hedefler & paylaşım" formu H1 Hedefler sayfasına birleşti;
+        // eski derin bağlantılar (`?studentId=` dahil) oraya yönlenir.
         GoRoute(
           path: '/study/goals',
-          builder: (context, state) => StudyGoalsPage(
-            studentId: state.uri.queryParameters['studentId'] ?? '',
-          ),
+          redirect: (context, state) => '/student/goals-overview',
         ),
         GoRoute(
           path: '/study/history',

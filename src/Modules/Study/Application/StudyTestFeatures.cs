@@ -81,7 +81,7 @@ public sealed class RecordTestResultCommandHandler
             return Result<TestResultResponse>.Failure(StudyErrors.InvalidRequest);
         }
 
-        var link = await _linkResolver.EnsureAsync(command.StudentId, cancellationToken);
+        await _linkResolver.EnsureAsync(command.StudentId, cancellationToken);
         var penaltyDivisor = command.PenaltyDivisor is > 0
             ? command.PenaltyDivisor.Value
             : ExamPenalty.DivisorFor(command.TargetExam) ?? int.MaxValue; // School → int.MaxValue: yanlış götürmez (Net ≈ Correct)
@@ -100,8 +100,6 @@ public sealed class RecordTestResultCommandHandler
             penaltyDivisor,
             command.DurationMinutes,
             DateTime.SpecifyKind(command.TakenOnUtc, DateTimeKind.Utc),
-            link.ShareTestsWithParent,
-            link.ShareTestsWithTeacher,
             _clock.UtcNow);
 
         await _repository.AddTestAsync(testResult, cancellationToken);

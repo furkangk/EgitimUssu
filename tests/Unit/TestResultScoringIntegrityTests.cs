@@ -16,7 +16,7 @@ public sealed class TestResultScoringIntegrityTests
         int originalDivisor, int? requestedDivisor, int expectedDivisor, decimal expectedNet)
     {
         var test = new TestResult(Guid.NewGuid(), Guid.NewGuid(), "Matematik", null, "Deneme", TestType.Subject,
-            20, 10, 10, 0, originalDivisor, null, Now, false, false, Now);
+            20, 10, 10, 0, originalDivisor, null, Now, Now);
         var handler = new EditTestResultCommandHandler(new TestRepository(test), new Clock());
 
         var result = await handler.Handle(new EditTestResultCommand(test.Id, "Matematik", "Yeni konu", "Subject",

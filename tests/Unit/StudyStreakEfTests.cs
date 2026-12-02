@@ -34,7 +34,7 @@ public sealed class StudyStreakEfTests
         return services.BuildServiceProvider();
     }
     private static StudySession Manual(Guid student, DateTime end, int minutes = 90)
-        => StudySession.CreateManual(Guid.NewGuid(), student, "Mat", null, minutes, end, null, false, false, Now);
+        => StudySession.CreateManual(Guid.NewGuid(), student, "Mat", null, minutes, end, null, Now);
     private static async Task Goal(StudyDbContext db, Guid student, int daily = 60)
     {
         db.StudyGoals.Add(new StudyGoal(Guid.NewGuid(), student, daily, null, null, null, null, 100, Now));
@@ -54,7 +54,7 @@ public sealed class StudyStreakEfTests
         var repo = scope.ServiceProvider.GetRequiredService<IStudyRepository>();
         if (stopwatch)
         {
-            var session = StudySession.StartStopwatch(Guid.NewGuid(), student, "Mat", null, false, false, Now.AddMinutes(-90));
+            var session = StudySession.StartStopwatch(Guid.NewGuid(), student, "Mat", null, Now.AddMinutes(-90));
             db.StudySessions.Add(session);
             await db.SaveChangesAsync();
             await scope.ServiceProvider.GetRequiredService<EgitimUssu.Shared.Application.ICommandHandler<CompleteStudySessionCommand, Result<StudySessionResponse>>>()

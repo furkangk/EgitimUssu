@@ -26,7 +26,9 @@ public sealed class StudentReport : AggregateRoot<Guid>
         string fileName,
         string contentType,
         int sizeBytes,
-        DateTime createdOnUtc)
+        DateTime createdOnUtc,
+        bool includesStudy = true,
+        bool includesTests = true)
     {
         Id = id;
         StudentId = studentId;
@@ -38,6 +40,8 @@ public sealed class StudentReport : AggregateRoot<Guid>
         ContentType = contentType;
         SizeBytes = sizeBytes;
         CreatedOnUtc = createdOnUtc;
+        IncludesStudy = includesStudy;
+        IncludesTests = includesTests;
     }
 
     public Guid StudentId { get; private set; }
@@ -59,4 +63,13 @@ public sealed class StudentReport : AggregateRoot<Guid>
     public int SizeBytes { get; private set; }
 
     public DateTime CreatedOnUtc { get; private set; }
+
+    /// <summary>
+    /// Üretim anında çalışma bölümü paylaşılıyor muydu (PDF'te çalışma verisi var mı)? İndirmede güncel
+    /// paylaşımla yeniden denetlenir; eski satırlar için <c>true</c> (muhafazakâr: yeniden denetlenir).
+    /// </summary>
+    public bool IncludesStudy { get; private set; } = true;
+
+    /// <summary>Üretim anında deneme bölümü paylaşılıyor muydu (PDF'te deneme verisi var mı)?</summary>
+    public bool IncludesTests { get; private set; } = true;
 }

@@ -99,6 +99,28 @@ class StudentPerformanceMonth {
   final int delta;
 }
 
+/// M14-2: Çalışma analizi yanıtı. [isStudyShared] / [isTestsShared] öğrencinin
+/// paylaşım tercihidir (öğrencinin kendi görünümünde her ikisi de true).
+class StudentStudyAnalysis {
+  const StudentStudyAnalysis({
+    required this.isStudyShared,
+    required this.isTestsShared,
+    required this.weeks,
+  });
+
+  final bool isStudyShared;
+  final bool isTestsShared;
+  final List<StudentStudyWeek> weeks;
+}
+
+/// M14-3: Performans yanıtı; [isShared] deneme paylaşımıdır.
+class StudentPerformance {
+  const StudentPerformance({required this.isShared, required this.months});
+
+  final bool isShared;
+  final List<StudentPerformanceMonth> months;
+}
+
 /// M14-4: Üretilmiş PDF raporun kaydı. Dosyanın kendisi ayrı bir yetkili uçtan indirilir.
 class GeneratedStudentReport {
   const GeneratedStudentReport({
@@ -140,13 +162,13 @@ abstract interface class ReportingRepository {
     DateTime? to,
   });
 
-  Future<List<StudentStudyWeek>> studentStudyAnalysis({
+  Future<StudentStudyAnalysis> studentStudyAnalysis({
     required String studentId,
     DateTime? from,
     DateTime? to,
   });
 
-  Future<List<StudentPerformanceMonth>> studentPerformance({
+  Future<StudentPerformance> studentPerformance({
     required String studentId,
     String? subject,
     DateTime? from,

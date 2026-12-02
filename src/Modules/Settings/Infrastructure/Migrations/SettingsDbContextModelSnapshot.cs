@@ -41,11 +41,6 @@ namespace EgitimUssu.Modules.Settings.Infrastructure.Migrations
                     b.Property<bool>("PaymentReminderEnabled")
                         .HasColumnType("boolean");
 
-                    b.Property<string>("PrivacyLevel")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
-
                     b.Property<bool>("PushNotificationsEnabled")
                         .HasColumnType("boolean");
 
@@ -58,6 +53,12 @@ namespace EgitimUssu.Modules.Settings.Infrastructure.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<bool>("ShareStudyDataWithTeacher")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShareTestsWithParent")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShareTestsWithTeacher")
                         .HasColumnType("boolean");
 
                     b.Property<bool>("UpcomingLessonReminderEnabled")

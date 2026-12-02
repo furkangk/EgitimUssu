@@ -85,6 +85,28 @@ void main() {
       await cubit.close();
     });
 
+    test('rapor cubit paylaşım bayraklarını taşır', () async {
+      final repository = FakeReportingRepository(isStudyShared: false);
+      final cubit = StudentReportCubit(repository, FakeReportFileOpener());
+
+      await cubit.load('student-1');
+
+      expect(cubit.state.isStudyShared, isFalse);
+      expect(cubit.state.isTestsShared, isTrue);
+      await cubit.close();
+    });
+
+    test('deneme paylaşımı kapalıysa isTestsShared false olur', () async {
+      final repository = FakeReportingRepository(isTestsShared: false);
+      final cubit = StudentReportCubit(repository, FakeReportFileOpener());
+
+      await cubit.load('student-1');
+
+      expect(cubit.state.isStudyShared, isTrue);
+      expect(cubit.state.isTestsShared, isFalse);
+      await cubit.close();
+    });
+
     test('load hata verirse failure olur', () async {
       final repository = FakeReportingRepository(
         loadError: const ApiException(message: 'Analiz alinamadi.'),

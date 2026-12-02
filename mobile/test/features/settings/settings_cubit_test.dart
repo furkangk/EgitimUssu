@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// anahtar **iyimser** güncellenir; sunucu reddederse eski değere dönülür.
 void main() {
   test('sharing withdrawal reads effective server state after a failed settings write',()async{
-    final r=_SharingFailure();final c=SettingsCubit(r);await c.load('user-1');expect(c.state.settings?.shareStudyDataWithTeacher,true);
-    await c.setStudySharing(teacher:false,parent:false);expect(c.state.settings?.shareStudyDataWithTeacher,false);expect(c.state.errorMessage,'Settings failed');expect(r.writes,1);await c.close();
+    final r=_SharingFailure();final c=SettingsCubit(r);await c.load('user-1');expect(c.state.settings?.sharing.studyTeacher,true);
+    final ok=await c.setStudySharing(const StudySharingChoice());expect(ok,isFalse);expect(c.state.settings?.sharing.studyTeacher,false);expect(c.state.errorMessage,'Settings failed');expect(r.writes,1);await c.close();
   });
 
   group('SettingsCubit', () {
@@ -60,15 +60,22 @@ void main() {
       await cubit.close();
     });
 
-    test('gizlilik seviyesi degisimi de kaydedilir', () async {
+    test('setStudySharing dört bayrağı repoya geçirir', () async {
       final repository = _FakeSettingsRepository(_settings());
       final cubit = SettingsCubit(repository);
       await cubit.load('user-1');
+      const choice = StudySharingChoice(
+        studyTeacher: true,
+        testsTeacher: false,
+        studyParent: false,
+        testsParent: true,
+      );
 
-      await cubit.setPrivacyLevel(PrivacyLevel.limited);
+      final ok = await cubit.setStudySharing(choice);
+      expect(ok, isTrue);
 
-      expect(cubit.state.settings?.privacyLevel, PrivacyLevel.limited);
-      expect(repository.savedSettings.single.privacyLevel, PrivacyLevel.limited);
+      expect(repository.sharingWrites.single, choice);
+      expect(repository.sharingVersions.single, 'v0-taslak');
       await cubit.close();
     });
 
@@ -108,14 +115,22 @@ UserSettings _settings() => const UserSettings(
   homeworkReminderEnabled: true,
   paymentReminderEnabled: true,
   weeklySummaryEnabled: true,
-  shareStudyDataWithTeacher: false,
-  shareStudyDataWithParent: false,
-  privacyLevel: PrivacyLevel.standard,
+  sharing: StudySharingChoice(),
   sessionTerminationPolicy: SessionTerminationPolicy.keepLatest,
 );
 
 class _FakeSettingsRepository implements SettingsRepository {
-  @override Future<void> setStudySharing(String userId, {required bool teacher, required bool parent, required String consentVersion}) async {}
+  final List<StudySharingChoice> sharingWrites = <StudySharingChoice>[];
+  final List<String> sharingVersions = <String>[];
+  @override
+  Future<void> setStudySharing(
+    String userId, {
+    required StudySharingChoice choice,
+    required String consentVersion,
+  }) async {
+    sharingWrites.add(choice);
+    sharingVersions.add(consentVersion);
+  }
 
   _FakeSettingsRepository(
     this._settings, {
@@ -151,7 +166,7 @@ class _FakeSettingsRepository implements SettingsRepository {
 
 class _SharingFailure implements SettingsRepository {
  bool granted=true;int writes=0;
- @override Future<UserSettings> load(String userId)async=>UserSettings(userId:userId,pushNotificationsEnabled:true,emailNotificationsEnabled:true,upcomingLessonReminderEnabled:true,homeworkReminderEnabled:true,paymentReminderEnabled:true,weeklySummaryEnabled:true,shareStudyDataWithTeacher:granted,shareStudyDataWithParent:false,privacyLevel:PrivacyLevel.standard,sessionTerminationPolicy:SessionTerminationPolicy.keepLatest);
- @override Future<void> setStudySharing(String userId,{required bool teacher,required bool parent,required String consentVersion})async{writes++;granted=false;throw const ApiException(message:'Settings failed');}
+ @override Future<UserSettings> load(String userId)async=>UserSettings(userId:userId,pushNotificationsEnabled:true,emailNotificationsEnabled:true,upcomingLessonReminderEnabled:true,homeworkReminderEnabled:true,paymentReminderEnabled:true,weeklySummaryEnabled:true,sharing:StudySharingChoice(studyTeacher:granted),sessionTerminationPolicy:SessionTerminationPolicy.keepLatest);
+ @override Future<void> setStudySharing(String userId,{required StudySharingChoice choice,required String consentVersion})async{writes++;granted=false;throw const ApiException(message:'Settings failed');}
  @override Future<UserSettings> save(String userId,UserSettings s)async=>s;
 }

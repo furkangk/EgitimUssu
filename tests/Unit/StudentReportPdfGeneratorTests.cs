@@ -31,7 +31,8 @@ public sealed class StudentReportPdfGeneratorTests
     private static readonly Guid ParentUserId = Guid.Parse("dddddddd-0000-0000-0000-000000000001");
     private static readonly Guid ReportId = Guid.Parse("eeeeeeee-0000-0000-0000-000000000001");
 
-    private static StudentReportData SampleData(IReadOnlyList<SubjectPerformanceRow>? subjects = null) => new(
+    private static StudentReportData SampleData(
+        IReadOnlyList<SubjectPerformanceRow>? subjects = null, bool isStudyShared = true, bool isTestsShared = true) => new(
         "Ayşe Yılmaz",
         "Mehmet Öğretmen",
         new DateOnly(2026, 8, 1),
@@ -40,7 +41,9 @@ public sealed class StudentReportPdfGeneratorTests
         LessonCount: 8,
         AssignmentCompletionPercent: 80,
         subjects ?? [new SubjectPerformanceRow("Matematik", 72, 0.65m, 4, 5)],
-        "Düzenli çalışıyor.");
+        "Düzenli çalışıyor.",
+        isStudyShared,
+        isTestsShared);
 
     // --- (a) Saf biçimlendirme -----------------------------------------------------------------
 
@@ -193,12 +196,12 @@ public sealed class StudentReportPdfGeneratorTests
     }
 
     [Fact]
-    public async Task Generate_Should_Fail_When_Student_Hides_Study_Data()
+    public async Task Generate_Should_Fail_When_Student_Hides_Study_And_Tests()
     {
         var storage = new FakeFileStorage();
         var repository = new FakeStudentReportRepository();
         var handler = CreateHandler(
-            storage, repository, privacy: new StudentPrivacy(true, false, StudyPrivacyLevel.Standard));
+            storage, repository, privacy: new StudentPrivacy(false, false, false, false));
 
         var result = await handler.Handle(
             new GenerateStudentReportCommand(StudentId, null, null, null), CancellationToken.None);
@@ -209,13 +212,13 @@ public sealed class StudentReportPdfGeneratorTests
     }
 
     [Fact]
-    public async Task Generate_Should_Hide_Subject_Rows_When_Visibility_Is_Limited()
+    public async Task Generate_Should_Hide_Subject_Rows_When_Tests_Are_Hidden()
     {
         var generator = new RecordingPdfGenerator();
         var handler = CreateHandler(
             new FakeFileStorage(),
             new FakeStudentReportRepository(),
-            privacy: new StudentPrivacy(true, true, StudyPrivacyLevel.Limited),
+            privacy: new StudentPrivacy(true, true, false, false),
             generator: generator);
 
         var result = await handler.Handle(
@@ -224,8 +227,75 @@ public sealed class StudentReportPdfGeneratorTests
 
         Assert.True(result.IsSuccess, result.Error.Message);
         Assert.Empty(generator.Last!.Subjects);
-        // Toplam süre Limited'da paylaşılır (M15-4): kırılım gizlenir, toplam değil.
+        // Çalışma süresi çalışma bayrağıyla paylaşılır; yalnız deneme bölümü gizlenir.
         Assert.Equal(120, generator.Last.StudyMinutes);
+        Assert.True(generator.Last.IsStudyShared);
+        Assert.False(generator.Last.IsTestsShared);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task Generate_Should_Store_Section_Flags_Matching_Generator_Visibility(bool study, bool tests)
+    {
+        var generator = new RecordingPdfGenerator();
+        var repository = new FakeStudentReportRepository();
+        var handler = CreateHandler(
+            new FakeFileStorage(),
+            repository,
+            privacy: new StudentPrivacy(study, study, tests, tests),
+            generator: generator);
+
+        var result = await handler.Handle(
+            new GenerateStudentReportCommand(StudentId, new DateOnly(2026, 8, 1), new DateOnly(2026, 8, 31), null),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess, result.Error.Message);
+        var stored = Assert.Single(repository.Added);
+        Assert.Equal(study, stored.IncludesStudy);
+        Assert.Equal(tests, stored.IncludesTests);
+        Assert.Equal(generator.Last!.IsStudyShared, stored.IncludesStudy);
+        Assert.Equal(generator.Last.IsTestsShared, stored.IncludesTests);
+    }
+
+    [Fact]
+    public async Task Generate_Should_Zero_Study_Minutes_When_Study_Is_Hidden_But_Tests_Shared()
+    {
+        var generator = new RecordingPdfGenerator();
+        var handler = CreateHandler(
+            new FakeFileStorage(),
+            new FakeStudentReportRepository(),
+            privacy: new StudentPrivacy(false, false, true, true),
+            generator: generator);
+
+        var result = await handler.Handle(
+            new GenerateStudentReportCommand(StudentId, new DateOnly(2026, 8, 1), new DateOnly(2026, 8, 31), null),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess, result.Error.Message);
+        Assert.Equal(0, generator.Last!.StudyMinutes);
+        Assert.False(generator.Last.IsStudyShared);
+        Assert.True(generator.Last.IsTestsShared);
+        Assert.NotEmpty(generator.Last.Subjects);
+    }
+
+    [Fact]
+    public void Pdf_StudyHidden_PrintsPaylasilmiyor()
+    {
+        var lines = StudentReportComposer.SummaryLines(SampleData(isStudyShared: false));
+
+        var study = Assert.Single(lines, line => line.Label == "Toplam çalışma");
+        Assert.Equal("Paylaşılmıyor", study.Value);
+        Assert.DoesNotContain(lines, line => line.Value.Contains("12 sa", StringComparison.Ordinal));
+        // Ders sayısı ve ödev tamamlama en az bir tür açıkken yazılır.
+        Assert.Contains(lines, line => line.Label == "Tamamlanan ders" && line.Value == "8");
+    }
+
+    [Fact]
+    public void Pdf_TestsHidden_SubjectsSectionPrintsPaylasilmiyor()
+    {
+        Assert.Equal("Paylaşılmıyor", StudentReportComposer.SubjectsNotice(SampleData(isTestsShared: false)));
+        Assert.NotEqual("Paylaşılmıyor", StudentReportComposer.SubjectsNotice(SampleData(subjects: [])));
     }
 
     [Fact]
@@ -315,12 +385,12 @@ public sealed class StudentReportPdfGeneratorTests
     {
         var repository = new FakeStudentReportRepository();
         repository.Seed(NewReport());
+        var currentUser = new FakeCurrentUser(Guid.NewGuid(), "Teacher");
         var authorizer = new StudentReportFileAuthorizer(
             repository,
-            new StudentReportAccessChecker(
-                new FakeCurrentUser(Guid.NewGuid(), "Teacher"),
-                new FakeStudentDirectory(),
-                new FakeParentAccessDirectory()));
+            new StudentReportAccessChecker(currentUser, new FakeStudentDirectory(), new FakeParentAccessDirectory()),
+            new StudentReportPrivacyGate(
+                currentUser, new FakeStudentDirectory(), new FakePrivacyDirectory(new StudentPrivacy(true, true, true, true))));
 
         var result = await authorizer.Authorize(new GetStudentReportFileQuery(ReportId), CancellationToken.None);
 
@@ -333,12 +403,12 @@ public sealed class StudentReportPdfGeneratorTests
     {
         var repository = new FakeStudentReportRepository();
         repository.Seed(NewReport());
+        var currentUser = new FakeCurrentUser(TeacherUserId, "Teacher");
         var authorizer = new StudentReportFileAuthorizer(
             repository,
-            new StudentReportAccessChecker(
-                new FakeCurrentUser(TeacherUserId, "Teacher"),
-                new FakeStudentDirectory(),
-                new FakeParentAccessDirectory()));
+            new StudentReportAccessChecker(currentUser, new FakeStudentDirectory(), new FakeParentAccessDirectory()),
+            new StudentReportPrivacyGate(
+                currentUser, new FakeStudentDirectory(), new FakePrivacyDirectory(new StudentPrivacy(true, true, true, true))));
 
         var result = await authorizer.Authorize(new GetStudentReportFileQuery(ReportId), CancellationToken.None);
 
@@ -350,12 +420,12 @@ public sealed class StudentReportPdfGeneratorTests
     {
         var repository = new FakeStudentReportRepository();
         repository.Seed(NewReport());
+        var currentUser = new FakeCurrentUser(ParentUserId, "Parent");
         var authorizer = new StudentReportFileAuthorizer(
             repository,
-            new StudentReportAccessChecker(
-                new FakeCurrentUser(ParentUserId, "Parent"),
-                new FakeStudentDirectory(),
-                new FakeParentAccessDirectory()));
+            new StudentReportAccessChecker(currentUser, new FakeStudentDirectory(), new FakeParentAccessDirectory()),
+            new StudentReportPrivacyGate(
+                currentUser, new FakeStudentDirectory(), new FakePrivacyDirectory(new StudentPrivacy(true, true, true, true))));
 
         var result = await authorizer.Authorize(new GetStudentReportFileQuery(ReportId), CancellationToken.None);
 
@@ -383,7 +453,7 @@ public sealed class StudentReportPdfGeneratorTests
         var currentUser = new FakeCurrentUser(TeacherUserId, "Teacher");
         var students = new FakeStudentDirectory();
         var privacyDirectory = new FakePrivacyDirectory(
-            privacy ?? new StudentPrivacy(true, true, StudyPrivacyLevel.Standard));
+            privacy ?? new StudentPrivacy(true, true, true, true));
 
         return new GenerateStudentReportCommandHandler(
             new StudentReportPrivacyGate(currentUser, students, privacyDirectory),

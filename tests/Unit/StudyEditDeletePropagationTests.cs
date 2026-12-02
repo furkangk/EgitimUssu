@@ -35,9 +35,9 @@ public sealed class StudyEditDeletePropagationTests
         return services.BuildServiceProvider();
     }
     public static TestResult Test(Guid student, DateTime at, int correct = 16, string subject = "Mat", string? topic = "Türev")
-        => new(Guid.NewGuid(), student, subject, topic, null, TestType.Subject, 20, correct, 0, 20-correct, 4, null, at, false, false, Now);
+        => new(Guid.NewGuid(), student, subject, topic, null, TestType.Subject, 20, correct, 0, 20-correct, 4, null, at, Now);
     public static StudySession Session(Guid student, int minutes = 60)
-        => StudySession.CreateManual(Guid.NewGuid(), student, "Mat", "Türev", minutes, Now, null, false, false, Now);
+        => StudySession.CreateManual(Guid.NewGuid(), student, "Mat", "Türev", minutes, Now, null, Now);
     public static IntegrationEvent Event(Guid student, string name = "TestResultEditedDomainEvent")
         => new(Guid.NewGuid(), Now, name, "Study", JsonSerializer.Serialize(new { studentId = student }, IntegrationEventSerialization.Options));
 
@@ -65,7 +65,7 @@ public sealed class StudyEditDeletePropagationTests
         var student = Guid.NewGuid(); var deleted = Test(student, Now);
         db.TestResults.AddRange(deleted, Test(student, Now.AddDays(-1)), Test(Guid.NewGuid(), Now));
         db.StudySessions.AddRange(Session(student), Session(Guid.NewGuid()),
-            StudySession.StartStopwatch(Guid.NewGuid(), student, "Mat", null, false, false, Now));
+            StudySession.StartStopwatch(Guid.NewGuid(), student, "Mat", null, Now));
         await db.SaveChangesAsync(); db.TestResults.Remove(deleted); await db.SaveChangesAsync();
         var data = await scope.ServiceProvider.GetRequiredService<IStudyStatisticsReader>().ReadAsync(student, default);
         Assert.Single(data.Tests); Assert.Equal(60, Assert.Single(data.Sessions).EffectiveMinutes);

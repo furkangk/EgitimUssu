@@ -372,6 +372,7 @@ class StudyRepositoryImpl implements StudyRepository {
         subject: subject,
       );
     }
+    // Seri eşiği (`streakThresholdPercent`) gönderilmez: sunucu kayıtlı değeri korur.
     final r = await _apiClient.put(
       '$_base/students/$studentId/goals',
       data: <String, dynamic>{
@@ -597,41 +598,6 @@ class StudyRepositoryImpl implements StudyRepository {
     return StudyMappers.weekly(r);
   }
 
-  @override
-  Future<StudySharing> getSharing(String studentId) async {
-    if (_mock) return _mockSharing;
-    final r = await _apiClient.get('$_base/students/$studentId/sharing');
-    return StudyMappers.sharing(r);
-  }
-
-  @override
-  Future<StudySharing> updateSharing(
-    String studentId, {
-    required bool shareStudyWithParent,
-    required bool shareTestsWithParent,
-    required bool shareStudyWithTeacher,
-    required bool shareTestsWithTeacher,
-  }) async {
-    if (_mock) {
-      return StudySharing(
-        shareStudyWithParent: shareStudyWithParent,
-        shareTestsWithParent: shareTestsWithParent,
-        shareStudyWithTeacher: shareStudyWithTeacher,
-        shareTestsWithTeacher: shareTestsWithTeacher,
-      );
-    }
-    final r = await _apiClient.put(
-      '$_base/students/$studentId/sharing',
-      data: <String, dynamic>{
-        'shareStudyWithParent': shareStudyWithParent,
-        'shareTestsWithParent': shareTestsWithParent,
-        'shareStudyWithTeacher': shareStudyWithTeacher,
-        'shareTestsWithTeacher': shareTestsWithTeacher,
-      },
-    );
-    return StudyMappers.sharing(r);
-  }
-
   // ---------------------------------------------------------------------------
   // Mock veri — backend erişilemezken (development) çalışma panosunu besler.
   // ---------------------------------------------------------------------------
@@ -847,11 +813,4 @@ class StudyRepositoryImpl implements StudyRepository {
       ],
     );
   }
-
-  static const StudySharing _mockSharing = StudySharing(
-    shareStudyWithParent: true,
-    shareTestsWithParent: true,
-    shareStudyWithTeacher: true,
-    shareTestsWithTeacher: false,
-  );
 }

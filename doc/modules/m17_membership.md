@@ -124,7 +124,7 @@ updated: 2026-11-16
 - **Ödeme:** Herhangi bir ödeme sağlayıcısı entegrasyonu (iyzico vb.) **yok** (Task 4 — **Q1 bloke**).
 - **Reklam:** `ad-placements` ucu **yok** (Task 5 — **Q3 bloke**).
 - **Kısıtlama uygulaması (kısmen):** Kapılar tek kaynağa bağlandı (yukarı), ama uygulanan kısıt kümesi
-  hâlâ dar: Free geçmiş 30 güne kısılı + hedef net/puan Premium (`study.premium_required` → 402),
+  hâlâ dar: Free geçmiş 30 güne kısılı + hedef net/puan Premium (`study.premium_required` → 402; yalnız mevcut hedeften farklı değerde — kayıtlı net aynen yeniden gönderilirse kapı çalışmaz),
   öğretmen öğrenci limiti 5, PDF raporu Premium (402), veli zengin bildirimleri. PRD §9'daki tam
   özellik matrisi (reklam, mesajlaşma limitleri, profil öne çıkarma, streak/motivasyon) hâlâ
   uygulanmadı. **Bu yüzden mobil paywall tablosu PRD §9'un tamamını göstermez**: uygulanmayan
@@ -510,3 +510,5 @@ Paywall ve ortak plan kartlarında işlevsiz satın alma düğmesi ile henüz ka
 Öğrenci Profil → Üyeliğim, mevcut `/membership` ekranına ve `MembershipCubit` yüklemesine gider. Profilde sabit Premium/Free değeri üretilmez. Satın alma ve mağaza entegrasyonu P28 kapsamındadır.
 
 Güncelleme: 2026-11-16
+
+Güncelleme: 2026-11-28 — Hedef net/puan kapısı yalnız değişen değerde çalışır (M08).

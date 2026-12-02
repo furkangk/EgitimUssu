@@ -32,11 +32,25 @@ Router rol sınırı sağlar; çocuğun sahipliği, onaylı bağ ve gizlilik sun
 İlgili: [M09](../modules/m09_parents.md), [veli rolü](../roles/veli.md), [rota matrisi](../architecture/mobile_flutter.md#6-yönlendirme--go_router), [bildirim merkezi](notifications.md).
 
 Güncelleme: 2026-11-26 — RoleScaffold geçişi.
+Güncelleme: 2026-11-28 — çocuk detayında Deneme sonuçları kartı ve paylaşılmıyor durumları.
 
 ## 16 Kasım 2026 — Ekran onarımı
 
 Ana sayfa metrikleri doğal yükseklik ve uyarlanan sütunlarla çizilir. Profilde değer alanı sarılır. ParentCard içinde Material katmanı sağlanarak seçim kontrollerinin çizim hatası giderilir. Kodla bağlanma kartı çocuk listesinin üstünde yer alır.
 
+
+## Çocuk detayı: paylaşım durumları ve Deneme sonuçları
+
+`parent_child_detail_page` kartları şu sırayla dizer: Bireysel çalışma, Haftalık çalışma, Ders bazlı net, **Deneme
+sonuçları**, ders/ödev/ödeme kartları. Dashboard yanıtı `tests: {isShared, items[]}` taşır (`ChildDashboard.tests`,
+`ChildTests` / `ChildTestItem{title, net, takenOnUtc}`; en çok 5, en yeni önce).
+- Çalışma paylaşılmıyorsa Bireysel çalışma + Haftalık çalışma yerine tek `NotSharedCard` ("Bireysel çalışma" —
+  "{ad} çalışma süresini seninle paylaşmıyor."); "0 dk" gibi uydurma değer gösterilmez.
+- Deneme paylaşılmıyorsa Ders bazlı net + Deneme sonuçları yerine tek `NotSharedCard` ("Deneme sonuçları" —
+  "{ad} deneme sonuçlarını seninle paylaşmıyor.").
+- Paylaşılıyorsa "Deneme sonuçları" kartı sağ başlıkta "Son 5" ile en çok 5 satır gösterir (başlık, tarih "24 Kas Salı",
+  net "78,5 net" — Türkçe ondalık virgül); boşsa "Henüz deneme sonucu yok.".
+- Ad yoksa "Öğrenci" yedeği kullanılır. Tüm metinler tr/en ARB'dedir (`share_*`).
 
 ## P21 Task 3 — Veli katılımı ve panel
 

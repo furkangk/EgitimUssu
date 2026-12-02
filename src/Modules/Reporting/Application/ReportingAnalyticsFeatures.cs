@@ -31,11 +31,11 @@ public sealed record GetTeacherFreeSlotsQuery(Guid TeacherUserId, DateTime FromU
 
 /// <summary>M14-2: Öğrencinin haftalık çalışma analizi.</summary>
 public sealed record GetStudentStudyAnalysisQuery(Guid StudentId, DateOnly? From, DateOnly? To)
-    : IQuery<Result<IReadOnlyCollection<StudentStudyWeekResponse>>>, IStudentScopedReportRequest;
+    : IQuery<Result<StudentStudyAnalysisResponse>>, IStudentScopedReportRequest;
 
 /// <summary>M14-3: Öğrencinin ders bazlı aylık performansı (delta sorgu anında türetilir).</summary>
 public sealed record GetStudentPerformanceQuery(Guid StudentId, string? Subject, DateOnly? From, DateOnly? To)
-    : IQuery<Result<IReadOnlyCollection<StudentPerformanceMonthResponse>>>, IStudentScopedReportRequest;
+    : IQuery<Result<StudentPerformanceResponse>>, IStudentScopedReportRequest;
 
 // ---- Yanıtlar ----
 
@@ -59,6 +59,20 @@ public sealed record StudentStudyWeekResponse(
     int StudyMinutes,
     int SessionCount,
     int TestCount);
+
+/// <summary>
+/// Haftalık çalışma analizi. <c>IsStudyShared</c>: süre/seans paylaşılıyor mu; <c>IsTestsShared</c>: test sayısı
+/// paylaşılıyor mu. Kapalı tür satırlarda 0 görünür; istemci "0 dk çalıştı" yerine "paylaşılmıyor" çizer.
+/// </summary>
+public sealed record StudentStudyAnalysisResponse(
+    bool IsStudyShared,
+    bool IsTestsShared,
+    IReadOnlyCollection<StudentStudyWeekResponse> Weeks);
+
+/// <summary>Aylık performans (deneme verisi). <c>IsShared=false</c> → paylaşılmıyor; <c>Months</c> boş.</summary>
+public sealed record StudentPerformanceResponse(
+    bool IsShared,
+    IReadOnlyCollection<StudentPerformanceMonthResponse> Months);
 
 public sealed record StudentPerformanceMonthResponse(
     string Subject,
@@ -109,6 +123,10 @@ internal static class ReportingErrors
 
     public static readonly Error ReportNotShared = new(
         "reporting.report_not_shared", "Öğrenci çalışma verisini paylaşmadığı için rapor üretilemez.");
+
+    /// <summary>İndirme anında: PDF'teki bir bölümün paylaşımı sonradan kapatıldı. Aynı kod → uçta 403.</summary>
+    public static readonly Error ReportNoLongerShared = new(
+        "reporting.report_not_shared", "Bu rapor artık paylaşılmıyor.");
 
     public static readonly Error ReportNotFound = new(
         "reporting.report_not_found", "Rapor bulunamadı.");
@@ -200,7 +218,7 @@ public sealed class GetTeacherFreeSlotsQueryHandler
 // ---- M14-2: öğrenci çalışma analizi ----
 
 public sealed class GetStudentStudyAnalysisQueryHandler
-    : IQueryHandler<GetStudentStudyAnalysisQuery, Result<IReadOnlyCollection<StudentStudyWeekResponse>>>
+    : IQueryHandler<GetStudentStudyAnalysisQuery, Result<StudentStudyAnalysisResponse>>
 {
     private readonly IReportingProjectionReader _reader;
     private readonly StudentReportPrivacyGate _privacy;
@@ -211,13 +229,14 @@ public sealed class GetStudentStudyAnalysisQueryHandler
         _privacy = privacy;
     }
 
-    public async Task<Result<IReadOnlyCollection<StudentStudyWeekResponse>>> Handle(
+    public async Task<Result<StudentStudyAnalysisResponse>> Handle(
         GetStudentStudyAnalysisQuery query, CancellationToken cancellationToken)
     {
         var visibility = await _privacy.ResolveAsync(query.StudentId, cancellationToken);
-        if (visibility == ReportVisibility.Hidden)
+        if (visibility.IsAllHidden)
         {
-            return Result<IReadOnlyCollection<StudentStudyWeekResponse>>.Success(Array.Empty<StudentStudyWeekResponse>());
+            return Result<StudentStudyAnalysisResponse>.Success(
+                new StudentStudyAnalysisResponse(false, false, Array.Empty<StudentStudyWeekResponse>()));
         }
 
         var weeks = await _reader.ListStudentStudyAsync(
@@ -230,13 +249,19 @@ public sealed class GetStudentStudyAnalysisQueryHandler
                 item.Year,
                 item.WeekOfYear,
                 DateOnly.FromDateTime(System.Globalization.ISOWeek.ToDateTime(item.Year, item.WeekOfYear, DayOfWeek.Monday)),
-                item.StudyMinutes,
-                // Limited: yalnız haftalık toplam süre paylaşılır, seans/test kırılımı gizlenir (M15-4).
-                visibility == ReportVisibility.Limited ? 0 : item.SessionCount,
-                visibility == ReportVisibility.Limited ? 0 : item.TestCount))
+                // Süre ve seans çalışma verisidir, test sayısı deneme verisidir (spec §6.1d); kapalı tür 0 döner.
+                visibility.IsStudyShared ? item.StudyMinutes : 0,
+                visibility.IsStudyShared ? item.SessionCount : 0,
+                visibility.IsTestsShared ? item.TestCount : 0))
+            // Tek tür gizliyse, yalnız gizli türün etkinliği olan hafta satır olarak da görünmemeli (takvim sızıntısı).
+            // İki tür de açıksa (öğrenci kendisi/Admin/ikisi paylaşımlı) filtre uygulanmaz.
+            .Where(week => (visibility.IsStudyShared && visibility.IsTestsShared)
+                || (visibility.IsStudyShared && (week.StudyMinutes > 0 || week.SessionCount > 0))
+                || (visibility.IsTestsShared && week.TestCount > 0))
             .ToArray();
 
-        return Result<IReadOnlyCollection<StudentStudyWeekResponse>>.Success(payload);
+        return Result<StudentStudyAnalysisResponse>.Success(
+            new StudentStudyAnalysisResponse(visibility.IsStudyShared, visibility.IsTestsShared, payload));
     }
 
     private static (int Year, int Week)? WeekBound(DateOnly? date) => date is null
@@ -247,7 +272,7 @@ public sealed class GetStudentStudyAnalysisQueryHandler
 // ---- M14-3: öğrenci performansı ----
 
 public sealed class GetStudentPerformanceQueryHandler
-    : IQueryHandler<GetStudentPerformanceQuery, Result<IReadOnlyCollection<StudentPerformanceMonthResponse>>>
+    : IQueryHandler<GetStudentPerformanceQuery, Result<StudentPerformanceResponse>>
 {
     private readonly IReportingProjectionReader _reader;
     private readonly StudentReportPrivacyGate _privacy;
@@ -258,16 +283,16 @@ public sealed class GetStudentPerformanceQueryHandler
         _privacy = privacy;
     }
 
-    public async Task<Result<IReadOnlyCollection<StudentPerformanceMonthResponse>>> Handle(
+    public async Task<Result<StudentPerformanceResponse>> Handle(
         GetStudentPerformanceQuery query, CancellationToken cancellationToken)
     {
         var visibility = await _privacy.ResolveAsync(query.StudentId, cancellationToken);
 
-        // Performans satırı doğrudan test/hâkimiyet detayıdır; Limited seviyesi bunu paylaşmaz.
-        if (visibility is ReportVisibility.Hidden or ReportVisibility.Limited)
+        // Performans satırı doğrudan test/hâkimiyet detayıdır: deneme bayrağı kapalıysa paylaşılmaz.
+        if (!visibility.IsTestsShared)
         {
-            return Result<IReadOnlyCollection<StudentPerformanceMonthResponse>>.Success(
-                Array.Empty<StudentPerformanceMonthResponse>());
+            return Result<StudentPerformanceResponse>.Success(
+                new StudentPerformanceResponse(false, Array.Empty<StudentPerformanceMonthResponse>()));
         }
 
         var rows = await _reader.ListStudentPerformanceAsync(
@@ -295,7 +320,7 @@ public sealed class GetStudentPerformanceQueryHandler
             })
             .ToArray();
 
-        return Result<IReadOnlyCollection<StudentPerformanceMonthResponse>>.Success(payload);
+        return Result<StudentPerformanceResponse>.Success(new StudentPerformanceResponse(true, payload));
     }
 
     private static string? NormalizeSubject(string? subject)

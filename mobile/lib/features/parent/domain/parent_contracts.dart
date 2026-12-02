@@ -128,6 +128,7 @@ class ChildDashboard {
     required this.lessons,
     required this.assignments,
     required this.payments,
+    this.tests = const ChildTests(isShared: false, items: <ChildTestItem>[]),
     this.paymentSummaries = const [],
     this.paymentLines = const [],
     this.childDisplayName,
@@ -141,9 +142,32 @@ class ChildDashboard {
   final LessonSummary lessons;
   final AssignmentSummary assignments;
   final PaymentSummary payments;
+
+  /// Son denemeler (en çok 5, en yeni önce). Öğrenci paylaşmıyorsa [ChildTests.isShared] false.
+  final ChildTests tests;
   final List<PaymentSummary> paymentSummaries;
   final List<ParentPaymentLine> paymentLines;
   final DateTime? updatedOnUtc;
+}
+
+/// Velinin çocuk panosundaki deneme sonuçları bölümü.
+class ChildTests {
+  const ChildTests({required this.isShared, required this.items});
+
+  final bool isShared;
+  final List<ChildTestItem> items;
+}
+
+class ChildTestItem {
+  const ChildTestItem({
+    required this.title,
+    required this.net,
+    required this.takenOnUtc,
+  });
+
+  final String title;
+  final double net;
+  final DateTime takenOnUtc;
 }
 
 class StudySummary {

@@ -9,13 +9,13 @@ code_refs:
   - mobile/lib/features/progress/presentation/cubit/progress_cubit.dart
   - mobile/lib/features/progress/presentation/widgets/progress_snapshot_chart.dart
   - mobile/lib/features/progress/data/repositories/progress_repository_impl.dart
-updated: 2026-09-04
+updated: 2026-11-28
 ---
 
 # Gelişim (`/student/progress?studentId=`)
 
 > **Feature:** `progress` · **Dosya:** `mobile/lib/features/progress/presentation/pages/progress_overview_page.dart`
-> **State:** `ProgressCubit` · **Veri:** 🟢 `/api/progress-tracking` · **Güncelleme:** 2026-09-04
+> **State:** `ProgressCubit` · **Veri:** 🟢 `/api/progress-tracking` · **Güncelleme:** 2026-11-28
 
 ## Amaç
 Öğrencinin konu bazlı gelişimini (hâkimiyet dağılımı, eksik/güçlü konular) ve **dönemler boyunca
@@ -41,15 +41,19 @@ istemci yalnız doğru ucu seçer.
 2. **Dönemsel gelişim** (M10-1) — `ProgressSnapshotChart`: ders başına bir çizgi, y ekseni 0–100
    hâkimiyet skoru, x ekseni dönem başlangıcı. Renkler `design_system.md` aksan token'larından
    deterministik sırayla atanır; altta ders lejandı durur.
-3. **Çalışma analizi köprüsü** — yalnız `self` kapsamında; [`teacher_reports.md`](teacher_reports.md)
+3. **Çalışma analizi köprüsü** — `self` kapsamında her zaman; öğretmen/veli kapsamında yalnız deneme kapalıyken (aşağıda); [`teacher_reports.md`](teacher_reports.md)
    ile aynı feature'daki `StudentAnalysisPage`'e götürür (haftalık süre + ders bazlı net + PDF rapor).
 4. **Eksik konular / Güçlü konular / Tüm konular** — `TopicMastery` listeleri, trend ikonu + seviye rozeti.
 
 ## Davranış
 - Yükleme `LoadingStateView`, hata `ErrorStateView` + yeniden dene, boş `EmptyStateView`.
-- Boş durum metni kapsama göre değişir: `self`'te "çalışıp deneme girdikçe oluşur",
-  öğretmen/veli kapsamında **"öğrenci paylaşımı kapatmış olabilir"** uyarısı eklenir — sunucu
-  gizlilik kapalıyken 403 değil boş özet döndürdüğü için istemci iki durumu ayırt edemez.
+- Boş durum metni kapsama göre değişir: `self`'te "çalışıp deneme girdikçe oluşur", öğretmen/veli
+  kapsamında "bu dönem için kayıt bulunmuyor".
+- **Paylaşılmıyor durumu:** özet yanıtı `isShared` taşır (`ProgressOverview.isShared`, varsayılan `true`; öğrencinin
+  kendi görünümünde hep `true`). Öğrenci deneme sonuçlarını öğretmen/veliyle paylaşmıyorsa konu dağılımı, grafik,
+  eksik/güçlü/tüm konu listeleri yerine tek `NotSharedCard` ("Konu gelişimi" — "Öğrenci deneme sonuçlarını seninle
+  paylaşmıyor. Konu hâkimiyeti, eksik ve güçlü konular deneme sonuçlarıyla birlikte paylaşılır.") görünür; altında
+  "Çalışma analizi ve PDF rapor" köprüsü kalır. Bu durum sıfır özetin boş durum sayılmasından önce denetlenir.
 - Aşağı çekip yenileme (`RefreshIndicator`) son kapsamı tekrarlar.
 - Grafik geçişleri 250 ms / `Curves.easeOut` (`animations.md`).
 
@@ -59,6 +63,6 @@ istemci yalnız doğru ucu seçer.
 
 ---
 
-*Gelişim Ekranı | Güncelleme: 2026-09-04*
+*Gelişim Ekranı | Güncelleme: 2026-11-28*
 
 *Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*

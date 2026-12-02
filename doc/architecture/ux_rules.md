@@ -3,7 +3,7 @@ title: "UX Kuralları"
 summary: "Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları; rol bazlı öncelikler"
 tags: [mimari, ux, navigasyon]
 authority: derived
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 # 📐 UX Kuralları — EğitimÜssü
@@ -11,7 +11,7 @@ updated: 2026-11-27
 > **Kapsam:** Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları.
 > Token değerleri → [`design_system.md`](design_system.md). Widget kataloğu → [`widgets.md`](widgets.md).
 >
-> **Güncelleme:** 2026-11-27
+> **Güncelleme:** 2026-11-28
 
 ---
 
@@ -275,3 +275,17 @@ Güncelleme: 2026-11-26 — itilen ekranlarda başlık/geri kuralı (Task 3).
 Güncelleme: 2026-11-27 — Bottom Navigation maddesi S2'ye hizalandı.
 
 Güncelleme: 2026-11-27 — Son inceleme düzeltmeleri: sistem geri engellenmez (Ders Detayı `PopScope` kaldırıldı, çağıranlar dönüşte yenilenir), başlık düğmeleri aynı ekranı ikinci kez itmez, kök durum çubuğu stili koyu.
+
+## Onaylı rıza anahtarı deseni
+
+Bir kişiye (veli/öğretmen) veri açan anahtar, o kişinin iki anahtarı da kapalıyken açılıyorsa doğrudan değişmez: alttan onay sayfası çıkar (başlık, ne açılacağı, "Açık rıza metnini oku", Vazgeç / Onaylıyorum). Yalnız Onaylıyorum değişikliği uygular; Vazgeç hiçbir şey değiştirmez. Kişinin zaten açık anahtarı varsa ikinci anahtar ve her kapatma onaysız, hemen kaydedilir. Sonuç koyu bildirimle söylenir ("Paylaşım açıldı", "Paylaşım güncellendi", son anahtar kapanınca "… paylaşım kapandı"). Saf mantık `toggleSharing`, ortak bileşen `StudySharingCard`.
+
+Anahtarlar **iyimser değildir**: dokunuş PUT'u başlatır, anahtar kayıt ve yeniden yükleme bittikten sonra döner; bildirim yalnız başarılı kayıttan sonra gösterilir, hata kırmızı bildirimdir. Bilinçli karardır: rıza taşıyan bir anahtar sunucudaki gerçeği göstermelidir. Kayıt sürerken kart yok edilirse (sayfadan çıkış) sonuç sessizce yok sayılır.
+
+Güncelleme: 2026-11-28
+
+## Yerinde düzenleme kartı (Hedefler)
+
+Kısa bir değer (hedef süre, hedef net) ayrı form sayfasında değil, kartın kendisinde düzenlenir: kalem kartı açar, kartın kalemi ve ilerleme satırı gizlenir, altında −/+ adımlayıcı (sınırda düğme pasif; değer elle yazılmaz), ipucu ve iki sütun Vazgeç / Kaydet görünür. Sayfada aynı anda tek düzenleyici açıktır; başka bir kalem açık olanı kaydetmeden kapatır, Vazgeç hiçbir şey değiştirmez. Kaydet sürerken düğmeler pasiftir. Başarı koyu bildirimle (tasarım onaylı `textPrimary` zemin, ortalı metin) söylenir ve kart kapanır; hata kırmızı bildirimle söylenir, düzenleyici ve taslak açık kalır. Kayıt isteği düzenlenmeyen alanları kayıtlı değerleriyle aynen gönderir.
+
+Güncelleme: 2026-11-28

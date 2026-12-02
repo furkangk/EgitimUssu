@@ -1,21 +1,44 @@
-/// M15-4: Çalışma verisi gizlilik seviyesi. Değerler backend'in `PrivacyLevel`
-/// enum'uyla birebir eşleşir (System.Text.Json enum'ları **sayı** serileştirir).
-enum PrivacyLevel {
-  standard(1, 'Standart', 'Öğretmen ve onaylı veli çalışma özetini ve detayını görür.'),
-  limited(2, 'Sınırlı', 'Yalnız haftalık toplam süre görünür; seans ve test detayı gizlenir.'),
-  hidden(3, 'Gizli', 'Hiçbir çalışma verisi paylaşılmaz (ders, ödev ve ödeme etkilenmez).');
+/// Çalışma süresi ve deneme sonuçlarının kime açık olduğu — dört bağımsız anahtar.
+/// Kişinin (veli/öğretmen) iki anahtarı da kapalıysa o kişiye hiçbir şey açık değildir.
+class StudySharingChoice {
+  const StudySharingChoice({
+    this.studyTeacher = false,
+    this.testsTeacher = false,
+    this.studyParent = false,
+    this.testsParent = false,
+  });
 
-  const PrivacyLevel(this.value, this.label, this.description);
+  final bool studyTeacher;
+  final bool testsTeacher;
+  final bool studyParent;
+  final bool testsParent;
 
-  final int value;
-  final String label;
-  final String description;
+  bool get teacherOn => studyTeacher || testsTeacher;
+  bool get parentOn => studyParent || testsParent;
 
-  static PrivacyLevel fromName(String? name) => switch (name) {
-    'Limited' => PrivacyLevel.limited,
-    'Hidden' => PrivacyLevel.hidden,
-    _ => PrivacyLevel.standard,
-  };
+  StudySharingChoice copyWith({
+    bool? studyTeacher,
+    bool? testsTeacher,
+    bool? studyParent,
+    bool? testsParent,
+  }) => StudySharingChoice(
+    studyTeacher: studyTeacher ?? this.studyTeacher,
+    testsTeacher: testsTeacher ?? this.testsTeacher,
+    studyParent: studyParent ?? this.studyParent,
+    testsParent: testsParent ?? this.testsParent,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is StudySharingChoice &&
+      other.studyTeacher == studyTeacher &&
+      other.testsTeacher == testsTeacher &&
+      other.studyParent == studyParent &&
+      other.testsParent == testsParent;
+
+  @override
+  int get hashCode =>
+      Object.hash(studyTeacher, testsTeacher, studyParent, testsParent);
 }
 
 /// M15-3: Girişte diğer oturumlara ne olacağı.
@@ -36,7 +59,7 @@ enum SessionTerminationPolicy {
 }
 
 /// Kullanıcının bildirim/gizlilik/güvenlik ayarları (M15-1).
-/// `shareStudyDataWith*` alanları burada **salt okunur**; ayrı uçtan yönetilir.
+/// `sharing` burada **salt okunur** (rızayla AND'li sunucu değeri); ayrı uçtan yönetilir.
 class UserSettings {
   const UserSettings({
     required this.userId,
@@ -46,9 +69,7 @@ class UserSettings {
     required this.homeworkReminderEnabled,
     required this.paymentReminderEnabled,
     required this.weeklySummaryEnabled,
-    required this.shareStudyDataWithTeacher,
-    required this.shareStudyDataWithParent,
-    required this.privacyLevel,
+    required this.sharing,
     required this.sessionTerminationPolicy,
   });
 
@@ -59,9 +80,7 @@ class UserSettings {
   final bool homeworkReminderEnabled;
   final bool paymentReminderEnabled;
   final bool weeklySummaryEnabled;
-  final bool shareStudyDataWithTeacher;
-  final bool shareStudyDataWithParent;
-  final PrivacyLevel privacyLevel;
+  final StudySharingChoice sharing;
   final SessionTerminationPolicy sessionTerminationPolicy;
 
   UserSettings copyWith({
@@ -71,7 +90,6 @@ class UserSettings {
     bool? homeworkReminderEnabled,
     bool? paymentReminderEnabled,
     bool? weeklySummaryEnabled,
-    PrivacyLevel? privacyLevel,
     SessionTerminationPolicy? sessionTerminationPolicy,
   }) {
     return UserSettings(
@@ -87,9 +105,7 @@ class UserSettings {
       paymentReminderEnabled:
           paymentReminderEnabled ?? this.paymentReminderEnabled,
       weeklySummaryEnabled: weeklySummaryEnabled ?? this.weeklySummaryEnabled,
-      shareStudyDataWithTeacher: shareStudyDataWithTeacher,
-      shareStudyDataWithParent: shareStudyDataWithParent,
-      privacyLevel: privacyLevel ?? this.privacyLevel,
+      sharing: sharing,
       sessionTerminationPolicy:
           sessionTerminationPolicy ?? this.sessionTerminationPolicy,
     );
@@ -97,7 +113,12 @@ class UserSettings {
 }
 
 abstract interface class SettingsRepository {
-  Future<void> setStudySharing(String userId, {required bool teacher, required bool parent, required String consentVersion});
+  /// Dört paylaşım bayrağını tek istekte yazar (rıza sürümüyle birlikte).
+  Future<void> setStudySharing(
+    String userId, {
+    required StudySharingChoice choice,
+    required String consentVersion,
+  });
 
   /// Kullanıcının ayarlarını getirir. Kayıt yoksa backend **varsayılan** döner (404 değil).
   Future<UserSettings> load(String userId);

@@ -5,7 +5,24 @@ import 'package:egitim_ussu_mobile/features/settings/domain/settings_contracts.d
 /// M15-1: Ayar uçlarının istemci tarafı. **Mock fallback yok** (A-05/D-14):
 /// sahte bir ayar ekranı, gerçekte kaydedilmeyen tercihi kaydedilmiş gibi gösterir.
 class SettingsRepositoryImpl implements SettingsRepository {
-  @override Future<void> setStudySharing(String userId, {required bool teacher, required bool parent, required String consentVersion}) async { await _apiClient.put('/api/settings/users/$userId/study-sharing',data:{'shareWithTeacher':teacher,'shareWithParent':parent,'consentVersion':consentVersion},idempotent:true); }
+  @override
+  Future<void> setStudySharing(
+    String userId, {
+    required StudySharingChoice choice,
+    required String consentVersion,
+  }) async {
+    await _apiClient.put(
+      '/api/settings/users/$userId/study-sharing',
+      data: <String, dynamic>{
+        'shareWithTeacher': choice.studyTeacher,
+        'shareWithParent': choice.studyParent,
+        'shareTestsWithTeacher': choice.testsTeacher,
+        'shareTestsWithParent': choice.testsParent,
+        'consentVersion': consentVersion,
+      },
+      idempotent: true,
+    );
+  }
 
   SettingsRepositoryImpl({required ApiClient apiClient})
     : _apiClient = apiClient;

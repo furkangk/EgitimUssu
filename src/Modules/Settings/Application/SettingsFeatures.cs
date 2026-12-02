@@ -5,10 +5,17 @@ using EgitimUssu.Shared.Kernel;
 
 namespace EgitimUssu.Modules.Settings.Application;
 
-public sealed record SetStudySharingCommand(Guid UserId, bool ShareWithTeacher, bool ShareWithParent, string? ConsentVersion = null)
+/// <summary>Öğrencinin çalışma ve deneme verisini öğretmen/veli ile paylaşım tercihleri (dört bayrak).</summary>
+public sealed record SetStudySharingCommand(
+    Guid UserId,
+    bool ShareStudyWithTeacher,
+    bool ShareTestsWithTeacher,
+    bool ShareStudyWithParent,
+    bool ShareTestsWithParent,
+    string? ConsentVersion)
     : ICommand<Result<StudySharingResponse>>;
 
-public sealed record StudySharingResponse(Guid UserId, bool ShareWithTeacher, bool ShareWithParent);
+public sealed record StudySharingResponse(Guid UserId, bool ShareWithTeacher, bool ShareWithParent, bool ShareTestsWithTeacher, bool ShareTestsWithParent);
 
 public interface IUserSettingRepository
 {
@@ -43,7 +50,11 @@ public sealed class SetStudySharingCommandHandler : ICommandHandler<SetStudyShar
     public async Task<Result<StudySharingResponse>> Handle(SetStudySharingCommand command, CancellationToken cancellationToken)
     {
         if (command.ConsentVersion != ConsentDocuments.Version) return Result<StudySharingResponse>.Failure(new("settings.invalid_consent", "Geçerli metin sürümü gerekli."));
-        await _consents.RecordStudyAsync(command.UserId, command.ShareWithTeacher, command.ShareWithParent, command.ConsentVersion, cancellationToken);
+        await _consents.RecordStudyAsync(
+            command.UserId,
+            command.ShareStudyWithTeacher || command.ShareTestsWithTeacher,
+            command.ShareStudyWithParent || command.ShareTestsWithParent,
+            command.ConsentVersion, cancellationToken);
         var now = _clock.UtcNow;
         var setting = await _repository.GetByUserIdAsync(command.UserId, cancellationToken);
         if (setting is null)
@@ -53,22 +64,28 @@ public sealed class SetStudySharingCommandHandler : ICommandHandler<SetStudyShar
                 pushNotificationsEnabled: true, emailNotificationsEnabled: true,
                 upcomingLessonReminderEnabled: true, homeworkReminderEnabled: true,
                 paymentReminderEnabled: true, weeklySummaryEnabled: true,
-                shareStudyDataWithTeacher: command.ShareWithTeacher,
-                shareStudyDataWithParent: command.ShareWithParent,
-                privacyLevel: PrivacyLevel.Standard,
+                shareStudyDataWithTeacher: command.ShareStudyWithTeacher,
+                shareStudyDataWithParent: command.ShareStudyWithParent,
+                shareTestsWithTeacher: command.ShareTestsWithTeacher,
+                shareTestsWithParent: command.ShareTestsWithParent,
                 sessionTerminationPolicy: SessionTerminationPolicy.KeepLatest,
                 lastUpdatedOnUtc: now);
             await _repository.AddAsync(setting, cancellationToken);
         }
         else
         {
-            setting.SetStudySharing(command.ShareWithTeacher, command.ShareWithParent, now);
+            setting.SetStudySharing(studyTeacher: command.ShareStudyWithTeacher, testsTeacher: command.ShareTestsWithTeacher, studyParent: command.ShareStudyWithParent, testsParent: command.ShareTestsWithParent, updatedOnUtc: now);
         }
 
         await _repository.SaveChangesAsync(cancellationToken);
         var grants = await _consents.GetStudyAsync(command.UserId, cancellationToken);
         return Result<StudySharingResponse>.Success(
-            new StudySharingResponse(command.UserId, command.ShareWithTeacher && grants.Teacher, command.ShareWithParent && grants.Parent));
+            new StudySharingResponse(
+                command.UserId,
+                command.ShareStudyWithTeacher && grants.Teacher,
+                command.ShareStudyWithParent && grants.Parent,
+                command.ShareTestsWithTeacher && grants.Teacher,
+                command.ShareTestsWithParent && grants.Parent));
     }
 }
 
@@ -105,7 +122,6 @@ public sealed record GetUserSettingsQuery(Guid UserId) : IQuery<Result<UserSetti
 /// <param name="HomeworkReminderEnabled">Ödev hatırlatması açık mı.</param>
 /// <param name="PaymentReminderEnabled">Ödeme hatırlatması açık mı.</param>
 /// <param name="WeeklySummaryEnabled">Haftalık özet açık mı.</param>
-/// <param name="PrivacyLevel">Çalışma verisi gizlilik seviyesi.</param>
 /// <param name="SessionTerminationPolicy">Girişte diğer oturumlara ne olacağı.</param>
 public sealed record UpdateUserSettingsCommand(
     Guid UserId,
@@ -115,7 +131,6 @@ public sealed record UpdateUserSettingsCommand(
     bool HomeworkReminderEnabled,
     bool PaymentReminderEnabled,
     bool WeeklySummaryEnabled,
-    PrivacyLevel PrivacyLevel,
     SessionTerminationPolicy SessionTerminationPolicy) : ICommand<Result<UserSettingsResponse>>;
 
 /// <summary>Kullanıcı ayarlarının dış dünyaya açılan görünümü.</summary>
@@ -128,7 +143,8 @@ public sealed record UpdateUserSettingsCommand(
 /// <param name="WeeklySummaryEnabled">Haftalık özet açık mı.</param>
 /// <param name="ShareStudyDataWithTeacher">Çalışma verisi öğretmenle paylaşılıyor mu.</param>
 /// <param name="ShareStudyDataWithParent">Çalışma verisi veliyle paylaşılıyor mu.</param>
-/// <param name="PrivacyLevel">Gizlilik seviyesi adı.</param>
+/// <param name="ShareTestsWithTeacher">Deneme sonuçları öğretmenle paylaşılıyor mu.</param>
+/// <param name="ShareTestsWithParent">Deneme sonuçları veliyle paylaşılıyor mu.</param>
 /// <param name="SessionTerminationPolicy">Oturum sonlandırma politikası adı.</param>
 /// <param name="LastUpdatedOnUtc">Son güncelleme zamanı (UTC).</param>
 public sealed record UserSettingsResponse(
@@ -141,7 +157,8 @@ public sealed record UserSettingsResponse(
     bool WeeklySummaryEnabled,
     bool ShareStudyDataWithTeacher,
     bool ShareStudyDataWithParent,
-    string PrivacyLevel,
+    bool ShareTestsWithTeacher,
+    bool ShareTestsWithParent,
     string SessionTerminationPolicy,
     DateTime LastUpdatedOnUtc);
 
@@ -158,9 +175,23 @@ internal static class UserSettingsMapper
             setting.WeeklySummaryEnabled,
             setting.ShareStudyDataWithTeacher,
             setting.ShareStudyDataWithParent,
-            setting.PrivacyLevel.ToString(),
+            setting.ShareTestsWithTeacher,
+            setting.ShareTestsWithParent,
             setting.SessionTerminationPolicy.ToString(),
             setting.LastUpdatedOnUtc);
+}
+
+internal static class UserSettingsConsentMapper
+{
+    /// <summary>Dört paylaşım bayrağını geçerli amaç rızasıyla keser (rıza yoksa paylaşım yok).</summary>
+    public static UserSettingsResponse WithConsent(this UserSettingsResponse response, StudyConsent grants)
+        => response with
+        {
+            ShareStudyDataWithTeacher = response.ShareStudyDataWithTeacher && grants.Teacher,
+            ShareStudyDataWithParent = response.ShareStudyDataWithParent && grants.Parent,
+            ShareTestsWithTeacher = response.ShareTestsWithTeacher && grants.Teacher,
+            ShareTestsWithParent = response.ShareTestsWithParent && grants.Parent
+        };
 }
 
 /// <summary>Ayar okuma sorgusunu karşılar; kayıt yoksa varsayılan nesneyi döner (404 değil).</summary>
@@ -191,7 +222,7 @@ public sealed class GetUserSettingsQueryHandler : IQueryHandler<GetUserSettingsQ
             ?? UserSetting.Default(query.UserId, _clock.UtcNow);
 
         var grants = await _consents.GetStudyAsync(query.UserId, cancellationToken);
-        return Result<UserSettingsResponse>.Success(setting.ToResponse() with { ShareStudyDataWithTeacher = setting.ShareStudyDataWithTeacher && grants.Teacher, ShareStudyDataWithParent = setting.ShareStudyDataWithParent && grants.Parent });
+        return Result<UserSettingsResponse>.Success(setting.ToResponse().WithConsent(grants));
     }
 }
 
@@ -233,7 +264,8 @@ public sealed class UpdateUserSettingsCommandHandler : ICommandHandler<UpdateUse
                 command.UpcomingLessonReminderEnabled, command.HomeworkReminderEnabled,
                 command.PaymentReminderEnabled, command.WeeklySummaryEnabled,
                 shareStudyDataWithTeacher: false, shareStudyDataWithParent: false,
-                command.PrivacyLevel, command.SessionTerminationPolicy, now);
+                shareTestsWithTeacher: false, shareTestsWithParent: false,
+                command.SessionTerminationPolicy, now);
             await _repository.AddAsync(setting, cancellationToken);
         }
         else
@@ -242,12 +274,12 @@ public sealed class UpdateUserSettingsCommandHandler : ICommandHandler<UpdateUse
                 command.PushNotificationsEnabled, command.EmailNotificationsEnabled,
                 command.UpcomingLessonReminderEnabled, command.HomeworkReminderEnabled,
                 command.PaymentReminderEnabled, command.WeeklySummaryEnabled,
-                command.PrivacyLevel, command.SessionTerminationPolicy, now);
+                command.SessionTerminationPolicy, now);
         }
 
         await _repository.SaveChangesAsync(cancellationToken);
         var grants = await _consents.GetStudyAsync(command.UserId, cancellationToken);
-        return Result<UserSettingsResponse>.Success(setting.ToResponse() with { ShareStudyDataWithTeacher = setting.ShareStudyDataWithTeacher && grants.Teacher, ShareStudyDataWithParent = setting.ShareStudyDataWithParent && grants.Parent });
+        return Result<UserSettingsResponse>.Success(setting.ToResponse().WithConsent(grants));
     }
 }
 
@@ -263,7 +295,6 @@ public sealed class UpdateUserSettingsCommandValidator : ICommandValidator<Updat
     public Task<Result> Validate(UpdateUserSettingsCommand command, CancellationToken cancellationToken)
     {
         if (command.UserId == Guid.Empty) return Task.FromResult(Result.Failure(Invalid));
-        if (!Enum.IsDefined(command.PrivacyLevel)) return Task.FromResult(Result.Failure(Invalid));
         if (!Enum.IsDefined(command.SessionTerminationPolicy)) return Task.FromResult(Result.Failure(Invalid));
         return Task.FromResult(Result.Success());
     }

@@ -108,7 +108,12 @@ public sealed record ChildDashboardResponse(
     IReadOnlyCollection<ParentVisibleNote> TeacherNotes,
     IReadOnlyCollection<ParentPaymentLine> PaymentLines,
     IReadOnlyCollection<StudentPaymentCurrencySummary> PaymentSummaries,
-    DateTime? UpdatedOnUtc);
+    DateTime? UpdatedOnUtc,
+    ChildTestsResponse Tests);
+
+public sealed record ChildTestItemResponse(string Title, decimal Net, DateTime TakenOnUtc);
+
+public sealed record ChildTestsResponse(bool IsShared, IReadOnlyCollection<ChildTestItemResponse> Items);
 
 public sealed record StudySummaryResponse(
     int WeeklyStudyMinutes,
@@ -568,10 +573,12 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
     private const int UpcomingTake = 5;
     private const int NotesTake = 10;
     private const int PaymentLinesTake = 20;
+    private const int TestsTake = 5;
     private static readonly IReadOnlyCollection<StudySubjectMinutes> NoSubjects = Array.Empty<StudySubjectMinutes>();
     private readonly IParentRepository _repository;
     private readonly IStudentPrivacyDirectory _privacy;
     private readonly IStudyDigestDirectory _studyDigest;
+    private readonly IStudyTestDigestDirectory _testDigest;
     private readonly IStudentUpcomingLessonsDirectory _upcomingLessons;
     private readonly IStudentLastLessonDirectory _lastLesson;
     private readonly IStudentNotesDirectory _notes;
@@ -583,6 +590,7 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
         IParentRepository repository,
         IStudentPrivacyDirectory privacy,
         IStudyDigestDirectory studyDigest,
+        IStudyTestDigestDirectory testDigest,
         IStudentUpcomingLessonsDirectory upcomingLessons,
         IStudentLastLessonDirectory lastLesson,
         IStudentNotesDirectory notes,
@@ -593,6 +601,7 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
         _repository = repository;
         _privacy = privacy;
         _studyDigest = studyDigest;
+        _testDigest = testDigest;
         _upcomingLessons = upcomingLessons;
         _lastLesson = lastLesson;
         _notes = notes;
@@ -610,28 +619,20 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
             return Result<ChildDashboardResponse>.Failure(ParentErrors.LinkNotApproved);
         }
 
-        // Gizlilik (Veli V-B + M15-4): iki ayar birlikte değerlendirilir — **en kısıtlayıcı kazanır**.
-        //   ShareStudyDataWithParent = false  → hiç paylaşılmaz (Hidden gibi davranır)
-        //   PrivacyLevel = Hidden             → hiç paylaşılmaz
-        //   PrivacyLevel = Limited            → yalnız haftalık toplam süre; seri + ders kırılımı gizlenir
-        //   PrivacyLevel = Standard           → tam detay
+        // Gizlilik (Veli V-B + M15-4): çalışma kartı yalnız ShareStudyDataWithParent'a bakar; kapalıysa hiç paylaşılmaz,
+        // açıksa tam detay (süre + seri + ders dağılımı). Düzey kavramı kalktı (Hedefler H1).
         // P15 / N-27 fail-closed: öğrencinin kullanıcısı çözülemezse (eşleme henüz gelmedi ya da öğrencinin hesabı yok)
         // ayarı okunamaz → Hidden varsayılır. Eskiden "açık + Standard" varsayılıyordu; davetle bağlanan öğrencinin
         // eşlemesi hiç gelmediği için "Gizli" seçimi veli panelinde yok sayılıyordu. Hesabı olmayan öğrencinin çalışma
         // verisi zaten yoktur; kayıp yalnız gecikmedir.
         var isStudyShared = false;
-        var privacyLevel = StudyPrivacyLevel.Hidden;
+        var isTestsShared = false;
         var known = await _repository.GetKnownStudentAsync(query.StudentId, cancellationToken);
         if (known?.UserId is { } studentUserId)
         {
             var privacy = await _privacy.GetForUserAsync(studentUserId, cancellationToken);
             isStudyShared = privacy.ShareStudyDataWithParent;
-            privacyLevel = privacy.Level;
-        }
-
-        if (privacyLevel == StudyPrivacyLevel.Hidden)
-        {
-            isStudyShared = false;
+            isTestsShared = privacy.ShareTestsWithParent;
         }
 
         // Çalışma verisi canlı digest'ten gelir (Veli V-F): ChildProgressSnapshot'taki WeeklyStudyMinutes/StudyStreakDays
@@ -640,15 +641,20 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
         if (isStudyShared)
         {
             var digest = await _studyDigest.GetWeeklyDigestAsync(query.StudentId, _clock.UtcNow, cancellationToken);
-            var isLimited = privacyLevel == StudyPrivacyLevel.Limited;
-            var streakDays = isLimited ? 0 : digest.StreakDays;
-            var subjects = isLimited ? NoSubjects : digest.SubjectBreakdown;
-            var hasData = digest.WeeklyStudyMinutes > 0 || streakDays > 0 || subjects.Count > 0;
-            study = new StudySummaryResponse(digest.WeeklyStudyMinutes, streakDays, hasData, true, subjects);
+            var hasData = digest.WeeklyStudyMinutes > 0 || digest.StreakDays > 0 || digest.SubjectBreakdown.Count > 0;
+            study = new StudySummaryResponse(digest.WeeklyStudyMinutes, digest.StreakDays, hasData, true, digest.SubjectBreakdown);
         }
         else
         {
             study = new StudySummaryResponse(0, 0, false, false, NoSubjects);
+        }
+
+        // Deneme sonuçları ayrı bayrağa (ShareTestsWithParent) bağlıdır; kapalıysa sözleşme hiç çağrılmaz.
+        var tests = new ChildTestsResponse(false, []);
+        if (isTestsShared)
+        {
+            var recent = await _testDigest.GetRecentAsync(query.StudentId, TestsTake, cancellationToken);
+            tests = new ChildTestsResponse(true, recent.Select(t => new ChildTestItemResponse(t.Title, t.Net, t.TakenOnUtc)).ToArray());
         }
 
         // Ders verisi (öğretmen bağlı): yaklaşan dersler + son tamamlanan ders özeti — canlı okuma (Veli V-F).
@@ -662,7 +668,7 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
         var paymentLines = await _payments.GetLinesAsync(query.StudentId, PaymentLinesTake, cancellationToken);
 
         var snapshot = await _repository.GetSnapshotAsync(query.StudentId, cancellationToken);
-        return Result<ChildDashboardResponse>.Success(snapshot.ToDashboard(query.StudentId, link, study, upcoming, lastLesson, teacherNotes, paymentLines) with { PaymentSummaries = await _paymentSummaries.GetByCurrencyAsync(query.StudentId, cancellationToken) });
+        return Result<ChildDashboardResponse>.Success(snapshot.ToDashboard(query.StudentId, link, study, tests, upcoming, lastLesson, teacherNotes, paymentLines) with { PaymentSummaries = await _paymentSummaries.GetByCurrencyAsync(query.StudentId, cancellationToken) });
     }
 }
 
@@ -739,6 +745,7 @@ internal static class ParentMappings
         Guid studentId,
         ParentChildLink link,
         StudySummaryResponse study,
+        ChildTestsResponse tests,
         IReadOnlyCollection<UpcomingLesson> upcomingLessons,
         LastLessonSummary? lastLesson,
         IReadOnlyCollection<ParentVisibleNote> teacherNotes,
@@ -759,7 +766,8 @@ internal static class ParentMappings
                 teacherNotes,
                 paymentLines,
                 [],
-                null);
+                null,
+                tests);
         }
 
         return new ChildDashboardResponse(
@@ -780,7 +788,8 @@ internal static class ParentMappings
             teacherNotes,
             paymentLines,
             [],
-            snapshot.UpdatedOnUtc);
+            snapshot.UpdatedOnUtc,
+            tests);
     }
 }
 

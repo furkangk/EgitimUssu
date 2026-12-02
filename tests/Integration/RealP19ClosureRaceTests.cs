@@ -42,7 +42,7 @@ public sealed class RealP19ClosureRaceTests(ContainerFixture fixture)
         await using (var scope = factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<StudyDbContext>();
-            var test = new TestResult(id, student, "Mat", "Türev", null, TestType.Subject, 20, 16, 0, 4, 4, null, now, true, true, now);
+            var test = new TestResult(id, student, "Mat", "Türev", null, TestType.Subject, 20, 16, 0, 4, 4, null, now, now);
             var exam = new MockExam(examId, student, "TYT", now, now); exam.AddSubject(test);
             db.AddRange(test, exam); await db.SaveChangesAsync();
         }

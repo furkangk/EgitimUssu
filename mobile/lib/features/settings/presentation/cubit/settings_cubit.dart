@@ -119,45 +119,40 @@ class SettingsCubit extends Cubit<SettingsState> with SafeEmit<SettingsState> {
   Future<void> setWeeklySummaryEnabled(bool value) =>
       _apply((s) => s.copyWith(weeklySummaryEnabled: value));
 
-  Future<void> setPrivacyLevel(PrivacyLevel value) =>
-      _apply((s) => s.copyWith(privacyLevel: value));
-
   Future<void> setSessionTerminationPolicy(SessionTerminationPolicy value) =>
       _apply((s) => s.copyWith(sessionTerminationPolicy: value));
 
-  Future<void> setStudySharing({
-    required bool teacher,
-    required bool parent,
-  }) async {
+  /// Başarıda `true`; hata ya da erken dönüş (meşgul/yüklenmemiş) `false`.
+  Future<bool> setStudySharing(StudySharingChoice choice) async {
     final id = _userId;
     if (isClosed ||
         state.isSaving ||
         state.isLoading ||
         id == null ||
         state.settings == null) {
-      return;
+      return false;
     }
     final generation = ++_generation;
     safeEmit(state.copyWith(isSaving: true, clearError: true));
     try {
       await _repository.setStudySharing(
         id,
-        teacher: teacher,
-        parent: parent,
+        choice: choice,
         consentVersion: consentDocumentVersion,
       );
       final settings = await _repository.load(id);
-      if (isClosed || generation != _generation) return;
+      if (isClosed || generation != _generation) return false;
       safeEmit(
         SettingsState(status: SettingsStatus.loaded, settings: settings),
       );
+      return true;
     } catch (error) {
-      if (isClosed || generation != _generation) return;
+      if (isClosed || generation != _generation) return false;
       UserSettings? actual;
       try {
         actual = await _repository.load(id);
       } catch (_) {}
-      if (isClosed || generation != _generation) return;
+      if (isClosed || generation != _generation) return false;
       safeEmit(
         SettingsState(
           status: actual == null
@@ -170,6 +165,7 @@ class SettingsCubit extends Cubit<SettingsState> with SafeEmit<SettingsState> {
         ),
       );
     }
+    return false;
   }
 
   /// İyimser güncelleme + anında kayıt. Hata olursa önceki durum geri gelir.

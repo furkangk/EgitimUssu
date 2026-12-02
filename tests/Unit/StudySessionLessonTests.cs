@@ -13,7 +13,7 @@ public sealed class StudySessionLessonTests
         var lessonId = Guid.NewGuid();
         var session = StudySession.StartStopwatch(
             Guid.NewGuid(), Guid.NewGuid(), "Matematik", "Türev",
-            isSharedWithParent: false, isSharedWithTeacher: false, Now, lessonId);
+            Now, lessonId);
 
         Assert.Equal(lessonId, session.LessonId);
     }
@@ -23,7 +23,7 @@ public sealed class StudySessionLessonTests
     {
         var session = StudySession.StartStopwatch(
             Guid.NewGuid(), Guid.NewGuid(), "Matematik", null,
-            isSharedWithParent: false, isSharedWithTeacher: false, Now);
+            Now);
 
         Assert.Null(session.LessonId);
     }
@@ -34,7 +34,7 @@ public sealed class StudySessionLessonTests
         var lessonId = Guid.NewGuid();
         var session = StudySession.CreateManual(
             Guid.NewGuid(), Guid.NewGuid(), "Fizik", null, 30, Now, null,
-            isSharedWithParent: false, isSharedWithTeacher: false, Now, lessonId);
+            Now, lessonId);
 
         Assert.Equal(lessonId, session.LessonId);
     }

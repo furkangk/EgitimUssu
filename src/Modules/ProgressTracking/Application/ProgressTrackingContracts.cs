@@ -59,7 +59,8 @@ public sealed record ProgressOverviewResponse(
     int NotStartedCount,
     int ActiveGoalCount,
     IReadOnlyCollection<TopicMasteryResponse> WeakSpots,
-    IReadOnlyCollection<TopicMasteryResponse> Strengths);
+    IReadOnlyCollection<TopicMasteryResponse> Strengths,
+    bool IsShared = true);
 
 /// <summary>
 /// ProgressTracking kalıcılık işlemleri (tek unit-of-work). Türetilmiş veri; kaynak olaylardan beslenir.

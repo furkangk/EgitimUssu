@@ -37,7 +37,7 @@ public sealed class SettingsWorkflowIntegrationTests
             Assert.Equal(HttpStatusCode.OK, defaultResponse.StatusCode);
             var defaults = await defaultResponse.Content.ReadFromJsonAsync<JsonElement>();
             Assert.True(defaults.GetProperty("homeworkReminderEnabled").GetBoolean());
-            Assert.Equal("Standard", defaults.GetProperty("privacyLevel").GetString());
+            Assert.False(defaults.TryGetProperty("privacyLevel", out _));
             Assert.Equal("KeepLatest", defaults.GetProperty("sessionTerminationPolicy").GetString());
 
             // Ödev hatırlatmasını kapat.
@@ -49,7 +49,6 @@ public sealed class SettingsWorkflowIntegrationTests
                 homeworkReminderEnabled = false,
                 paymentReminderEnabled = true,
                 weeklySummaryEnabled = true,
-                privacyLevel = 2,
                 sessionTerminationPolicy = 2
             });
             Assert.Equal(HttpStatusCode.OK, updateResponse.StatusCode);
@@ -59,7 +58,6 @@ public sealed class SettingsWorkflowIntegrationTests
             readBack.EnsureSuccessStatusCode();
             var stored = await readBack.Content.ReadFromJsonAsync<JsonElement>();
             Assert.False(stored.GetProperty("homeworkReminderEnabled").GetBoolean());
-            Assert.Equal("Limited", stored.GetProperty("privacyLevel").GetString());
             Assert.Equal("TerminateOtherSessions", stored.GetProperty("sessionTerminationPolicy").GetString());
 
             // Başka bir kullanıcının ayarına erişim yasak.

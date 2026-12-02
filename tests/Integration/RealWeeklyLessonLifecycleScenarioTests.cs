@@ -199,7 +199,8 @@ public sealed class RealWeeklyLessonLifecycleScenarioTests(ContainerFixture fixt
             var connection = new NpgsqlConnectionStringBuilder(fixture.PostgresConnectionString) { Database = database }.ConnectionString;
             await using var db = new ReportingDbContext(new DbContextOptionsBuilder<ReportingDbContext>().UseNpgsql(connection).Options, new NoOpDomainEventMapper());
             var migrator = db.GetService<IMigrator>();
-            var previous = db.Database.GetMigrations().ToArray()[^2];
+            var migrations = db.Database.GetMigrations().ToArray();
+            var previous = migrations[Array.FindIndex(migrations, m => m.EndsWith("_MonthlyCancellationOccurrences", StringComparison.Ordinal)) - 1];
             await migrator.MigrateAsync(previous);
             var teacher = Guid.NewGuid(); var series = Guid.NewGuid(); var payment = Guid.NewGuid();
             await db.Database.ExecuteSqlInterpolatedAsync($"""

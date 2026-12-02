@@ -175,23 +175,21 @@ public sealed class RealParentAccessRevocationTests(ContainerFixture fixture)
         await ClaimParentInviteAsync(parent, await CreateParentInviteAsync(teacher, studentId, teacherUserId));
         await DrainOutboxAsync(factory);
 
-        Assert.Equal(HttpStatusCode.OK,(await student.PutAsJsonAsync($"/api/settings/users/{studentUserId}/study-sharing",new {shareWithTeacher=true,shareWithParent=true,consentVersion=EgitimUssu.Shared.Contracts.ConsentDocuments.Version})).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,(await student.PutAsJsonAsync($"/api/settings/users/{studentUserId}/study-sharing",new {shareWithTeacher=true,shareWithParent=true, shareTestsWithTeacher=true, shareTestsWithParent=true,consentVersion=EgitimUssu.Shared.Contracts.ConsentDocuments.Version})).StatusCode);
         // Pozitif kontrol: öğrenci açık rıza verdi → paylaşım açık. Bu, eşlemenin gerçekten geldiğini kanıtlar;
         // yoksa aşağıdaki "gizli" sonucu tüketiciden değil fail-closed varsayılandan da gelebilirdi.
         var before = await parent.GetAsync($"/api/parents/{parentUserId}/children/{studentId}/dashboard");
         Assert.Equal(HttpStatusCode.OK, before.StatusCode);
         Assert.True((await ReadJsonAsync(before)).GetProperty("study").GetProperty("isShared").GetBoolean());
 
-        var hidden = await student.PutAsJsonAsync($"/api/settings/users/{studentUserId}", new
+        // Düzey kalktı: "gizli" artık dört bayrağın hepsinin kapatılmasıdır.
+        var hidden = await student.PutAsJsonAsync($"/api/settings/users/{studentUserId}/study-sharing", new
         {
-            pushNotificationsEnabled = true,
-            emailNotificationsEnabled = true,
-            upcomingLessonReminderEnabled = true,
-            homeworkReminderEnabled = true,
-            paymentReminderEnabled = true,
-            weeklySummaryEnabled = true,
-            privacyLevel = 3,             // PrivacyLevel.Hidden
-            sessionTerminationPolicy = 1, // KeepLatest
+            shareWithTeacher = false,
+            shareWithParent = false,
+            shareTestsWithTeacher = false,
+            shareTestsWithParent = false,
+            consentVersion = EgitimUssu.Shared.Contracts.ConsentDocuments.Version,
         });
         Assert.Equal(HttpStatusCode.OK, hidden.StatusCode);
         await DrainOutboxAsync(factory);

@@ -36,7 +36,6 @@ internal sealed class UserSettingConfiguration : IEntityTypeConfiguration<UserSe
     {
         builder.ToTable("user_settings");
         builder.HasKey(entity => entity.Id);
-        builder.Property(entity => entity.PrivacyLevel).HasConversion<string>().HasMaxLength(32).IsRequired();
         builder.Property(entity => entity.SessionTerminationPolicy).HasConversion<string>().HasMaxLength(32).IsRequired();
         builder.Property(entity => entity.LastUpdatedOnUtc).IsRequired();
         builder.HasIndex(entity => entity.UserId).IsUnique();

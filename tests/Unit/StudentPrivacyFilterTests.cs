@@ -10,7 +10,7 @@ public sealed class StudentPrivacyFilterTests
     private static readonly DateTime Now = new(2026, 7, 20, 9, 0, 0, DateTimeKind.Utc);
 
     private static GetChildDashboardQueryHandler Handler(IParentRepository repo, IStudentPrivacyDirectory privacy)
-        => new(repo, privacy, new FakeStudyDigest(), new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new NoPaymentSummaries(), new FixedClock(Now));
+        => new(repo, privacy, new FakeStudyDigest(), new NoTestDigest(), new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new NoPaymentSummaries(), new FixedClock(Now));
 
     [Fact]
     public async Task Dashboard_WhenNotShared_MasksStudyFields()
@@ -51,12 +51,12 @@ public sealed class StudentPrivacyFilterTests
         Assert.True(result.Value!.Study.IsShared);
     }
 
-    // --- M15-4: PrivacyLevel matrisi ---
+    // --- Hedefler H1: yalnız çalışma bayrağı çalışma kartını belirler (düzey kavramı kalktı) ---
 
     [Fact]
-    public async Task Dashboard_Standard_Level_Shows_Full_Study_Detail()
+    public async Task Dashboard_StudyShared_ShowsStreakAndSubjects()
     {
-        var handler = HandlerWith(new StudentPrivacy(true, true, StudyPrivacyLevel.Standard), out var parentUserId, out var studentId);
+        var handler = HandlerWith(new StudentPrivacy(true, true), out var parentUserId, out var studentId);
 
         var result = await handler.Handle(new GetChildDashboardQuery(parentUserId, studentId), default);
 
@@ -68,24 +68,9 @@ public sealed class StudentPrivacyFilterTests
     }
 
     [Fact]
-    public async Task Dashboard_Limited_Level_Hides_Detail_But_Keeps_Weekly_Total()
+    public async Task Dashboard_StudyNotShared_MasksAllStudyData_EvenWhenTeacherAndTestsOn()
     {
-        var handler = HandlerWith(new StudentPrivacy(true, true, StudyPrivacyLevel.Limited), out var parentUserId, out var studentId);
-
-        var result = await handler.Handle(new GetChildDashboardQuery(parentUserId, studentId), default);
-
-        var study = result.Value!.Study;
-        Assert.True(study.IsShared);
-        Assert.Equal(180, study.WeeklyStudyMinutes);
-        // Seans/test detayı gizlenir: seri ve ders kırılımı paylaşılmaz.
-        Assert.Equal(0, study.StreakDays);
-        Assert.Empty(study.SubjectBreakdown);
-    }
-
-    [Fact]
-    public async Task Dashboard_Hidden_Level_Masks_All_Study_Data()
-    {
-        var handler = HandlerWith(new StudentPrivacy(true, true, StudyPrivacyLevel.Hidden), out var parentUserId, out var studentId);
+        var handler = HandlerWith(new StudentPrivacy(false, true, true, true), out var parentUserId, out var studentId);
 
         var result = await handler.Handle(new GetChildDashboardQuery(parentUserId, studentId), default);
 
@@ -96,18 +81,59 @@ public sealed class StudentPrivacyFilterTests
         Assert.Empty(study.SubjectBreakdown);
     }
 
+    // --- Hedefler H1: deneme kartı ShareTestsWithParent'a bağlıdır; kapalıyken sözleşme çağrılmaz ---
+
     [Fact]
-    public async Task Dashboard_Most_Restrictive_Wins_When_Sharing_Off_But_Level_Standard()
+    public async Task Dashboard_TestsShared_ReturnsDigestItems()
     {
-        var handler = HandlerWith(new StudentPrivacy(false, true, StudyPrivacyLevel.Standard), out var parentUserId, out var studentId);
+        var spy = new SpyTestDigest(new StudyTestDigestItem("TYT · Genel deneme", 78.5m, Now.AddDays(-1)), new StudyTestDigestItem("Matematik · Konu testi", 12m, Now.AddDays(-3)));
+        var handler = HandlerWith(new StudentPrivacy(false, false, true, false), out var parentUserId, out var studentId, spy);
 
         var result = await handler.Handle(new GetChildDashboardQuery(parentUserId, studentId), default);
 
-        Assert.False(result.Value!.Study.IsShared);
-        Assert.Equal(0, result.Value!.Study.WeeklyStudyMinutes);
+        var tests = result.Value!.Tests;
+        Assert.True(tests.IsShared);
+        Assert.Equal(2, tests.Items.Count);
+        Assert.Equal("TYT · Genel deneme", tests.Items.First().Title);
+        Assert.Equal(5, spy.LastTake);
+        Assert.False(result.Value.Study.IsShared);
     }
 
-    private static GetChildDashboardQueryHandler HandlerWith(StudentPrivacy privacy, out Guid parentUserId, out Guid studentId)
+    [Fact]
+    public async Task Dashboard_TestsNotShared_DoesNotCallDigest()
+    {
+        var spy = new SpyTestDigest(new StudyTestDigestItem("TYT · Genel deneme", 78.5m, Now));
+        var handler = HandlerWith(new StudentPrivacy(true, true, false, true), out var parentUserId, out var studentId, spy);
+
+        var result = await handler.Handle(new GetChildDashboardQuery(parentUserId, studentId), default);
+
+        Assert.Equal(0, spy.Calls);
+        Assert.False(result.Value!.Tests.IsShared);
+        Assert.Empty(result.Value.Tests.Items);
+        Assert.True(result.Value.Study.IsShared);
+    }
+
+    private sealed class SpyTestDigest : IStudyTestDigestDirectory
+    {
+        private readonly IReadOnlyList<StudyTestDigestItem> _items;
+        public SpyTestDigest(params StudyTestDigestItem[] items) => _items = items;
+        public int Calls { get; private set; }
+        public int LastTake { get; private set; }
+        public Task<IReadOnlyList<StudyTestDigestItem>> GetRecentAsync(Guid studentId, int take, CancellationToken ct)
+        {
+            Calls++;
+            LastTake = take;
+            return Task.FromResult(_items);
+        }
+    }
+
+    internal sealed class NoTestDigest : IStudyTestDigestDirectory
+    {
+        public Task<IReadOnlyList<StudyTestDigestItem>> GetRecentAsync(Guid studentId, int take, CancellationToken ct)
+            => Task.FromResult<IReadOnlyList<StudyTestDigestItem>>(Array.Empty<StudyTestDigestItem>());
+    }
+
+    private static GetChildDashboardQueryHandler HandlerWith(StudentPrivacy privacy, out Guid parentUserId, out Guid studentId, IStudyTestDigestDirectory? testDigest = null)
     {
         parentUserId = Guid.NewGuid();
         studentId = Guid.NewGuid();
@@ -115,7 +141,7 @@ public sealed class StudentPrivacyFilterTests
         link.Approve(Guid.NewGuid(), null, Now);
         var repo = new FakeParentRepository(link, new ChildProgressSnapshot(Guid.NewGuid(), studentId, Now), Guid.NewGuid());
         return new GetChildDashboardQueryHandler(
-            repo, new FakePrivacyDirectory(privacy), new RichStudyDigest(),
+            repo, new FakePrivacyDirectory(privacy), new RichStudyDigest(), testDigest ?? new NoTestDigest(),
             new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new NoPaymentSummaries(), new FixedClock(Now));
     }
 

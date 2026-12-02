@@ -224,24 +224,23 @@ GET /api/parents/{parentUserId}/children/{studentId}/dashboard
 > `KnownStudent` read-model'i ile `StudentId → UserId` çözer ve `IStudentPrivacyDirectory` (Settings uygular) üzerinden
 > `ShareStudyDataWithParent`'ı okur. Paylaşım **kapalıysa** çalışma alanları maskelenir: `WeeklyStudyMinutes=0`,
 > `StreakDays=0`, `HasData=false` ve **`IsShared=false`** ("Ayşe bu veriyi paylaşmıyor" — değer sızmadan, şeffaf işaret).
-> Ayar kaydı yoksa paylaşım **açık** varsayılır (`IsShared=true` — öğrenci henüz kısıtlamadı). **P15 / N-27 fail-closed:** öğrencinin
+> Ayar kaydı yoksa dört bayrağın hepsi **kapalı** varsayılır (`IsShared=false` — açık rıza yoksa paylaşım yok). **P15 / N-27 fail-closed:** öğrencinin
 > **kullanıcısı** çözülemezse (`KnownStudent` yok ya da `UserId` boş — eşleme henüz gelmedi veya öğrencinin hesabı yok) ayar okunamaz
 > ve `Hidden` varsayılır (`IsShared=false`); hesabı olmayan öğrencinin çalışma verisi zaten yoktur. **Değişmez kural:** çocuğun kişisel seans notu hiçbir
 > koşulda dashboard'da dönmez (zaten read-model'de yer almaz). `StudySummaryResponse(WeeklyStudyMinutes, StreakDays, HasData, IsShared)`.
 > Öğrenci tercihini `PUT /api/settings/users/{userId}/study-sharing` (M15) ile ayarlar.
+>
+> **Deneme sonuçları (Hedefler H1):** Yanıta `tests: {isShared, items:[{title, net, takenOnUtc}]}` eklendi (`ChildTestsResponse`/`ChildTestItemResponse`).
+> Bölüm yalnız `ShareTestsWithParent` açıkken dolar; kapalıyken (ya da öğrencinin kullanıcısı çözülemiyorsa — fail-closed) `IStudyTestDigestDirectory`
+> (Study) **hiç çağrılmaz**, `isShared=false` ve `items` boş döner. Bu bayrak çalışma kartından bağımsızdır (çalışma açık + deneme kapalı mümkündür).
+> Handler en yeni 5 kaydı ister. Başlıklar Study tarafında kurulur (bkz. M08 §3.2).
 
-> **Gizlilik seviyesi matrisi (M15-4, 2026-09-03):** Paylaşım bayrağının yanında `PrivacyLevel` de
-> uygulanır — **en kısıtlayıcı kazanır**.
->
-> | Seviye | `weeklyStudyMinutes` | `streakDays` | `subjectBreakdown` | `isShared` |
-> |--------|----------------------|--------------|--------------------|------------|
-> | `Standard` | gerçek | gerçek | gerçek | `true` |
-> | `Limited` | gerçek | `0` | boş | `true` |
-> | `Hidden` | `0` | `0` | boş | `false` |
->
-> `ShareStudyDataWithParent = false` ise seviye ne olursa olsun `Hidden` gibi davranılır.
-> Sözleşme: `StudentPrivacy.Level` (`Shared.Contracts.StudyPrivacyLevel`). Seviye
-> `PUT /api/settings/users/{userId}` ile ayarlanır. Detay: [`m15_settings.md`](m15_settings.md) §3.2.
+> **Çalışma kartı paylaşımı (Hedefler H1, 2026-11-28):** Gizlilik düzeyi (`PrivacyLevel`/`Limited`) kaldırıldı; çalışma
+> kartı yalnız `ShareStudyDataWithParent`'a bakar. Açıksa tam detay (`weeklyStudyMinutes`, `streakDays`,
+> `subjectBreakdown`, `isShared=true`), kapalıysa `0`/`0`/boş/`isShared=false`. Eski Limited maskesi (seri 0, ders kırılımı boş)
+> yoktur. Deneme bayrakları (`ShareTestsWithParent`) çalışma kartını etkilemez; deneme bölümü ayrıdır (yukarıdaki `tests`).
+> Sözleşme: `StudentPrivacy(ShareStudyDataWithParent, ShareStudyDataWithTeacher, ShareTestsWithParent, ShareTestsWithTeacher)`.
+> Ayarlar `PUT /api/settings/users/{userId}/study-sharing` ile değişir. Detay: [`m15_settings.md`](m15_settings.md) §3.2.
 
 ---
 
@@ -320,7 +319,7 @@ GET /api/parents/{parentUserId}/children/{studentId}/dashboard
 - Veli yalnızca **onaylı (`Approved`)** bağlı çocuklarını görür; `Pending`/`Rejected`/`Revoked` bağlarda veri dönmez.
 
 ### 4.5 Gizlilik filtreleme
-- Her veri kalemi, M08/M05/M06 tarafındaki `IsSharedWithParent` bayrağına göre filtrelenir; öğrenci paylaşmadığı veriyi veli **göremez** (bkz. `m08_study.md` 4.5, `m15_settings.md`).
+- Çalışma verisi `ShareStudyDataWithParent`, deneme sonuçları `ShareTestsWithParent` bayrağına göre filtrelenir (`IStudentPrivacyDirectory`, Settings); öğrenci paylaşmadığı veriyi veli **göremez** (bkz. `m15_settings.md`). M08'deki kayıt başına `IsSharedWithParent` bayrağı kaldırıldı.
 
 ### 4.6 Ödev kaçırma bildirimi (M11)
 - Çocuğun bir ödevi son teslim tarihini geçtiğinde (M06), velinin `MissedAssignmentAlerts` tercihi açıksa M11 üzerinden bildirim gönderilir.
@@ -402,7 +401,7 @@ M06 [ödev teslim tarihi geçti] → AssignmentMissed event
 4. ✅ **Infrastructure** — `ParentsDbContext` `DbSet`'leri, **`parents` şeması `InitialCreate` migration'ı**, integration event handler'ları.
 5. ✅ **Veli–çocuk bağlama + onay** akışı (öğrenci/öğretmen/Admin onayı; veli kendi bağını onaylayamaz; KVKK).
 6. ✅ **Birleşik dashboard read-model'i** — LessonSessions/Assignments/Payments verisini event ile toplama (doğrudan DB yok); M08 bekliyor.
-7. 🟢 **Gizlilik filtreleme** — `ShareStudyDataWithParent` + `PrivacyLevel` matrisi uygulanıyor (P05/M15-4). Kalan: M05/M06/M08 tarafındaki kaynak-modül `IsSharedWithParent` bayrakları.
+7. 🟢 **Gizlilik filtreleme** — çalışma kartı `ShareStudyDataWithParent` bayrağına bağlı (P05/M15-4; düzey Hedefler H1'de kalktı). Kalan: M05/M06/M08 tarafındaki kaynak-modül `IsSharedWithParent` bayrakları.
 8. ⏳ **M11 entegrasyonu** — ödev kaçırma, haftalık özet, ders hatırlatma bildirimleri (tercih alanları hazır).
 9. ✅ **Mobil `parent` feature** + `Parent` rolü navigasyonu (`/parent`, `ParentBottomNav`, redirect).
 
@@ -491,3 +490,7 @@ Güncelleme: 2026-11-17
 Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
 
 Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
+
+Güncelleme: 2026-11-28 — Hedefler H1 Task 2: gizlilik düzeyi matrisi kaldırıldı; veli çalışma kartı yalnız `ShareStudyDataWithParent`'a bakar, `StudentPrivacy.Level`/`StudyPrivacyLevel` sözleşmeden silindi.
+
+Güncelleme: 2026-11-28 — Hedefler H1 Task 3: veli panelinde `tests` bölümü (son 5 deneme/test, `ShareTestsWithParent` ile korunur).

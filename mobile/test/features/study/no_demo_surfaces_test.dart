@@ -6,7 +6,6 @@ import 'package:egitim_ussu_mobile/features/notifications/presentation/cubit/not
 import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contracts.dart';
 import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.dart';
 import 'package:egitim_ussu_mobile/features/study/domain/study_contracts.dart';
-import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_goals_overview_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_home_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_profile_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_tests_page.dart';
@@ -141,14 +140,8 @@ void main() {
     expect(find.text('Öğretmenlerim'), findsOneWidget);
     expect(find.text('Çıkış yap'), findsOneWidget);
   });
-  testWidgets('hedefler sayfasında gelecekteki özellik kartı yok', (
-    tester,
-  ) async {
-    await pump(tester, const StudentGoalsOverviewPage());
-    expect(find.text('Aylık hedef'), findsNothing);
-    expect(find.text('Üniversite hedefi'), findsNothing);
-    expect(find.text('Hedefleri düzenle'), findsOneWidget);
-  });
+  // Hedefler sayfası (H1) — gelecekteki hedef kartlarının yokluğu
+  // `goals/student_goals_page_test.dart` içinde denetlenir.
 }
 
 class _Students implements StudentRepository {

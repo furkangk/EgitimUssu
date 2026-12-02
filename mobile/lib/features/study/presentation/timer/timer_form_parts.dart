@@ -135,7 +135,7 @@ class TimerStepper extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        _StepButton(
+        StepSquareButton(
           key: decreaseKey,
           icon: Icons.remove_rounded,
           tooltip: decreaseLabel,
@@ -158,7 +158,7 @@ class TimerStepper extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        _StepButton(
+        StepSquareButton(
           key: increaseKey,
           icon: Icons.add_rounded,
           tooltip: increaseLabel,
@@ -169,8 +169,10 @@ class TimerStepper extends StatelessWidget {
   }
 }
 
-class _StepButton extends StatelessWidget {
-  const _StepButton({
+/// 44px kare −/+ düğmesi (köşe 12, 1px kenar); [onPressed] null ise pasif.
+/// Kronometre ve Hedefler adımlayıcıları ortak kullanır.
+class StepSquareButton extends StatelessWidget {
+  const StepSquareButton({
     super.key,
     required this.icon,
     required this.tooltip,
@@ -191,6 +193,8 @@ class _StepButton extends StatelessWidget {
         button: true,
         enabled: enabled,
         label: tooltip,
+        // excludeSemantics InkWell'in dokunma eylemini de gizler; geri ver.
+        onTap: onPressed,
         excludeSemantics: true,
         child: Material(
           color: AppColors.surface,

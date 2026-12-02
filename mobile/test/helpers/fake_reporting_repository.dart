@@ -11,6 +11,8 @@ class FakeReportingRepository implements ReportingRepository {
     this.freeSlots = const <FreeSlot>[],
     this.weeks = const <StudentStudyWeek>[],
     this.performance = const <StudentPerformanceMonth>[],
+    this.isStudyShared = true,
+    this.isTestsShared = true,
     this.generated,
     this.fileBytes,
     this.loadError,
@@ -22,6 +24,8 @@ class FakeReportingRepository implements ReportingRepository {
   final List<FreeSlot> freeSlots;
   final List<StudentStudyWeek> weeks;
   final List<StudentPerformanceMonth> performance;
+  final bool isStudyShared;
+  final bool isTestsShared;
   final GeneratedStudentReport? generated;
   final Uint8List? fileBytes;
 
@@ -66,25 +70,32 @@ class FakeReportingRepository implements ReportingRepository {
   }
 
   @override
-  Future<List<StudentStudyWeek>> studentStudyAnalysis({
+  Future<StudentStudyAnalysis> studentStudyAnalysis({
     required String studentId,
     DateTime? from,
     DateTime? to,
   }) async {
     studyCalls.add(studentId);
     if (loadError != null) throw loadError!;
-    return weeks;
+    return StudentStudyAnalysis(
+      isStudyShared: isStudyShared,
+      isTestsShared: isTestsShared,
+      weeks: isStudyShared ? weeks : const <StudentStudyWeek>[],
+    );
   }
 
   @override
-  Future<List<StudentPerformanceMonth>> studentPerformance({
+  Future<StudentPerformance> studentPerformance({
     required String studentId,
     String? subject,
     DateTime? from,
     DateTime? to,
   }) async {
     if (loadError != null) throw loadError!;
-    return performance;
+    return StudentPerformance(
+      isShared: isTestsShared,
+      months: isTestsShared ? performance : const <StudentPerformanceMonth>[],
+    );
   }
 
   @override

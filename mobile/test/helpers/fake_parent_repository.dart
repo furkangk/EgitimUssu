@@ -24,7 +24,15 @@ class FakeParentRepository implements ParentRepository {
   Future<ChildLink> rejectLink(String linkId) => throw UnimplementedError();
   @override
   Future<ChildLink> revokeLink(String linkId) => throw UnimplementedError();
-  FakeParentRepository({required this.children, this.failure});
+  FakeParentRepository({
+    required this.children,
+    this.failure,
+    this.studyShared = true,
+    this.tests = const ChildTests(isShared: true, items: <ChildTestItem>[]),
+  });
+
+  final bool studyShared;
+  final ChildTests tests;
 
   final List<ChildLink> children;
   final Object? failure;
@@ -59,11 +67,16 @@ class FakeParentRepository implements ParentRepository {
     return ChildDashboard(
       studentId: studentId,
       linkStatus: 'Approved',
-      study: const StudySummary(
-        weeklyStudyMinutes: 120,
-        streakDays: 3,
-        hasData: true,
-        isShared: true,
+      childDisplayName: children
+          .where((c) => c.studentId == studentId)
+          .map((c) => c.childDisplayName)
+          .firstOrNull,
+      tests: tests,
+      study: StudySummary(
+        weeklyStudyMinutes: studyShared ? 120 : 0,
+        streakDays: studyShared ? 3 : 0,
+        hasData: studyShared,
+        isShared: studyShared,
       ),
       lessons: const LessonSummary(
         completedLessonCount: 4,

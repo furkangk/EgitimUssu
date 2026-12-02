@@ -138,8 +138,12 @@ class AuthCubit extends Cubit<AuthState> with SafeEmit<AuthState> {
           }
           await _settingsRepository.setStudySharing(
             session.userId,
-            teacher: shareWithTeacher,
-            parent: shareWithParent,
+            choice: StudySharingChoice(
+              studyTeacher: shareWithTeacher,
+              testsTeacher: shareWithTeacher,
+              studyParent: shareWithParent,
+              testsParent: shareWithParent,
+            ),
             consentVersion: noticeVersion ?? consentDocumentVersion,
           );
         } catch (_) {

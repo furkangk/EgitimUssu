@@ -868,21 +868,10 @@
   "study_startStudyingToday": "Start studying today",
   "study_goals": "Goals",
   "study_loadingYourGoals": "Loading your goals...",
-  "study_smallGoalsBigProgress": "Small goals, big progress.",
   "study_dailyGoal": "Daily goal",
   "study_weeklyGoal": "Weekly goal",
-  "study_netScoreGoal": "Net score goal",
   "study_net": "{value} net",
   "@study_net": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "study_editGoals": "Edit goals",
-  "study_goal": "Goal: {value}",
-  "@study_goal": {
     "placeholders": {
       "value": {
         "type": "String"
@@ -1076,7 +1065,6 @@
       }
     }
   },
-  "study_notSet": "not set",
   "membership_monthlyPeriod": "monthly",
   "membership_yearlyPeriod": "yearly",
   "membership_linkableStudents": "Students you can link",
@@ -1572,13 +1560,46 @@
   "p21privacy_loading": "Loading settings…",
   "p21privacy_loadFailed": "Settings could not be loaded.",
   "p21privacy_saveFailed": "The setting could not be saved.",
-  "p21privacy_scope": "Study data visibility",
-  "p21privacy_standard": "Standard",
-  "p21privacy_standardHint": "People you authorize can see study summaries and details.",
-  "p21privacy_limited": "Limited",
-  "p21privacy_limitedHint": "Weekly totals only; session and test details are not shared.",
-  "p21privacy_hidden": "Hidden",
-  "p21privacy_hiddenHint": "Independent study data is not shared.",
+  "sharing_title": "Who can see this?",
+  "sharing_hint": "Changes are saved as soon as you flip a switch.",
+  "sharing_hintPrivacy": "Changes are saved as soon as you flip a switch. The Goals page shows the same choices.",
+  "sharing_parent": "Your parent",
+  "sharing_teachers": "Your teachers",
+  "sharing_study": "Your study time",
+  "sharing_studyHint": "Weekly time, streak and subject breakdown",
+  "sharing_tests": "Your mock exam results",
+  "sharing_testsHint": "Your mock exam and test nets",
+  "sharing_statusBoth": "sees both",
+  "sharing_statusStudy": "sees only your study time",
+  "sharing_statusTests": "sees only your mock exam results",
+  "sharing_statusNone": "sees nothing",
+  "sharing_noParent": "No linked parent yet",
+  "sharing_noTeacher": "No teachers yet",
+  "sharing_parentCount": "{count} parents",
+  "@sharing_parentCount": {"placeholders": {"count": {"type": "int"}}},
+  "sharing_teacherCount": "{count} teachers",
+  "@sharing_teacherCount": {"placeholders": {"count": {"type": "int"}}},
+  "sharing_and": "and",
+  "sharing_askParentTitle": "Your parent will be able to see your study data",
+  "sharing_askTeacherTitle": "Your teachers will be able to see your study data",
+  "sharing_whoParentNamed": "{owner} parent screen",
+  "@sharing_whoParentNamed": {"placeholders": {"owner": {"type": "String"}}},
+  "sharing_whoTeacherNamed": "{owner} screen",
+  "@sharing_whoTeacherNamed": {"placeholders": {"owner": {"type": "String"}}},
+  "sharing_whoParentUnknown": "your parent's screen",
+  "sharing_whoTeacherUnknown": "your teachers' screens",
+  "sharing_consentBody": "What you turn on starts to appear on {who}. You can turn it off any time here or from {where}.",
+  "@sharing_consentBody": {"placeholders": {"who": {"type": "String"}, "where": {"type": "String"}}},
+  "sharing_locPrivacy": "Privacy settings",
+  "sharing_locGoals": "the Goals page",
+  "sharing_willOpen": "Will be shared",
+  "sharing_readConsent": "Read the explicit consent text",
+  "sharing_cancel": "Cancel",
+  "sharing_confirm": "I agree",
+  "sharing_toastUpdated": "Sharing updated",
+  "sharing_toastOpened": "Sharing turned on",
+  "sharing_toastParentClosed": "Sharing with your parent is off",
+  "sharing_toastTeacherClosed": "Sharing with your teachers is off",
   "p21privacy_sessions": "Session security",
   "p21privacy_keep": "Stay signed in on all devices",
   "p21privacy_keepHint": "You can stay signed in on multiple devices.",
@@ -1859,5 +1880,196 @@
     }
   },
   "krono_goalReached": "Reached",
-  "krono_goToRecords": "Go to my records"
+  "krono_goToRecords": "Go to my records",
+  "goals_netTitle": "Mock exam net goal",
+  "goals_none": "None",
+  "goals_editDaily": "Edit daily goal",
+  "goals_editWeekly": "Edit weekly goal",
+  "goals_editNet": "Edit net goal",
+  "goals_progressToday": "Today's progress",
+  "goals_progressWeek": "This week's progress",
+  "goals_progressNet": "Progress to net goal",
+  "goals_todayLeft": "{left} left today",
+  "@goals_todayLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_todayDone": "You reached today's goal",
+  "goals_weekLeft": "{left} left this week",
+  "@goals_weekLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_weekDone": "You reached this week's goal",
+  "goals_ratio": "{current} / {target}",
+  "@goals_ratio": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_netRatio": "{current} / {target} net",
+  "@goals_netRatio": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_netLeft": "Last exam {last} net · {left} net to go",
+  "@goals_netLeft": {
+    "placeholders": {
+      "last": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_netDone": "You reached your goal in the last exam",
+  "goals_netNoTest": "No exam results yet.",
+  "goals_dailyEmpty": "You haven't set a daily goal. You've studied {minutes} today so far.",
+  "@goals_dailyEmpty": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_weeklyEmpty": "You haven't set a weekly goal. You've studied {minutes} this week so far.",
+  "@goals_weeklyEmpty": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_netEmpty": "You haven't set a net goal. Your last exam: {net} net.",
+  "@goals_netEmpty": {
+    "placeholders": {
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_netEmptyNoTest": "You haven't set a net goal.",
+  "goals_lockedText": "Set a goal for your exam net and see how far you are after every exam. Your last exam: {net} net.",
+  "@goals_lockedText": {
+    "placeholders": {
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_lockedTextNoTest": "Set a goal for your exam net and see how far you are after every exam.",
+  "goals_premium": "Premium",
+  "goals_upgrade": "Go Premium",
+  "goals_perDay": "Per day",
+  "goals_perWeek": "Per week",
+  "goals_netTarget": "Goal",
+  "goals_weeklyOn": "Set a weekly goal",
+  "goals_netOn": "Set a net goal",
+  "goals_dailyHint": "Study at least {minutes} for the day to count toward your streak.",
+  "@goals_dailyHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_weeklyHint": "Your daily goal adds up to {minutes} a week.",
+  "@goals_weeklyHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_decreaseMinutes": "Decrease by {minutes} minutes",
+  "@goals_decreaseMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "goals_increaseMinutes": "Increase by {minutes} minutes",
+  "@goals_increaseMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "goals_decreaseNet": "Decrease by 1 net",
+  "goals_increaseNet": "Increase by 1 net",
+  "goals_cancel": "Cancel",
+  "goals_save": "Save",
+  "goals_savedDaily": "Daily goal saved",
+  "goals_savedWeekly": "Weekly goal saved",
+  "goals_removedWeekly": "Weekly goal removed",
+  "goals_savedNet": "Net goal saved",
+  "goals_removedNet": "Net goal removed",
+  "goals_saveFailed": "Couldn't save the goal. Try again.",
+  "goals_loadFailed": "Couldn't load your goals.",
+  "goals_retry": "Try again",
+  "goals_sharingHint": "Changes are saved as soon as you flip a switch. Privacy settings show the same choices.",
+  "share_studyHidden": "{name} does not share study time with you.",
+  "@share_studyHidden": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "share_testsHidden": "{name} does not share test results with you.",
+  "@share_testsHidden": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "share_testsTitle": "Test results",
+  "share_last5": "Last 5",
+  "share_noTests": "No test results yet.",
+  "share_netValue": "{net} net",
+  "@share_netValue": {
+    "placeholders": {
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "share_topicTitle": "Topic progress",
+  "share_topicHidden": "{name} does not share test results with you. Topic mastery, weak and strong topics are shared together with test results.",
+  "@share_topicHidden": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "share_reportBlocked": "A report cannot be created because {name} does not share study data.",
+  "@share_reportBlocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

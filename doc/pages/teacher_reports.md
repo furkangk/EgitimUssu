@@ -18,7 +18,7 @@ updated: 2026-09-04
 # Raporlar
 
 > **Feature:** `reporting` · **Veri:** 🟢 `/api/reporting` (event-beslemeli projeksiyonlar)
-> **Güncelleme:** 2026-09-04
+> **Güncelleme:** 2026-11-28
 
 Bu doküman iki ekranı kapsar; ikisi de aynı feature'da ve aynı `ReportingRepository` üzerinde çalışır.
 
@@ -67,8 +67,16 @@ ekran hata balonu değil **kilit kartı** gösterir, grafikler görünmeye devam
 (`status`) ile rapor üretiminin durumu (`reportStatus`) bilinçli olarak ayrı taşınır.
 
 ### Gizlilik
-Sunucu, öğrenci paylaşımı kapalıyken 403 değil **boş liste** döndürür (`StudentReportPrivacyGate`).
-İstemci "veri yok" ile "paylaşım kapalı"yı ayırt edemediği için boş durum metni ikisini birden söyler.
+Sunucu, öğrenci paylaşımı kapalıyken 403 değil **boş liste** ve hangi türün paylaşıldığını söyleyen bayraklar
+döndürür: `study-analysis` → `{isStudyShared, isTestsShared, weeks[]}`, `performance` → `{isShared, months[]}`.
+`StudentReportState` bunları `isStudyShared` / `isTestsShared` olarak taşır (`isTestsShared` iki uçtaki bayrağın
+VE'sidir); `isEmpty` yalnız gerçekten boş veri içindir. Ekran önce bayrağa bakar:
+- Çalışma kapalı → "Haftalık çalışma" yerine ortak `NotSharedCard` ("Öğrenci çalışma süresini seninle paylaşmıyor.").
+- Deneme kapalı → "Ders bazlı net" yerine `NotSharedCard` ("… deneme sonuçlarını seninle paylaşmıyor.").
+- İkisi de kapalı → PDF kartı devre dışı düğmeyle "… çalışma verisini paylaşmadığı için rapor oluşturulamaz."
+  der; biri açıksa düğme etkindir.
+Sayfa öğrenci adını bilmez; mesajlarda "Öğrenci" yedeği kullanılır. Öğrencinin kendi görünümünde sunucu her iki
+bayrağı da `true` döndürür, bu yüzden değişiklik yoktur.
 
 ---
 
@@ -76,7 +84,9 @@ Sunucu, öğrenci paylaşımı kapalıyken 403 değil **boş liste** döndürür
 
 `parent_child_detail_page.dart` içindeki `_ChildProgressSection` aynı iki grafiği (`WeeklyStudyBarChart`,
 `SubjectNetChart`) `StudentReportCubit` ile çizer. Yetki onaylı veli bağıyla, gizlilik öğrencinin ayarıyla
-sunucuda uygulanır; kapalıysa "öğrenci veli paylaşımını kapatmış olabilir" metni görünür.
+sunucuda uygulanır. Hangi türün paylaşıldığı veli panosundan (`study.isShared`, `tests.isShared`) gelir:
+çalışma kapalıysa "Bireysel çalışma" + "Haftalık çalışma" yerine tek `NotSharedCard`, deneme kapalıysa
+"Ders bazlı net" + "Deneme sonuçları" yerine tek `NotSharedCard` görünür; kapalı tür için grafik hiç çizilmez.
 
 ## İlgili
 - Modül: [`../modules/m14_reporting.md`](../modules/m14_reporting.md) · [`../modules/m10_progress_tracking.md`](../modules/m10_progress_tracking.md)
@@ -85,6 +95,8 @@ sunucuda uygulanır; kapalıysa "öğrenci veli paylaşımını kapatmış olabi
 
 ---
 
-*Rapor Ekranları | Güncelleme: 2026-09-04*
+*Rapor Ekranları | Güncelleme: 2026-11-28 (analiz yanıtı paylaşım bayrakları + `NotSharedCard`)*
 
 *Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*
+
+*Güncelleme: 2026-11-28 — PDF indirme artık güncel paylaşımı da denetler: öğrenci bir paylaşım anahtarını kapatırsa (paylaşımı yalnız öğrenci yönetir) o bölümü içeren daha önce üretilmiş PDF indirilemez (403 `reporting.report_not_shared`, "Bu rapor artık paylaşılmıyor."); yeni rapor üretmek gerekir.*

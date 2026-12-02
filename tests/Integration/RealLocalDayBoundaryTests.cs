@@ -128,7 +128,7 @@ public sealed class RealLocalDayBoundaryTests(ContainerFixture fixture)
 
     private static StudySession Manual(Guid studentId, Guid lessonId, DateTime studiedOnUtc)
         => StudySession.CreateManual(
-            Guid.NewGuid(), studentId, "Matematik", null, 30, studiedOnUtc, null, false, false, studiedOnUtc, lessonId);
+            Guid.NewGuid(), studentId, "Matematik", null, 30, studiedOnUtc, null, studiedOnUtc, lessonId);
 
     private static DateTime Utc(int year, int month, int day, int hour, int minute)
         => new(year, month, day, hour, minute, 0, DateTimeKind.Utc);

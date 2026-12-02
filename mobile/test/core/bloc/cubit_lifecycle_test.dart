@@ -147,13 +147,17 @@ class _Reports extends FakeReportingRepository {
   _Reports(this.gate);
   final Future<void> gate;
   @override
-  Future<List<StudentStudyWeek>> studentStudyAnalysis({
+  Future<StudentStudyAnalysis> studentStudyAnalysis({
     required String studentId,
     DateTime? from,
     DateTime? to,
   }) async {
     await gate;
-    return [];
+    return const StudentStudyAnalysis(
+      isStudyShared: true,
+      isTestsShared: true,
+      weeks: [],
+    );
   }
 
   @override
@@ -207,7 +211,7 @@ class _Resources implements AssignmentRepository {
 }
 
 class _Settings implements SettingsRepository {
-  @override Future<void> setStudySharing(String userId, {required bool teacher, required bool parent, required String consentVersion}) async {}
+  @override Future<void> setStudySharing(String userId, {required StudySharingChoice choice, required String consentVersion}) async {}
 
   _Settings(this.gate);
   final Future<void> gate;
@@ -222,9 +226,7 @@ class _Settings implements SettingsRepository {
       homeworkReminderEnabled: true,
       paymentReminderEnabled: true,
       weeklySummaryEnabled: true,
-      shareStudyDataWithTeacher: false,
-      shareStudyDataWithParent: false,
-      privacyLevel: PrivacyLevel.standard,
+      sharing: StudySharingChoice(studyTeacher: false, testsTeacher: false, studyParent: false, testsParent: false),
       sessionTerminationPolicy: SessionTerminationPolicy.keepLatest,
     );
   }

@@ -23,8 +23,6 @@ public sealed record StudySessionResponse(
     string Status,
     string Source,
     string? PersonalNote,
-    bool IsSharedWithParent,
-    bool IsSharedWithTeacher,
     DateTime CreatedOnUtc);
 
 /// <summary>Öğrencinin o an aktif (çalışan/molada) seansı ve takılı (unutulmuş) olup olmadığı.</summary>
@@ -57,8 +55,6 @@ public sealed record TestResultResponse(
     int PenaltyDivisor,
     int? DurationMinutes,
     DateTime TakenOnUtc,
-    bool IsSharedWithParent,
-    bool IsSharedWithTeacher,
     DateTime CreatedOnUtc);
 
 public sealed record NetTrendPointResponse(DateTime TakenOnUtc, decimal Net, string? TestName, int TotalQuestions);
@@ -98,12 +94,6 @@ public sealed record AchievementResponse(
     bool Earned,
     DateTime? EarnedOnUtc,
     int CurrentValue);
-
-public sealed record StudySharingResponse(
-    bool ShareStudyWithParent,
-    bool ShareTestsWithParent,
-    bool ShareStudyWithTeacher,
-    bool ShareTestsWithTeacher);
 
 public sealed record StudyDashboardResponse(
     Guid StudentId,

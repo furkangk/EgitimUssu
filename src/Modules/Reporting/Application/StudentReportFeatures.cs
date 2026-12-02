@@ -28,7 +28,9 @@ public sealed record StudentReportData(
     int LessonCount,
     int AssignmentCompletionPercent,
     IReadOnlyList<SubjectPerformanceRow> Subjects,
-    string? Note);
+    string? Note,
+    bool IsStudyShared,
+    bool IsTestsShared);
 
 /// <summary>
 /// PDF üretimi Infrastructure'dadır (QuestPDF); Application yalnız bu sözleşmeyi bilir, böylece
@@ -76,12 +78,29 @@ public static class StudentReportComposer
         $"Dönem: {Format(data.PeriodStart)} – {Format(data.PeriodEnd)}"
     ];
 
+    /// <summary>Paylaşılmayan bir veri türünün PDF'te yerini tutan metin (bölüm silinmez).</summary>
+    public const string NotSharedText = "Paylaşılmıyor";
+
     public static IReadOnlyList<ReportSummaryItem> SummaryLines(StudentReportData data) =>
     [
-        new("Toplam çalışma", FormatDuration(data.StudyMinutes)),
+        new("Toplam çalışma", data.IsStudyShared ? FormatDuration(data.StudyMinutes) : NotSharedText),
         new("Tamamlanan ders", data.LessonCount.ToString(CultureInfo.InvariantCulture)),
         new("Ödev tamamlama", $"%{data.AssignmentCompletionPercent}")
     ];
+
+    /// <summary>
+    /// "Ders bazlı performans" bölümünde tablo yerine yazılacak not; tablo çizilecekse <c>null</c>.
+    /// Deneme verisi paylaşılmıyorsa "Paylaşılmıyor", paylaşılıp dönemde satır yoksa "veri yok" notu.
+    /// </summary>
+    public static string? SubjectsNotice(StudentReportData data)
+    {
+        if (!data.IsTestsShared)
+        {
+            return NotSharedText;
+        }
+
+        return data.Subjects.Count == 0 ? "Bu dönem için paylaşılan ders bazlı veri bulunmuyor." : null;
+    }
 
     /// <summary>İndirilen dosyanın adı; dönem sınırları ada yazılır ki aynı klasörde ayırt edilsin.</summary>
     public static string FileName(StudentReportData data)
@@ -166,8 +185,8 @@ public interface IStudentReportRepository
 
 /// <summary>
 /// M14-4: Rapor içeriğini modülün projeksiyonlarından ve <c>Shared/Contracts</c> okuma
-/// sözleşmelerinden toplar. Gizlilik seviyesi burada <b>veriyi kısar</b>: <see cref="ReportVisibility.Limited"/>
-/// yalnız toplamları bırakır, ders bazlı kırılımı düşürür (M15-4, Öğrenilenler #106).
+/// sözleşmelerinden toplar. Paylaşım burada <b>veriyi kısar</b>: çalışma gizliyse süre okunmaz (0), deneme gizliyse
+/// ders bazlı performans okunmaz (M15-4, Öğrenilenler #106; spec §6.1d). Ders sayısı ve ödev tamamlama her durumda toplanır.
 /// </summary>
 public sealed class StudentReportAssembler
 {
@@ -199,18 +218,23 @@ public sealed class StudentReportAssembler
         DateOnly periodStart,
         DateOnly periodEnd,
         string? note,
-        ReportVisibility visibility,
+        StudentReportVisibility visibility,
         CancellationToken cancellationToken)
     {
         // P16 T5 / N-50: dönem yerel günlerdir; UTC penceresi [ilk günün 00:00 TR, son günün ertesi 00:00 TR).
         var fromUtc = _calendar.DayRangeUtc(periodStart).StartUtc;
         var toExclusiveUtc = _calendar.DayRangeUtc(periodEnd).EndUtc;
 
-        var weeks = await _reader.ListStudentStudyAsync(
-            studentId,
-            ReportingPeriods.WeekOf(periodStart),
-            ReportingPeriods.WeekOf(periodEnd),
-            cancellationToken);
+        var studyMinutes = 0;
+        if (visibility.IsStudyShared)
+        {
+            var weeks = await _reader.ListStudentStudyAsync(
+                studentId,
+                ReportingPeriods.WeekOf(periodStart),
+                ReportingPeriods.WeekOf(periodEnd),
+                cancellationToken);
+            studyMinutes = weeks.Sum(week => week.StudyMinutes);
+        }
 
         var lessonCount = await _reader.CountStudentCompletedLessonsAsync(
             studentId,
@@ -223,7 +247,7 @@ public sealed class StudentReportAssembler
             ? await _assignments.GetCompletionAsync(studentUserId, fromUtc, toExclusiveUtc, cancellationToken)
             : new AssignmentCompletionSummary(0, 0);
 
-        var subjects = visibility == ReportVisibility.Full
+        var subjects = visibility.IsTestsShared
             ? await BuildSubjectsAsync(studentId, periodStart, periodEnd, cancellationToken)
             : [];
 
@@ -237,11 +261,13 @@ public sealed class StudentReportAssembler
             string.IsNullOrWhiteSpace(teacherName) ? "—" : teacherName,
             periodStart,
             periodEnd,
-            weeks.Sum(week => week.StudyMinutes),
+            studyMinutes,
             lessonCount,
             StudentReportComposer.CompletionPercent(assignments.TotalCount, assignments.CompletedCount),
             subjects,
-            string.IsNullOrWhiteSpace(note) ? null : note.Trim());
+            string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
+            visibility.IsStudyShared,
+            visibility.IsTestsShared);
     }
 
     private async Task<IReadOnlyList<SubjectPerformanceRow>> BuildSubjectsAsync(
@@ -345,10 +371,10 @@ public sealed class GenerateStudentReportCommandHandler
         }
 
         var visibility = await _privacy.ResolveAsync(command.StudentId, cancellationToken);
-        if (visibility == ReportVisibility.Hidden)
+        if (visibility.IsAllHidden)
         {
             // Sorgu uçlarında gizlilik boş sonuç üretir; burada boş bir PDF üretmek yanıltıcı olurdu —
-            // istek açıkça reddedilir (Öğrenilenler #106'nın belge karşılığı).
+            // iki tür de gizliyse istek açıkça reddedilir (biri açıksa kapalı bölüm PDF'te "Paylaşılmıyor" yazar) (Öğrenilenler #106'nın belge karşılığı).
             return Result<StudentReportResponse>.Failure(ReportingErrors.ReportNotShared);
         }
 
@@ -373,7 +399,9 @@ public sealed class GenerateStudentReportCommandHandler
             stored.FileName,
             stored.ContentType,
             bytes.Length,
-            now);
+            now,
+            visibility.IsStudyShared,
+            visibility.IsTestsShared);
 
         await _repository.AddAsync(report, cancellationToken);
         await _repository.SaveChangesAsync(cancellationToken);
