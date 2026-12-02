@@ -4,7 +4,7 @@ summary: "Öğrenci ekranlarının UX/UI vizyonu — günlük kullanım, hız, m
 tags: [rol, ogrenci, ux, tasarim]
 status: "🟡"
 authority: derived
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 # 🎓 Öğrenci Deneyimi (Student UX) — EğitimÜssü
@@ -307,16 +307,17 @@ Teknik: `GET /scheduling/students/{id}/calendar` (tekrarlar backend'de genişlet
 
 ## 10. Öğretmenlerim
 
-Bu sekme **yalnızca öğretmen bağlıysa** görünmelidir. Öğretmen(ler), öğrencinin derslerindeki
-`teacherUserId` kümesinden türetilir; hiç öğretmen yoksa boş durum kartı gösterilir.
+Bu sekme **yalnızca öğretmen bağlıysa** görünmelidir. Öğretmen(ler) öğretmen–öğrenci **bağından** gelir
+(`GET /api/students/profiles/{studentId}/teachers`; 2026-11-28 Ö1 — dersi olmayan bağlı öğretmen de görünür);
+hiç öğretmen yoksa boş durum + "Öğretmen ekle" satırı gösterilir.
 
 İçerik yalnızca bağlı öğretmen(ler)in bilgi kartıdır; dersler bu ekranda değil **Derslerim** ekranında listelenir
 (Derslerim'in Ders araçları bölümünden de bu ekrana kısayol var — §9a).
 
-- **Öğretmen bilgi kartı 🟢** — açılır-kapanır gradient hero kartı: varsayılan yalnızca başlık (navy→mavi degrade band + avatar + ad + doğrulama rozeti + başlık + branş pill'i + sağda aç/kapat oku); oka/başlığa dokununca gövde açılır (deneyim/eğitim/ücret istatistik satırı + konum/format meta + "Hakkında" biyografi) (`GET /api/teachers/profiles/{userId}`). Birden fazla öğretmen desteklenir.
+- **Öğretmen satırları 🟢 (Ö1, 2026-11-28)** — tek beyaz kartta kişi satırları (avatar, ad + doğrulama rozeti, "Branş · Ders biçimi", sağda mesaj düğmesi); satıra dokununca **tam sayfa öğretmen ayrıntısı** (Deneyim/Eğitim/Saatlik, Konum, Ders biçimi, biyografi, "Mesaj gönder"; `GET /api/teachers/profiles/{userId}`). Altta **"Öğretmen ekle"** → tam sayfa davet kodu formu. Geri yalnız sistem geri. Ayrıntı: [`../pages/study_student.md`](../pages/study_student.md).
 - Ders notu (yakında)
 - Verilen ödev + teslim tarihi (yakında)
-- Mesajlar (yakında)
+- Mesajlar 🟢 (satırdaki mesaj düğmesi / ayrıntıdaki "Mesaj gönder")
 
 ---
 
@@ -422,3 +423,5 @@ AI yeni ekran tasarlarken aşağıdaki kurallara uymalıdır:
 *Öğrenci Deneyimi (Student UX) — Vizyon & Tasarım Hedefi | Güncelleme: 2026-08-19*
 
 Güncelleme: 2026-11-27 — `AppPageHeader` anıları `RoleScaffold`'a düzeltildi.
+
+Güncelleme: 2026-11-28 — §10 Öğretmenlerim Ö1'e göre düzeltildi (bağdan beslenen satırlar, tam sayfa ayrıntı ve "Öğretmen ekle").

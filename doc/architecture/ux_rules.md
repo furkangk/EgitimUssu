@@ -3,7 +3,7 @@ title: "UX Kuralları"
 summary: "Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları; rol bazlı öncelikler"
 tags: [mimari, ux, navigasyon]
 authority: derived
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 # 📐 UX Kuralları — EğitimÜssü
@@ -11,7 +11,7 @@ updated: 2026-11-27
 > **Kapsam:** Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları.
 > Token değerleri → [`design_system.md`](design_system.md). Widget kataloğu → [`widgets.md`](widgets.md).
 >
-> **Güncelleme:** 2026-11-27
+> **Güncelleme:** 2026-11-28
 
 ---
 
@@ -36,7 +36,7 @@ Her rol için öncelik farklıdır — ekran tasarımı bunu yansıtır:
 
 - **Bottom Navigation:** Maksimum 5 sekme. Aktif sekme `primary (#082B4F)` (dolu ikon + üstte çizgi, arka plan hapı yok), pasif `navInactive`; ayrıntı §Alt menü (S2).
 - **Stack derinliği:** 3 seviyeyi geçme — Ana → Liste → Detay.
-- **Başlık ve geri:** Giriş/kayıt dışındaki her ekran `RoleScaffold` ile ortak lacivert rol başlığını (1D) çizer; itilen (alt) ekranlarda da `AppBar` yoktur. **Uygulama içi geri düğmesi yoktur** — geri dönüş yalnız sistem geri tuşu/hareketiyle olur. Sayfa adı görünür metin değil `semanticTitle`'dır (ekran okuyucu); AppBar eylemleri başlıktaki en fazla 2 `RoleHeaderAction`'a, `TabBar` gibi `bottom` öğeleri gövdenin üstüne taşınır. Program kabuğundaki alt sayfalar (`/payment-declarations`, `/lesson-requests`) başlığı kabuktan alır. **Sistem geri asla engellenmez:** başlıklı ekranlarda `PopScope(canPop: false)`/`WillPopScope` kullanılmaz — iOS'ta `canPop: false` kenardan kaydırmayı kapatır ve geri düğmesi olmadığından kullanıcı ekranda kalır. Ekrandan çağırana bilgi taşımak gerekiyorsa pop sonucu yerine çağıran `await context.push(...)` sonrasında kendini yeniler (örn. Ders Detayı → dersler listesi/pano/takvim, Kronometre → Çalışma ana sayfası). Yalnız işlem sürerken kısa süreli diyalog kilidi (örn. kodla katıl diyaloğunda `canPop: !saving`) istisnadır. Başlıktaki zil (`/notifications`), veli Mesajlar (`/messages`) ve öğretmen avatarı (`/teacher-profile`) hedef ekran zaten açıksa aynı sayfanın ikinci kopyasını itmez. Durum çubuğu: `RoleScaffold` lacivert başlıkta açık ikon verir; uygulama kökü (`MaterialApp.builder`) koyu ikonu varsayılan yapar, böylece başlıksız açık zeminli ekranlarda (giriş/karşılama/kayıt, tam ekran formlar) ikonlar görünür kalır.
+- **Başlık ve geri:** Giriş/kayıt dışındaki her ekran `RoleScaffold` ile ortak lacivert rol başlığını (1D) çizer; itilen (alt) ekranlarda da `AppBar` yoktur. **Uygulama içi geri düğmesi yoktur** — geri dönüş yalnız sistem geri tuşu/hareketiyle olur. Sayfa adı görünür metin değil `semanticTitle`'dır (ekran okuyucu); AppBar eylemleri başlıktaki en fazla 2 `RoleHeaderAction`'a, `TabBar` gibi `bottom` öğeleri gövdenin üstüne taşınır. Program kabuğundaki alt sayfalar (`/payment-declarations`, `/lesson-requests`) başlığı kabuktan alır. **Sistem geri asla engellenmez:** başlıklı ekranlarda `PopScope(canPop: false)`/`WillPopScope` kullanılmaz — iOS'ta `canPop: false` kenardan kaydırmayı kapatır ve geri düğmesi olmadığından kullanıcı ekranda kalır. Ekrandan çağırana bilgi taşımak gerekiyorsa pop sonucu yerine çağıran `await context.push(...)` sonrasında kendini yeniler (örn. Ders Detayı → dersler listesi/pano/takvim, Kronometre → Çalışma ana sayfası, öğretmen ayrıntısı/"Öğretmen ekle" → Öğretmenlerim). İşlem sürerken de geri engellenmez: öğrencinin kodla katılımı artık tam sayfa formdur (`/student/teacher/join`), kaydederken geri gidilirse sonuç yok sayılır ve liste yine yenilenir. Başlıktaki zil (`/notifications`), veli Mesajlar (`/messages`) ve öğretmen avatarı (`/teacher-profile`) hedef ekran zaten açıksa aynı sayfanın ikinci kopyasını itmez. Durum çubuğu: `RoleScaffold` lacivert başlıkta açık ikon verir; uygulama kökü (`MaterialApp.builder`) koyu ikonu varsayılan yapar, böylece başlıksız açık zeminli ekranlarda (giriş/karşılama/kayıt, tam ekran formlar) ikonlar görünür kalır.
 - **Modal / Bottom Sheet:** Yıkıcı işlemler (silme, iptal) modal'da onaylanır. Sheet üst köşe radius: 24.
 - **Tab geçişi:** Sekme değişiminde scroll pozisyonu sıfırlanmaz.
 - **Deep link:** Kayıtlı rota, rol izin tablosuna göre açılır. Yetkisiz alan rolün ana ekranına döner; bilinmeyen adres “Sayfa bulunamadı” ve ana sayfa düğmesi gösterir.
@@ -201,7 +201,7 @@ Finansal metrikler para birimi dahil gösterilir; üç noktayla bilgi kaybı yap
 
 ## P21 T1 — Davet ve profil oluşturma
 
-Davet, mevcut öğrenciyi seçtikten sonra gerçek API koduyla oluşturulur. Kodun süresi gösterilir; paylaşımın kapanması teslim edildi anlamına gelmez. İptal ayrı teyit ister; arşivleme ile karıştırılmaz. Kodla katılım başarısızsa dialog açık kalır. İlk öğretmen formu yalnız alanın gerçek not-found yanıtında açılır; ağ/500 cevabı kullanıcıyı yeni profil oluşturmaya yönlendirmez.
+Davet, mevcut öğrenciyi seçtikten sonra gerçek API koduyla oluşturulur. Kodun süresi gösterilir; paylaşımın kapanması teslim edildi anlamına gelmez. İptal ayrı teyit ister; arşivleme ile karıştırılmaz. Kodla katılım başarısızsa form sayfası açık kalır (öğrenci tarafı 2026-11-28'den beri tam sayfa). İlk öğretmen formu yalnız alanın gerçek not-found yanıtında açılır; ağ/500 cevabı kullanıcıyı yeni profil oluşturmaya yönlendirmez.
 
 Güncelleme: 2026-11-16
 
@@ -275,3 +275,5 @@ Güncelleme: 2026-11-26 — itilen ekranlarda başlık/geri kuralı (Task 3).
 Güncelleme: 2026-11-27 — Bottom Navigation maddesi S2'ye hizalandı.
 
 Güncelleme: 2026-11-27 — Son inceleme düzeltmeleri: sistem geri engellenmez (Ders Detayı `PopScope` kaldırıldı, çağıranlar dönüşte yenilenir), başlık düğmeleri aynı ekranı ikinci kez itmez, kök durum çubuğu stili koyu.
+
+Güncelleme: 2026-11-28 — Öğretmenlerim Ö1: kodla katıl diyaloğundaki `canPop: !saving` istisnası kalktı; öğretmen ayrıntısı ve "Öğretmen ekle" tam sayfa itilen rotalar, dönüşte liste yenilenir.

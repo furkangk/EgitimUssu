@@ -191,7 +191,13 @@ FakeAuthRepository registerAuditRepositories(
   injector.registerSingleton<NotificationRepository>(
     FakeNotificationRepository(),
   );
-  injector.registerSingleton<MessagingRepository>(FakeMessagingRepository());
+  // Öğrencinin Öğretmenlerim listesi öğretmen–öğrenci bağından beslenir.
+  injector.registerSingleton<MessagingRepository>(
+    role == 'Student'
+        ? (FakeMessagingRepository()
+            ..teachers = const [StudentTeacher('teacher', 'Ayşe Kaya')])
+        : FakeMessagingRepository(),
+  );
   injector.registerSingleton<ParentRepository>(
     FakeParentRepository(
       children: [

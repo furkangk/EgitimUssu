@@ -306,7 +306,7 @@ Uç yok; mesaj şikayeti M18 AbuseReport ile gelecek.
 | Sohbet | `/messages/:conversationId` | `ChatCubit` | [`../pages/messaging_chat.md`](../pages/messaging_chat.md) |
 
 **Giriş noktaları:** öğretmen `/more` → "Mesajlar" ve öğrenci detayında "Mesaj Gonder" ·
-öğrenci `/student/profile` → "Mesajlar" ve `/student/teacher` kartında "Mesaj gönder" ·
+öğrenci `/student/profile` → "Mesajlar" ve `/student/teacher` satırındaki mesaj düğmesi ve öğretmen ayrıntısındaki "Mesaj gönder" (2026-11-28) ·
 veli ana sayfa başlığındaki mesaj ikonu.
 
 **Push'tan derin bağlantı ek kod istemez:** bildirim `Route = "/messages/{conversationId}"` taşır,
@@ -451,3 +451,5 @@ Güncelleme: 2026-11-17
 Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
 
 Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
+
+Güncelleme: 2026-11-28 — öğrencinin mesaj girişi: `/student/teacher` satırındaki mesaj düğmesi ve öğretmen ayrıntısı (Ö1).
