@@ -277,6 +277,11 @@ const _migratedFiles = <String>[
   'features/study/presentation/timer/tick_dial.dart',
   'features/study/presentation/timer/timer_math.dart',
   'features/study/presentation/pages/study_timer_page.dart',
+  'features/study/presentation/pages/student_teacher_page.dart',
+  'features/study/presentation/pages/student_teacher_detail_page.dart',
+  'features/study/presentation/pages/student_teacher_join_page.dart',
+  'features/study/presentation/teachers/my_teachers.dart',
+  'features/study/presentation/teachers/teacher_widgets.dart',
   'features/membership/presentation/pages/paywall_page.dart',
   'features/membership/presentation/widgets/membership_widgets.dart',
 ];

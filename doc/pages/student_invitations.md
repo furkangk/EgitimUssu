@@ -13,10 +13,12 @@ updated: 2026-11-16
 
 Yalnız Teacher rolü. Öğrenciler sayfasından açılır. Öğrenci seçimi öğretmenin yaşayan bağlarından gelir; boş seçimde Kod oluştur pasiftir. Öğrenci/veli ayrımı vardır. `StudentInvitationRepository` gerçek create/list/cancel uçlarını kullanır; mutasyonlar idempotent ve tek uçuşludur. Başarı sonrası liste yeniden okunur; hata görünür kalır.
 
-Kartta öğrenci, davet türü, durum, kullanılabilir kod ve yerel süre bulunur. Kod kopyalanabilir veya sistem paylaşımı açılır. Yenileme eski kodu geçersiz kılar; iptal teyitlidir. Kullanılmış kod tekrar gösterilmez. Öğrenci kabulü ayrı `/student/teacher` ekranındaki Kodla katıl akışıdır.
+Kartta öğrenci, davet türü, durum, kullanılabilir kod ve yerel süre bulunur. Kod kopyalanabilir veya sistem paylaşımı açılır. Yenileme eski kodu geçersiz kılar; iptal teyitlidir. Kullanılmış kod tekrar gösterilmez. Öğrenci kabulü, `/student/teacher` ekranındaki "Öğretmen ekle" satırının açtığı tam sayfa `/student/teacher/join` formudur (2026-11-28).
 
 [M03 sözleşmeleri](../modules/m03_students.md) · [Öğrenci listesi](students_list.md)
 
 Güncelleme: 2026-11-16
 
 *Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*
+
+*Güncelleme: 2026-11-28 — Öğrenci kabulü artık `/student/teacher` → "Öğretmen ekle" → tam sayfa `/student/teacher/join` formunda (Ö1).*

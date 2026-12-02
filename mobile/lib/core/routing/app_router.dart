@@ -53,6 +53,8 @@ import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_hom
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_lesson_detail_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_profile_edit_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_profile_page.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_teacher_detail_page.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_teacher_join_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_teacher_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_tests_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/study_goals_page.dart';
@@ -61,6 +63,7 @@ import 'package:egitim_ussu_mobile/features/study/presentation/pages/study_notes
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/study_timer_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/subject_catalog_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/test_entry_page.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/teachers/my_teachers.dart';
 import 'package:egitim_ussu_mobile/features/teacher_profile/presentation/pages/teacher_profile_page.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/teacher_program_shell.dart';
 import 'package:flutter/foundation.dart';
@@ -216,6 +219,19 @@ class AppRouter {
         GoRoute(
           path: '/student/teacher',
           builder: (context, state) => const StudentTeacherPage(),
+        ),
+        // `join`, `:teacherUserId` kalıbından önce eşleşmeli.
+        GoRoute(
+          path: '/student/teacher/join',
+          builder: (context, state) => const StudentTeacherJoinPage(),
+        ),
+        GoRoute(
+          path: '/student/teacher/:teacherUserId',
+          builder: (context, state) => StudentTeacherDetailPage(
+            teacherUserId: state.pathParameters['teacherUserId']!,
+            studentId: state.uri.queryParameters['studentId'],
+            initial: state.extra is MyTeacher ? state.extra as MyTeacher : null,
+          ),
         ),
         GoRoute(
           path: '/study/timer',

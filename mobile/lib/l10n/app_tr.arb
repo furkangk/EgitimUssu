@@ -1369,19 +1369,11 @@
   "p21_text27": "Öğrenci ara",
   "p21_text28": "Öğretmenlerin yükleniyor...",
   "p21_text29": "Henüz öğretmenin yok",
-  "p21_text30": "Bir öğretmen seninle ders planladığında bilgileri burada görünecek.",
+  "p21_text30": "Öğretmeninden aldığın davet koduyla ekleyebilirsin.",
   "p21_text31": "Mesaj gönder",
   "p21_text32": "Saatlik",
   "p21_recordCount": "{count} kayıt",
   "@p21_recordCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "p21_teacherCount": "{count} öğretmenle çalışıyorsun",
-  "@p21_teacherCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -1880,6 +1872,22 @@
   },
   "krono_goalReached": "Ulaşıldı",
   "krono_goToRecords": "Kayıtlarıma git",
+  "myTeachers_addTitle": "Öğretmen ekle",
+  "myTeachers_addSubtitle": "Öğretmeninin verdiği davet koduyla katıl",
+  "myTeachers_noProfile": "Profil henüz hazır değil",
+  "myTeachers_unknownTeacher": "Öğretmen",
+  "myTeachers_verified": "Doğrulanmış öğretmen",
+  "myTeachers_location": "Konum",
+  "myTeachers_lessonFormat": "Ders biçimi",
+  "myTeachers_joinIntro": "Öğretmeninden aldığın 8 karakterlik davet kodunu yaz. Bağlantı kurulunca öğretmenin listende görünür.",
+  "myTeachers_messageA11y": "{name} ile mesajlaş",
+  "@myTeachers_messageA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "perf_thisWeek": "Bu hafta",
   "perf_thisMonth": "Bu ay",
   "perf_studyTime": "Çalışma süresi",

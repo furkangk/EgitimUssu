@@ -1248,19 +1248,11 @@
   "p21_text27": "Search students",
   "p21_text28": "Loading your teachers...",
   "p21_text29": "No teachers yet",
-  "p21_text30": "Your teacher’s details appear here after they schedule a lesson.",
+  "p21_text30": "Add your teacher with the invite code they gave you.",
   "p21_text31": "Send message",
   "p21_text32": "Hourly",
   "p21_recordCount": "{count} records",
   "@p21_recordCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "p21_teacherCount": "You study with {count} teachers",
-  "@p21_teacherCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -1759,6 +1751,22 @@
   },
   "krono_goalReached": "Reached",
   "krono_goToRecords": "Go to my records",
+  "myTeachers_addTitle": "Add teacher",
+  "myTeachers_addSubtitle": "Join with the invite code from your teacher",
+  "myTeachers_noProfile": "Profile not ready yet",
+  "myTeachers_unknownTeacher": "Teacher",
+  "myTeachers_verified": "Verified teacher",
+  "myTeachers_location": "Location",
+  "myTeachers_lessonFormat": "Lesson format",
+  "myTeachers_joinIntro": "Enter the 8-character invite code from your teacher. Once connected, your teacher appears in your list.",
+  "myTeachers_messageA11y": "Message {name}",
+  "@myTeachers_messageA11y": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "perf_thisWeek": "This week",
   "perf_thisMonth": "This month",
   "perf_studyTime": "Study time",

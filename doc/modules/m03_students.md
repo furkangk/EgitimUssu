@@ -470,9 +470,9 @@ Profiller birleştirildi      → StudentProfilesMergedDomainEvent (FromStudentI
 
 Veli kodu yeniden üretildiğinde aynı öğrenci/üreticinin önceki Pending kodları iptal edilir. Öğrenci profil satır kilidi ve execution strategy içindeki tek transaction, iptal ile yeni kod eklemesini atomik tutar; kod tüketimi koşullu Pending güncellemesiyle yarışır. Farklı üreticilerin kodları birbirini iptal etmez. Şema değişmedi; migration yok. Kullanılmış/iptal edilmiş/süresi geçmiş kod listede paylaşılabilir kod olarak dönmez. Öğrenci claim mevcut sahiplik/birleşme kurallarını kullanır; mobil başarıdan sonra profil kimliğini tekrar çözer.
 
-Mobil `/student-invitations`: mevcut öğrenci seçimi, öğrenci/veli kodu, süre, kopyalama, sistem paylaşımı, yenileme ve teyitli iptal. `/student/teacher` kodla katılım sunar. E-posta gönderildi şeklinde sahte başarı yoktur.
+Mobil `/student-invitations`: mevcut öğrenci seçimi, öğrenci/veli kodu, süre, kopyalama, sistem paylaşımı, yenileme ve teyitli iptal. `/student/teacher` ekranındaki "Öğretmen ekle" satırı tam sayfa `/student/teacher/join` formunu açar (kodla katılım, 2026-11-28). E-posta gönderildi şeklinde sahte başarı yoktur.
 
-Güncelleme: 2026-11-16
+Güncelleme: 2026-11-28
 
 ## P21 Task 2 — Öğrencinin kendi profili ve veli daveti
 
