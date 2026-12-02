@@ -83,7 +83,8 @@ updated: 2026-11-29
 |-------|-------|-----|------|
 | Ödevler (öğretmen) | `/assignments` | [assignments](assignments.md) | 🟢 (liste + filtre; 2026-09-04: karta dokununca **değerlendirme alt sayfası** — puan 0–100 + geri bildirim, M06-4) |
 | Ödev/takip | `/assignments/new`, `/assignments/:lessonSessionId` | [assignment_follow_up](assignment_follow_up.md) | 🟢 |
-| Ödevlerim (öğrenci) | `/student/assignments` | [assignments](assignments.md) | 🟢 (2026-07-09: dosya yükleme + tamamlama; 2026-09-04: **puan rozeti + öğretmen geri bildirimi**, M06-4) |
+| Ödevlerim (öğrenci) | `/student/assignments` | [assignments](assignments.md) | 🟢 (2026-11-29 **ÖD2**: son güne göre gruplar Gecikti/Bu hafta/Sonra/Tarihsiz/Öğretmende + katlanır Biten) |
+| Ödev detayı (öğrenci) | `/student/assignments/:assignmentId` | [assignments](assignments.md) | 🟢 (2026-11-29 ÖD2: durum bandı, teslim geçmişi, Bitirdim onayı, dosya seç → Teslim et) |
 
 ## Veli
 
@@ -232,3 +233,5 @@ Güncelleme: 2026-11-28 — Rozetler R2 (seçili rozet paneli + Tümü/Kazanıla
 Güncelleme: 2026-11-28 — Çalışma geçmişi G3 (ay takvimi + seçili gün + Testler; Haftalık sekmesi ve yüzen manuel seans düğmesi kalktı).
 
 Güncelleme: 2026-11-28 — Notlarım satırı: giriş "Ders detayı", N2 notu.
+
+Güncelleme: 2026-11-29 — ÖD2 öğrenci Ödevlerim + ödev detayı satırları.

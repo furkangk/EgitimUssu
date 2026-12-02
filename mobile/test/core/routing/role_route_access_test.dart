@@ -55,6 +55,7 @@ void main() {
       '/student/teacher/join',
       '/student/teacher/teacher',
       '/student/assignments',
+      '/student/assignments/a1',
       '/student/progress',
       '/study/timer',
       '/study/test',

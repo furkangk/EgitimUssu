@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:egitim_ussu_mobile/core/routing/deep_links.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/pages/assignment_follow_up_page.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/pages/assignments_page.dart';
+import 'package:egitim_ussu_mobile/features/assignments/presentation/pages/student_assignment_detail_page.dart';
 import 'package:egitim_ussu_mobile/features/assignments/presentation/pages/student_assignments_page.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_state.dart';
@@ -460,6 +461,17 @@ class AppRouter {
         GoRoute(
           path: '/student/assignments',
           builder: (context, state) => const StudentAssignmentsPage(),
+        ),
+        // ÖD2: tam sayfa ödev. Listeden gelirken `extra` ile ödev taşınır (hemen çizilir);
+        // derin bağlantıda (Ç7 zaman çizelgesi) ödev uçtan çekilip kimlikle bulunur.
+        GoRoute(
+          path: '/student/assignments/:assignmentId',
+          builder: (context, state) => StudentAssignmentDetailPage(
+            assignmentId: state.pathParameters['assignmentId']!,
+            args: state.extra is StudentAssignmentArgs
+                ? state.extra! as StudentAssignmentArgs
+                : null,
+          ),
         ),
         GoRoute(
           path: '/student/progress',

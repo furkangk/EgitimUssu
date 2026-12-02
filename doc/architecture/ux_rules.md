@@ -296,3 +296,13 @@ Güncelleme: 2026-11-28 — §3: kendiliğinden kaydeden tam ekran yazma sayfas�
 Güncelleme: 2026-11-28 — Cursor listesi maddesi: Notlarım artık sayfalamıyor (N2).
 
 Güncelleme: 2026-11-29 — §3 yazma sayfası: "Son değişiklikler kaydedilemedi." uyarısı ele alınana kadar kalır; kaydırma taslağı bırakır; liste kapanırken bekleyen kayıt gönderilir.
+
+## Öğrenci Ödevlerim (ÖD2, 2026-11-29)
+
+- Liste son güne göre gruplanır; geçmiş son gün kırmızı başlık/karo ile, "Bu hafta" bugünden Pazar'a kadar. Biten ödevler katlanır bölümdedir (varsayılan kapalı).
+- Ödeve dokununca **tam sayfa** detay açılır (push); uygulama içi geri düğmesi yoktur, sistem geri / iOS kaydırma kullanılır. Detaydan dönünce liste sessizce yenilenir.
+- İşlemler backend geçiş tablosuna göre gösterilir: düzeltme istenen ödevde dosyasız tamamlama düğmesi **yoktur**; teslim edilmiş ödevde yükle/tamamla çifti yoktur, yalnız "Yeni dosya gönder".
+- Geri alınamayan dosyasız "Bitirdim" K6 tarzı alttan onay ister ([Vazgeç] lacivert / [Bitirdim] çerçeveli).
+- Dosya seçildikten sonra hemen gönderilmez: ad + boyut görünür, 10 MB üstünde Teslim et kapalıdır, son gün geçtiyse geç teslim uyarısı çıkar; gönderim "Teslim et" ile yapılır.
+
+Güncelleme: 2026-11-29
