@@ -148,30 +148,35 @@ void main() {
           ),
         ),
       );
-      for (final entry in {
-        'Profilimi düzenle': '/student/profile/edit',
-        'Velim': '/student/parents',
-        'Üyeliğim': '/membership',
-        'Gizlilik': '/settings/privacy',
-        'Bildirim tercihleri': '/settings/notifications',
+      // Profil PR2: kalem → düzenleme, veli avatarı → Velilerim, karolar ve
+      // Mesajlar satırı gerçek rotalara gider.
+      for (final entry in <Finder, String>{
+        find.byKey(const Key('profile-edit')): '/student/profile/edit',
+        find.text('Velin'): '/student/parents',
+        find.text('Üyeliğim'): '/membership',
+        find.text('Gizlilik'): '/settings/privacy',
+        find.text('Bildirimler'): '/settings/notifications',
+        find.text('Hesap'): '/account-info',
+        find.text('Mesajlar'): '/messages',
       }.entries) {
         app.router.go('/student/profile');
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
-          find.text(entry.key),
+          entry.key,
           300,
           scrollable: find.byType(Scrollable).first,
         );
         await Scrollable.ensureVisible(
-          tester.element(find.text(entry.key)),
+          tester.element(entry.key),
           alignment: 0.5,
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.text(entry.key));
+        await tester.tap(entry.key);
         await tester.pumpAndSettle();
         expect(
           app.router.routerDelegate.currentConfiguration.last.matchedLocation,
           entry.value,
+          reason: entry.key.toString(),
         );
         expect(tester.takeException(), isNull);
       }

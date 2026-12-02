@@ -2465,5 +2465,100 @@
   "badge_emptyAll": "No badges yet",
   "badge_loadError": "Couldn't load badges.",
   "badge_retry": "Try again",
-  "badge_loading": "Loading…"
+  "badge_loading": "Loading…",
+  "profile_goalCaption": "Your goal",
+  "profile_examNotSet": "No target exam yet",
+  "profile_goalAddBoth": "Add your target exam and goal",
+  "profile_goalAdd": "Add your goal",
+  "profile_examSchool": "School",
+  "profile_examOther": "Other",
+  "profile_editGoal": "Edit your goal and profile details",
+  "profile_streak": "Streak",
+  "profile_bestStreak": "Longest streak",
+  "profile_studyDays": "Days studied",
+  "profile_days": "{count, plural, =1{1 day} other{{count} days}}",
+  "@profile_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_badgesEarned": "{earned} / {total} badges earned",
+  "@profile_badgesEarned": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_teacherFallback": "Teacher",
+  "profile_parentRole": "Your parent",
+  "profile_parentFallback": "Parent",
+  "profile_pending": "Awaiting approval",
+  "profile_personSemantics": "{name}, {role}",
+  "@profile_personSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_add": "Add",
+  "profile_addSemantics": "Add a teacher or parent",
+  "profile_peopleEmpty": "Your teachers and parents appear here.",
+  "profile_addTitle": "Who do you want to add?",
+  "profile_addTeacher": "Add a teacher",
+  "profile_addTeacherHelp": "Join with your teacher's invite code",
+  "profile_inviteParent": "Invite a parent",
+  "profile_inviteParentHelp": "Create a code your parent enters in the app",
+  "profile_messages": "Messages",
+  "profile_unread": "{count} new",
+  "@profile_unread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_membership": "My membership",
+  "profile_membershipPlus": "You're a Plus member",
+  "profile_membershipFree": "Free · Go Plus",
+  "profile_membershipUnknown": "See your benefits",
+  "profile_notifications": "Notifications",
+  "profile_notificationsHelp": "Lessons, homework, digest",
+  "profile_privacy": "Privacy",
+  "profile_privacyHelp": "Who sees what",
+  "profile_account": "Account",
+  "profile_accountHelp": "Email and password",
+  "profile_logout": "Sign out",
+  "profile_logoutTitle": "Sign out?",
+  "profile_logoutBody": "You'll need your email and password to sign in again.",
+  "profile_cancel": "Cancel",
+  "profile_parentRequestTitle": "{name} wants to be your parent",
+  "@profile_parentRequestTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_parentRequestBody": "If you approve, they'll see your lessons and homework; your study time and test results are shared according to your Privacy choices. You can remove the link anytime from My parents.",
+  "profile_approve": "Approve",
+  "profile_reject": "Decline",
+  "profile_parentApproved": "{name} is now your parent.",
+  "@profile_parentApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_parentRejected": "Parent request declined."
 }

@@ -140,9 +140,7 @@ Bottom Navigation kullanılacaktır — **maksimum 4 sekme**:
 >   `teacherUserId` kümesinden türetilir, profilleri `GET /api/teachers/profiles/{userId}` ile getirilip bilgi kartı olarak gösterilir
 >   (avatar hero + ad/doğrulama + branş/konum/format meta + deneyim/eğitim/ücret istatistik bloğu + "Hakkında"; öğrenci ekranlarıyla tutarlı, birden fazla öğretmen desteklenir). Dersler bu ekranda listelenmez (Derslerim'de).
 >   Ödevler/Ders Notları/Mesajlar hâlâ "yakında" (backend yok). (§10: yalnızca öğretmen bağlıysa gösterme — hiç öğretmen yoksa boş durum gösterilir.)
-> - **Profil/İstatistik** (ayrı sekme, `/student/profile`) 🟢: toplam çalışma/gün/rekor + toplam deneme/net + en çok çalışılan ders + rozet özeti
->   + **Ayarlar menüsü** (Velim [→`/student/parents`] · Gizlilik [→`/settings/privacy`] · Hedef ekle [→`/student/goals-overview`] · Bildirim ayarları [yakında] · Abonelik [Faz 5, yakında] ·
->   Ayarlar & Güvenlik [→`/account-info`]) + Çıkış yap (bottom-sheet onayı).
+> - **Profil** (ayrı sekme, `/student/profile`) 🟢 — Profil PR2 (2026-12-02): `RoleScaffold` 1D başlık, sayfa/bölüm başlığı yok; **hedef kartı** (hedef sınav karosu + hedef metni + kalem→`/student/profile/edit`; Serin / En uzun seri / Çalıştığın gün — yalnız `getStreak`; rozet çubuğu→`/study/achievements`) · **kişiler kartı** (öğretmen + onaylı veli + bekleyen veli talebi yatay şeridi; öğretmen→tam sayfa ayrıntı, veli→`/student/parents`, bekleyen talep→alttan Onayla/Reddet; "+ Ekle"→Öğretmen ekle `/student/teacher/join` / Veli davet et `/student/parents`; Mesajlar satırı + okunmamış hapı) · **2×2 ayar karoları** (Üyeliğim `/membership` · Bildirimler · Gizlilik · Hesap `/account-info`) · Çıkış yap (alttan onay). 6'lı istatistik karoları ve "Hedef ekle" satırı kaldırıldı.
 
 ---
 
@@ -442,3 +440,5 @@ Güncelleme: 2026-11-29 — Ödevlerim ÖD2 (liste + tam sayfa ödev).
 Güncelleme: 2026-11-28 — Derslerim D3-A düzeni ve ders formu v2 (§9a).
 
 Güncelleme: 2026-11-28 — §9 Hedefler kod gerçeği (H1 yerinde düzenleme, Premium net kilidi, paylaşım kartı); Profil menüsü bağlantıları güncel rotalara düzeltildi.
+
+Güncelleme: 2026-12-02 — Profil PR2: hedef kartı + öğretmen/veli şeridi (bekleyen veli talebi profilde onaylanır) + 2×2 ayar karoları; istatistik karoları ve Hedef ekle satırı kaldırıldı.

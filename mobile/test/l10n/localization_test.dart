@@ -257,6 +257,9 @@ const _migratedFiles = <String>[
   'features/study/presentation/home/home_shortcuts.dart',
   'features/study/presentation/home/home_timeline_view.dart',
   'features/study/presentation/pages/student_profile_page.dart',
+  'features/study/presentation/profile/profile_logic.dart',
+  'features/study/presentation/profile/profile_sheets.dart',
+  'features/study/presentation/profile/profile_widgets.dart',
   'features/study/presentation/pages/student_goals_overview_page.dart',
   'features/study/presentation/goals/goal_card.dart',
   'features/study/presentation/goals/goal_editor_logic.dart',
@@ -324,6 +327,8 @@ const _contractLiterals = <String, String>{
   'Declared': 'Payments beyan durumu sözleşmesi',
   'Confirmed': 'Payments beyan durumu sözleşmesi',
   'Manual': 'Study seans kaynağı sözleşmesi (`StudySession.source`)',
+  'None':
+      'Hedef sınav "seçilmedi" sözleşme değeri (`StudentProfile.targetExam`)',
   'OG':
       'Veri bulunmadığında kullanılan avatar baş harf glifi; cümle/başlık değil',
 };

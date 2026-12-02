@@ -3020,5 +3020,100 @@
   "badge_emptyAll": "Henüz rozet yok",
   "badge_loadError": "Rozetler yüklenemedi.",
   "badge_retry": "Tekrar dene",
-  "badge_loading": "Yükleniyor…"
+  "badge_loading": "Yükleniyor…",
+  "profile_goalCaption": "Hedefin",
+  "profile_examNotSet": "Hedef sınavın seçilmedi",
+  "profile_goalAddBoth": "Hedef sınavını ve hedefini ekle",
+  "profile_goalAdd": "Hedefini ekle",
+  "profile_examSchool": "Okul",
+  "profile_examOther": "Diğer",
+  "profile_editGoal": "Hedefini ve profil bilgilerini düzenle",
+  "profile_streak": "Serin",
+  "profile_bestStreak": "En uzun seri",
+  "profile_studyDays": "Çalıştığın gün",
+  "profile_days": "{count} gün",
+  "@profile_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_badgesEarned": "{earned} / {total} rozet kazandın",
+  "@profile_badgesEarned": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_teacherFallback": "Öğretmen",
+  "profile_parentRole": "Velin",
+  "profile_parentFallback": "Veli",
+  "profile_pending": "Onay bekliyor",
+  "profile_personSemantics": "{name}, {role}",
+  "@profile_personSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_add": "Ekle",
+  "profile_addSemantics": "Öğretmen ya da veli ekle",
+  "profile_peopleEmpty": "Öğretmenin ve velin burada görünür.",
+  "profile_addTitle": "Kimi eklemek istiyorsun?",
+  "profile_addTeacher": "Öğretmen ekle",
+  "profile_addTeacherHelp": "Öğretmeninin verdiği davet koduyla katıl",
+  "profile_inviteParent": "Veli davet et",
+  "profile_inviteParentHelp": "Velinin uygulamada gireceği bir kod oluştur",
+  "profile_messages": "Mesajlar",
+  "profile_unread": "{count} yeni",
+  "@profile_unread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_membership": "Üyeliğim",
+  "profile_membershipPlus": "Plus üyesin",
+  "profile_membershipFree": "Ücretsiz · Plus'a geç",
+  "profile_membershipUnknown": "Haklarını gör",
+  "profile_notifications": "Bildirimler",
+  "profile_notificationsHelp": "Ders, ödev, özet",
+  "profile_privacy": "Gizlilik",
+  "profile_privacyHelp": "Kim neyi görür",
+  "profile_account": "Hesap",
+  "profile_accountHelp": "E-posta ve şifre",
+  "profile_logout": "Çıkış yap",
+  "profile_logoutTitle": "Çıkış yapılsın mı?",
+  "profile_logoutBody": "Yeniden girmek için e-posta adresin ve şifren gerekir.",
+  "profile_cancel": "Vazgeç",
+  "profile_parentRequestTitle": "{name} velin olmak istiyor",
+  "@profile_parentRequestTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_parentRequestBody": "Onaylarsan derslerini ve ödevlerini görür; çalışma süren ve deneme sonuçların Gizlilik'teki seçimlerine göre paylaşılır. Bağlantıyı Velilerim'den istediğin zaman kaldırabilirsin.",
+  "profile_approve": "Onayla",
+  "profile_reject": "Reddet",
+  "profile_parentApproved": "{name} artık velin.",
+  "@profile_parentApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_parentRejected": "Veli talebi reddedildi."
 }

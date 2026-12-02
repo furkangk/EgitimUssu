@@ -156,14 +156,22 @@ void main() {
     for (final text in [
       'Profilimi düzenle',
       'Velim',
-      'Üyeliğim',
+      'Hedef ekle',
+      'Toplam net',
       'Bildirim tercihleri',
-      'Gizlilik',
     ]) {
-      expect(find.text(text), findsOneWidget);
+      expect(find.text(text), findsNothing, reason: text);
     }
-    expect(find.text('Öğretmenlerim'), findsOneWidget);
-    expect(find.text('Çıkış yap'), findsOneWidget);
+    for (final text in [
+      'Üyeliğim',
+      'Bildirimler',
+      'Gizlilik',
+      'Hesap',
+      'Mesajlar',
+      'Çıkış yap',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
   });
   // Hedefler sayfası (H1) — gelecekteki hedef kartlarının yokluğu
   // `goals/student_goals_page_test.dart` içinde denetlenir.
