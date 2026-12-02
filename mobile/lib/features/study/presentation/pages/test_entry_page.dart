@@ -7,17 +7,34 @@ import 'package:egitim_ussu_mobile/shared/widgets/app_primary_button.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:flutter/material.dart';
 
+/// Backend `TestType` değeri: tek konuda kısa test ("Konu testi").
+const String kTestTypeTopic = 'Topic';
+
+/// Test/deneme sonucu girişi (`/study/test`).
+///
+/// [initialSubject] ve [initialType] ders detayındaki "Testler" kısayolu içindir: form
+/// o dersle ve "Konu testi" türüyle açılır (`?subject=…&type=Topic`). Bilinmeyen tür
+/// "Genel deneme"ye düşer.
 class TestEntryPage extends StatefulWidget {
-  const TestEntryPage({super.key, required this.studentId});
+  const TestEntryPage({
+    super.key,
+    required this.studentId,
+    this.initialSubject,
+    this.initialType,
+  });
 
   final String studentId;
+  final String? initialSubject;
+  final String? initialType;
 
   @override
   State<TestEntryPage> createState() => _TestEntryPageState();
 }
 
 class _TestEntryPageState extends State<TestEntryPage> {
-  final _subject = TextEditingController();
+  late final _subject = TextEditingController(
+    text: widget.initialSubject?.trim() ?? '',
+  );
   final _topic = TextEditingController();
   final _testName = TextEditingController();
   final _total = TextEditingController();
@@ -25,14 +42,16 @@ class _TestEntryPageState extends State<TestEntryPage> {
   final _wrong = TextEditingController();
   final _blank = TextEditingController();
   final _duration = TextEditingController();
-  String _testType = 'General';
+  late String _testType = _types.containsKey(widget.initialType)
+      ? widget.initialType!
+      : 'General';
   bool _busy = false;
 
   static const _types = <String, String>{
     'General': 'Genel deneme',
     'Branch': 'Branş denemesi',
     'Subject': 'Ders denemesi',
-    'Topic': 'Konu testi',
+    kTestTypeTopic: 'Konu testi',
   };
 
   @override
@@ -91,7 +110,8 @@ class _TestEntryPageState extends State<TestEntryPage> {
       );
       if (!mounted) return;
       _snack(
-        'Deneme kaydedildi. Net: ${StudyFormat.net(result.net)}',
+        '${_testType == kTestTypeTopic ? 'Test' : 'Deneme'} kaydedildi. '
+        'Net: ${StudyFormat.net(result.net)}',
         success: true,
       );
       Navigator.of(context).pop(true);
