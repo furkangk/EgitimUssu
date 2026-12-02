@@ -205,7 +205,8 @@ class _AnalysisLink extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => StudentAnalysisPage(studentId: studentId),
+            builder: (_) =>
+                StudentAnalysisPage(studentId: studentId, fromProgress: true),
           ),
         ),
         child: Container(

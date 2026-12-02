@@ -343,7 +343,7 @@ Sorgu zamanı:
 | Ekran / bileşen | Rota | Kaynak uç |
 |-----------------|------|-----------|
 | `TeacherReportsPage` — aylık ders/tahsilat + boş zamanlar | `/teacher/reports` (`/more` → "Raporlar") | `monthly` (M14-1) + `free-slots` (M14-5) |
-| `StudentAnalysisPage` — haftalık çalışma çubuk + ders bazlı net + PDF | `/student/reports?studentId=` | `study-analysis` (M14-2) + `performance` (M14-3) + `report`/`file` (M14-4) |
+| `StudentAnalysisPage` — AN3: tek grafik (Süre/Çalışma/Test · 8 hafta/6 ay) + derslerde aylık net oranı + tek satır PDF; `from` = bu ayın 5 ay öncesi | `/student/reports?studentId=` | `study-analysis` (M14-2) + `performance` (M14-3) + `report`/`file` (M14-4) |
 | Veli çocuk detayı — `_ChildProgressSection` | `/parent/child-detail` | `study-analysis` + `performance` |
 
 - **Premium kilidi istemcide:** `402` **ve** `403` → `ReportingStatus.premiumRequired`; ekran hata değil kilit
@@ -445,3 +445,5 @@ Güncelleme: 2026-11-15
 Güncelleme: 2026-11-28 — Hedefler H1 Task 2: okuyucular veri türüne göre (çalışma/deneme) paylaşım bayrağı kullanır; `ReportVisibility.Limited` kalktı; `study-analysis` ve `performance` yanıtları paylaşım bayrağı taşıyan zarfa döndü; PDF kapalı bölümü "Paylaşılmıyor" yazar.
 
 Güncelleme: 2026-11-28 — PDF indirmede güncel paylaşım denetimi: `StudentReport` üretimde `IncludesStudy`/`IncludesTests` kaydeder (bölüm yalnız o an paylaşılıyorsa dahil sayılır; migration `AddStudentReportSections`, mevcut satırlar `true`). `StudentReportFileAuthorizer` önce erişim bağını (404/403 hataları korunur), sonra indirenin **şimdiki** `StudentReportPrivacyGate` görünürlüğünü denetler: PDF bir bölümü içeriyor ve o bölüm artık paylaşılmıyorsa **403 `reporting.report_not_shared`** (`ReportingErrors.ReportNoLongerShared`, "Bu rapor artık paylaşılmıyor."). Bölümü içermeyen PDF, o bölüm kapansa da indirilebilir; öğrenci kendisi ve Admin her zaman indirir.
+
+*Güncelleme: 2026-12-02 — mobil `StudentAnalysisPage` AN3 tasarımına geçti: `study-analysis` + `performance` aynı kalır, istemci `from` gönderir ve boş haftaları 0 ile doldurur; ders farkı `averageNet`'ten hesaplanır (`delta` hâkimiyet farkı olarak ekranda kullanılmaz); `403` artık istemcide Plus kilidi değil hata (yalnız `402` → Plus'a geç). Backend değişmedi.*

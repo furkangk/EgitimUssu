@@ -1,130 +1,102 @@
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
+import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:egitim_ussu_mobile/features/membership/presentation/cubit/membership_cubit.dart';
+import 'package:egitim_ussu_mobile/features/reporting/presentation/analysis/analysis_chart_card.dart';
+import 'package:egitim_ussu_mobile/features/reporting/presentation/analysis/analysis_format.dart';
+import 'package:egitim_ussu_mobile/features/reporting/presentation/analysis/analysis_logic.dart';
+import 'package:egitim_ussu_mobile/features/reporting/presentation/analysis/analysis_report_row.dart';
+import 'package:egitim_ussu_mobile/features/reporting/presentation/analysis/analysis_subjects_card.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/cubit/student_report_cubit.dart';
-import 'package:egitim_ussu_mobile/features/reporting/presentation/widgets/report_charts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/role_header/header_profile_state.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/not_shared_card.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/premium_lock.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
-/// M14-2 / M14-3 / M14-4: Öğrencinin çalışma ve performans analizi + PDF rapor.
+/// M14-2 / M14-3 / M14-4 · AN3 "Grafik ve eğilim": öğrencinin çalışma analizi.
 ///
-/// Ekran hem öğrencinin kendisi hem bağlı öğretmen/onaylı veli tarafından açılır;
-/// yetki ve gizlilik **sunucuda** uygulanır. Paylaşım kapalıysa sunucu 403 değil
-/// boş seri ve hangi türün paylaşıldığını söyleyen bayraklar döndürür; kapalı tür
-/// "paylaşılmıyor" kartıyla gösterilir (öğrencinin kendi görünümünde hep açıktır).
+/// Tek grafik (Süre / Çalışma / Test, 8 hafta / 6 ay), derslerde önceki aya göre
+/// net oranı ve tek satırlık PDF raporu. Ekran öğrencinin kendisi ve bağlı
+/// öğretmen/onaylı veli tarafından açılabilir; yetki ve gizlilik **sunucuda**
+/// uygulanır. Paylaşılmayan tür "paylaşmıyor" kartıyla gösterilir.
 class StudentAnalysisPage extends StatelessWidget {
   const StudentAnalysisPage({
     super.key,
     required this.studentId,
-    this.title = 'Çalışma analizi',
+    this.title,
+    this.clock,
+    this.fromProgress = false,
   });
 
   final String studentId;
-  final String title;
+  final String? title;
+
+  /// Test edilebilirlik için "şimdi".
+  final DateTime Function()? clock;
+
+  /// Konu gelişimi (Gelişimim) ekranından açıldıysa "konularına bak" geri döner.
+  final bool fromProgress;
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String pageTitle = title ?? l10n.analysis_title;
     if (studentId.isEmpty) {
       return RoleScaffold(
-        semanticTitle: title,
-        body: const EmptyStateView(
-          title: 'Öğrenci seçilmedi',
-          subtitle: 'Analiz için bir öğrenci kimliği gerekiyor.',
+        semanticTitle: pageTitle,
+        body: EmptyStateView(
+          title: l10n.analysis_noStudentTitle,
+          subtitle: l10n.analysis_noStudentBody,
         ),
       );
     }
-
+    final DateTime now = (clock ?? DateTime.now)();
     return BlocProvider<StudentReportCubit>(
-      create: (_) => StudentReportCubit.create()..load(studentId),
+      create: (_) =>
+          StudentReportCubit.create()..load(studentId, from: analysisFrom(now)),
       child: RoleScaffold(
-        semanticTitle: title,
+        semanticTitle: pageTitle,
         body: SafeArea(
           top: false,
           child: BlocConsumer<StudentReportCubit, StudentReportState>(
-            listenWhen: (previous, current) =>
-                previous.reportStatus != current.reportStatus,
-            listener: (context, state) {
-              final messenger = ScaffoldMessenger.of(context);
+            listenWhen: (StudentReportState a, StudentReportState b) =>
+                a.reportStatus != b.reportStatus,
+            listener: (BuildContext context, StudentReportState state) {
+              final ScaffoldMessengerState messenger = ScaffoldMessenger.of(
+                context,
+              );
               if (state.reportStatus == ReportingStatus.loaded &&
                   state.openedFilePath != null) {
                 messenger.showSnackBar(
-                  SnackBar(content: Text('Rapor indirildi: ${state.lastReport?.fileName}')),
+                  SnackBar(
+                    content: Text(
+                      l10n.analysis_reportDownloaded(
+                        state.lastReport?.fileName ?? '',
+                      ),
+                    ),
+                  ),
                 );
               } else if (state.reportStatus == ReportingStatus.failure) {
                 messenger.showSnackBar(
                   SnackBar(
-                    content: Text(state.errorMessage ?? 'Rapor oluşturulamadı.'),
-                    backgroundColor: AppColors.accentRed,
+                    content: Text(
+                      state.errorMessage ?? l10n.analysis_reportFailed,
+                    ),
+                    backgroundColor: AppColors.error,
                   ),
                 );
               }
             },
-            builder: (context, state) {
-              final cubit = context.read<StudentReportCubit>();
-              final l10n = AppLocalizations.of(context);
-              if (state.isLoading) {
-                return const LoadingStateView(message: 'Analiz hazırlanıyor...');
-              }
-              if (state.status == ReportingStatus.failure) {
-                return ErrorStateView(
-                  message: state.errorMessage ?? 'Analiz yüklenemedi.',
-                  onRetry: () => cubit.load(studentId),
-                );
-              }
-              return RefreshIndicator(
-                onRefresh: () => cubit.load(studentId),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                  children: <Widget>[
-                    if (!state.isStudyShared) ...<Widget>[
-                      NotSharedCard(
-                        title: l10n.p20parent_weekly,
-                        icon: Icons.timeline_rounded,
-                        iconColor: AppColors.accentTeal,
-                        message: l10n.share_studyHidden(l10n.finance_ogrenci),
-                      ),
-                      const SizedBox(height: 14),
-                    ],
-                    if (!state.isTestsShared) ...<Widget>[
-                      NotSharedCard(
-                        title: l10n.p21parent_subjectNet,
-                        icon: Icons.school_rounded,
-                        iconColor: AppColors.accentBlue,
-                        message: l10n.share_testsHidden(l10n.finance_ogrenci),
-                      ),
-                      const SizedBox(height: 14),
-                    ],
-                    if (!(state.isStudyShared && state.weeks.isNotEmpty) &&
-                        !(state.isTestsShared && state.performance.isNotEmpty) &&
-                        (state.isStudyShared || state.isTestsShared))
-                      const EmptyStateView(
-                        title: 'Analiz verisi yok',
-                        subtitle: 'Bu dönem için çalışma kaydı bulunmuyor.',
-                      )
-                    else ...<Widget>[
-                      if (state.isStudyShared && state.weeks.isNotEmpty)
-                        ReportCard(
-                          title: 'Haftalık çalışma',
-                          subtitle:
-                              'Toplam ${_duration(state.totalStudyMinutes)} · '
-                              '${state.weeks.length} hafta',
-                          child: WeeklyStudyBarChart(weeks: state.weeks),
-                        ),
-                      if (state.isTestsShared && state.performance.isNotEmpty)
-                        ReportCard(
-                          title: 'Ders bazlı net',
-                          subtitle: 'En güncel ayın ortalama net oranı',
-                          child: SubjectNetChart(performance: state.performance),
-                        ),
-                    ],
-                    _ReportActionCard(state: state),
-                  ],
+            builder: (BuildContext context, StudentReportState state) =>
+                _AnalysisBody(
+                  state: state,
+                  studentId: studentId,
+                  now: now,
+                  fromProgress: fromProgress,
                 ),
-              );
-            },
           ),
         ),
       ),
@@ -132,80 +104,317 @@ class StudentAnalysisPage extends StatelessWidget {
   }
 }
 
-/// M14-4: PDF üretimi. Premium kilidi sunucudan gelir (`402`/`403`) ve burada
-/// hata balonu değil **kilit kartı** olarak gösterilir.
-class _ReportActionCard extends StatelessWidget {
-  const _ReportActionCard({required this.state});
+class _AnalysisBody extends StatelessWidget {
+  const _AnalysisBody({
+    required this.state,
+    required this.studentId,
+    required this.now,
+    required this.fromProgress,
+  });
 
   final StudentReportState state;
+  final String studentId;
+  final DateTime now;
+  final bool fromProgress;
+
+  Future<void> _reload(BuildContext context) => context
+      .read<StudentReportCubit>()
+      .load(studentId, from: analysisFrom(now));
+
+  /// Alt ekrana gider; dönünce (yeni çalışma ya da test girilmiş olabilir) tazeler.
+  /// Paywall'dan dönüşte veri değişmez, tazelenmez. Tazeleme sırasında kartlar
+  /// ekranda kalır (seçili ölçü, dönem ve açık ders korunur).
+  Future<void> _open(
+    BuildContext context,
+    String path, {
+    bool withStudent = true,
+    bool reload = true,
+  }) async {
+    final StudentReportCubit cubit = context.read<StudentReportCubit>();
+    await context.push(
+      Uri(
+        path: path,
+        queryParameters: withStudent
+            ? <String, String>{'studentId': studentId}
+            : null,
+      ).toString(),
+    );
+    if (reload && !cubit.isClosed) {
+      await cubit.load(studentId, from: analysisFrom(now));
+    }
+  }
+
+  void _openTopics(BuildContext context) {
+    if (fromProgress) {
+      Navigator.of(context).maybePop();
+    } else {
+      _open(context, '/student/progress');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<StudentReportCubit>();
-    final locked = state.reportStatus == ReportingStatus.premiumRequired;
-    // Çalışma ve deneme ikisi de paylaşılmıyorsa rapora girecek veri yoktur.
-    final blocked = !state.isStudyShared && !state.isTestsShared;
-    final l10n = AppLocalizations.of(context);
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool hasData = state.weeks.isNotEmpty || state.performance.isNotEmpty;
+    if (state.status == ReportingStatus.initial ||
+        (state.isLoading && !hasData)) {
+      return LoadingStateView(message: l10n.analysis_loading);
+    }
+    if (state.status == ReportingStatus.failure) {
+      return ErrorStateView(
+        message: state.errorMessage ?? l10n.analysis_loadFailed,
+        onRetry: () => _reload(context),
+      );
+    }
 
-    return ReportCard(
-      title: 'PDF gelişim raporu',
-      subtitle: blocked
-          ? l10n.share_reportBlocked(l10n.finance_ogrenci)
-          : locked
-          ? 'Premium üyelik gerektirir'
-          : 'Son bir ayın özetini PDF olarak indir',
+    final String name = l10n.finance_ogrenci;
+    final bool study = state.isStudyShared;
+    final bool tests = state.isTestsShared;
+    final bool empty = !hasData;
+    final bool self = _isStudentViewer(context);
+    final bool knownFree = _isKnownFree(context);
+
+    final ReportRowMode mode;
+    if (!study && !tests) {
+      mode = ReportRowMode.blocked;
+    } else if (empty) {
+      mode = ReportRowMode.empty;
+    } else if (knownFree ||
+        state.reportStatus == ReportingStatus.premiumRequired) {
+      mode = ReportRowMode.plus;
+    } else {
+      mode = ReportRowMode.open;
+    }
+
+    final List<Widget> cards = <Widget>[
+      if (!study && !tests)
+        NotSharedCard(
+          title: l10n.analysis_chartTitle,
+          icon: Icons.visibility_off_outlined,
+          iconColor: AppColors.textBody,
+          message: l10n.analysis_allHidden(name),
+        )
+      else if (empty && !study)
+        NotSharedCard(
+          title: l10n.analysis_chartTitle,
+          icon: Icons.visibility_off_outlined,
+          iconColor: AppColors.textBody,
+          message: l10n.share_studyHidden(name),
+        )
+      else if (empty)
+        _EmptyCard(
+          placeholder: true,
+          text: self ? l10n.analysis_emptySelf : l10n.analysis_emptyOther(name),
+          action: self
+              ? FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    minimumSize: const Size.fromHeight(52),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  onPressed: () => _open(context, '/study/timer'),
+                  child: Text(l10n.perf_startStudying),
+                )
+              : null,
+        )
+      else
+        AnalysisChartCard(
+          weeks: state.weeks,
+          now: now,
+          studyShared: study,
+          testsShared: tests,
+          studentName: name,
+        ),
+      if (tests)
+        _subjects(context, l10n, empty: empty, self: self, name: name)
+      else if (study)
+        NotSharedCard(
+          title: l10n.analysis_subjectsTitlePlain,
+          icon: Icons.school_outlined,
+          iconColor: AppColors.accentBlue,
+          message: l10n.share_testsHidden(name),
+        ),
+      AnalysisReportRow(
+        mode: mode,
+        generating: state.isGenerating,
+        onGenerate: () =>
+            context.read<StudentReportCubit>().generateAndOpenReport(),
+        onPlus: () => _open(
+          context,
+          '/membership/paywall',
+          withStudent: false,
+          reload: false,
+        ),
+      ),
+    ];
+
+    return RefreshIndicator(
+      onRefresh: () => _reload(context),
+      // Üç kart: tembel liste gerekmez; hepsi kurulur (ekran okuyucu ve testler
+      // görünür alanın altındaki PDF satırını da bulur).
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (int i = 0; i < cards.length; i++) ...<Widget>[
+              if (i > 0) const SizedBox(height: 16),
+              cards[i],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _subjects(
+    BuildContext context,
+    AppLocalizations l10n, {
+    required bool empty,
+    required bool self,
+    required String name,
+  }) {
+    final List<SubjectTrend> trends = subjectTrends(state.performance, now);
+    if (!empty && trends.isNotEmpty) {
+      return AnalysisSubjectsCard(
+        trends: trends,
+        now: now,
+        onOpenTopics: (_) => _openTopics(context),
+      );
+    }
+    return _EmptyCard(
+      label: l10n.analysis_subjectsTitlePlain,
+      text: empty
+          ? (self
+                ? l10n.analysis_emptyTestsSelf
+                : l10n.analysis_emptyTestsOther(name))
+          : l10n.analysis_noRecentTests,
+      action: self
+          ? OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.border),
+                minimumSize: const Size.fromHeight(44),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              onPressed: () => _open(context, '/study/test'),
+              child: Text(l10n.perf_addTest),
+            )
+          : null,
+    );
+  }
+
+  /// Ekranı açan öğrencinin kendisi mi (öğretmen/veli değil)?
+  bool _isStudentViewer(BuildContext context) {
+    try {
+      final List<String> roles = context.select<AuthCubit, List<String>>(
+        (AuthCubit c) => c.state.session?.roles ?? const <String>[],
+      );
+      return headerRoleOf(roles) == HeaderRole.student;
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
+
+  /// Üyelik gerçekten yüklenmiş ve Premium değilse PDF satırı baştan "Plus'a geç"
+  /// gösterir; bilinmiyorsa Oluştur denenir ve 402 gelirse aynı hale geçilir.
+  bool _isKnownFree(BuildContext context) {
+    try {
+      return context.select<MembershipCubit, bool>(
+        (MembershipCubit c) =>
+            c.state.status == MembershipStatus.loaded &&
+            !c.state.membership.isPremium,
+      );
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
+}
+
+/// Veri yokken ya da son üç ayda test yokken gösterilen kart.
+class _EmptyCard extends StatelessWidget {
+  const _EmptyCard({
+    required this.text,
+    this.label,
+    this.placeholder = false,
+    this.action,
+  });
+
+  final String text;
+  final String? label;
+  final bool placeholder;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: analysisCardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (locked) ...<Widget>[
-            // P09 Task 6: Kilit artık paywall'a çıkıyor — kullanıcı sebebi
-            // görüyor ve yapabileceği bir şey buluyor (ortak `PremiumLockCard`).
-            PremiumLockCard(
-              message:
-                  state.errorMessage ?? 'PDF rapor premium üyelik gerektirir.',
+          if (label != null) ...<Widget>[
+            Text(
+              label!,
+              style: const TextStyle(
+                fontSize: 12,
+                height: 16 / 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 12),
           ],
-          FilledButton.icon(
-            onPressed: (state.isGenerating || blocked)
-                ? null
-                : cubit.generateAndOpenReport,
-            icon: state.isGenerating
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
+          if (placeholder) ...<Widget>[
+            ExcludeSemantics(
+              child: Container(
+                height: 96,
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                decoration: BoxDecoration(
+                  color: AppColors.tabBackground,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: List<Widget>.generate(
+                    6,
+                    (_) => Container(
+                      width: 20,
+                      height: 2,
+                      color: AppColors.dashedBorder,
                     ),
-                  )
-                : const Icon(Icons.picture_as_pdf_outlined),
-            label: Text(
-              state.isGenerating ? 'Rapor hazırlanıyor...' : 'Rapor oluştur',
-            ),
-          ),
-          if (state.lastReport != null && !state.isGenerating) ...<Widget>[
-            const SizedBox(height: 8),
-            Text(
-              'Son rapor: ${state.lastReport!.fileName}'
-              ' (${(state.lastReport!.sizeBytes / 1024).round()} KB)',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textMuted,
-                fontSize: 11,
+                  ),
+                ),
               ),
             ),
+            const SizedBox(height: 12),
           ],
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 15,
+              height: 21 / 15,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          if (action != null) ...<Widget>[const SizedBox(height: 12), action!],
         ],
       ),
     );
   }
-}
-
-String _duration(int minutes) {
-  final hours = minutes ~/ 60;
-  final rest = minutes % 60;
-  if (hours == 0) return '$rest dk';
-  if (rest == 0) return '$hours sa';
-  return '$hours sa $rest dk';
 }

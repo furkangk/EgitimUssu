@@ -1,24 +1,28 @@
 ---
 title: "Rapor Ekranları (Öğretmen aylık + Öğrenci analizi/PDF)"
-summary: "M14 raporlama ekranları: öğretmen aylık ders/tahsilat özeti + boş zaman analizi; öğrenci haftalık çalışma, ders bazlı net ve PDF gelişim raporu"
+summary: "M14 raporlama ekranları: öğretmen aylık ders/tahsilat özeti + boş zaman analizi; öğrenci çalışma analizi AN3 (tek grafik, derslerde aylık net oranı, tek satır PDF)"
 tags: [sayfa, reporting, rapor, grafik, pdf, m14]
 status: "🟢"
 authority: code
 code_refs:
   - mobile/lib/features/reporting/presentation/pages/teacher_reports_page.dart
   - mobile/lib/features/reporting/presentation/pages/student_analysis_page.dart
+  - mobile/lib/features/reporting/presentation/analysis/analysis_logic.dart
+  - mobile/lib/features/reporting/presentation/analysis/analysis_chart_card.dart
+  - mobile/lib/features/reporting/presentation/analysis/analysis_subjects_card.dart
+  - mobile/lib/features/reporting/presentation/analysis/analysis_report_row.dart
   - mobile/lib/features/reporting/presentation/cubit/teacher_reports_cubit.dart
   - mobile/lib/features/reporting/presentation/cubit/student_report_cubit.dart
   - mobile/lib/features/reporting/presentation/widgets/report_charts.dart
   - mobile/lib/features/reporting/data/repositories/reporting_repository_impl.dart
   - mobile/lib/features/reporting/data/services/device_report_file_opener.dart
-updated: 2026-09-04
+updated: 2026-12-02
 ---
 
 # Raporlar
 
 > **Feature:** `reporting` · **Veri:** 🟢 `/api/reporting` (event-beslemeli projeksiyonlar)
-> **Güncelleme:** 2026-11-28
+> **Güncelleme:** 2026-12-02
 
 Bu doküman iki ekranı kapsar; ikisi de aynı feature'da ve aynı `ReportingRepository` üzerinde çalışır.
 
@@ -42,17 +46,25 @@ Bu doküman iki ekranı kapsar; ikisi de aynı feature'da ve aynı `ReportingRep
 
 ---
 
-## 2. Öğrenci çalışma analizi + PDF rapor (`/student/reports?studentId=`)
+## 2. Öğrenci çalışma analizi + PDF rapor (`/student/reports?studentId=`) — AN3 "Grafik ve eğilim"
 
-> **Dosya:** `student_analysis_page.dart` · **State:** `StudentReportCubit`
-> **Giriş:** Gelişim ekranındaki "Çalışma analizi ve PDF rapor" köprüsü ([`progress_overview.md`](progress_overview.md))
+> **Dosya:** `student_analysis_page.dart` + `presentation/analysis/` (`analysis_logic`, `analysis_format`,
+> `analysis_chart_card`, `analysis_subjects_card`, `analysis_report_row`) · **State:** `StudentReportCubit`
+> **Giriş:** Gelişim ekranındaki "Çalışma analizi ve PDF rapor" köprüsü ([`progress_overview.md`](progress_overview.md));
+> köprü sayfayı `fromProgress: true` ile açar. **Tasarım:** ana tuval `StudentAnalysis` (AN3, 2026-12-02);
+> spec `docs/superpowers/specs/2026-12-02-calisma-analizi-an3-design.md`.
 
 ### İçerik
-| Bölüm | Kaynak | Grafik |
-|-------|--------|--------|
-| Haftalık çalışma | `GET /students/{id}/study-analysis` (M14-2) | `WeeklyStudyBarChart` — son 12 hafta, dakika; dokununca oturum sayısı |
-| Ders bazlı net | `GET /students/{id}/performance` (M14-3) | `SubjectNetChart` — dersin **en güncel** ayı, % net + delta oku |
-| PDF gelişim raporu | `POST /students/{id}/report` → `GET /reports/{reportId}/file` (M14-4) | — |
+| Bölüm | Kaynak | Davranış |
+|-------|--------|----------|
+| Grafik kartı | `GET /students/{id}/study-analysis` (M14-2) | Ölçü **Süre / Çalışma / Test** (paylaşılmayan türün ölçüsü yok), dönem **8 hafta / 6 ay**. Son sütun bu hafta/ay ("sürüyor" hapı); sunucunun döndürmediği hafta/ay **0** ile doldurulur; ay = o ay *başlayan* haftaların toplamı. Sütuna dokununca etiket + değer + tamamlanan sütunların ortalamasına göre "Ortalamanın X üstünde/altında" hapı; ortalama çizgisi + "Ortalama: haftada X (tamamlanan 7 hafta)". Dar ekranda / yazı ölçeği >1,3'te dönem düğmesi değerin altına iner. |
+| Derslerde net oranı · {bu ay} | `GET /students/{id}/performance` (M14-3) | Bu ay + önceki iki ayda testi olan her ders bir satır: "Ekim %47 → Kasım %61" + "+14 puan" hapı (fark **iki ayın oranından**; yanıttaki `delta` hâkimiyet farkıdır, kullanılmaz), "Kasım ayında ilk sonuç · N test", "Kasım ayında test yok · son sonuç Eylül %44". Sıra: bu ay sonucu olan → bu ayın test sayısı → ad. Dokununca son üç ayın mini sütunları + "{Ders} konularına bak" (Gelişim'den gelindiyse geri döner, değilse `/student/progress?studentId=`). İlk satır açık başlar. |
+| PDF satırı | `POST /students/{id}/report` → `GET /reports/{reportId}/file` (M14-4) | Tek satır: "Son bir ayın özeti" + **Oluştur** ("Hazırlanıyor…"). Başarıda "Rapor indirildi: {dosya}" SnackBar'ı. |
+
+Sayfa `load(studentId, from: analysisFrom(now))` ile **bu ayın 5 ay öncesinin 1'inden** itibaren yükler (tüm geçmiş
+çekilmez); "şimdi" `clock` parametresiyle verilir. Hiç veri yoksa grafik yerine boş kart (öğrencide "Çalışmaya başla"
+→ `/study/timer`, ders kartında "Test sonucu gir" → `/study/test`; öğretmen/velide yalnız metin); son üç ayda test
+yoksa ders kartı "Son üç ayda test sonucu yok." der. Alt ekrandan dönünce veri tazelenir; aşağı çekince yenilenir.
 
 ### PDF akışı
 1. "Rapor oluştur" → `POST .../report` (sunucuda QuestPDF ile üretilir, `IFileStorage`'a yazılır).
@@ -62,19 +74,23 @@ Bu doküman iki ekranı kapsar; ikisi de aynı feature'da ve aynı `ReportingRep
 Üç adım ayrı ayrı başarısız olabilir; kısmi başarı korunur (rapor üretildi ama açılamadıysa kayıt durumda kalır).
 
 ### Premium kilidi
-`402` (üyelik yetersiz) **ve** `403` (paylaşım/yetki kapalı) `ReportingStatus.premiumRequired` durumuna düşer:
-ekran hata balonu değil **kilit kartı** gösterir, grafikler görünmeye devam eder. Analiz serilerinin durumu
-(`status`) ile rapor üretiminin durumu (`reportStatus`) bilinçli olarak ayrı taşınır.
+Üyelik yüklü ve Premium değilse (`MembershipCubit`) PDF satırı baştan "Plus üyelikte" + **Plus'a geç**
+(`/membership/paywall`) gösterir. Üyelik bilinmiyorsa Oluştur denenir; `402` gelirse
+`ReportingStatus.premiumRequired` olur ve satır aynı hale geçer. **`403` (paylaşım/yetki) artık kilit sayılmaz**
+(2026-12-02): `failure` olur ve kırmızı SnackBar'da sunucu mesajı görünür — Plus almak bunu çözmez. Grafikler her
+durumda görünmeye devam eder; analiz serilerinin durumu (`status`) ile rapor üretiminin durumu (`reportStatus`)
+bilinçli olarak ayrı taşınır.
 
 ### Gizlilik
 Sunucu, öğrenci paylaşımı kapalıyken 403 değil **boş liste** ve hangi türün paylaşıldığını söyleyen bayraklar
 döndürür: `study-analysis` → `{isStudyShared, isTestsShared, weeks[]}`, `performance` → `{isShared, months[]}`.
 `StudentReportState` bunları `isStudyShared` / `isTestsShared` olarak taşır (`isTestsShared` iki uçtaki bayrağın
 VE'sidir); `isEmpty` yalnız gerçekten boş veri içindir. Ekran önce bayrağa bakar:
-- Çalışma kapalı → "Haftalık çalışma" yerine ortak `NotSharedCard` ("Öğrenci çalışma süresini seninle paylaşmıyor.").
-- Deneme kapalı → "Ders bazlı net" yerine `NotSharedCard` ("… deneme sonuçlarını seninle paylaşmıyor.").
-- İkisi de kapalı → PDF kartı devre dışı düğmeyle "… çalışma verisini paylaşmadığı için rapor oluşturulamaz."
-  der; biri açıksa düğme etkindir.
+- Çalışma kapalı → grafikte yalnız **Test** ölçüsü kalır (sunucu bu durumda haftaları test sayısıyla döndürür) ve
+  kartın üstünde "Öğrenci çalışma süresini seninle paylaşmıyor; yalnız test sayısı görünüyor." notu çıkar.
+- Deneme kapalı → Test ölçüsü yok; ders kartı yerine `NotSharedCard` ("… deneme sonuçlarını seninle paylaşmıyor.").
+- İkisi de kapalı → grafik yerine tek `NotSharedCard` ("… çalışma ve deneme verisini seninle paylaşmıyor."); PDF
+  satırı "Paylaşılan veri olmadığı için oluşturulamaz" + pasif Oluştur. Biri açıksa düğme etkindir.
 Sayfa öğrenci adını bilmez; mesajlarda "Öğrenci" yedeği kullanılır. Öğrencinin kendi görünümünde sunucu her iki
 bayrağı da `true` döndürür, bu yüzden değişiklik yoktur.
 
@@ -100,3 +116,5 @@ sunucuda uygulanır. Hangi türün paylaşıldığı veli panosundan (`study.isS
 *Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*
 
 *Güncelleme: 2026-11-28 — PDF indirme artık güncel paylaşımı da denetler: öğrenci bir paylaşım anahtarını kapatırsa (paylaşımı yalnız öğrenci yönetir) o bölümü içeren daha önce üretilmiş PDF indirilemez (403 `reporting.report_not_shared`, "Bu rapor artık paylaşılmıyor."); yeni rapor üretmek gerekir.*
+
+*Güncelleme: 2026-12-02 — §2 Çalışma analizi AN3 "Grafik ve eğilim": tek grafik (Süre / Çalışma / Test, 8 hafta / 6 ay, sütuna dokununca ortalamaya fark), derslerde önceki aya göre net oranı (fark iki ayın oranından, `delta` kullanılmaz), tek satır PDF; sayfa `from` ile son 6 ayı yükler; `403` artık Plus kilidi değil hata.*

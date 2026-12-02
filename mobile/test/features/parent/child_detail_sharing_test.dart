@@ -132,7 +132,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('ikisi de kapalı: iki paylaşılmıyor kartı ve devre dışı rapor düğmesi', (
+    // AN3 (2026-12-02): iki tür de kapalıyken grafik yerine tek "paylaşmıyor" kartı.
+    testWidgets('ikisi de kapalı: tek paylaşılmıyor kartı ve devre dışı rapor düğmesi', (
       tester,
     ) async {
       await pumpAnalysis(
@@ -140,12 +141,12 @@ void main() {
         FakeReportingRepository(isStudyShared: false, isTestsShared: false),
       );
 
-      expect(find.text('Öğrenci çalışma süresini seninle paylaşmıyor.'), findsOneWidget);
-      expect(find.text('Öğrenci deneme sonuçlarını seninle paylaşmıyor.'), findsOneWidget);
       expect(
-        find.text('Öğrenci çalışma verisini paylaşmadığı için rapor oluşturulamaz.'),
+        find.text('Öğrenci çalışma ve deneme verisini seninle paylaşmıyor.'),
         findsOneWidget,
       );
+      expect(find.text('Öğrenci çalışma süresini seninle paylaşmıyor.'), findsNothing);
+      expect(find.text('Paylaşılan veri olmadığı için oluşturulamaz'), findsOneWidget);
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       expect(button.onPressed, isNull);
     });
@@ -154,7 +155,8 @@ void main() {
       await pumpAnalysis(tester, FakeReportingRepository(isTestsShared: false));
 
       expect(find.text('Öğrenci deneme sonuçlarını seninle paylaşmıyor.'), findsOneWidget);
-      expect(find.text('Analiz verisi yok'), findsOneWidget);
+      expect(find.text('Öğrenci henüz çalışma kaydetmedi.'), findsOneWidget);
+      expect(find.text('Rapora girecek veri yok'), findsOneWidget);
     });
 
     testWidgets('yalnız deneme kapalı: rapor düğmesi etkin kalır', (tester) async {

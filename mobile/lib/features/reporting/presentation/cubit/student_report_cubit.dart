@@ -151,9 +151,10 @@ class StudentReportCubit extends Cubit<StudentReportState> with SafeEmit<Student
         note: note,
       );
     } on ApiException catch (error) {
-      // 402 = üyelik yetersiz, 403 = paylaşım/yetki kapalı. İkisi de "kilitli"dir:
-      // kullanıcıya hata değil, neden erişemediği gösterilir.
-      final locked = error.statusCode == 402 || error.statusCode == 403;
+      // 402 = üyelik yetersiz → "kilitli": ekran "Plus'a geç" gösterir.
+      // 403 = paylaşım/yetki kapalı; Plus almak bunu çözmez, hata olarak gösterilir
+      // (AN3: iki tür de paylaşılmıyorsa düğme zaten baştan pasiftir).
+      final locked = error.statusCode == 402;
       safeEmit(state.copyWith(
         isGenerating: false,
         reportStatus:

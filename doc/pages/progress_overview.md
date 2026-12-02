@@ -9,13 +9,13 @@ code_refs:
   - mobile/lib/features/progress/presentation/cubit/progress_cubit.dart
   - mobile/lib/features/progress/presentation/widgets/progress_snapshot_chart.dart
   - mobile/lib/features/progress/data/repositories/progress_repository_impl.dart
-updated: 2026-11-28
+updated: 2026-12-02
 ---
 
 # Gelişim (`/student/progress?studentId=`)
 
 > **Feature:** `progress` · **Dosya:** `mobile/lib/features/progress/presentation/pages/progress_overview_page.dart`
-> **State:** `ProgressCubit` · **Veri:** 🟢 `/api/progress-tracking` · **Güncelleme:** 2026-11-28
+> **State:** `ProgressCubit` · **Veri:** 🟢 `/api/progress-tracking` · **Güncelleme:** 2026-12-02
 
 ## Amaç
 Öğrencinin konu bazlı gelişimini (hâkimiyet dağılımı, eksik/güçlü konular) ve **dönemler boyunca
@@ -42,7 +42,8 @@ istemci yalnız doğru ucu seçer.
    hâkimiyet skoru, x ekseni dönem başlangıcı. Renkler `design_system.md` aksan token'larından
    deterministik sırayla atanır; altta ders lejandı durur.
 3. **Çalışma analizi köprüsü** — `self` kapsamında her zaman; öğretmen/veli kapsamında yalnız deneme kapalıyken (aşağıda); [`teacher_reports.md`](teacher_reports.md)
-   ile aynı feature'daki `StudentAnalysisPage`'e götürür (haftalık süre + ders bazlı net + PDF rapor).
+   ile aynı feature'daki `StudentAnalysisPage`'e götürür (AN3: tek grafik + derslerde aylık net oranı + PDF rapor);
+   sayfa `fromProgress: true` ile açılır, oradaki "{Ders} konularına bak" bu ekrana geri döner.
 4. **Eksik konular / Güçlü konular / Tüm konular** — `TopicMastery` listeleri, trend ikonu + seviye rozeti.
 
 ## Davranış
@@ -66,3 +67,5 @@ istemci yalnız doğru ucu seçer.
 *Gelişim Ekranı | Güncelleme: 2026-11-28*
 
 *Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*
+
+*Güncelleme: 2026-12-02 — Çalışma analizi köprüsü sayfayı `fromProgress: true` ile açar (AN3'teki "{Ders} konularına bak" geri döner).*

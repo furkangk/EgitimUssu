@@ -1939,6 +1939,258 @@
       }
     }
   },
+  "analysis_title": "Study analysis",
+  "analysis_loading": "Preparing analysis...",
+  "analysis_loadFailed": "Analysis could not be loaded.",
+  "analysis_noStudentTitle": "No student selected",
+  "analysis_noStudentBody": "A student ID is needed for the analysis.",
+  "analysis_chartTitle": "Study chart",
+  "analysis_metricGroup": "Measure",
+  "analysis_metricMinutes": "Time",
+  "analysis_metricSessions": "Sessions",
+  "analysis_metricTests": "Tests",
+  "analysis_rangeGroup": "Period",
+  "analysis_range8Weeks": "8 weeks",
+  "analysis_range6Months": "6 months",
+  "analysis_last8Weeks": "Last 8 weeks",
+  "analysis_last6Months": "Last 6 months",
+  "analysis_chartHint": "{range} · {metric}. Tap a column.",
+  "@analysis_chartHint": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_sessionsValue": "{value} sessions",
+  "@analysis_sessionsValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_testsValue": "{value} tests",
+  "@analysis_testsValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_thisWeek": "This week ({range})",
+  "@analysis_thisWeek": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_monthOngoing": "{month} (in progress)",
+  "@analysis_monthOngoing": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_weekOngoingPill": "Week in progress",
+  "analysis_monthOngoingPill": "Month in progress",
+  "analysis_avgEqual": "Same as average",
+  "analysis_avgAbove": "{value} above average",
+  "@analysis_avgAbove": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_avgBelow": "{value} below average",
+  "@analysis_avgBelow": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_avgWeekly": "Average: {value} per week ({count} completed weeks)",
+  "@analysis_avgWeekly": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_avgMonthly": "Average: {value} per month ({count} completed months)",
+  "@analysis_avgMonthly": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_studyHiddenNote": "{name} does not share study time with you; only the test count is shown.",
+  "@analysis_studyHiddenNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_allHidden": "{name} does not share study or test data with you.",
+  "@analysis_allHidden": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_emptySelf": "No study records yet. Your weeks and months will build up here as you study.",
+  "analysis_emptyOther": "{name} has not recorded any study yet.",
+  "@analysis_emptyOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_subjectsTitle": "Net ratio by subject · {month}",
+  "@analysis_subjectsTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_subjectsTitlePlain": "Net ratio by subject",
+  "analysis_subjectsHint": "Monthly average of net / questions in tests",
+  "analysis_percent": "{value}%",
+  "@analysis_percent": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_compare": "{prevMonth} {prev}% → {curMonth} {cur}%",
+  "@analysis_compare": {
+    "placeholders": {
+      "prevMonth": {
+        "type": "String"
+      },
+      "prev": {
+        "type": "int"
+      },
+      "curMonth": {
+        "type": "String"
+      },
+      "cur": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_firstResult": "First result in {month} · {count} tests",
+  "@analysis_firstResult": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_noTestThisMonth": "No tests in {month} · last result {lastMonth} {percent}%",
+  "@analysis_noTestThisMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "lastMonth": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_deltaPoints": "{value} pts",
+  "@analysis_deltaPoints": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_deltaSame": "Same",
+  "analysis_deltaUpAria": "{value} points up from last month",
+  "@analysis_deltaUpAria": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_deltaDownAria": "{value} points down from last month",
+  "@analysis_deltaDownAria": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_monthTests": "{count} tests",
+  "@analysis_monthTests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_noResult": "no result",
+  "analysis_topicsLink": "See {subject} topics",
+  "@analysis_topicsLink": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_noRecentTests": "No test results in the last three months.",
+  "analysis_emptyTestsSelf": "No test results yet.",
+  "analysis_emptyTestsOther": "{name} has not entered any test results yet.",
+  "@analysis_emptyTestsOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_reportTitle": "PDF progress report",
+  "analysis_reportOpen": "Summary of the last month",
+  "analysis_reportPlus": "With Plus",
+  "analysis_reportEmpty": "No data for a report yet",
+  "analysis_reportBlocked": "Cannot be created: no shared data",
+  "analysis_reportCreate": "Create",
+  "analysis_reportBusy": "Preparing…",
+  "analysis_reportDownloaded": "Report downloaded: {file}",
+  "@analysis_reportDownloaded": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_reportFailed": "The report could not be created.",
   "myAssignments_title": "My assignments",
   "myAssignments_loading": "Loading assignments…",
   "myAssignments_emptyTitle": "No assignments yet",

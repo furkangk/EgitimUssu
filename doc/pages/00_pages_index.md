@@ -102,7 +102,7 @@ updated: 2026-11-29
 | Ekran | Route | md | Veri |
 |-------|-------|-----|------|
 | Gelişim (konu dağılımı + snapshot çizgi grafiği) | `/student/progress?studentId=` | [progress_overview](progress_overview.md) | 🟢 (P08 Task 5: `ProgressCubit` + `fl_chart`; öğretmen/veli kapsamı aynı gövdede) |
-| Çalışma analizi + PDF rapor | `/student/reports?studentId=` | [teacher_reports](teacher_reports.md) §2 | 🟢 (haftalık çubuk + ders bazlı net + `402/403` premium kilidi) |
+| Çalışma analizi + PDF rapor | `/student/reports?studentId=` | [teacher_reports](teacher_reports.md) §2 | 🟢 (AN3, 2026-12-02: tek grafik Süre/Çalışma/Test · 8 hafta/6 ay + derslerde aylık net oranı + tek satır PDF; `402` → Plus'a geç) |
 | Öğretmen raporları (aylık özet + boş zamanlar) | `/teacher/reports` | [teacher_reports](teacher_reports.md) §1 | 🟢 (M14-1/M14-5 projeksiyonları) |
 
 ## More / Settings
@@ -239,3 +239,5 @@ Güncelleme: 2026-11-29 — ÖD2 öğrenci Ödevlerim + ödev detayı satırlar�
 Güncelleme: 2026-12-02 — Profil PR2 satırı; Öğretmenlerim satırına giriş notu.
 
 Güncelleme: 2026-12-02 — Ödev detayı (öğrenci) satırı: ÖDD1.
+
+Güncelleme: 2026-12-02 — Çalışma analizi satırı: AN3.

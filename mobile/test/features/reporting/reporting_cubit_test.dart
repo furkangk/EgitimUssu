@@ -168,7 +168,7 @@ void main() {
       await cubit.close();
     });
 
-    test('403 de premium/paylasim kilidi olarak gosterilir', () async {
+    test('403 hata olarak gosterilir, Plus kilidi acmaz', () async {
       final repository = FakeReportingRepository(
         generateError: const ApiException(
           message: 'Bu rapora erisim yetkiniz yok.',
@@ -181,7 +181,7 @@ void main() {
 
       await cubit.generateAndOpenReport();
 
-      expect(cubit.state.reportStatus, ReportingStatus.premiumRequired);
+      expect(cubit.state.reportStatus, ReportingStatus.failure);
       expect(cubit.state.errorMessage, 'Bu rapora erisim yetkiniz yok.');
       await cubit.close();
     });

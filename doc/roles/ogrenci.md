@@ -126,7 +126,9 @@ Arşivlenen fonksiyonel dokümandan taşındı (18 yaş altı veli-onayı maddel
 
 **Planlanan ⚠️:** `my-lessons` (eşleşmiş ders geçmişi + ödev yükleme). ~~Öğretmenle mesajlaşma (M16, P10)~~ ✅ **P10 Task 4** — öğrenci öğretmenine yazabilir, sohbeti engelleyebilir; yeni mesajda bildirim gelir. **P15 T5 / K-28:** öğretmenin bağı biterse (arşiv/kopma) sohbet salt-okunur kalır — geçmiş görünür, yeni mesaj gönderilemez (`403 messaging.relationship_ended`); öğretmen arşivden çıkarırsa yazışma kendiliğinden açılır. Öğretmenin açtığı profil öğrencinin kendi profiline birleşirse sohbet kaybolmaz, kanonik profile taşınır.
 ~~`progress` (M10 gelişim analizi)~~ ✅ P08 Task 5 — `/student/progress` snapshot çizgi grafiğiyle,
-`/student/reports` haftalık çalışma çubuk grafiği + ders bazlı net + PDF gelişim raporu.
+`/student/reports` haftalık çalışma çubuk grafiği + ders bazlı net + PDF gelişim raporu. **2026-12-02 AN3:** Çalışma analizi
+tek grafik (Süre / Çalışma / Test · 8 hafta / 6 ay; sütuna dokununca ortalamaya göre fark), derslerde önceki aya göre net
+oranı ve tek satır PDF olarak yenilendi — ayrıntı [`teacher_reports.md`](../pages/teacher_reports.md) §2.
 
 ---
 
@@ -261,3 +263,5 @@ Güncelleme: 2026-11-29 — ÖD2 Ödevlerim.
 *Güncelleme: 2026-11-28 — Hedefler (H1): öğrenci günlük/haftalık/net hedefini kart üzerinde yerinde düzenler (tek düzenleyici, sınırlı −/+ adımlar, seri ipucu gerçek eşikle); net hedefi Premium'dur, ücretsiz üyede kayıtlı net hedefi diğer hedefler kaydedilirken korunur. Aynı sayfada "Kimler görebilir?" kartıyla veli ve öğretmen için çalışma süresi / deneme sonuçları paylaşımını ayrı ayrı açıp kapatır (Gizlilik ile aynı). Eski `/study/goals` formu kalktı.*
 
 Güncelleme: 2026-12-02 — ÖDD1 ödev detayı.
+
+Güncelleme: 2026-12-02 — Çalışma analizi AN3.

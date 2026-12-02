@@ -2060,6 +2060,258 @@
       }
     }
   },
+  "analysis_title": "Çalışma analizi",
+  "analysis_loading": "Analiz hazırlanıyor...",
+  "analysis_loadFailed": "Analiz yüklenemedi.",
+  "analysis_noStudentTitle": "Öğrenci seçilmedi",
+  "analysis_noStudentBody": "Analiz için bir öğrenci kimliği gerekiyor.",
+  "analysis_chartTitle": "Çalışma grafiği",
+  "analysis_metricGroup": "Ölçü",
+  "analysis_metricMinutes": "Süre",
+  "analysis_metricSessions": "Çalışma",
+  "analysis_metricTests": "Test",
+  "analysis_rangeGroup": "Dönem",
+  "analysis_range8Weeks": "8 hafta",
+  "analysis_range6Months": "6 ay",
+  "analysis_last8Weeks": "Son 8 hafta",
+  "analysis_last6Months": "Son 6 ay",
+  "analysis_chartHint": "{range} · {metric}. Bir sütuna dokun.",
+  "@analysis_chartHint": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_sessionsValue": "{value} çalışma",
+  "@analysis_sessionsValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_testsValue": "{value} test",
+  "@analysis_testsValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_thisWeek": "Bu hafta ({range})",
+  "@analysis_thisWeek": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_monthOngoing": "{month} (sürüyor)",
+  "@analysis_monthOngoing": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_weekOngoingPill": "Hafta sürüyor",
+  "analysis_monthOngoingPill": "Ay sürüyor",
+  "analysis_avgEqual": "Ortalama kadar",
+  "analysis_avgAbove": "Ortalamanın {value} üstünde",
+  "@analysis_avgAbove": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_avgBelow": "Ortalamanın {value} altında",
+  "@analysis_avgBelow": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_avgWeekly": "Ortalama: haftada {value} (tamamlanan {count} hafta)",
+  "@analysis_avgWeekly": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_avgMonthly": "Ortalama: ayda {value} (tamamlanan {count} ay)",
+  "@analysis_avgMonthly": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_studyHiddenNote": "{name} çalışma süresini seninle paylaşmıyor; yalnız test sayısı görünüyor.",
+  "@analysis_studyHiddenNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_allHidden": "{name} çalışma ve deneme verisini seninle paylaşmıyor.",
+  "@analysis_allHidden": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_emptySelf": "Henüz çalışma kaydın yok. Çalıştıkça haftaların ve ayların bu grafikte birikir.",
+  "analysis_emptyOther": "{name} henüz çalışma kaydetmedi.",
+  "@analysis_emptyOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_subjectsTitle": "Derslerde net oranı · {month}",
+  "@analysis_subjectsTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_subjectsTitlePlain": "Derslerde net oranı",
+  "analysis_subjectsHint": "Testlerdeki net / soru oranının ay ortalaması",
+  "analysis_percent": "%{value}",
+  "@analysis_percent": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_compare": "{prevMonth} %{prev} → {curMonth} %{cur}",
+  "@analysis_compare": {
+    "placeholders": {
+      "prevMonth": {
+        "type": "String"
+      },
+      "prev": {
+        "type": "int"
+      },
+      "curMonth": {
+        "type": "String"
+      },
+      "cur": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_firstResult": "{month} ayında ilk sonuç · {count} test",
+  "@analysis_firstResult": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_noTestThisMonth": "{month} ayında test yok · son sonuç {lastMonth} %{percent}",
+  "@analysis_noTestThisMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "lastMonth": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_deltaPoints": "{value} puan",
+  "@analysis_deltaPoints": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_deltaSame": "Aynı",
+  "analysis_deltaUpAria": "Önceki aya göre {value} puan artış",
+  "@analysis_deltaUpAria": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_deltaDownAria": "Önceki aya göre {value} puan düşüş",
+  "@analysis_deltaDownAria": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_monthTests": "{count} test",
+  "@analysis_monthTests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analysis_noResult": "sonuç yok",
+  "analysis_topicsLink": "{subject} konularına bak",
+  "@analysis_topicsLink": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_noRecentTests": "Son üç ayda test sonucu yok.",
+  "analysis_emptyTestsSelf": "Henüz test sonucun yok.",
+  "analysis_emptyTestsOther": "{name} henüz test sonucu girmedi.",
+  "@analysis_emptyTestsOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_reportTitle": "PDF gelişim raporu",
+  "analysis_reportOpen": "Son bir ayın özeti",
+  "analysis_reportPlus": "Plus üyelikte",
+  "analysis_reportEmpty": "Rapora girecek veri yok",
+  "analysis_reportBlocked": "Paylaşılan veri olmadığı için oluşturulamaz",
+  "analysis_reportCreate": "Oluştur",
+  "analysis_reportBusy": "Hazırlanıyor…",
+  "analysis_reportDownloaded": "Rapor indirildi: {file}",
+  "@analysis_reportDownloaded": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "analysis_reportFailed": "Rapor oluşturulamadı.",
   "myAssignments_title": "Ödevlerim",
   "myAssignments_loading": "Ödevler yükleniyor…",
   "myAssignments_emptyTitle": "Henüz ödevin yok",
