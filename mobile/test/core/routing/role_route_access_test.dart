@@ -53,6 +53,7 @@ void main() {
       '/student/parents',
       '/student/teacher',
       '/student/assignments',
+      '/student/assignments/a1',
       '/student/progress',
       '/study/timer',
       '/study/test',

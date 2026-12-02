@@ -96,7 +96,10 @@ List<HomeTimelineEntry> buildHomeTimeline({
         title: a.title,
         subtitle: '',
         dayLabel: _dayLabel(a.dueDateUtc?.toLocal(), now),
-        route: '/student/assignments?studentId=$studentId',
+        // ÖD2: satır doğrudan o ödevin tam sayfa detayını açar.
+        route: a.id == null
+            ? '/student/assignments?studentId=$studentId'
+            : '/student/assignments/${a.id}',
       ),
   ];
   entries.sort((HomeTimelineEntry a, HomeTimelineEntry b) {

@@ -4,7 +4,7 @@ summary: "Öğretmenden bağımsız bireysel çalışma (kronometre/test/hedef/s
 tags: [rol, ogrenci, bireysel-calisma]
 status: "🟢"
 authority: derived
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 
 # 🎓 Öğrenci Rolü — Detaylı Tasarım Dokümanı
@@ -18,7 +18,7 @@ updated: 2026-11-27
 > **Güncelleme:** 2026-11-27
 
 
-**Ödev teslimi (P19 T3, backend):** İlk atamada dosyasız tamamlama veya dosya teslimi yapılır. Dosyalı/dosyasız teslim öğretmence onaylanabilir veya revizyona dönebilir; revizyon için yeni dosya gerekir. Onaydan sonra dosya değişmez. Her teslimin dosyası ve değerlendirmesi ayrı sürümde korunur, geç teslim yerel gün sonuna göre işaretlenir. API sürüm geçmişi ve yetkili indirme sunar; mobil sürüm/geç teslim gösterimi henüz yoktur. Öğrenci profilId/UserId erişim düzeltmesi P21'e devredildi (ILERLEME #267), tarayıcı düzeltmesi P19 T4'tedir.
+**Ödev teslimi (P19 T3, backend):** İlk atamada dosyasız tamamlama veya dosya teslimi yapılır. Dosyalı/dosyasız teslim öğretmence onaylanabilir veya revizyona dönebilir; revizyon için yeni dosya gerekir. Onaydan sonra dosya değişmez. Her teslimin dosyası ve değerlendirmesi ayrı sürümde korunur, geç teslim yerel gün sonuna göre işaretlenir. API sürüm geçmişi ve yetkili indirme sunar; öğrenci mobilinde (ÖD2, 2026-11-29) ödev detayı teslim geçmişini, geç teslimi ve sürüm dosyasını gösterir. Öğrenci profilId/UserId erişim düzeltmesi P21'e devredildi (ILERLEME #267), tarayıcı düzeltmesi P19 T4'tedir.
 
 **Ders hatırlatması (P17 T6):** Gelecek 7 günün her aktif oluşumu için öğretmen, bağlı öğrenci hesabı ve ders tercihi açık onaylı velilere ayrı push planlanır. Genel push/ders tercihi gönderimde uygulanır; veli onayı yeniden denetlenir. İptal/silme eski hatırlatmayı kapatır, erteleme saati/metni yeniler. Başlayan ders veya 30 dakikadan fazla gecikmiş uyarı gönderilmez. Gerçek cihaz FCM doğrulaması Q8/P25 T5'tedir.
 
@@ -58,7 +58,7 @@ updated: 2026-11-27
 | **Hedefler** (deneme net hedefi, günlük hedef) | [`m08_study`](../modules/m08_study.md) | M08 | 🟢 |
 | **Seri (streak) + başarımlar** | [`m08_study`](../modules/m08_study.md) | M08 | 🟢 |
 | **Konu eksikleri + konu gelişimi + konu hedefleri** | [`m10_progress_tracking`](../modules/m10_progress_tracking.md) | M10 | 🟢 (2026-09-04, P08 — konu hâkimiyeti/eksik-güçlü + hedef + `ProgressOverviewPage` **+ dönemsel snapshot çizgi grafiği** + M14 çalışma/performans analizine köprü) → [`../pages/progress_overview.md`](../pages/progress_overview.md) |
-| Ödev **yükleme** + tamamlama + puan/geri bildirim görme (öğretmene bağlıysa) | [`m06_assignments`](../modules/m06_assignments.md) | M06 | 🟢 (2026-07-09 — `StudentAssignmentsPage`: dosya yükleme + tamamlama; 2026-09-04 P06/M06-3+M06-4 — puan rozeti + öğretmen geri bildirimi + "teslime 24 saat kaldı"/"teslim edilmedi" bildirimi) |
+| Ödev **yükleme** + tamamlama + puan/geri bildirim görme (öğretmene bağlıysa) | [`m06_assignments`](../modules/m06_assignments.md) | M06 | 🟢 (2026-11-29 **ÖD2** — son güne göre gruplu liste + tam sayfa ödev: dosya seç → Teslim et, dosyasız "Bitirdim" onaylı ve yalnız bekleyen ödevde, düzeltmede yalnız yeni çözüm, teslim geçmişi + geç teslim + puan/geri bildirim; 2026-09-04 P06/M06-3 "teslime 24 saat kaldı"/"teslim edilmedi" bildirimi) |
 | Ders notu + **kaynak** görüntüleme (öğretmen notu) | [`m06_assignments`](../modules/m06_assignments.md) | M06 | 🟢 (öğrenci görünümü ⚠️) |
 | **Kendi ders notunu ekleme** (öğretmen notundan ayrı) | [`m08_study`](../modules/m08_study.md) | M08 | 🟢 (2026-07-09 — `StudyNote` + `StudyNotesPage`) |
 | Öğretmenle mesajlaşma | [`m16_messaging`](../modules/m16_messaging.md) | M16 | 🟡 (P10: `/student/profile` → "Mesajlar", `/student/teacher` kartında "Mesaj gönder") |
@@ -231,3 +231,5 @@ Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti
 Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
 
 Güncelleme: 2026-11-27 — `AppPageHeader` anıları `RoleScaffold`/`RoleHeader`'a düzeltildi.
+
+Güncelleme: 2026-11-29 — ÖD2 Ödevlerim.

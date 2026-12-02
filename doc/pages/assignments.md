@@ -1,26 +1,40 @@
 ---
 title: "Ödev Listeleri — Öğretmen ve Öğrenci"
-summary: "Öğretmen ödev listesi/durum filtresi/puanlama ve öğrenci ödev listesi/çözüm yükleme; cursor ile sonsuz kaydırma"
+summary: "Öğretmen ödev listesi (cursor ile sonsuz kaydırma, durum filtresi, puanlama) ve öğrenci ÖD2: son güne göre gruplu liste + tam sayfa ödev (teslim geçmişi, dosya teslimi, onaylı Bitirdim)"
 tags: [sayfa, assignments, odev, ogretmen, ogrenci]
 status: "🟢"
 authority: code
 code_refs:
   - mobile/lib/features/assignments/presentation/pages/assignments_page.dart
   - mobile/lib/features/assignments/presentation/pages/student_assignments_page.dart
+  - mobile/lib/features/assignments/presentation/pages/student_assignment_detail_page.dart
+  - mobile/lib/features/assignments/presentation/student/assignment_logic.dart
   - mobile/lib/features/assignments/presentation/cubit/assignments_list_cubit.dart
   - mobile/lib/features/assignments/data/repositories/assignment_repository_impl.dart
-updated: 2026-11-17
+updated: 2026-11-29
 ---
 
-# Ödev listeleri (`/assignments`, `/student/assignments`)
+# Ödev listeleri (`/assignments`, `/student/assignments`, `/student/assignments/:assignmentId`)
 
-Öğretmen kendi ödevlerini görür, yüklenen kayıtlar arasında Tümü/Bekleyen/Devam/Tamamlanan filtresi uygular ve onaylanmış ödeve0–100puan ile geri bildirim kaydeder. Özet sayıları yüklenen kayıtların durumudur; ekran bu kapsamı belirtir. Öğrenci kendi ödevlerinde öğretmen geri bildirimini/puanı görür, dosya yükler veya tamamlandı işaretler. Backend yetkisi zorunludur; profilId/UserId ayrımı (#267) P21'de çözülmeyi bekler.
+Öğretmen kendi ödevlerini görür, yüklenen kayıtlar arasında Tümü/Bekleyen/Devam/Tamamlanan filtresi uygular ve onaylanmış ödeve0–100puan ile geri bildirim kaydeder. Özet sayıları yüklenen kayıtların durumudur; ekran bu kapsamı belirtir. Öğrenci tarafı **ÖD2 (2026-11-29)** ile yeniden tasarlandı (aşağıdaki bölüm). Backend yetkisi zorunludur; profilId/UserId ayrımı (#267) P21'de çözülmeyi bekler.
 
 ## Veri ve devam yükleme (P19 Task 7)
 
+> ÖD2 (2026-11-29) itibarıyla bu bölüm **yalnız öğretmen listesi** içindir; öğrenci listesi tüm sayfaları baştan okur ve sonsuz kaydırma kullanmaz.
+
 `GET /api/assignments?teacherUserId=&studentId=&after=&limit=50` → `items/nextCursor`. Azalan sıra `(CreatedOnUtc,Id)`. Aşağı kaydırma devam sayfasını ekler, kısa ilk sayfa görünümü doldurur, son cursor null ise durur. Devam hatası listeyi/cursor'u korur ve tekrar denenir. İlk yükleme hatası tam hata görünümüdür. Yenileme ve başarılı yazma sonrası yeniden yükleme cursor'u sıfırlar; önceki isteğin gecikmiş yanıtı atılır. Kapanan cubit emit yapmaz. Öğretmen genel paneli tüm sayfaları okuyarak bekleyen toplamını korur.
 
-İki ekranın sabit metinleri tr/en ARB'dedir. Öğretmen son tarihleri locale ile biçimlenir. Ortak [PagedListBoundary](../architecture/widgets.md#cursor-sayfası-sınırı-p19-task-7) istek eşiği/yükleme/tekrar düğmesini birleştirir.
+İki ekranın sabit metinleri tr/en ARB'dedir. Öğretmen son tarihleri locale ile biçimlenir. Öğretmen listesinde ortak [PagedListBoundary](../architecture/widgets.md#cursor-sayfası-sınırı-p19-task-7) istek eşiği/yükleme/tekrar düğmesini birleştirir.
+
+## Öğrenci — ÖD2 (2026-11-29)
+
+**Liste (`/student/assignments`, `StudentAssignmentsPage`):** `RoleScaffold` başlığı; sayfa başlığı satırı ve FAB yok. Tüm ödevler `listByStudent` ile yüklenir (cursor'lar sonuna kadar okunur; gruplar istemcide). Gruplar: **Gecikti** (kırmızı başlık) · **Bu hafta** (bugün … bu Pazar) · **Sonra** · **Tarihsiz** · **Öğretmende** (`InProgress`/`Completed`, son teslime göre); boş grup görünmez; yapılacaklar (`Pending`, `ReturnedForRevision`) son güne göre artan. En altta katlanır **Biten ödevler** (`Approved`, `Cancelled`, sayı hapı). Satır: 44×48 tarih karosu (gecikti dolu kırmızı · bugün/yarın açık kırmızı · diğer yapılacak açık mavi · öğretmende/biten gri · tarihsiz takvim ikonu), başlık, "Öğretmen adı · branş", haplar (Düzeltme istendi · Dosyasız · Onaylandı · N puan · Geç teslim · İptal edildi), sağda göreli metin ("1 gün geçti", Bugün, Yarın, gün adı, "6 gün var"; öğretmende son teslim günü). Satır → tam sayfa detay (`extra` ile ödev taşınır); dönünce liste sessizce yenilenir. Öğretmen adı `GET /api/students/profiles/{id}/teachers`, branş öğretmen profilinin `subject` alanı (ödevde ders alanı yok); hatalar sessiz → "Öğretmenin". Boş: "Henüz ödevin yok" kartı.
+
+**Detay (`/student/assignments/:assignmentId`, `StudentAssignmentDetailPage`):** Tam sayfa push; uygulama içi geri yok (sistem geri). Özet kartı: 56×60 tarih karosu, başlık, öğretmen · branş, "Verildi: …" (`createdOnUtc`), durum bandı (Düzeltme istendi / Son tarih yok / N gün gecikti / Bugün · Yarın son gün / Son gün … · N gün var / Teslim ettin · öğretmen bakıyor / Bitirdin · öğretmen bakıyor / Onaylandı · N puan / İptal edildi). "Ödev" kartı açıklamayı gösterir. "Teslim geçmişi" `submissionVersions`'tan: her teslim (zaman, dosya + aç, Geç teslim hapı, dosyasız teslim), sonrasında yeni teslim olan ya da durum Returned olan sürümdeki geri bildirim "{öğretmen} düzeltme istedi" alıntısı, uçta Sıra sende / Öğretmen bakıyor / Onaylandı (+ not) / İptal. Alt sabit çubuk backend geçiş tablosuna uyar: Pending = Mesaj · **Bitirdim** · Çözüm yükle; Returned = Mesaj · Yeni çözüm yükle (dosyasız tamamlama yok); InProgress/Completed = Mesaj · Yeni dosya gönder; Approved/Cancelled = Öğretmenine yaz. Yükleme: sistem dosya seçici → çubukta dosya paneli (ad, boyut, "en çok 10 MB"; 10 MB üstünde kırmızı uyarı + Teslim et kapalı; son gün geçtiyse geç teslim uyarısı) → Teslim et (`POST /{id}/submission`). **Bitirdim** alttan onay ister (geri alınamaz) → `POST /{id}/complete`. Mesaj sohbeti açar (`openConversationAndGo`, öğretmen rolü). Teslim dosyası `GET /{id}/attachment?version=N` ile indirilip cihazda açılır. Derin bağlantıda (Ç7 zaman çizelgesi) ödev listeden kimlikle bulunur; yoksa "Ödev bulunamadı".
+
+**Kaldırılanlar:** her kartta Çözüm yükle + Tamamla çifti, "Devam" etiketi, `attachmentUrl`'den türetilen "Çözüm yüklendi" satırı, sonsuz kaydırma (öğrenci listesi). Öğretmen eki gösterilmez (ödevde ayrı alan yok; teslim aynı alanın üzerine yazar).
+
+Saf mantık `presentation/student/assignment_logic.dart` (birim testli: gruplar, göreli gün, bant, geçmiş olayları, izinli işlemler); widget'lar `presentation/student/assignment_widgets.dart`, öğretmen çözümleyici `assignment_teachers.dart`. Metinler `myAssignments_*` ARB anahtarları.
 
 ## İlgili
 
@@ -40,3 +54,5 @@ updated: 2026-11-17
 Güncelleme: 2026-11-17
 
 *Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*
+
+*Güncelleme: 2026-11-29 — ÖD2: öğrenci ödev listesi son güne göre gruplu + tam sayfa ödev detayı.*

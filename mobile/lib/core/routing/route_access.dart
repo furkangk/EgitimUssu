@@ -59,6 +59,7 @@ abstract final class RouteAccess {
     '/lesson-sessions/detail/note': _teacher,
     '/assignments': _teacher,
     '/student/assignments': _student,
+    '/student/assignments/:assignmentId': _student,
     '/student/progress': _student,
     '/student/reports': _common,
     '/teacher/reports': _teacher,

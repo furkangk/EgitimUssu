@@ -57,6 +57,28 @@ void main() {
     expect(entries.last.at, isNull);
   });
 
+  test('ÖD2: ödev satırı o ödevin detayını açar; kimliksizse listeyi', () {
+    final entries = buildHomeTimeline(
+      lessons: const <LessonSchedule>[],
+      assignments: <AssignmentItem>[
+        AssignmentItem(
+          id: 'a1',
+          title: 'Türev',
+          description: '',
+          dueDateUtc: DateTime(2026, 11, 27, 23, 59).toUtc(),
+          status: 'Pending',
+        ),
+        assignment('Kimliksiz', DateTime(2026, 11, 28, 23, 59)),
+      ],
+      now: now,
+      studentId: 's1',
+    );
+    expect(entries.map((e) => e.route), <String>[
+      '/student/assignments/a1',
+      '/student/assignments?studentId=s1',
+    ]);
+  });
+
   test('en fazla 3 ödev ve 2 ders; iptal/geçmiş elenir', () {
     final entries = buildHomeTimeline(
       lessons: <LessonSchedule>[

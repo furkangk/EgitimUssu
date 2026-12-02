@@ -1980,5 +1980,226 @@
     }
   },
   "krono_goalReached": "Ulaşıldı",
-  "krono_goToRecords": "Kayıtlarıma git"
+  "krono_goToRecords": "Kayıtlarıma git",
+  "myAssignments_title": "Ödevlerim",
+  "myAssignments_loading": "Ödevler yükleniyor…",
+  "myAssignments_emptyTitle": "Henüz ödevin yok",
+  "myAssignments_emptyBody": "Öğretmenin ödev verdiğinde burada görünür. Son güne bir gün kala bildirim de gelir.",
+  "myAssignments_groupOverdue": "Gecikti",
+  "myAssignments_groupThisWeek": "Bu hafta",
+  "myAssignments_groupLater": "Sonra",
+  "myAssignments_groupUndated": "Tarihsiz",
+  "myAssignments_groupWithTeacher": "Öğretmende",
+  "myAssignments_done": "Biten ödevler",
+  "myAssignments_relDaysPast": "{count} gün geçti",
+  "@myAssignments_relDaysPast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myAssignments_relToday": "Bugün",
+  "myAssignments_relTomorrow": "Yarın",
+  "myAssignments_relDaysLeft": "{count} gün var",
+  "@myAssignments_relDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myAssignments_chipRevision": "Düzeltme istendi",
+  "myAssignments_chipNoFile": "Dosyasız",
+  "myAssignments_chipApproved": "Onaylandı",
+  "myAssignments_chipScore": "{score} puan",
+  "@myAssignments_chipScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "myAssignments_chipLate": "Geç teslim",
+  "myAssignments_chipCancelled": "İptal edildi",
+  "myAssignments_teacherFallback": "Öğretmenin",
+  "myAssignments_given": "Verildi: {date}",
+  "@myAssignments_given": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_bandRevision": "Düzeltme istendi",
+  "myAssignments_bandRevisionSub": "{date} gün sonuna kadar yeni çözümünü yükle.",
+  "@myAssignments_bandRevisionSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_bandRevisionSubNoDue": "Yeni çözümünü yükle.",
+  "myAssignments_bandNoDue": "Son tarih yok",
+  "myAssignments_bandNoDueSub": "Öğretmenin bu ödeve son gün belirlemedi.",
+  "myAssignments_bandOverdue": "{count} gün gecikti",
+  "@myAssignments_bandOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myAssignments_bandOverdueSub": "Son gün: {date}. Hâlâ teslim edebilirsin.",
+  "@myAssignments_bandOverdueSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_bandToday": "Bugün son gün",
+  "myAssignments_bandTodaySub": "Gün sonuna kadar teslim et.",
+  "myAssignments_bandTomorrow": "Yarın son gün",
+  "myAssignments_bandEndOfDay": "{date}, gün sonuna kadar.",
+  "@myAssignments_bandEndOfDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_bandLater": "Son gün {date}",
+  "@myAssignments_bandLater": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_bandLaterSub": "{weekday}, gün sonuna kadar · {count} gün var",
+  "@myAssignments_bandLaterSub": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myAssignments_bandSubmitted": "Teslim ettin · öğretmen bakıyor",
+  "myAssignments_bandCompleted": "Bitirdin · öğretmen bakıyor",
+  "myAssignments_bandCompletedSub": "{date}, dosya eklemeden",
+  "@myAssignments_bandCompletedSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_bandApproved": "Onaylandı",
+  "myAssignments_bandApprovedScore": "Onaylandı · {score} puan",
+  "@myAssignments_bandApprovedScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "myAssignments_bandCancelled": "İptal edildi",
+  "myAssignments_bandCancelledSub": "Öğretmenin bu ödevi iptal etti.",
+  "myAssignments_sectionTask": "Ödev",
+  "myAssignments_noDescription": "Öğretmenin açıklama yazmadı.",
+  "myAssignments_sectionHistory": "Teslim geçmişi",
+  "myAssignments_evSubmission": "{number}. teslim",
+  "@myAssignments_evSubmission": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "myAssignments_evNoFile": "{date} · dosya eklemeden bitirdin",
+  "@myAssignments_evNoFile": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_evRevision": "{teacher} düzeltme istedi",
+  "@myAssignments_evRevision": {
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_evYourTurn": "Sıra sende",
+  "myAssignments_evYourTurnSub": "Düzeltilmiş çözümünü yükle",
+  "myAssignments_evReviewing": "Öğretmen bakıyor",
+  "myAssignments_evReviewingSub": "{teacher} henüz değerlendirmedi",
+  "@myAssignments_evReviewingSub": {
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_upload": "Çözüm yükle",
+  "myAssignments_uploadRevision": "Yeni çözüm yükle",
+  "myAssignments_resend": "Yeni dosya gönder",
+  "myAssignments_complete": "Bitirdim",
+  "myAssignments_message": "Öğretmenine yaz",
+  "myAssignments_messageLabel": "{teacher} ile mesajlaş",
+  "@myAssignments_messageLabel": {
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_fileLimit": "{size} · en çok 10 MB",
+  "@myAssignments_fileLimit": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_fileTooLarge": "Dosya 10 MB'den büyük; daha küçük bir dosya seç.",
+  "myAssignments_lateWarning": "Son gün geçti; teslimin “geç teslim” olarak görünür.",
+  "myAssignments_cancel": "Vazgeç",
+  "myAssignments_submit": "Teslim et",
+  "myAssignments_submitted": "Teslim edildi. Öğretmenine bildirildi.",
+  "myAssignments_resent": "Yeni dosya gönderildi · {number}. teslim",
+  "@myAssignments_resent": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "myAssignments_completed": "Bitti olarak işaretlendi. Öğretmenine bildirildi.",
+  "myAssignments_confirmTitle": "Dosya eklemeden bitirilsin mi?",
+  "myAssignments_confirmBody": "“{title}” öğretmenine gider; öğretmenin bildirim alır. Bunu geri alamazsın; istersen sonra çözüm dosyası da ekleyebilirsin.",
+  "@myAssignments_confirmBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_download": "{file} dosyasını aç",
+  "@myAssignments_download": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "myAssignments_downloadFailed": "Dosya açılamadı. Tekrar dene.",
+  "myAssignments_notFound": "Ödev bulunamadı."
 }

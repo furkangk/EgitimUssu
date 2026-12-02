@@ -4,7 +4,7 @@ summary: "Öğrenci ekranlarının UX/UI vizyonu — günlük kullanım, hız, m
 tags: [rol, ogrenci, ux, tasarim]
 status: "🟡"
 authority: derived
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 
 # 🎓 Öğrenci Deneyimi (Student UX) — EğitimÜssü
@@ -297,7 +297,7 @@ Her hedef **Progress Bar** ile gösterilecektir.
 - **Etkileşim:** Gerçek ay takvimi (`SfCalendar` ay görünümü, günlerde nokta göstergesi — öğretmen takvim sayfasıyla aynı bileşen) → seçilen günün listesi. Kendi dersinde düzenle/sil.
 - **Kronometre bağlantısı (§6):** Kronometre ders seçicisi takvimden beslenir; ders seçmeden başlatınca **serbest çalışma** kaydedilir.
 - **Ders araçları (Task 4, 2026-07-21):** takvim + seçili gün listesinin altında 4 tonlu-ikon giriş kartı ile
-  ilgili ekranlara kısayol: **Dersler & Konular** (→`/study/catalog`), **Ödevlerim** (→`/student/assignments`),
+  ilgili ekranlara kısayol: **Dersler & Konular** (→`/study/catalog`), **Ödevlerim** (→`/student/assignments`; ÖD2 2026-11-29: son güne göre gruplu liste, satır → `/student/assignments/:id` tam sayfa ödev),
   **Öğretmenlerim** (→`/student/teacher`), **Notlarım** (→`/study/notes`). Bu ekranlar hâlâ kendi rotalarında yaşar;
   Derslerim yalnızca giriş noktası ekler (eski Diğer hub'ı kaldırıldı — Task 6, 2026-07-21).
 
@@ -422,3 +422,5 @@ AI yeni ekran tasarlarken aşağıdaki kurallara uymalıdır:
 *Öğrenci Deneyimi (Student UX) — Vizyon & Tasarım Hedefi | Güncelleme: 2026-08-19*
 
 Güncelleme: 2026-11-27 — `AppPageHeader` anıları `RoleScaffold`'a düzeltildi.
+
+Güncelleme: 2026-11-29 — Ödevlerim ÖD2 (liste + tam sayfa ödev).

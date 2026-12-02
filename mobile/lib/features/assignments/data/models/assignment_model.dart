@@ -13,6 +13,12 @@ class AssignmentItemModel extends AssignmentItem {
     super.teacherFeedback,
     super.score,
     super.gradedOnUtc,
+    super.teacherUserId,
+    super.lessonSessionId,
+    super.completedOnUtc,
+    super.submittedOnUtc,
+    super.isLate,
+    super.submissionVersions,
   });
 
   factory AssignmentItemModel.fromJson(Map<String, dynamic> json) {
@@ -28,7 +34,44 @@ class AssignmentItemModel extends AssignmentItem {
       teacherFeedback: json['teacherFeedback']?.toString(),
       score: _parseInt(json['score']),
       gradedOnUtc: _parseDate(json['gradedOnUtc']),
+      teacherUserId: _parseString(json['teacherUserId']),
+      lessonSessionId: _parseString(json['lessonSessionId']),
+      completedOnUtc: _parseDate(json['completedOnUtc']),
+      submittedOnUtc: _parseDate(json['submittedOnUtc']),
+      isLate: json['isLate'] == true,
+      submissionVersions: _parseVersions(json['submissionVersions']),
     );
+  }
+
+  static List<AssignmentSubmissionVersion> _parseVersions(Object? value) {
+    if (value is! List) return const <AssignmentSubmissionVersion>[];
+    final versions = <AssignmentSubmissionVersion>[];
+    for (final raw in value.whereType<Map<String, dynamic>>()) {
+      final submitted = _parseDate(raw['submittedOnUtc']);
+      final number = _parseInt(raw['number']);
+      if (submitted == null || number == null) continue;
+      versions.add(
+        AssignmentSubmissionVersion(
+          number: number,
+          submittedOnUtc: submitted,
+          isLate: raw['isLate'] == true,
+          attachmentUrl: _parseString(raw['attachmentUrl']),
+          fileName: _parseString(raw['fileName']),
+          sizeBytes: _parseInt(raw['sizeBytes']),
+          score: _parseInt(raw['score']),
+          gradedOnUtc: _parseDate(raw['gradedOnUtc']),
+          teacherFeedback: _parseString(raw['teacherFeedback']),
+        ),
+      );
+    }
+    versions.sort((a, b) => a.number.compareTo(b.number));
+    return versions;
+  }
+
+  static String? _parseString(Object? value) {
+    if (value == null) return null;
+    final text = value.toString();
+    return text.isEmpty ? null : text;
   }
 
   Map<String, dynamic> toCreatePayload() {

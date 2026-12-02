@@ -3,7 +3,7 @@ title: "Sayfa (Ekran) Dokümanları — İndeks"
 summary: "doc/pages/ altındaki tüm sayfa dokümanlarının indeksi: route, dosya, veri durumu tablosu (Auth/Dashboard/Students/Study/Lesson Sessions/Scheduling/Payments/Assignments/Teacher Profile/Progress/Reporting/Membership/Messaging/More/Notifications/Parent)"
 tags: [sayfa-index, indeks, mobil]
 authority: derived
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 
 # 📱 Sayfa (Ekran) Dokümanları — İndeks
@@ -81,7 +81,8 @@ updated: 2026-11-27
 |-------|-------|-----|------|
 | Ödevler (öğretmen) | `/assignments` | [assignments](assignments.md) | 🟢 (liste + filtre; 2026-09-04: karta dokununca **değerlendirme alt sayfası** — puan 0–100 + geri bildirim, M06-4) |
 | Ödev/takip | `/assignments/new`, `/assignments/:lessonSessionId` | [assignment_follow_up](assignment_follow_up.md) | 🟢 |
-| Ödevlerim (öğrenci) | `/student/assignments` | [assignments](assignments.md) | 🟢 (2026-07-09: dosya yükleme + tamamlama; 2026-09-04: **puan rozeti + öğretmen geri bildirimi**, M06-4) |
+| Ödevlerim (öğrenci) | `/student/assignments` | [assignments](assignments.md) | 🟢 (2026-11-29 **ÖD2**: son güne göre gruplar Gecikti/Bu hafta/Sonra/Tarihsiz/Öğretmende + katlanır Biten) |
+| Ödev detayı (öğrenci) | `/student/assignments/:assignmentId` | [assignments](assignments.md) | 🟢 (2026-11-29 ÖD2: durum bandı, teslim geçmişi, Bitirdim onayı, dosya seç → Teslim et) |
 
 ## Veli
 
@@ -224,3 +225,5 @@ Güncelleme: 2026-11-17
 Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
 
 Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
+
+Güncelleme: 2026-11-29 — ÖD2 öğrenci Ödevlerim + ödev detayı satırları.

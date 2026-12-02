@@ -76,6 +76,7 @@ const screenRoutes = <String, List<String>>{
     '/student/parents',
     '/student/teacher',
     '/student/assignments',
+    '/student/assignments/assignment',
     '/student/progress?studentId=student',
     '/student/goals-overview',
     '/study/timer?studentId=student',

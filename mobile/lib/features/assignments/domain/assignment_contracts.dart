@@ -13,6 +13,12 @@ class AssignmentItem {
     this.teacherFeedback,
     this.score,
     this.gradedOnUtc,
+    this.teacherUserId,
+    this.lessonSessionId,
+    this.completedOnUtc,
+    this.submittedOnUtc,
+    this.isLate = false,
+    this.submissionVersions = const <AssignmentSubmissionVersion>[],
   });
 
   final String? id;
@@ -33,7 +39,55 @@ class AssignmentItem {
   /// M06-4: Puanın verildiği an.
   final DateTime? gradedOnUtc;
 
+  /// ÖD2: Ödevi veren öğretmenin kullanıcı kimliği (ad, öğretmen listesinden çözülür).
+  final String? teacherUserId;
+
+  /// Ödevin bağlı olduğu ders oturumu (opsiyonel).
+  final String? lessonSessionId;
+
+  /// Dosyasız ilk tamamlanma anı.
+  final DateTime? completedOnUtc;
+
+  /// Son teslimin (dosyalı ya da dosyasız) anı.
+  final DateTime? submittedOnUtc;
+
+  /// Son teslim, son teslim gününün sonundan sonra mı yapıldı (sunucu hesaplar).
+  final bool isLate;
+
+  /// P19 T3: Her teslim ayrı sürüm; numaraya göre artan.
+  final List<AssignmentSubmissionVersion> submissionVersions;
+
   bool get isGraded => score != null;
+}
+
+/// P19 T3 / ÖD2: Öğrencinin bir teslimi (dosya, an, gecikme, o sürümün puanı ve geri bildirimi).
+class AssignmentSubmissionVersion {
+  const AssignmentSubmissionVersion({
+    required this.number,
+    required this.submittedOnUtc,
+    this.isLate = false,
+    this.attachmentUrl,
+    this.fileName,
+    this.sizeBytes,
+    this.score,
+    this.gradedOnUtc,
+    this.teacherFeedback,
+  });
+
+  final int number;
+  final DateTime submittedOnUtc;
+  final bool isLate;
+  final String? attachmentUrl;
+  final String? fileName;
+  final int? sizeBytes;
+  final int? score;
+  final DateTime? gradedOnUtc;
+  final String? teacherFeedback;
+
+  /// Dosyalı teslim mi (dosyasız "bitirdim" teslimi `false`).
+  bool get hasFile =>
+      (attachmentUrl != null && attachmentUrl!.isNotEmpty) ||
+      (fileName != null && fileName!.isNotEmpty);
 }
 
 class LessonNote {
