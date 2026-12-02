@@ -141,7 +141,7 @@ Bottom Navigation kullanılacaktır — **maksimum 4 sekme**:
 >   (avatar hero + ad/doğrulama + branş/konum/format meta + deneyim/eğitim/ücret istatistik bloğu + "Hakkında"; öğrenci ekranlarıyla tutarlı, birden fazla öğretmen desteklenir). Dersler bu ekranda listelenmez (Derslerim'de).
 >   Ödevler/Ders Notları/Mesajlar hâlâ "yakında" (backend yok). (§10: yalnızca öğretmen bağlıysa gösterme — hiç öğretmen yoksa boş durum gösterilir.)
 > - **Profil/İstatistik** (ayrı sekme, `/student/profile`) 🟢: toplam çalışma/gün/rekor + toplam deneme/net + en çok çalışılan ders + rozet özeti
->   + **Ayarlar menüsü** (Velim/Gizlilik ayarları [→`/study/goals`] · Bildirim ayarları [yakında] · Abonelik [Faz 5, yakında] ·
+>   + **Ayarlar menüsü** (Velim [→`/student/parents`] · Gizlilik [→`/settings/privacy`] · Hedef ekle [→`/student/goals-overview`] · Bildirim ayarları [yakında] · Abonelik [Faz 5, yakında] ·
 >   Ayarlar & Güvenlik [→`/account-info`]) + Çıkış yap (bottom-sheet onayı).
 
 ---
@@ -285,8 +285,17 @@ Gösterilecekler:
 Her hedef **Progress Bar** ile gösterilecektir.
 
 > **Not (kod gerçeği, 2026-07-21 — Task 6):** "Hedefler" artık alt menüde ayrı sekme değil; **Çalış** sekmesinin
-> ikincil kısayollarından açılır (`/student/goals-overview`, pushed, AppBar'lı; eski Diğer hub'ı kaldırıldı). Yerini
+> ikincil kısayollarından açılır (`/student/goals-overview`, pushed; eski Diğer hub'ı kaldırıldı). Yerini
 > alt menüde **Derslerim** sekmesi aldı (§9a).
+>
+> **Kod gerçeği (2026-11-28 — H1):** Hedefler sayfası `RoleScaffold` 1D başlığıyla açılır (alt menü ve uygulama içi
+> geri yok). Gösterilenler: **Günlük**, **Haftalık** ve **Deneme neti** hedefi — her biri ilerleme çubuğu, kısa
+> açıklama ("Bugün 15 dk kaldı", "Son deneme 26 net · 4 net kaldı") ve oranla. Aylık ve üniversite hedefi backend'i
+> olmadığı için gösterilmez. Kalem kartı **yerinde** açar (−/+ adımlayıcı, ipucu, Vazgeç / Kaydet; aynı anda tek kart);
+> ayrı form sayfası yoktur, eski `/study/goals` buraya yönlenir. Günlük ipucu motivasyonu somutlaştırır: "Günün
+> seriye sayılması için en az 36 dk çalışman gerekir." Net hedefi Premium'dur; ücretsiz üyede kilit hapı ve
+> "Premium'a geç" görünür. Altta "Kimler görebilir?" kartıyla veli ve öğretmen paylaşımı aynı sayfadan yönetilir.
+> Ayrıntı: [`../pages/study_student.md`](../pages/study_student.md).
 
 ---
 
@@ -335,7 +344,7 @@ hiç öğretmen yoksa boş durum + "Öğretmen ekle" satırı gösterilir.
 - Rozetler
 
 > **Not (kod gerçeği, 2026-07-21 — Task 6):** İstatistik kartlarına ek olarak sayfanın altında **Ayarlar menüsü**
-> var: Velim (→`/study/goals`) · Gizlilik ayarları (→`/study/goals`, aynı paylaşım ekranı) · Bildirim ayarları
+> var: Velim (→`/student/parents`) · Gizlilik (→`/settings/privacy`; paylaşım anahtarları Hedefler'dekiyle aynı) · Bildirim ayarları
 > (pasif, yakında) · Abonelik (pasif, Faz 5) · Ayarlar & Güvenlik (→`/account-info`) + **Çıkış yap** (bottom-sheet
 > onayı, `AuthCubit.logout()`). Sayfa artık `RoleScaffold` ile ortak rol başlığını kullanır (AppBar yok — bottom nav'ın
 > kök sekmesi). Eski **Diğer** hub'ı (`/student/more`) kaldırıldı; rota `/student/profile`'a redirect eder.
@@ -431,3 +440,5 @@ Güncelleme: 2026-11-28 — §10 Öğretmenlerim Ö1'e göre düzeltildi (bağda
 Güncelleme: 2026-11-29 — Ödevlerim ÖD2 (liste + tam sayfa ödev).
 
 Güncelleme: 2026-11-28 — Derslerim D3-A düzeni ve ders formu v2 (§9a).
+
+Güncelleme: 2026-11-28 — §9 Hedefler kod gerçeği (H1 yerinde düzenleme, Premium net kilidi, paylaşım kartı); Profil menüsü bağlantıları güncel rotalara düzeltildi.

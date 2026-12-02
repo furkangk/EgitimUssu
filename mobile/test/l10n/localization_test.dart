@@ -258,6 +258,8 @@ const _migratedFiles = <String>[
   'features/study/presentation/home/home_timeline_view.dart',
   'features/study/presentation/pages/student_profile_page.dart',
   'features/study/presentation/pages/student_goals_overview_page.dart',
+  'features/study/presentation/goals/goal_card.dart',
+  'features/study/presentation/goals/goal_editor_logic.dart',
   'features/study/presentation/pages/student_lesson_detail_page.dart',
   'features/study/presentation/pages/student_tests_page.dart',
   'features/study/presentation/performance/perf_period_segment.dart',

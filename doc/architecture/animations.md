@@ -3,7 +3,7 @@ title: "Animasyon Kuralları — Flutter"
 summary: "Geçiş animasyonları, mikro-etkileşimler ve animasyon performans kuralları; amaçlı, hızlı, tutarlı ve iptal edilebilir animasyon ilkeleri"
 tags: [mimari, animasyon, flutter]
 authority: derived
-updated: 2026-06-27
+updated: 2026-11-28
 ---
 
 # 🎬 Animasyon Kuralları — EğitimÜssü Flutter
@@ -11,7 +11,7 @@ updated: 2026-06-27
 > **Kapsam:** Geçiş animasyonları, mikro-etkileşimler ve animasyon performans kuralları.
 > Amaç: Hızlı hissettiren, dikkat dağıtmayan, amaca yönelik animasyonlar.
 >
-> **Güncelleme:** 2026-06-27
+> **Güncelleme:** 2026-11-28 · 2026-06-27
 
 ---
 
@@ -190,3 +190,11 @@ AnimatedContainer(
 ---
 
 *Animasyon Kuralları | Güncelleme: 2026-06-27*
+
+## Yerinde düzenleyici ve hedef çubuğu (Hedefler)
+
+- Kart içi düzenleyici açılırken **200 ms `easeOut`** ile soluktan belirir ve 4px yukarıdan yerine iner (`TweenAnimationBuilder`; kapanışta animasyon yok). Başka kart açılınca yeni düzenleyici aynı girişle gelir.
+- Hedef ilerleme çubuğu değer değişince (ör. kayıttan sonra) **250 ms `easeOut`** ile yeni genişliğe kayar; ilk çizimde animasyon yoktur.
+- Ortak `AppSwitch` düğmesi 160 ms kayar.
+
+*Güncelleme: 2026-11-28*

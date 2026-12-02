@@ -309,7 +309,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
             color: AppColors.accentGreen,
             title: AppLocalizations.of(context).study_addGoal,
             subtitle: AppLocalizations.of(context).study_createANewStudyGoal,
-            onTap: () => context.push('/study/goals?studentId=$studentId'),
+            onTap: () => context.push('/student/goals-overview'),
           ),
 
           const SizedBox(height: 12),

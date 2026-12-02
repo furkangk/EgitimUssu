@@ -101,6 +101,12 @@ namespace EgitimUssu.Modules.Reporting.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<bool>("IncludesStudy")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IncludesTests")
+                        .HasColumnType("boolean");
+
                     b.Property<DateOnly>("PeriodEnd")
                         .HasColumnType("date");
 

@@ -1,7 +1,7 @@
 import 'package:egitim_ussu_mobile/features/settings/domain/settings_contracts.dart';
 
 /// Backend `UserSettingsResponse` → mobil `UserSettings`.
-/// `privacyLevel`/`sessionTerminationPolicy` yanıtta **ad** (string) olarak gelir,
+/// `sessionTerminationPolicy` yanıtta **ad** (string) olarak gelir,
 /// istekte ise **sayı** gönderilir (backend enum bağlaması).
 class UserSettingsModel {
   const UserSettingsModel._();
@@ -17,11 +17,12 @@ class UserSettingsModel {
       homeworkReminderEnabled: json['homeworkReminderEnabled'] as bool? ?? true,
       paymentReminderEnabled: json['paymentReminderEnabled'] as bool? ?? true,
       weeklySummaryEnabled: json['weeklySummaryEnabled'] as bool? ?? true,
-      shareStudyDataWithTeacher:
-          json['shareStudyDataWithTeacher'] as bool? ?? false,
-      shareStudyDataWithParent:
-          json['shareStudyDataWithParent'] as bool? ?? false,
-      privacyLevel: PrivacyLevel.fromName(json['privacyLevel'] as String?),
+      sharing: StudySharingChoice(
+        studyTeacher: json['shareStudyDataWithTeacher'] as bool? ?? false,
+        testsTeacher: json['shareTestsWithTeacher'] as bool? ?? false,
+        studyParent: json['shareStudyDataWithParent'] as bool? ?? false,
+        testsParent: json['shareTestsWithParent'] as bool? ?? false,
+      ),
       sessionTerminationPolicy: SessionTerminationPolicy.fromName(
         json['sessionTerminationPolicy'] as String?,
       ),
@@ -36,7 +37,6 @@ class UserSettingsModel {
       'homeworkReminderEnabled': settings.homeworkReminderEnabled,
       'paymentReminderEnabled': settings.paymentReminderEnabled,
       'weeklySummaryEnabled': settings.weeklySummaryEnabled,
-      'privacyLevel': settings.privacyLevel.value,
       'sessionTerminationPolicy': settings.sessionTerminationPolicy.value,
     };
   }

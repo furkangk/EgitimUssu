@@ -55,7 +55,7 @@ public sealed class RealNotificationReliabilityTests(ContainerFixture fixture)
         var disabled=Row(user,Now); test.Notifications.UserNotifications.AddRange(stale,disabled);
         test.Notifications.DeviceTokens.Add(Token(user,"ok"));
         test.Settings.UserSettings.Add(new UserSetting(Guid.NewGuid(),user,false,true,true,true,true,true,true,true,
-            PrivacyLevel.Standard,SessionTerminationPolicy.KeepLatest,Now));
+            true,true,SessionTerminationPolicy.KeepLatest,Now));
         await test.Settings.SaveChangesAsync();await test.Notifications.SaveChangesAsync();
         Assert.Equal(0,await test.Dispatch().DispatchPendingUserNotificationsAsync());
         Assert.Equal(0,test.Sender.Calls);test.Notifications.ChangeTracker.Clear();

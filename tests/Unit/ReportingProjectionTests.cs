@@ -226,7 +226,7 @@ public sealed class ReportingProjectionTests
         await using var dbContext = NewDbContext();
         await using var studySource = NewStudySource();
         studySource.StudySessions.Add(EgitimUssu.Modules.Study.Domain.StudySession.CreateManual(Guid.NewGuid(), StudentId,
-            "Matematik", null, 50, new DateTime(2026, 9, 3, 18, 0, 0, DateTimeKind.Utc), null, false, false, Now));
+            "Matematik", null, 50, new DateTime(2026, 9, 3, 18, 0, 0, DateTimeKind.Utc), null, Now));
         await studySource.SaveChangesAsync();
         var handler = new StudyStatisticsProjectionHandler(dbContext, new EgitimUssu.Modules.Study.Infrastructure.StudyStatisticsReader(studySource), new FixedClock(Now), new LocalCalendar("Europe/Istanbul", new FixedClock(Now)));
 
@@ -272,7 +272,7 @@ public sealed class ReportingProjectionTests
 
         await using var studySource = NewStudySource();
         studySource.TestResults.Add(new EgitimUssu.Modules.Study.Domain.TestResult(Guid.NewGuid(), StudentId, "Matematik", "Türev", null,
-            EgitimUssu.Modules.Study.Domain.TestType.Subject, 20, 12, 0, 8, 4, null, takenOn, false, false, Now));
+            EgitimUssu.Modules.Study.Domain.TestType.Subject, 20, 12, 0, 8, 4, null, takenOn, Now));
         await studySource.SaveChangesAsync();
         await new StudyStatisticsProjectionHandler(dbContext, new EgitimUssu.Modules.Study.Infrastructure.StudyStatisticsReader(studySource), clock,
             new LocalCalendar("Europe/Istanbul", clock)).HandleAsync(envelope, CancellationToken.None);

@@ -4,17 +4,27 @@ using EgitimUssu.Shared.Kernel;
 
 namespace EgitimUssu.Modules.Reporting.Application;
 
-/// <summary>M14: Rapor verisinin izleyiciye ne kadar açılacağı (M15-4 gizlilik seviyelerinin rapor karşılığı).</summary>
+/// <summary>M14: Bir veri türünün izleyiciye açılıp açılmadığı. Veri türü başına ya tam ya gizli (Limited kalktı).</summary>
 public enum ReportVisibility
 {
-    /// <summary>Tam veri (öğrencinin kendisi, Admin ya da paylaşımı açık Standard).</summary>
+    /// <summary>Tam veri (öğrencinin kendisi, Admin ya da ilgili paylaşım bayrağı açık).</summary>
     Full = 1,
 
-    /// <summary>Yalnız toplamlar; seans/test kırılımı gizli.</summary>
-    Limited = 2,
-
-    /// <summary>Hiçbir çalışma verisi paylaşılmaz.</summary>
+    /// <summary>Bu veri türü paylaşılmaz.</summary>
     Hidden = 3
+}
+
+/// <summary>M14: Çalışma verisi (süre, seans) ve deneme verisi (test, performans) için ayrı görünürlük.</summary>
+public sealed record StudentReportVisibility(ReportVisibility Study, ReportVisibility Tests)
+{
+    public static StudentReportVisibility FullAccess { get; } = new(ReportVisibility.Full, ReportVisibility.Full);
+
+    public bool IsStudyShared => Study == ReportVisibility.Full;
+
+    public bool IsTestsShared => Tests == ReportVisibility.Full;
+
+    /// <summary>İki tür de gizliyse rapor üretilecek bir şey yoktur.</summary>
+    public bool IsAllHidden => !IsStudyShared && !IsTestsShared;
 }
 
 /// <summary>
@@ -23,7 +33,8 @@ public enum ReportVisibility
 /// (P08 Task 2'deki <c>ProgressPrivacyFilter</c> ile aynı ayrım, Öğrenilenler #106).
 /// <para>
 /// Öğrencinin kendisi ve Admin filtreden geçmez. Diğerleri için M15-4 <see cref="StudentPrivacy"/> okunur;
-/// veli ve öğretmen bayrakları ayrıdır, izleyicinin hangisi olduğu rolünden belirlenir.
+/// veli ve öğretmen bayrakları ayrıdır (izleyicinin hangisi olduğu rolünden belirlenir) ve her biri
+/// çalışma / deneme veri türü için ayrı bir bayraktır.
 /// </para>
 /// </summary>
 public sealed class StudentReportPrivacyGate
@@ -40,36 +51,33 @@ public sealed class StudentReportPrivacyGate
         _privacy = privacy;
     }
 
-    public async Task<ReportVisibility> ResolveAsync(Guid studentId, CancellationToken cancellationToken)
+    public async Task<StudentReportVisibility> ResolveAsync(Guid studentId, CancellationToken cancellationToken)
     {
         if (_currentUser.Roles.Contains("Admin"))
         {
-            return ReportVisibility.Full;
+            return StudentReportVisibility.FullAccess;
         }
 
         var ownerUserId = await _students.GetOwnerUserIdAsync(studentId, cancellationToken);
         if (ownerUserId is not { } studentUserId)
         {
             // Bağlı kullanıcı yok → ayar kaydı da yok; sözleşme gereği paylaşım açık.
-            return ReportVisibility.Full;
+            return StudentReportVisibility.FullAccess;
         }
 
         if (Guid.TryParse(_currentUser.UserId, out var userId) && userId == studentUserId)
         {
-            return ReportVisibility.Full;   // öğrenci kendi verisini her zaman tam görür
+            return StudentReportVisibility.FullAccess;   // öğrenci kendi verisini her zaman tam görür
         }
 
         var privacy = await _privacy.GetForUserAsync(studentUserId, cancellationToken);
-        var isShared = _currentUser.Roles.Contains("Parent")
-            ? privacy.ShareStudyDataWithParent
-            : privacy.ShareStudyDataWithTeacher;
+        var isParent = _currentUser.Roles.Contains("Parent");
+        var study = isParent ? privacy.ShareStudyDataWithParent : privacy.ShareStudyDataWithTeacher;
+        var tests = isParent ? privacy.ShareTestsWithParent : privacy.ShareTestsWithTeacher;
 
-        if (!isShared || privacy.Level == StudyPrivacyLevel.Hidden)
-        {
-            return ReportVisibility.Hidden;
-        }
-
-        return privacy.Level == StudyPrivacyLevel.Limited ? ReportVisibility.Limited : ReportVisibility.Full;
+        return new StudentReportVisibility(
+            study ? ReportVisibility.Full : ReportVisibility.Hidden,
+            tests ? ReportVisibility.Full : ReportVisibility.Hidden);
     }
 }
 
@@ -182,17 +190,20 @@ public sealed class StudentScopedReportCommandAuthorizer<TCommand> : ICommandAut
 /// <summary>
 /// M14-4: PDF indirme yetkisi. Rota yalnız <c>reportId</c> taşır; raporun hangi öğrenciye ait olduğu
 /// ancak kayıttan bilinir — yetkilendirici bu yüzden kaydı okur (bulunamazsa 404 hatası döner ki
-/// var olmayan bir rapor "yetkisiz" gibi görünmesin).
+/// var olmayan bir rapor "yetkisiz" gibi görünmesin). Erişim denetiminden sonra güncel paylaşım da denetlenir.
 /// </summary>
 public sealed class StudentReportFileAuthorizer : IQueryAuthorizer<GetStudentReportFileQuery>
 {
     private readonly IStudentReportRepository _repository;
     private readonly StudentReportAccessChecker _access;
+    private readonly StudentReportPrivacyGate _privacy;
 
-    public StudentReportFileAuthorizer(IStudentReportRepository repository, StudentReportAccessChecker access)
+    public StudentReportFileAuthorizer(
+        IStudentReportRepository repository, StudentReportAccessChecker access, StudentReportPrivacyGate privacy)
     {
         _repository = repository;
         _access = access;
+        _privacy = privacy;
     }
 
     public async Task<Result> Authorize(GetStudentReportFileQuery query, CancellationToken cancellationToken)
@@ -203,6 +214,17 @@ public sealed class StudentReportFileAuthorizer : IQueryAuthorizer<GetStudentRep
             return Result.Failure(ReportingErrors.ReportNotFound);
         }
 
-        return await _access.CheckAsync(report.StudentId, cancellationToken);
+        var access = await _access.CheckAsync(report.StudentId, cancellationToken);
+        if (access.IsFailure)
+        {
+            return access;
+        }
+
+        // PDF üretildiği andaki paylaşımla değil, indirenin ŞİMDİKİ görünürlüğüyle denetlenir: bir anahtar
+        // kapatılınca o bölümü içeren eski PDF de kapanır (spec §6.1d). Bölümü içermeyen PDF etkilenmez.
+        var visibility = await _privacy.ResolveAsync(report.StudentId, cancellationToken);
+        return (report.IncludesStudy && !visibility.IsStudyShared) || (report.IncludesTests && !visibility.IsTestsShared)
+            ? Result.Failure(ReportingErrors.ReportNoLongerShared)
+            : Result.Success();
     }
 }

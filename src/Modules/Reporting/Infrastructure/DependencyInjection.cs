@@ -30,8 +30,8 @@ public static class DependencyInjection
 
         services.AddScoped<IQueryHandler<GetTeacherMonthlyReportQuery, Result<TeacherMonthlyReportResponse>>, GetTeacherMonthlyReportQueryHandler>();
         services.AddScoped<IQueryHandler<GetTeacherFreeSlotsQuery, Result<IReadOnlyCollection<FreeSlotResponse>>>, GetTeacherFreeSlotsQueryHandler>();
-        services.AddScoped<IQueryHandler<GetStudentStudyAnalysisQuery, Result<IReadOnlyCollection<StudentStudyWeekResponse>>>, GetStudentStudyAnalysisQueryHandler>();
-        services.AddScoped<IQueryHandler<GetStudentPerformanceQuery, Result<IReadOnlyCollection<StudentPerformanceMonthResponse>>>, GetStudentPerformanceQueryHandler>();
+        services.AddScoped<IQueryHandler<GetStudentStudyAnalysisQuery, Result<StudentStudyAnalysisResponse>>, GetStudentStudyAnalysisQueryHandler>();
+        services.AddScoped<IQueryHandler<GetStudentPerformanceQuery, Result<StudentPerformanceResponse>>, GetStudentPerformanceQueryHandler>();
 
         services.AddScoped<IQueryAuthorizer<GetTeacherMonthlyReportQuery>, TeacherScopedReportAuthorizer<GetTeacherMonthlyReportQuery>>();
         services.AddScoped<IQueryAuthorizer<GetTeacherFreeSlotsQuery>, TeacherScopedReportAuthorizer<GetTeacherFreeSlotsQuery>>();

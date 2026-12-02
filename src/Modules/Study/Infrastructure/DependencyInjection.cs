@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<IStudyRepository, StudyRepository>();
         services.AddScoped<IStudyStatisticsReader, StudyStatisticsReader>();
         services.AddScoped<EgitimUssu.Shared.Contracts.IStudyDigestDirectory, StudyDigestDirectory>();
+        services.AddScoped<EgitimUssu.Shared.Contracts.IStudyTestDigestDirectory, StudyTestDigestDirectory>();
         services.AddScoped<EgitimUssu.Shared.Contracts.IStudyPlanCompletionReader, StudyPlanCompletionReader>();
 
         // Uygulama servisleri
@@ -35,7 +36,6 @@ public static class DependencyInjection
         AddStudentScopedCommandAuthorizer<RecordTestResultCommand>(services);
         AddStudentScopedCommandAuthorizer<CreateMockExamCommand>(services);
         AddStudentScopedCommandAuthorizer<UpdateStudyGoalsCommand>(services);
-        AddStudentScopedCommandAuthorizer<UpdateStudySharingCommand>(services);
         AddStudentScopedCommandAuthorizer<CreateSubjectCatalogCommand>(services);
         AddStudentScopedCommandAuthorizer<CreateStudyNoteCommand>(services);
 
@@ -50,7 +50,6 @@ public static class DependencyInjection
         AddStudentScopedQueryAuthorizer<GetStudyGoalsQuery>(services);
         AddStudentScopedQueryAuthorizer<GetStreakQuery>(services);
         AddStudentScopedQueryAuthorizer<GetAchievementsQuery>(services);
-        AddStudentScopedQueryAuthorizer<GetStudySharingQuery>(services);
         AddStudentScopedQueryAuthorizer<GetStudyDashboardQuery>(services);
 
         // Kimliği sessionId/testResultId olan istekler için özel sahiplik yetkilendiricileri
@@ -114,8 +113,6 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<UpdateStudyGoalsCommand, Result<StudyGoalResponse>>, UpdateStudyGoalsCommandHandler>();
         services.AddScoped<IQueryHandler<GetStreakQuery, Result<StreakResponse>>, GetStreakQueryHandler>();
         services.AddScoped<IQueryHandler<GetAchievementsQuery, Result<IReadOnlyCollection<AchievementResponse>>>, GetAchievementsQueryHandler>();
-        services.AddScoped<IQueryHandler<GetStudySharingQuery, Result<StudySharingResponse>>, GetStudySharingQueryHandler>();
-        services.AddScoped<ICommandHandler<UpdateStudySharingCommand, Result<StudySharingResponse>>, UpdateStudySharingCommandHandler>();
         services.AddScoped<IQueryHandler<GetStudyDashboardQuery, Result<StudyDashboardResponse>>, GetStudyDashboardQueryHandler>();
 
         // Ders/konu kataloğu

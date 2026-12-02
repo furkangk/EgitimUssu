@@ -78,9 +78,9 @@ public sealed class RealStudentWeekScenarioTests(ContainerFixture fixture)
                 await db.SaveChangesAsync();
                 // Güncel kaynak sonraki Study olayında union'ı yeniden hesaplayacak; iki profilin verisi korunmalı.
                 var study = seed.ServiceProvider.GetRequiredService<StudyDbContext>();
-                study.Add(StudySession.CreateManual(session1, from, "Mat", "Türev", 30, now, null, true, true, now));
-                study.Add(StudySession.CreateManual(session2, to, "Mat", "Türev", 60, now, null, true, true, now));
-                study.Add(new TestResult(test, from, "Mat", "Türev", null, TestType.Subject, 20, 16, 0, 4, 4, null, now, true, true, now));
+                study.Add(StudySession.CreateManual(session1, from, "Mat", "Türev", 30, now, null, now));
+                study.Add(StudySession.CreateManual(session2, to, "Mat", "Türev", 60, now, null, now));
+                study.Add(new TestResult(test, from, "Mat", "Türev", null, TestType.Subject, 20, 16, 0, 4, 4, null, now, now));
                 await study.SaveChangesAsync();
                 // Identity ölçümü: modelde profile bağlanan StudentId alanı bulunmuyor.
                 Assert.DoesNotContain(seed.ServiceProvider.GetRequiredService<IdentityDbContext>().Model.GetEntityTypes()
@@ -199,13 +199,13 @@ public sealed class RealStudentWeekScenarioTests(ContainerFixture fixture)
                 parentLink.Approve(parent, student, now); parents.Add(parentLink); await parents.SaveChangesAsync();
                 var settings = seed.ServiceProvider.GetRequiredService<SettingsDbContext>();
                 settings.Add(new UserSetting(Guid.NewGuid(), student, true, true, true, true, true, true, true, true,
-                    PrivacyLevel.Standard, SessionTerminationPolicy.KeepLatest, now)); await settings.SaveChangesAsync();
+                    true, true, SessionTerminationPolicy.KeepLatest, now)); await settings.SaveChangesAsync();
                 var assignments = seed.ServiceProvider.GetRequiredService<AssignmentsDbContext>();
                 assignments.Add(new Assignment(assignment, student, teacher, null, "Hafta ödevi", null, now.AddDays(1),
                     AssignmentStatus.Pending, null, now, null)); await assignments.SaveChangesAsync();
             }
             await Drain(factory);
-            await Json(await studentClient.PutAsJsonAsync($"/api/settings/users/{student}/study-sharing", new { shareWithTeacher=true, shareWithParent=true, consentVersion=ConsentDocuments.Version }));
+            await Json(await studentClient.PutAsJsonAsync($"/api/settings/users/{student}/study-sharing", new { shareWithTeacher=true, shareWithParent=true, shareTestsWithTeacher=true, shareTestsWithParent=true, consentVersion=ConsentDocuments.Version }));
             await Json(await studentClient.PutAsJsonAsync($"/api/study/students/{student}/goals", new { dailyGoalMinutes = 60, streakThresholdPercent = 100 }));
             foreach (var at in new[] { calendar.ToUtc(day.AddDays(-2), new TimeOnly(12, 0)),
                 calendar.ToUtc(day, new TimeOnly(1, 30)), now.AddMinutes(-1) })

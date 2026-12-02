@@ -233,7 +233,7 @@ public sealed class ParentAccessRevocationTests
         var repository = new LinkRepository(link) { KnownStudent = null };
 
         var result = await new GetChildDashboardQueryHandler(
-                repository, new SharingPrivacy(), new RichStudyDigest(), new NoUpcoming(), new NoLastLesson(),
+                repository, new SharingPrivacy(), new RichStudyDigest(), new StudentPrivacyFilterTests.NoTestDigest(), new NoUpcoming(), new NoLastLesson(),
                 new NoNotes(), new NoPayments(), new NoPaymentSummaries(), new FixedClock(Now))
             .Handle(new GetChildDashboardQuery(parentUserId, studentId), CancellationToken.None);
 
@@ -253,7 +253,7 @@ public sealed class ParentAccessRevocationTests
         var repository = new LinkRepository(link) { KnownStudent = new KnownStudent(Guid.NewGuid(), studentId, null, Now) };
 
         var result = await new GetChildDashboardQueryHandler(
-                repository, new SharingPrivacy(), new RichStudyDigest(), new NoUpcoming(), new NoLastLesson(),
+                repository, new SharingPrivacy(), new RichStudyDigest(), new StudentPrivacyFilterTests.NoTestDigest(), new NoUpcoming(), new NoLastLesson(),
                 new NoNotes(), new NoPayments(), new NoPaymentSummaries(), new FixedClock(Now))
             .Handle(new GetChildDashboardQuery(parentUserId, studentId), CancellationToken.None);
 
@@ -378,11 +378,11 @@ public sealed class ParentAccessRevocationTests
         }
     }
 
-    /// <summary>Kayıt varsa paylaşım açık ve Standard — fail-closed kuralını yalnız "kullanıcı bilinmiyor" tetiklemeli.</summary>
+    /// <summary>Kayıt varsa paylaşım açık — fail-closed kuralını yalnız "kullanıcı bilinmiyor" tetiklemeli.</summary>
     private sealed class SharingPrivacy : IStudentPrivacyDirectory
     {
         public Task<StudentPrivacy> GetForUserAsync(Guid userId, CancellationToken ct)
-            => Task.FromResult(new StudentPrivacy(true, true, StudyPrivacyLevel.Standard));
+            => Task.FromResult(new StudentPrivacy(true, true, true, true));
     }
 
     private sealed class RichStudyDigest : IStudyDigestDirectory

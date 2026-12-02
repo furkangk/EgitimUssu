@@ -16,21 +16,12 @@ public sealed record UpdateStudyGoalsCommand(
     decimal? TargetNet,
     decimal? TargetScore,
     string? Subject,
-    int StreakThresholdPercent) : ICommand<Result<StudyGoalResponse>>, IStudentScopedRequest;
+    int? StreakThresholdPercent) : ICommand<Result<StudyGoalResponse>>, IStudentScopedRequest;
 
 public sealed record GetStreakQuery(Guid StudentId) : IQuery<Result<StreakResponse>>, IStudentScopedRequest;
 
 public sealed record GetAchievementsQuery(Guid StudentId)
     : IQuery<Result<IReadOnlyCollection<AchievementResponse>>>, IStudentScopedRequest;
-
-public sealed record GetStudySharingQuery(Guid StudentId) : IQuery<Result<StudySharingResponse>>, IStudentScopedRequest;
-
-public sealed record UpdateStudySharingCommand(
-    Guid StudentId,
-    bool ShareStudyWithParent,
-    bool ShareTestsWithParent,
-    bool ShareStudyWithTeacher,
-    bool ShareTestsWithTeacher) : ICommand<Result<StudySharingResponse>>, IStudentScopedRequest;
 
 public sealed record GetStudyDashboardQuery(Guid StudentId) : IQuery<Result<StudyDashboardResponse>>, IStudentScopedRequest;
 
@@ -90,8 +81,17 @@ public sealed class UpdateStudyGoalsCommandHandler : ICommandHandler<UpdateStudy
             return Result<StudyGoalResponse>.Failure(StudyErrors.InvalidRequest);
         }
 
-        // Ö-D: Hedef net/puan takibi Premium'a özeldir. Free kullanıcı bu alanları belirleyemez.
-        if (command.TargetNet.HasValue || command.TargetScore.HasValue)
+        await _linkResolver.EnsureAsync(command.StudentId, cancellationToken);
+        var now = _clock.UtcNow;
+        var subject = string.IsNullOrWhiteSpace(command.Subject) ? null : command.Subject.Trim();
+
+        var goal = await _repository.GetActiveGoalAsync(command.StudentId, cancellationToken);
+
+        // Ö-D: Hedef net/puan takibi Premium'a özeldir. Kapı yalnız mevcut hedeften FARKLI (ve null olmayan) değerde
+        // çalışır; Premium'u bitmiş öğrenci kayıtlı net hedefini aynen yollayarak günlük/haftalık hedefini kaydedebilir.
+        var targetChanged = (command.TargetNet.HasValue && command.TargetNet != goal?.TargetNet)
+            || (command.TargetScore.HasValue && command.TargetScore != goal?.TargetScore);
+        if (targetChanged)
         {
             var tier = await _membership.CurrentTierAsync(cancellationToken);
             if (!MembershipGate.Allows(tier, PremiumFeature.TargetTracking))
@@ -100,11 +100,8 @@ public sealed class UpdateStudyGoalsCommandHandler : ICommandHandler<UpdateStudy
             }
         }
 
-        await _linkResolver.EnsureAsync(command.StudentId, cancellationToken);
-        var now = _clock.UtcNow;
-        var subject = string.IsNullOrWhiteSpace(command.Subject) ? null : command.Subject.Trim();
-
-        var goal = await _repository.GetActiveGoalAsync(command.StudentId, cancellationToken);
+        // Eşik gönderilmediyse kayıtlı değer korunur (yoksa 60).
+        var threshold = command.StreakThresholdPercent ?? goal?.StreakThresholdPercent ?? 60;
         if (goal is null)
         {
             goal = new StudyGoal(
@@ -115,13 +112,13 @@ public sealed class UpdateStudyGoalsCommandHandler : ICommandHandler<UpdateStudy
                 command.TargetNet,
                 command.TargetScore,
                 subject,
-                command.StreakThresholdPercent,
+                threshold,
                 now);
             await _repository.AddGoalAsync(goal, cancellationToken);
         }
         else
         {
-            goal.UpdateGoals(command.DailyGoalMinutes, command.WeeklyGoalMinutes, command.TargetNet, command.TargetScore, subject, command.StreakThresholdPercent, now);
+            goal.UpdateGoals(command.DailyGoalMinutes, command.WeeklyGoalMinutes, command.TargetNet, command.TargetScore, subject, threshold, now);
         }
 
         await _repository.SaveChangesAsync(cancellationToken);
@@ -202,56 +199,6 @@ public sealed class GetAchievementsQueryHandler
             .ToArray();
 
         return Result<IReadOnlyCollection<AchievementResponse>>.Success(payload);
-    }
-}
-
-public sealed class GetStudySharingQueryHandler : IQueryHandler<GetStudySharingQuery, Result<StudySharingResponse>>
-{
-    private readonly IStudyRepository _repository;
-
-    public GetStudySharingQueryHandler(IStudyRepository repository)
-    {
-        _repository = repository;
-    }
-
-    public async Task<Result<StudySharingResponse>> Handle(GetStudySharingQuery query, CancellationToken cancellationToken)
-    {
-        var link = await _repository.GetLinkAsync(query.StudentId, cancellationToken);
-        var response = new StudySharingResponse(
-            link?.ShareStudyWithParent ?? false,
-            link?.ShareTestsWithParent ?? false,
-            link?.ShareStudyWithTeacher ?? false,
-            link?.ShareTestsWithTeacher ?? false);
-        return Result<StudySharingResponse>.Success(response);
-    }
-}
-
-public sealed class UpdateStudySharingCommandHandler : ICommandHandler<UpdateStudySharingCommand, Result<StudySharingResponse>>
-{
-    private readonly IStudyRepository _repository;
-    private readonly StudyLinkResolver _linkResolver;
-    private readonly IClock _clock;
-
-    public UpdateStudySharingCommandHandler(IStudyRepository repository, StudyLinkResolver linkResolver, IClock clock)
-    {
-        _repository = repository;
-        _linkResolver = linkResolver;
-        _clock = clock;
-    }
-
-    public async Task<Result<StudySharingResponse>> Handle(UpdateStudySharingCommand command, CancellationToken cancellationToken)
-    {
-        var link = await _linkResolver.EnsureAsync(command.StudentId, cancellationToken);
-        link.UpdateSharing(
-            command.ShareStudyWithParent,
-            command.ShareTestsWithParent,
-            command.ShareStudyWithTeacher,
-            command.ShareTestsWithTeacher,
-            _clock.UtcNow);
-
-        await _repository.SaveChangesAsync(cancellationToken);
-        return Result<StudySharingResponse>.Success(new StudySharingResponse(
-            link.ShareStudyWithParent, link.ShareTestsWithParent, link.ShareStudyWithTeacher, link.ShareTestsWithTeacher));
     }
 }
 

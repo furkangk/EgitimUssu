@@ -45,7 +45,7 @@ updated: 2026-11-17
 - **Rol bazlı profil düzenleme yok** — öğretmen/öğrenci/veli profilleri ve bildirim izinlerinin tek yerden yönetimi henüz yok.
 - **Mobil bağlama kısmî** — mobil `more` feature'ı (Ayarlar/hesap) var; yalnızca çalışma-verisi paylaşımı backend'e bağlanabilir, bildirim/güvenlik ekranlarının backend'i yok.
 
-> Not: `study-sharing` ucu sahiplik authorizer'ı + `AuthenticatedUser` politikasıyla korunur; `SetStudySharingCommandHandler` kayıt yoksa **varsayılanlarla upsert** eder (tüm bildirimler açık, `Standard`, `KeepLatest`).
+> Not: `study-sharing` ucu sahiplik authorizer'ı + `AuthenticatedUser` politikasıyla korunur; `SetStudySharingCommandHandler` kayıt yoksa **varsayılanlarla upsert** eder (tüm bildirimler açık, `KeepLatest`; paylaşım bayrakları komutun değerleri).
 
 ---
 
@@ -65,20 +65,21 @@ Kaynak: `src/Modules/Settings/Domain/SettingsDomainModel.cs` (alanlar/enum'lar b
 | `HomeworkReminderEnabled` | `bool` | Ödev hatırlatması |
 | `PaymentReminderEnabled` | `bool` | Ödeme hatırlatması |
 | `WeeklySummaryEnabled` | `bool` | Haftalık özet |
-| `ShareStudyDataWithTeacher` | `bool` | Çalışma verisini öğretmenle paylaş |
-| `ShareStudyDataWithParent` | `bool` | Çalışma verisini veliyle paylaş (gizlilik) |
-| `PrivacyLevel` | `enum PrivacyLevel` | `Standard = 1`, `Limited = 2`, `Hidden = 3` |
+| `ShareStudyDataWithTeacher` | `bool` | **Çalışma** verisini (haftalık süre, seri, ders dağılımı) öğretmenle paylaş |
+| `ShareStudyDataWithParent` | `bool` | **Çalışma** verisini veliyle paylaş |
+| `ShareTestsWithTeacher` | `bool` | **Deneme** sonuçlarını öğretmenle paylaş (varsayılan `false`) |
+| `ShareTestsWithParent` | `bool` | **Deneme** sonuçlarını veliyle paylaş (varsayılan `false`) |
 | `SessionTerminationPolicy` | `enum SessionTerminationPolicy` | `KeepLatest = 1`, `TerminateOtherSessions = 2` |
 | `LastUpdatedOnUtc` | `DateTime` | Son güncelleme |
 
 **Enum'lar (kodla birebir):**
-- `PrivacyLevel { Standard = 1, Limited = 2, Hidden = 3 }`
+- ~~`PrivacyLevel`~~ **kaldırıldı (Hedefler H1):** Standard/Limited/Hidden düzeyi yerine dört bağımsız bayrak. Paylaşım artık yalnız Settings'te yönetilir; `StudentPrivacy` sözleşmesinde `Level` yoktur, yalnız dört bayrak taşır.
 - `SessionTerminationPolicy { KeepLatest = 1, TerminateOtherSessions = 2 }`
 
-**Davranış:** Constructor + `SetStudySharing(shareWithTeacher, shareWithParent, updatedOnUtc)` metodu (`ShareStudyDataWith*` + `LastUpdatedOnUtc` günceller). Diğer kategoriler için güncelleme metodu **ve domain event henüz yok** (tüm setter'lar `private`).
+**Davranış:** Constructor + `SetStudySharing(studyTeacher, testsTeacher, studyParent, testsParent, updatedOnUtc)` metodu (dört bayrak + `LastUpdatedOnUtc` günceller). Diğer kategoriler için güncelleme metodu **ve domain event henüz yok** (tüm setter'lar `private`).
 
 **Kalıcılık (DB):** şema `settings`, tablo `user_settings`.
-- `PrivacyLevel` ve `SessionTerminationPolicy` `string` enum dönüşümü (maks. 32), zorunlu; `LastUpdatedOnUtc` zorunlu.
+- `SessionTerminationPolicy` `string` enum dönüşümü (maks. 32), zorunlu; `LastUpdatedOnUtc` zorunlu.
 - Index: `UserId` **UNIQUE** → kullanıcı başına tek ayar kaydı.
 
 > Bu alanlar iki PRD ihtiyacını karşılar: **bildirim tercihleri** (M09 / M11) ve **gizlilik kontrolü** (Study "Veli ile Paylaşım" — öğrencinin verisini kimle paylaşacağını seçmesi).
@@ -103,7 +104,7 @@ Kaynak: `src/Modules/Settings/Domain/SettingsDomainModel.cs` (alanlar/enum'lar b
 | Tercihleri güncelle (upsert) | `PUT /api/settings/users/{userId:guid}` | `AuthenticatedUser` + sahiplik authorizer (self/Admin) |
 | Çalışma-verisi paylaşımı (upsert) | `PUT /api/settings/users/{userId:guid}/study-sharing` | `AuthenticatedUser` + sahiplik authorizer (self/Admin) |
 
-> **Gövde:** `SetStudySharingRequest(bool ShareWithTeacher, bool ShareWithParent)` → `SetStudySharingCommand`. Kayıt yoksa varsayılanlarla oluşturulur, varsa `SetStudySharing` ile güncellenir. Yetkisizde `shared.forbidden` (403), doğrulama hatası `settings.invalid_request` (400). Bu uç, Veli **V-B gizlilik filtresi** akışını besler ([`m09_parents.md`](m09_parents.md)).
+> **Gövde:** `{shareWithTeacher, shareWithParent, shareTestsWithTeacher, shareTestsWithParent, consentVersion}` — `ShareWith*` **çalışma**, `ShareTestsWith*` **deneme** anlamındadır. Dört bayrak **zorunludur** (`SetStudySharingRequest` alanları `bool?`): biri eksikse (eski istemci gövdesi) sessizce `false` yazılmaz, komut dispatch edilmeden `settings.invalid_request` (400) döner. Rıza: bir kitlenin (öğretmen/veli) iki bayrağından en az biri `true` ise o kitle için Identity'ye `granted`, ikisi de `false` ise `withdrawn` yazılır (`RecordStudyAsync(teacher, parent, version)`). Yanıt (`StudySharingResponse`): dört bayrak rızayla AND'li. → `SetStudySharingCommand`. Kayıt yoksa varsayılanlarla oluşturulur, varsa `SetStudySharing` ile güncellenir. Yetkisizde `shared.forbidden` (403), doğrulama hatası `settings.invalid_request` (400). Bu uç, Veli **V-B gizlilik filtresi** akışını besler ([`m09_parents.md`](m09_parents.md)).
 
 ### Eksik / Önerilen ⚠️
 
@@ -119,12 +120,12 @@ PUT  /api/settings/users/{userId}/profile           → rol bazlı profil alanla
 |------|-----|-----|
 | `userId` | `Guid` | |
 | `pushNotificationsEnabled` … `weeklySummaryEnabled` | `bool` × 6 | Bildirim bayrakları |
-| `shareStudyDataWithTeacher` / `shareStudyDataWithParent` | `bool` | Yalnız okunur — `study-sharing` ucundan değişir |
-| `privacyLevel` | `string` | `Standard` / `Limited` / `Hidden` |
+| `shareStudyDataWithTeacher` / `shareStudyDataWithParent` | `bool` | Çalışma paylaşımı; yalnız okunur — `study-sharing` ucundan değişir; rızayla AND'li |
+| `shareTestsWithTeacher` / `shareTestsWithParent` | `bool` | Deneme paylaşımı; yalnız okunur; rızayla AND'li. Kayıt yoksa dördü `false` |
 | `sessionTerminationPolicy` | `string` | `KeepLatest` / `TerminateOtherSessions` |
 | `lastUpdatedOnUtc` | `DateTime` | |
 
-> **Kayıt yoksa:** `GET` **200** + varsayılan nesne döner (`UserSetting.Default`) — kalıcı kayıt oluşturulmaz. `PUT` kayıt yoksa oluşturur ve `ShareStudyDataWith*` alanlarını **değiştirmez**.
+> **Kayıt yoksa:** `GET` **200** + varsayılan nesne döner (`UserSetting.Default`) — kalıcı kayıt oluşturulmaz. `PUT` kayıt yoksa oluşturur ve dört paylaşım bayrağını **değiştirmez**. `UpdateUserSettingsRequest`'ten `privacyLevel` alanı çıktı.
 
 > **Yetki:** Kullanıcı yalnızca **kendi** ayarını okuyup yazabilmeli. Sahiplik authorizer'ı (oturum `UserId == route userId` ya da Admin) + varsayılan reddet guard'ı zorunlu (K3). Yetki kaydı eksik kalırsa **sessiz açık erişim** riski vardır.
 
@@ -145,29 +146,25 @@ diğer refresh oturumlarını iptal eder — kullanıcı yalnız son giriş yapt
 > kayıtların zaman damgasını değiştirmez (`RefreshTokenSession.Revoke` idempotenttir).
 > Ayar kaydı yoksa politika `KeepLatest` sayılır → mevcut çok-cihaz davranışı korunur.
 
-### 3.2 Gizlilik seviyesi matrisi (M15-4)
+### 3.2 Gizlilik seviyesi matrisi (M15-4) — kaldırıldı
 
-`PrivacyLevel` artık **davranışa bağlıdır**. Veli dashboard'undaki çalışma özeti
-(`GET /api/parents/{parentUserId}/children/{studentId}/dashboard` → `study`) seviyeye göre kırpılır.
+`PrivacyLevel` (Standard/Limited/Hidden) Hedefler H1'de kaldırıldı; yerini dört bayrak aldı. Eski kayıtlar migration `SplitStudySharingDropPrivacyLevel` ile taşındı:
 
-| Seviye | `weeklyStudyMinutes` | `streakDays` | `subjectBreakdown` | `isShared` |
-|--------|----------------------|--------------|--------------------|------------|
-| `Standard` | gerçek | gerçek | gerçek | `true` |
-| `Limited` | gerçek | `0` | boş | `true` |
-| `Hidden` | `0` | `0` | boş | `false` |
+| Eski düzey | Çalışma (öğretmen/veli) | Deneme (öğretmen/veli) |
+|------------|-------------------------|------------------------|
+| `Standard` | eski bayrak değeri | eski bayrak değeri |
+| `Limited` | eski bayrak değeri | `false` |
+| `Hidden` | `false` | `false` |
 
-> **En kısıtlayıcı kazanır:** `ShareStudyDataWithParent = false` ise seviye ne olursa olsun
-> `Hidden` gibi davranılır. Ayar kaydı olmayan öğrenci `Standard` + paylaşım kapalı sayılır.
-> Sözleşme tarafı: `Shared.Contracts.StudyPrivacyLevel` (Settings'in `PrivacyLevel` enum'unun
-> modüller-arası karşılığı) ve `StudentPrivacy.Level`.
+Önce eski çalışma bayrakları denemeye kopyalanır, sonra düzeye göre kapatılır, sonra `PrivacyLevel` sütunu düşer (Down: sütun geri gelir ve görünürlüğü genişletmemek için doldurulur — çalışma açık + deneme kapalı satırlar `'Limited'`, hepsi kapalı satırlar `'Hidden'`, diğerleri `'Standard'`; iki deneme sütunu düşer). Sözleşme: `StudentPrivacy(ShareStudyDataWithParent, ShareStudyDataWithTeacher, ShareTestsWithParent, ShareTestsWithTeacher)`.
 
 ## 4. İş Kuralları
 
-1. **Kullanıcı başına tek kayıt:** `UserId` UNIQUE; ilk `GET`'te kayıt yoksa **varsayılan** (tümü açık, `Standard`, `KeepLatest`) döner veya lazımken oluşturulur.
+1. **Kullanıcı başına tek kayıt:** `UserId` UNIQUE; ilk `GET`'te kayıt yoksa **varsayılan** (bildirimler açık, paylaşım bayrakları kapalı, `KeepLatest`) döner veya lazımken oluşturulur.
 2. **Sahiplik:** Bir kullanıcı yalnızca kendi `UserSetting` kaydını görüntüleyip değiştirebilir (Admin istisna). Veli, çocuğun ayarını **değiştiremez** (yalnızca kendi tercihlerini yönetir).
 3. **Bildirim ana anahtarı önceliklidir:** `PushNotificationsEnabled == false` ise tür bazlı bayraklar açık olsa bile push gönderilmez (M11 buna saygı gösterir).
 4. **Gizlilik bayrakları görünürlüğü belirler:** `ShareStudyDataWithParent/Teacher == false` ise çalışma/performans verisi ilgili panele/rapora **yansımaz** (M08/M09/M14).
-5. **`PrivacyLevel`:** `Standard` tam görünürlük, `Limited` kısıtlı, `Hidden` minimum paylaşım. Reşit olmayan öğrenci/veli senaryolarında varsayılanlar KVKK'ya göre belirlenir.
+5. **Dört bayrak:** çalışma ve deneme, öğretmen ve veli için bağımsız açılır (`PrivacyLevel` kaldırıldı). Reşit olmayan öğrenci/veli senaryolarında varsayılanlar KVKK'ya göre belirlenir.
 6. **Oturum politikası:** `TerminateOtherSessions` seçiliyse, login sırasında kullanıcının diğer refresh oturumları (Identity `RefreshTokenSession`) sonlandırılmalı.
 7. **Güncelleme zaman damgası:** her değişiklikte `LastUpdatedOnUtc` güncellenir; (önerilen) `UserSettingsUpdatedDomainEvent` yayınlanır.
 
@@ -185,7 +182,7 @@ Bildirim üretimi (M11):
       → kapalıysa kanal/tür atlanır
 
 Veri paylaşımı (M08/M09/M14):
-   Study/Rapor okuması → ShareStudyDataWith* + PrivacyLevel kontrolü → görünürlük
+   Study/Rapor okuması → dört paylaşım bayrağı kontrolü → görünürlük
 
 Güvenlik (Identity):
    Login → SessionTerminationPolicy == TerminateOtherSessions ? diğer oturumları sonlandır
@@ -199,7 +196,7 @@ Güvenlik (Identity):
 
 - **Ayarlar ana ekranı (`more`/Settings):** bölümler — Bildirimler, Gizlilik, Güvenlik, Profil. Mevcut `more` feature'ı gerçek `/api/settings` backend'ine bağlanmalı. Marka rengi `0xFF082B4F`.
 - **Bildirim tercihleri:** push/e-posta ana anahtarları + tür bazlı (yaklaşan ders, ödev, ödeme, haftalık özet) switch'ler → `PUT /notifications`.
-- **Gizlilik ve veri paylaşımı:** "Çalışma verimi öğretmenle/veliyle paylaş" switch'leri + `PrivacyLevel` seçici → `PUT /privacy`.
+- **Gizlilik ve veri paylaşımı:** "Çalışma verimi / Deneme sonuçlarım — öğretmenle/veliyle paylaş" switch'leri → `PUT /study-sharing`.
 - **Güvenlik:** "Yeni girişte diğer oturumları kapat" (`SessionTerminationPolicy`) → `PUT /security`.
 - **Profil düzenleme (rol bazlı):** öğretmen/öğrenci/veli profil alanları ve bildirim izinleri ([`../roles/ogretmen.md`](../roles/ogretmen.md), [`../roles/ogrenci.md`](../roles/ogrenci.md), [`../roles/veli.md`](../roles/veli.md)) → `PUT /profile`.
 
@@ -225,7 +222,7 @@ Güvenlik (Identity):
 3. **Notifications (M11) entegrasyonu** — tercihlere göre filtreleme/kanal seçimi.
 4. **Rol bazlı profil düzenleme** — öğretmen/öğrenci/veli profilleri + bildirim izinleri tek ekrandan.
 5. **Mobil ayarlar ekranı** — `more` feature'ını gerçek backend'e bağla (şu an yalnızca `study-sharing` bağlanabilir).
-6. **`PrivacyLevel`'in Study/Rapor akışına bağlanması** — `ShareStudyDataWith*` ✅ `IStudentPrivacyDirectory` read-contract'ı ile diğer modüllere açık (M08/M09/M14); `PrivacyLevel` kademesi henüz uygulanmıyor.
+6. ✅ **Düzeltildi (Hedefler H1):** `PrivacyLevel` kaldırıldı; dört bayrak (`ShareStudyDataWith*`, `ShareTestsWith*`) `IStudentPrivacyDirectory` ile M08/M09/M14'e açık.
 7. **Oturum sonlandırma politikasının Identity login akışına bağlanması.**
 8. **Üyelik (M17) ile reklam/limit tercihleri ilişkisi.**
 
@@ -245,7 +242,7 @@ Güvenlik (Identity):
 
 ---
 
-*Ayarlar ve Güvenlik Modülü (M15) — EğitimÜssü Detaylı Tasarım | Güncelleme: 2026-11-17*
+*Ayarlar ve Güvenlik Modülü (M15) — EğitimÜssü Detaylı Tasarım | Güncelleme: 2026-11-28*
 
 
 ### P19 Task 6 — Toplu bildirim tercihleri
@@ -266,6 +263,6 @@ Mobil SettingsPanel, seçim/switch kontrollerinin ihtiyaç duyduğu Material kat
 
 ## P21 T7 — Gerçek hesap ve amaç bazlı rıza
 
-Etkin çalışma paylaşımı `ayar && son_geçerli_amaç_rızası`dır. Ayar veya grant yoksa false/false; eski bool=true kayıtlarından rıza türetilmez. `PUT /users/{id}/study-sharing` consentVersion=v0-taslak ister ve yalnız kullanıcı kendisi için karar verir. Identity rıza kaydı önce kalıcılaşır, sonra Settings yazılır. Geri alma kaydı sonrasında Settings yazımı hata verse veya eski grant’in Settings yazımı geç bitse erişim kapalı kalır. GET ve genel ayar güncelleme yanıtları da etkin değerleri döner. Bildirim tercihi ve PrivacyLevel mevcut davranışını korur; Standard paylaşım izni yaratmaz.
+Etkin çalışma paylaşımı `ayar && son_geçerli_amaç_rızası`dır. Ayar veya grant yoksa false/false; eski bool=true kayıtlarından rıza türetilmez. `PUT /users/{id}/study-sharing` consentVersion=v0-taslak ister ve yalnız kullanıcı kendisi için karar verir. Identity rıza kaydı önce kalıcılaşır, sonra Settings yazılır. Geri alma kaydı sonrasında Settings yazımı hata verse veya eski grant’in Settings yazımı geç bitse erişim kapalı kalır. GET ve genel ayar güncelleme yanıtları da etkin değerleri döner. Bildirim tercihi mevcut davranışını korur. (`PrivacyLevel` 2026-11-28'de kaldırıldı, bkz. §3.2; rıza artık dört bayraktan türetilir.)
 
-Güncelleme: 2026-11-17
+Güncelleme: 2026-11-28

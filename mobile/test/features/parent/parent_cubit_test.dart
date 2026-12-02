@@ -1,4 +1,5 @@
 import 'package:egitim_ussu_mobile/core/network/api_exception.dart';
+import 'package:egitim_ussu_mobile/features/parent/data/models/parent_models.dart';
 import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_cubit.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_state.dart';
@@ -10,6 +11,34 @@ import 'package:flutter_test/flutter_test.dart';
 /// kendiliğinden ekleyip verisine erişemez. Cubit bunu "yalnızca onaylı çocuk seçilir"
 /// kuralıyla uygular; onaysız bağ varken panel açılmaz.
 void main() {
+  test('dashboard tests alanı ayrıştırılır', () {
+    final dashboard = ParentMappers.dashboard(<String, dynamic>{
+      'studentId': 's',
+      'tests': <String, dynamic>{
+        'isShared': true,
+        'items': <dynamic>[
+          <String, dynamic>{
+            'title': 'TYT · Genel deneme',
+            'net': 78.5,
+            'takenOnUtc': '2026-11-24T09:00:00Z',
+          },
+        ],
+      },
+    });
+
+    expect(dashboard.tests.isShared, isTrue);
+    expect(dashboard.tests.items.single.title, 'TYT · Genel deneme');
+    expect(dashboard.tests.items.single.net, 78.5);
+    expect(dashboard.tests.items.single.takenOnUtc, DateTime.utc(2026, 11, 24, 9));
+  });
+
+  test('dashboard tests alanı yoksa paylaşılmıyor sayılır', () {
+    final dashboard = ParentMappers.dashboard(<String, dynamic>{'studentId': 's'});
+
+    expect(dashboard.tests.isShared, isFalse);
+    expect(dashboard.tests.items, isEmpty);
+  });
+
   group('ParentCubit.load', () {
     test('yalnızca onaylı çocuğu seçer ve panelini yükler', () async {
       final repository = _FakeParentRepository(

@@ -28,10 +28,10 @@ updated: 2026-11-28
 ### ✅ Var olan (uçtan uca — 2026-07-04'te inşa edildi)
 - **Ç-06 (2026-07-19):** `StudySession`'a `LessonId` (Guid?, plana gevşek bağ — FK yok) eklendi; `POST /sessions/start` ve `/sessions/manual` opsiyonel `lessonId`/`subjectId`/`topicId` alır (`subjectId`/`topicId` verilirse katalogdan ad çözülüp `Subject`/`Topic` denormalize saklanır). Study, `IStudyPlanCompletionReader` (Shared/Contracts) sözleşmesini **yayınlar** (`StudyPlanCompletionReader`: tamamlanmış + `LessonId`'li seanslardan (LessonId, tarih)) → Scheduling takvim occurrence'ının `completed` rozetini doldurur. Migration `AddLessonIdToStudySession`. **P16 T5 / N-11 (2026-11-15):** tarih seans başlangıcının **Türkiye yerel günüdür** ve aralık yerel günlerin UTC karşılığıyla süzülür (sözleşme tarihleri yerel; Salı 01:30 TR seansı Salı).
 - **Domain** (`Domain/StudyDomainModel.cs`): `StudySession` (kronometre; start/pause/resume/complete/discard, mola muhasebesi), `TestResult` (net doğrulama + hesabı; opsiyonel `MockExamId`), `MockExam` (çok dersli deneme; net toplama), `StudyGoal`, `StudyStreak` (`RegisterStudyDay`), `Achievement` (katalog) + `StudentAchievement` (kazanım), `StudyTopic` (konu rollup), `StudentSubjectCatalog` + `StudentTopicCatalog` (öğrencinin tanımladığı ders/konu kataloğu), `StudyStudent` (öğrenci↔kullanıcı bağı + paylaşım tercihleri). Enum'lar: `StudySessionStatus`, `StudySessionSource`, `TestType`, `AchievementCategory`. Domain olayları: `StudySessionStarted/Completed`, `TestResultRecorded`, `StudyGoalUpdated`, `StreakMilestoneReached`, `StreakBroken`, `AchievementEarned` (Outbox'a düşer).
-- **Application (CQRS)** (`StudyContracts/SessionFeatures/TestFeatures/ProgressFeatures/Policies`): Start/Pause/Resume/Complete/Discard/Manual seans komutları; RecordTest; UpdateGoals; UpdateSharing. Sorgular: session, list-sessions, weekly-summary, test, list-tests, net-trend, goals, streak, achievements, sharing, dashboard. `StudyCompletionService` (konu rollup + streak + başarım değerlendirme), `AchievementEvaluator`, `StudyOwnershipGuard`/`StudyLinkResolver`.
+- **Application (CQRS)** (`StudyContracts/SessionFeatures/TestFeatures/ProgressFeatures/Policies`): Start/Pause/Resume/Complete/Discard/Manual seans komutları; RecordTest; UpdateGoals. Sorgular: session, list-sessions, weekly-summary, test, list-tests, net-trend, goals, streak, achievements, dashboard. `StudyCompletionService` (konu rollup + streak + başarım değerlendirme), `AchievementEvaluator`, `StudyOwnershipGuard`/`StudyLinkResolver`.
 - **Infrastructure**: `StudyDbContext` 8 `DbSet` + EF config'ler (snake_case, enum→string), `StudyRepository` (tek unit-of-work), `AddStudyModule` DI, `StudyDesignTimeDbContextFactory`, **`InitialStudy` migration** (`study` şeması + achievement katalog seed'i 10 rozet).
 - **API** (`API/StudyModule.cs`): §3'teki tüm uçlar, `AuthenticatedUser` politikası, sahiplik yetkilendirmesi, hata→HTTP eşlemesi.
-- **Mobil** (`mobile/lib/features/study/`): `student-home` (dashboard), `study/timer`, `study/test`, `study/goals` (+paylaşım), `study/history` (G3: ay ısı takvimi + seçili günün seansları, yerinde düzenle/sil/elle ekle; Testler: net farkı + yerinde düzenle/sil), `study/achievements`. Rol bazlı `redirect` (öğrenci → `/student-home`). Self-register: profil yoksa `SelfRegistered` olarak otomatik oluşturulur.
+- **Mobil** (`mobile/lib/features/study/`): `student-home` (dashboard), `study/timer`, `study/test`, `student/goals-overview` (Hedefler H1: kartlarda yerinde hedef düzenleme + "Kimler görebilir?" paylaşım kartı — paylaşım M15'te; eski `study/goals` buraya yönlenir), `study/history` (G3: ay ısı takvimi + seçili günün seansları, yerinde düzenle/sil/elle ekle; Testler: net farkı + yerinde düzenle/sil), `study/achievements`. Rol bazlı `redirect` (öğrenci → `/student-home`). Self-register: profil yoksa `SelfRegistered` olarak otomatik oluşturulur.
 
 ### ✅ Doğrulama (2026-07-04, InMemory + gerçek uçlar)
 Öğrenci kaydı → self profil → start/pause/resume/complete (mola muhasebesi), tek-aktif-seans **409**, manuel giriş, **test net=28** (30−8/4), günlük/haftalık özet, streak=1, dashboard, paylaşım güncelleme ve **sahiplik izolasyonu (başka öğrenci 403)** uçtan uca doğrulandı. Not: başarım kazanımı katalog seed'i migration ile geldiği için Postgres'te devrededir (InMemory'de seed uygulanmaz).
@@ -40,7 +40,7 @@ updated: 2026-11-28
 - **Sahiplik modeli:** Study, kendi sınırı içinde `StudyStudent` bağını **ilk yazımda oturum kullanıcısına** bağlar. Manuel öğrenci hijack'ini tümüyle kapatmak için M03 `StudentProfileCreated` integration event tüketimi eklenmeli.
 - **Yerel gün (streak):** P16 T1 / K-19 — gün hesapları sabit `UTC+3` yerine `ILocalCalendar` üzerinden yapılır ([backend.md §5.1](../architecture/backend.md)); dilim `Localization:TimeZone` (varsayılan `Europe/Istanbul`), kullanıcı başına dilim P24'te. Streak gün sınırı yerel 04:00'tir (`StudyLocalTime.StudyDay`, `ILocalCalendar` uzantısı); istatistik/haftalık özet ve "bugün" ise yerel gece yarısı tabanlıdır (`ToLocalDate` / `DayRangeUtc`). `StudyCompletionService`, `WeeklySummaryQueryHandler`, `GetStreakQueryHandler`, `GetStudyDashboardQueryHandler` takvimi enjekte eder.
 - **Konu sözlüğü:** `Subject/Topic` serbest metin; M15 müfredat sözlüğüne bağlanmalı.
-- **Veli/öğretmen okuma yolu:** Paylaşım bayrakları (`IsSharedWith*`) kayıtlarda tutulur; M09/öğretmen görünümünün bunları okuması bağ + integration event ile tamamlanacak.
+- **Veli/öğretmen okuma yolu:** Paylaşım M08'de tutulmaz; tek sahibi M15 (Settings) `user_settings` bayraklarıdır (`IStudentPrivacyDirectory`). Eski M08 kayıt/bağ bayrakları (`IsSharedWith*`, `StudyStudent.Share*With*`) ve `GET`/`PUT /students/{studentId}/sharing` uçları kaldırıldı (migration `DropLegacyStudySharing`).
 
 ---
 
@@ -73,8 +73,6 @@ updated: 2026-11-28
 | `LastResumedAtUtc` | `DateTime?` | — | Son devam/başlama anı (aktif dilim ölçümü için) |
 | `PersonalNote` | `string?` | — | Seans sonu kişisel not |
 | `Source` | `StudySessionSource` | ✓ | `Stopwatch` (kronometre) / `Manual` (sonradan giriş) |
-| `IsSharedWithParent` | `bool` | ✓ | Bu seans veliyle paylaşılsın mı (gizlilik) |
-| `IsSharedWithTeacher` | `bool` | ✓ | Bu seans bağlı öğretmenle paylaşılsın mı (gizlilik) |
 | `CreatedOnUtc` | `DateTime` | ✓ | Kayıt anı |
 | `UpdatedOnUtc` | `DateTime` | ✓ | Son güncelleme |
 
@@ -114,8 +112,6 @@ public enum StudySessionSource { Stopwatch = 1, Manual = 2 }
 | `PenaltyDivisor` | `int` | ✓ | Net katsayısı (varsayılan 4; M15'ten konfigüre edilir) |
 | `DurationMinutes` | `int?` | — | Testin çözüm süresi |
 | `TakenOnUtc` | `DateTime` | ✓ | Testin çözüldüğü tarih |
-| `IsSharedWithParent` | `bool` | ✓ | Gizlilik bayrağı |
-| `IsSharedWithTeacher` | `bool` | ✓ | Gizlilik bayrağı |
 | `CreatedOnUtc` | `DateTime` | ✓ | |
 
 **Davranış:** ctor doğrulama — `Correct + Wrong + Blank == TotalQuestions` (aksi halde domain exception).
@@ -254,7 +250,7 @@ hem M10 `TopicMastery` ile hizalamada kullanılır.
 
 ## 3. API Sözleşmesi (✅ Kodda) — `/api/study`
 
-> Not (koddan): manuel seans `POST /sessions/manual`; seans iptali `POST /sessions/{id}/discard`; paylaşım `GET`/`PUT /students/{studentId}/sharing`. `by-user` yerine öğrenci StudentId'si M03 `GET /api/students/profiles/by-user/{userId}` ile çözülür (mobil self-register).
+> Not (koddan): manuel seans `POST /sessions/manual`; seans iptali `POST /sessions/{id}/discard`; paylaşım uçları kaldırıldı (paylaşım M15'tedir). `by-user` yerine öğrenci StudentId'si M03 `GET /api/students/profiles/by-user/{userId}` ile çözülür (mobil self-register).
 
 > Tümü auth gerektirir; öğrenci yalnızca **kendi** `StudentId`'sine ait verilere erişir (sahiplik politikası).
 > Veli/öğretmen erişimi gizlilik bayraklarına ve onaylı bağa tabidir (bkz. İş Kuralları 4.5).
@@ -314,11 +310,14 @@ GET    /api/study/students/{studentId}/mock-exams?examType=&limit=
 > `GET mock-exams`: `examType` büyük/küçük harf duyarsız süzer; `limit` varsayılan 20, 1–100 aralığına kırpılır; Free üyelikte yalnız son 30 gün döner (`MembershipGate.ClampFrom`, `test-results` ile aynı), Premium sınırsız. Mobil "önceki denemene göre" karşılaştırması için eklendi.
 > `mock-exams`'te her ders satırının böleni: açık `penaltyDivisor` > yoksa satırın `targetExam`'ı > yoksa denemenin `examType`'ından türetilir.
 
+**Veli paneli özeti (modüller arası, HTTP değil):** `IStudyTestDigestDirectory.GetRecentAsync(studentId, take)` (`Shared.Contracts`, `StudyTestDigestDirectory` uygular) son deneme/test sonuçlarını `StudyTestDigestItem(Title, Net, TakenOnUtc)` olarak yeniden eskiye döner; Parents dashboard'u `take: 5` ile çağırır ve yalnız öğrencinin `ShareTestsWithParent` bayrağı açıksa. Satırları `StudyTestDigestComposer` kurar: genel deneme (`MockExam`) **tek satır** "{ExamType} · Genel deneme" (net = `TotalNet`; ona bağlı `MockExamId`'li ders sonuçları ayrıca listelenmez); tekil test "{Ders} · {tür}" (Branch "Branş denemesi", General "Genel deneme", Subject "Ders denemesi", Topic "Konu testi").
+
 ### 3.3 Hedef, streak, başarım
 ```
 GET    /api/study/students/{studentId}/goals                    → 200 aktif hedefler
 PUT    /api/study/students/{studentId}/goals
-       body: { dailyGoalMinutes, weeklyGoalMinutes?, targetNet?, targetScore?, subject? }
+       body: { dailyGoalMinutes, weeklyGoalMinutes?, targetNet?, targetScore?, subject?, streakThresholdPercent? }
+       (streakThresholdPercent gönderilmezse kayıtlı eşik korunur; kayıt yoksa 60)
                                                                 → 200
 GET    /api/study/students/{studentId}/streak                   → 200 { current, longest, lastStudiedOn, todayProgress }
 GET    /api/study/students/{studentId}/achievements             → 200 kazanılan + ilerleme
@@ -326,12 +325,7 @@ GET    /api/study/students/{studentId}/dashboard                → 200 birleşi
 ```
 
 ### 3.4 Gizlilik (paylaşım kontrolü)
-```
-GET    /api/study/students/{studentId}/sharing                  → 200 mevcut paylaşım tercihleri
-PUT    /api/study/students/{studentId}/sharing
-       body: { shareStudyWithParent, shareTestsWithParent,
-               shareStudyWithTeacher, shareTestsWithTeacher }   → 200
-```
+M08'de paylaşım ucu yoktur; öğrenci paylaşımı M15 `PUT /api/settings/users/{userId}/study-sharing` ile yönetir (bkz. [m15_settings.md](m15_settings.md)). Eski `GET`/`PUT /api/study/students/{studentId}/sharing` kaldırıldı (404).
 > Bu tercihler M15 (Settings) bayraklarıyla senkron tutulur; M09 (Parents) ve öğretmen görünümü bunları okur.
 
 ### 3.5 Ders/konu kataloğu (✅ Kodda)
@@ -391,7 +385,7 @@ DELETE /api/study/notes/{noteId}                                       → 200
 - Günlük hedef karşılandığında dashboard ilerlemesi tamamlandı döner; seri rozetleri uygun günlerin ardışıklığından değerlendirilir.
 
 ### 4.5 Gizlilik & paylaşım (PRD §M08 "Veli ile Paylaşım")
-- Öğrenci, her veri türü için (çalışma süresi / test) veli ve öğretmenle paylaşımı **ayrı ayrı** kontrol eder (`IsSharedWith*` bayrakları + M15 tercihleri).
+- Öğrenci, her veri türü için (çalışma süresi / test) veli ve öğretmenle paylaşımı **ayrı ayrı** kontrol eder (tek kaynak M15 tercihleri; M08'de kayıt başına bayrak tutulmaz).
 - **Reşit olmayan öğrenci:** veli erişimi varsayılan **açık** (KVKK velayet ilkesi); reşit öğrencide varsayılan **kapalı**, paylaşım öğrenci onayına tabi (bkz. `m09_parents.md`).
 - Öğretmen yalnızca **bağlı olduğu** öğrencinin, paylaşıma açık verisini görür.
 
@@ -422,7 +416,7 @@ DELETE /api/study/notes/{noteId}                                       → 200
 
 **Uygulama:**
 - Geçmiş sorguları (`ListStudySessions`, `ListTestResults`, `NetTrend`) Free'de `fromUtc = Max(istenen, now − 30 gün)`'e kısılır (`MembershipGate.ClampFrom`); Premium sınırsız.
-- `UpdateStudyGoals`'ta `TargetNet`/`TargetScore` set edilmişse ve tier Free ise `study.premium_required` (**HTTP 402**) döner.
+- `UpdateStudyGoals`'ta `TargetNet`/`TargetScore` null değilse **ve mevcut aktif hedeften farklıysa** ve tier Free ise `study.premium_required` (**HTTP 402**) döner. Kayıtlı net/puan aynen yeniden gönderilirse (Premium'u bitmiş öğrenci günlük/haftalık hedefini kaydederken) kapı çalışmaz ve hedef silinmez. Seri eşiği (`streakThresholdPercent`) istekte yoksa `istek ?? kayıtlı ?? 60` uygulanır; her kayıtta 60'a sıfırlanmaz.
 - Tier çözümü (`StudyMembershipResolver`): bu uçlar sahiplik kapısıyla korunduğundan erişen = öğrencinin kendisi; oturum kullanıcısının tier'ı okunur. **Admin → Premium** (tam erişim).
 - Aylık analiz / konu zayıflık / streak dondurma için `MembershipGate.Allows(tier, PremiumFeature.…)` mekanizması hazırdır; ilgili endpoint'ler eklendiğinde bağlanır.
 
@@ -472,9 +466,9 @@ RegisterStudyDay → seri devam/kırılma → StreakMilestoneReached / StreakBro
 - `manual_session` — kronometresiz geçmiş çalışma girişi (`study_history` ve K6 ile kronometrenin Kayıtlarım sekmesi; aynı uç).
 - `test_entry` — deneme/test girişi (Deneme gir T1): Konu/Branş → `POST test-results`; Genel deneme → sınav listesi (17 sınav) + Diğer → `POST students/{id}/mock-exams`; Boş kendiliğinden hesaplanır; kayıt sonrası özet + "önceki" karşılaştırması (`test-results` / `GET mock-exams`).
 - `test_performance` — konu/ders bazlı net trend grafiği (artış/azalış).
-- `goals_streak` — günlük/haftalık hedef belirleme, streak ve kişisel rekor, motivasyon.
+- `goals_streak` — günlük/haftalık hedef belirleme, streak ve kişisel rekor, motivasyon. **Kodda (2026-11-28):** `/student/goals-overview` H1 — günlük/haftalık/net kartları yerinde düzenlenir; mobil `StudyGoal.streakThresholdPercent`'i yalnız ipucu için okur, PUT'ta göndermez; düzenlenmeyen alanlar (ücretsiz üyede kayıtlı `targetNet` dahil) aynen gönderilir. Ayrıntı [`../pages/study_student.md`](../pages/study_student.md).
 - `achievements` — R2 (2026-11-28): seçili rozet paneli + vitrin; kilitli rozette kalan miktar istemcide tür + eşik − değerden hesaplanır ("19 sa 20 dk daha"), backend değişmedi.
-- `study_privacy` — veli/öğretmenle paylaşım anahtarları (M15 ile senkron).
+- `study_privacy` — veli/öğretmenle paylaşım anahtarları. **Kodda (2026-11-28):** tek kaynak M15; Hedefler ve Gizlilik ekranları ortak `StudySharingCard`'ı kullanır, mobil `StudyRepository`'de paylaşım çağrısı yoktur.
 
 ---
 
@@ -491,7 +485,7 @@ PRD §Faz 2: "Öğrenci kendi çalışmalarını öğretmen olmadan takip eder."
 - [x] Günlük/haftalık **hedef** belirlenebilir; bugünkü ilerleme görünür.
 - [x] **Streak** (mevcut + rekor) hesaplanır ve gösterilir; seri kırılınca `StreakBrokenDomainEvent` (Outbox) tetiklenir.
 - [x] **Başarım rozeti** seti (10 rozet) tanımlı; kazanımda `AchievementEarnedDomainEvent` yükseltilir. (M11 kutlama bildirimi ⚠️ bekliyor.)
-- [x] Öğrenci, çalışma/test verisinin veli ve öğretmenle **paylaşımını ayrı ayrı** açıp kapatabilir (`sharing`).
+- [x] Öğrenci, çalışma/test verisinin veli ve öğretmenle **paylaşımını ayrı ayrı** açıp kapatabilir (M15 `study-sharing`).
 - [x] Bireysel plan ile özel ders çakışmasında **özel ders öncelikli** ve öğrenciye uyarı gösterilir (oluşturmada 409; sonradan oluşan çakışmada `ConflictsWithLesson` + mobil uyarı etiketi — M04-2/M08-1, 2026-09-04).
 
 ---
@@ -505,7 +499,7 @@ PRD §Faz 2: "Öğrenci kendi çalışmalarını öğretmen olmadan takip eder."
 2. **Application (CQRS)** — Start/Pause/Resume/Complete/Discard, RecordTest, UpdateGoals komutları; weekly-summary, net-trend, dashboard, streak sorguları; repository arayüzleri; sahiplik politikası.
 3. **Infrastructure** — `StudyDbContext` `DbSet`'leri, EF konfigürasyonları, **`study` şeması migration'ı**, repository implementasyonları, Integration event publish/handler.
 4. **API endpoint'leri** — Bölüm 3'teki sözleşme + auth + sahiplik kontrolü.
-5. **Gizlilik entegrasyonu** — M15 (Settings) paylaşım bayraklarıyla senkron `sharing` endpoint'i.
+5. **Gizlilik entegrasyonu** — paylaşım tek kaynağı M15 (Settings) bayraklarıdır; M08 kendi `sharing` ucunu taşımaz.
 6. **Çakışma uyarısı** — M04 (Scheduling) ile özel ders önceliği kuralının yüzeye çıkarılması.
 7. **Konu sözlüğü** — serbest metin `Subject/Topic` yerine M15 müfredat sözlüğüne bağlama (M10 ile hizalı).
 8. **Mobil `study` feature** — Bölüm 6 ekranları + öğrenci dashboard navigasyonu.
@@ -610,3 +604,11 @@ Free üyelikte `MembershipGate.ClampFrom` son 30 günü döndürdüğü için ta
 *Güncelleme: 2026-11-28 — Deneme gir T1: `GET /students/{studentId}/mock-exams` liste ucu (Study uç sayısı 38 → 39).*
 
 *Güncelleme: 2026-11-28 — Derslerim D3-A: çakışan kendi dersi kartı "Çakışıyor" hapı + "Özel dersinle çakışıyor" satırıyla gösterilir.*
+
+*Güncelleme: 2026-11-28 — Hedefler H1 Task 3: `IStudyTestDigestDirectory` (veli paneli deneme sonuçları özeti).*
+
+*Güncelleme: 2026-11-28 — Eski M08 paylaşım mekanizması kaldırıldı: `StudyStudent.Share*With*`, `StudySession`/`TestResult` `IsSharedWith*`, `GET`/`PUT /students/{id}/sharing` ve yanıt alanları (migration `DropLegacyStudySharing`); paylaşımın tek sahibi M15'tir.  Sürümsüz kaldırma istisnası: `api_versioning.md` §7.*
+
+*Güncelleme: 2026-11-28 — Hedef kaydı: seri eşiği gönderilmezse korunur; Premium kapısı yalnız mevcut hedeften farklı net/puan değerinde çalışır.*
+
+*Güncelleme: 2026-11-28 — Mobil: `StudySharing` / `getSharing` / `updateSharing` kaldırıldı; `StudyGoal.streakThresholdPercent` okunur (varsayılan 60); Hedefler sayfası H1.*

@@ -1,7 +1,9 @@
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:egitim_ussu_mobile/features/settings/domain/settings_contracts.dart';
 import 'package:egitim_ussu_mobile/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:egitim_ussu_mobile/features/settings/presentation/sharing/study_sharing_card.dart';
 import 'package:egitim_ussu_mobile/features/settings/presentation/widgets/settings_widgets.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/student_scope.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/legal_text_sheet.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
@@ -27,13 +29,14 @@ class PrivacySettingsPage extends StatelessWidget {
       create: (_) => (cubit ?? SettingsCubit.create())
         ..setLocalizations(l)
         ..load(userId),
-      child: _PrivacyView(setupFailed: setupFailed),
+      child: _PrivacyView(userId: userId, setupFailed: setupFailed),
     );
   }
 }
 
 class _PrivacyView extends StatelessWidget {
-  const _PrivacyView({required this.setupFailed});
+  const _PrivacyView({required this.userId, required this.setupFailed});
+  final String userId;
   final bool setupFailed;
   @override
   Widget build(BuildContext context) {
@@ -54,16 +57,6 @@ class _PrivacyView extends StatelessWidget {
               onRetry: c.refresh,
             );
           }
-          final titles = {
-            PrivacyLevel.standard: l.p21privacy_standard,
-            PrivacyLevel.limited: l.p21privacy_limited,
-            PrivacyLevel.hidden: l.p21privacy_hidden,
-          };
-          final hints = {
-            PrivacyLevel.standard: l.p21privacy_standardHint,
-            PrivacyLevel.limited: l.p21privacy_limitedHint,
-            PrivacyLevel.hidden: l.p21privacy_hiddenHint,
-          };
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
@@ -84,41 +77,13 @@ class _PrivacyView extends StatelessWidget {
                 child: Text(l.p21consent_sharing),
               ),
               SettingsHint(l.p21consent_draft),
-              SwitchListTile(
-                title: Text(l.p21consent_teacher),
-                value: s.shareStudyDataWithTeacher,
-                onChanged: state.isSaving
-                    ? null
-                    : (v) => c.setStudySharing(
-                        teacher: v,
-                        parent: s.shareStudyDataWithParent,
-                      ),
-              ),
-              SwitchListTile(
-                title: Text(l.p21consent_parent),
-                value: s.shareStudyDataWithParent,
-                onChanged: state.isSaving
-                    ? null
-                    : (v) => c.setStudySharing(
-                        teacher: s.shareStudyDataWithTeacher,
-                        parent: v,
-                      ),
+              _PrivacySharingSection(
+                userId: userId,
+                value: s.sharing,
+                busy: state.isSaving,
+                onChanged: c.setStudySharing,
               ),
               SettingsHint(l.p21consent_withdrawHint),
-              const SizedBox(height: 18),
-              SettingsSectionTitle(l.p21privacy_scope),
-              SettingsPanel(
-                children: [
-                  for (final level in PrivacyLevel.values)
-                    SettingsChoiceRow(
-                      title: titles[level]!,
-                      subtitle: hints[level]!,
-                      selected: s.privacyLevel == level,
-                      isSaving: state.isSaving,
-                      onTap: () => c.setPrivacyLevel(level),
-                    ),
-                ],
-              ),
               const SizedBox(height: 18),
               SettingsSectionTitle(l.p21privacy_sessions),
               SettingsPanel(
@@ -141,6 +106,70 @@ class _PrivacyView extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Paylaşım kartı + kişi adları. Adlar oturumdaki kullanıcının öğrenci profil
+/// kimliğiyle yüklenir.
+class _PrivacySharingSection extends StatefulWidget {
+  const _PrivacySharingSection({
+    required this.userId,
+    required this.value,
+    required this.busy,
+    required this.onChanged,
+  });
+
+  final String userId;
+  final StudySharingChoice value;
+  final bool busy;
+  final Future<bool> Function(StudySharingChoice) onChanged;
+
+  @override
+  State<_PrivacySharingSection> createState() => _PrivacySharingSectionState();
+}
+
+class _PrivacySharingSectionState extends State<_PrivacySharingSection> {
+  SharingPeople _people = SharingPeople.empty;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  /// Veli/öğretmen uçları öğrenci **profil** kimliği ister (oturum kullanıcı
+  /// kimliği değil). Profil yoksa (öğretmen/veli) ya da sorgu hata verirse kart
+  /// boş kişilerle çalışır.
+  Future<void> _load() async {
+    String? profileId;
+    try {
+      profileId = await StudentScope.existing(widget.userId);
+    } catch (_) {
+      profileId = null;
+    }
+    if (profileId == null) return;
+    final people = await loadSharingPeople(profileId);
+    if (mounted) setState(() => _people = people);
+  }
+
+  void _toast(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return StudySharingCard(
+      value: widget.value,
+      busy: widget.busy,
+      people: _people,
+      onChanged: widget.onChanged,
+      onToast: _toast,
+      hint: l.sharing_hintPrivacy,
+      closeLocation: l.sharing_locGoals,
     );
   }
 }

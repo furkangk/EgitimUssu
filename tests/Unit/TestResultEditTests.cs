@@ -10,7 +10,7 @@ public sealed class TestResultEditTests
     public void Edit_RecomputesNet()
     {
         var t = new TestResult(Guid.NewGuid(), Guid.NewGuid(), "Mat", null, null, TestType.Subject,
-            20, 10, 8, 2, 4, null, Now, false, false, Now);
+            20, 10, 8, 2, 4, null, Now, Now);
         // İlk net = 10 - 8/4 = 8
         Assert.Equal(8m, t.Net);
         t.Edit("Mat", null, null, TestType.Subject, 20, 16, 4, 0, 4, null, Now, Now);

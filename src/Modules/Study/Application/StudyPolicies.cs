@@ -118,7 +118,7 @@ public sealed class StudyOwnershipGuard
 
 /// <summary>
 /// Yazım handler'larının çağırdığı yardımcı: bağ yoksa oturum kullanıcısına StudyStudent oluşturur,
-/// varsa döndürür. Kayıtların varsayılan paylaşım bayrakları bu bağdan okunur.
+/// varsa döndürür. Paylaşım bayrakları bu bağda tutulmaz; Settings'ten okunur (`IStudentPrivacyDirectory`).
 /// </summary>
 public sealed class StudyLinkResolver
 {
@@ -270,12 +270,12 @@ internal static class StudyMappings
     public static StudySessionResponse ToResponse(this StudySession s) => new(
         s.Id, s.StudentId, s.Subject, s.Topic, s.StartedAtUtc, s.EndedAtUtc,
         s.EffectiveMinutes, s.BreakMinutes, s.Status.ToString(), s.Source.ToString(),
-        s.PersonalNote, s.IsSharedWithParent, s.IsSharedWithTeacher, s.CreatedOnUtc);
+        s.PersonalNote, s.CreatedOnUtc);
 
     public static TestResultResponse ToResponse(this TestResult t) => new(
         t.Id, t.StudentId, t.Subject, t.Topic, t.TestName, t.TestType.ToString(),
         t.TotalQuestions, t.Correct, t.Wrong, t.Blank, t.Net, t.PenaltyDivisor,
-        t.DurationMinutes, t.TakenOnUtc, t.IsSharedWithParent, t.IsSharedWithTeacher, t.CreatedOnUtc);
+        t.DurationMinutes, t.TakenOnUtc, t.CreatedOnUtc);
 
     public static StudyGoalResponse ToResponse(this StudyGoal g) => new(
         g.Id, g.StudentId, g.DailyGoalMinutes, g.WeeklyGoalMinutes, g.TargetNet, g.TargetScore,

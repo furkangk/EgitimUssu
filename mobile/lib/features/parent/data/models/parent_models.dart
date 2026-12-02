@@ -70,6 +70,7 @@ class ParentMappers {
     final assignments =
         json['assignments'] as Map<String, dynamic>? ?? const {};
     final payments = json['payments'] as Map<String, dynamic>? ?? const {};
+    final tests = json['tests'] as Map<String, dynamic>? ?? const {};
     return ChildDashboard(
       studentId: json['studentId'] as String,
       paymentSummaries: (json['paymentSummaries'] as List? ?? []).map((v) {
@@ -93,6 +94,18 @@ class ParentMappers {
         );
       }).toList(),
       childDisplayName: json['childDisplayName'] as String?,
+      tests: ChildTests(
+        isShared: tests['isShared'] as bool? ?? false,
+        items: (tests['items'] as List? ?? []).map((v) {
+          final j = v as Map<String, dynamic>;
+          return ChildTestItem(
+            title: j['title'] as String? ?? '',
+            net: (j['net'] as num? ?? 0).toDouble(),
+            takenOnUtc:
+                _dateOrNull(j['takenOnUtc']) ?? DateTime.now().toUtc(),
+          );
+        }).toList(),
+      ),
       linkStatus: json['linkStatus'] as String? ?? 'Approved',
       updatedOnUtc: _dateOrNull(json['updatedOnUtc']),
       study: StudySummary(

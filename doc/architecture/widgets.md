@@ -17,7 +17,7 @@ updated: 2026-11-29
 > **Otorite:** Bir widget kodda varsa **kod doğruluk kaynağıdır** (sınıf adı, parametreler buradan alınır). Token
 > değerleri → [`design_system.md`](design_system.md). Karmaşık widget'ın derin tasarımı kendi dosyasındadır (ör. tab → [`../tab_widget.md`](../tab_widget.md)).
 >
-> **Güncelleme:** 2026-11-27 (RoleScaffold üst boşluk + başlık düğmesi tekrar itme/semantik düzeltmeleri) · 2026-11-26 (RoleHeader + RoleScaffold + S2NavBar alt menü) · 2026-11-16 (dar ekran ve %200 metin ölçeği: dropdown uzun seçenekleri satıra sarar, hata kartında tekrar düğmesi ayrı satırdadır, boş durum kısa alanda kaydırılabilir).
+> **Güncelleme:** 2026-11-28 (`NotSharedCard`; paylaşım kartı; ortak `AppSwitch`; Hedefler kart bileşenleri) · 2026-11-27 (RoleScaffold üst boşluk + başlık düğmesi tekrar itme/semantik düzeltmeleri) · 2026-11-26 (RoleHeader + RoleScaffold + S2NavBar alt menü) · 2026-11-16 (dar ekran ve %200 metin ölçeği: dropdown uzun seçenekleri satıra sarar, hata kartında tekrar düğmesi ayrı satırdadır, boş durum kısa alanda kaydırılabilir).
 
 ---
 
@@ -52,6 +52,8 @@ updated: 2026-11-29
 | TeacherProgramShell | `TeacherProgramShell` @ `teacher_program_shell.dart` | `navigationShell` | Takvim/Dersler dallarını ve yerel ekran durumunu koruyan ortak Program kabuğu | 🟢 |
 | StudentBottomNav | `StudentBottomNav` @ `features/study/presentation/widgets/student_bottom_nav.dart` | `current` (`StudentNavTab`) | Öğrenci paneline özgü alt navigasyon (öğretmen `AppBottomNav` / veli `ParentBottomNav`'dan ayrı): 4 sekme — 🏠 Çalışma (`/student-home`) · 📚 Derslerim (`/student/lessons`) · 📊 Performans (`/student/performance`) · 👤 Profil (`/student/profile`). Görünüm ortak `S2NavBar` (S2) ile aynı; `context.go`. Dördü de **gerçek ekranlara** gider; `StudentPlaceholderPage` kodda **yok** | 🟢 |
 | StaleDataBanner | `StaleDataBanner` @ `stale_data_banner.dart` | `savedAt: DateTime` | Kökte CacheStore.staleSince dinlenir; son kayıt zamanı, bağlantı ikonu, tr/en ARB metni ve liveRegion. Yalnız cache gerçekten kullanıldığında görünür; tazeleme/çıkış kaldırır | 🟢 |
+| NotSharedCard | `NotSharedCard` @ `not_shared_card.dart` | `title, icon, message, iconColor?` | Öğrenci bir veri türünü paylaşmadığında öğretmen/veli ekranlarında o kartın yerine geçer: beyaz kart (r20, `AppShadows.soft`), başlık + `background` zeminli yuvarlak kutuda göz-kapalı ikon ve 13/500 mesaj. Mesaj "{ad} … seninle paylaşmıyor." (ad yoksa "Öğrenci"); veli çocuk detayı, çalışma analizi ve gelişim ekranlarında kullanılır | 🟢 |
+| AppSwitch | `AppSwitch` @ `app_switch.dart` | `on, label, onTap, enabled=true` | 52×32 anahtar, ≥48 dokunma alanı. Açık: lacivert dolgu + 24px beyaz düğme; kapalı: 2px `textSecondary` çerçeve, `tabBackground` zemin + 16px gri düğme; 160 ms kayma. `Semantics(button, toggled, label)`. Paylaşım kartı ve Hedefler düzenleyicisi aynı anahtarı kullanır | 🟢 |
 | AppAvatar | _(yok)_ | `imageUrl?, size, initials?` | Dairesel; görsel yoksa baş harf | 🔴 |
 | AppBadge | _(yok)_ | `text/count, color` | Durum/sayaç rozeti (10-12px) | 🔴 |
 | AppSegmentedTab | `EgitimUssuTabBar` (tasarım) @ _(yok)_ | `tabs, selectedIndex, onChanged` | 2-4 sekme; aktif lacivert+beyaz, pasif şeffaf+gri. **Derin tasarım →** [`../tab_widget.md`](../tab_widget.md) | 🔴 |
@@ -198,8 +200,8 @@ kullanılıyor — `shared/`'a taşıma adayı.)
 | `SubjectNetChart` | aynı dosya | `performance` | Ders başına **en güncel ay**; % net metni + delta oku; renk tek başına gösterge değil |
 
 - Grafik geçişleri `250 ms` / `Curves.easeOut` ([`animations.md`](animations.md)); `Curves.linear` kullanılmaz.
-- Boş seri geldiğinde grafik `SizedBox.shrink()` döner — çağıran ekran boş durum metnini kendisi yazar
-  (sunucu gizlilik kapalıyken 403 değil boş liste döndürdüğü için metin iki olasılığı birden söyler).
+- Boş seri geldiğinde grafik `SizedBox.shrink()` döner — çağıran ekran boş durum metnini kendisi yazar.
+  Paylaşım kapalıysa ekran grafik yerine `NotSharedCard` çizer (sunucu bayrakları `isStudyShared` / `isTestsShared` / `isShared`).
 
 ---
 
@@ -255,3 +257,31 @@ GET `/api/students/profiles/{studentId}/teachers` yalnız profil sahibi, onaylı
 Mobil sohbet yüklemesi ve görünürlük poll'u ayrıntıyı yeniler. İlişki bitince geçmiş kalır, composer gizlenir ve açıklama görünür; 403 `messaging.relationship_ended` gönderimi/yeniden denemeyi hemen kapatır. Bekleyen mesaj metni ve composer taslağı korunur. Kuşak ve izin revizyonu gecikmiş poll'un daha yeni engeli/kimliği geri almasını önler. Dar görünüm ve tr/en üç rol widget testleri vardır. Şikayet/moderasyon P12, fiziksel cihaz/FCM yayın öncesi doğrulama olarak açıktır.
 
 Güncelleme: 2026-11-26
+
+## Paylaşım kartı ve rıza sayfası
+
+| Bileşen | Kod | API (özet) | Kural | Durum |
+|---------|-----|------------|-------|-------|
+| StudySharingCard | `StudySharingCard` @ `features/settings/presentation/sharing/study_sharing_card.dart` | `value, busy, people, onChanged, onToast, hint?, closeLocation?` | "Kimler görebilir?" kartı: Velin/Öğretmenlerin × Çalışma süren/Deneme sonuçların, ortak `AppSwitch` (52×32, ≥48 dp dokunma alanı); ilk açılışta onay sayfası; Gizlilik ve Hedefler sayfalarında ortak | 🟢 |
+| showSharingConsentSheet | `showSharingConsentSheet` @ `sharing_consent_sheet.dart` | `audience, what, body` → `Future<bool>` | Alttan açık rıza onayı; yalnız "Onaylıyorum" true döner | 🟢 |
+| toggleSharing | `toggleSharing` @ `study_sharing_logic.dart` | `(StudySharingChoice, SharingSwitch)` → `SharingToggleResult` | Saf mantık: onay gerekir mi, kişi kapandı mı | 🟢 |
+
+Güncelleme: 2026-11-28
+
+## Hedefler kart bileşenleri (`features/study/presentation/goals/goal_card.dart`)
+
+`study` feature'ına özeldir (H1 Hedefler sayfası); başka bir ekran aynı karta ihtiyaç duyarsa `shared/`'a taşınır.
+
+| Bileşen | API (özet) | Kural |
+|---------|------------|-------|
+| `GoalCard` | `icon, tone, title, value?, valueMuted, badge?, editKey?, editLabel?, onEdit?, children` | Beyaz kart (r16, `border`, `AppShadows.soft`, iç boşluk 14/16): 40px ikon karosu, 13/600 gri başlık, 20/800 değer ya da `badge`, 44px kalem (`onEdit` null → kalem yok); `children` 12 aralıkla |
+| `GoalTone` | `daily` / `weekly` / `net` | Karo zemini/ikon rengi + çubuk/iz rengi (`primaryLight`/`primary` + teal; `tealSurface`/`tealText` + teal; `successSurface`/`successText` + `accentGreen`) |
+| `GoalProgress` | `fraction, caption, ratio, tone, semanticLabel` | 8px yuvarlak çubuk (250 ms easeOut), altında 12/500 açıklama + 12/700 oran; oran sığmazsa alt satıra iner (ölçüm `goalMeasureStyle` ile — ortam `DefaultTextStyle`'ı + yazı ölçeği, yani çizilen Inter) |
+| `GoalEditor` | `children, cancelLabel, saveLabel, onCancel, onSave, busy` | Üst `divider` çizgisi, içerik, iki sütun 48px Vazgeç (çerçeveli) / Kaydet (`TimerPrimaryButton`); 200 ms soluk + 4px iniş |
+| `GoalStepper` | `label, valueText, widestValueText, decreaseLabel, increaseLabel, onDecrease?, onIncrease?` | 44px −/+ (`StepSquareButton`), ortada 20/800 değer kutusu (en az 84, `widestValueText` genişliğinde sabit — adımlarken düğmeler kaymaz); yerleşim en geniş değere göre seçilir, satıra sığmazsa etiket üste geçer. Sınırda düğme null → pasif |
+| `GoalSwitchRow` / `GoalHint` / `GoalNote` | — | `AppSwitch`'li satır (min 44) · 12/17 ipucu · 13/18 açıklama |
+| `GoalPremiumPill` / `GoalUpgradeButton` | `label` / `label, onPressed` | Ücretsiz üyede değer yerine kilitli "Premium" hapı (`warningSurfaceStrong`/`warningText`) · lacivert çerçeveli 44px "Premium'a geç" |
+
+`StepSquareButton` (`features/study/presentation/timer/timer_form_parts.dart`): Kronometre (`TimerStepper`) ve Hedefler adımlayıcısının ortak 44px kare −/+ düğmesi.
+
+Güncelleme: 2026-11-28

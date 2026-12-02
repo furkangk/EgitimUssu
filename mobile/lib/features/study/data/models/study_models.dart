@@ -86,6 +86,9 @@ class StudyMappers {
       targetNet: j['targetNet'] == null ? null : _double(j['targetNet']),
       subject: j['subject'] as String?,
       isActive: j['isActive'] as bool? ?? true,
+      streakThresholdPercent: j['streakThresholdPercent'] == null
+          ? 60
+          : _int(j['streakThresholdPercent']),
     );
   }
 
@@ -135,13 +138,6 @@ class StudyMappers {
           ),
         )
         .toList(),
-  );
-
-  static StudySharing sharing(Map<String, dynamic> j) => StudySharing(
-    shareStudyWithParent: j['shareStudyWithParent'] as bool? ?? false,
-    shareTestsWithParent: j['shareTestsWithParent'] as bool? ?? false,
-    shareStudyWithTeacher: j['shareStudyWithTeacher'] as bool? ?? false,
-    shareTestsWithTeacher: j['shareTestsWithTeacher'] as bool? ?? false,
   );
 
   static StudyDashboard dashboard(Map<String, dynamic> j) {

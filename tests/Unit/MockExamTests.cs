@@ -10,8 +10,8 @@ public sealed class MockExamTests
     public void MockExam_SumsNetOfSubjects()
     {
         var m = new MockExam(Guid.NewGuid(), Guid.NewGuid(), "TYT", Now, Now);
-        var t1 = new TestResult(Guid.NewGuid(), m.StudentId, "Türkçe", null, null, TestType.General, 40, 30, 8, 2, 4, null, Now, false, false, Now); // 30-2=28
-        var t2 = new TestResult(Guid.NewGuid(), m.StudentId, "Matematik", null, null, TestType.General, 40, 20, 4, 16, 4, null, Now, false, false, Now); // 20-1=19
+        var t1 = new TestResult(Guid.NewGuid(), m.StudentId, "Türkçe", null, null, TestType.General, 40, 30, 8, 2, 4, null, Now, Now); // 30-2=28
+        var t2 = new TestResult(Guid.NewGuid(), m.StudentId, "Matematik", null, null, TestType.General, 40, 20, 4, 16, 4, null, Now, Now); // 20-1=19
         m.AddSubject(t1);
         m.AddSubject(t2);
         Assert.Equal(47m, m.TotalNet); // 28+19

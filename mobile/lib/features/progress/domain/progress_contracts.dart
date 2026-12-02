@@ -37,6 +37,7 @@ class ProgressOverview {
     required this.activeGoalCount,
     required this.weakSpots,
     required this.strengths,
+    this.isShared = true,
   });
 
   final int masteredCount;
@@ -47,6 +48,9 @@ class ProgressOverview {
   final int activeGoalCount;
   final List<TopicMastery> weakSpots;
   final List<TopicMastery> strengths;
+
+  /// Öğrenci deneme sonuçlarını paylaşmıyorsa false (öğrencinin kendi görünümünde hep true).
+  final bool isShared;
 
   int get trackedTopics =>
       masteredCount + proficientCount + developingCount + weakCount;

@@ -47,6 +47,7 @@ class ProgressRepositoryImpl implements ProgressRepository {
       activeGoalCount: _int(j['activeGoalCount']),
       weakSpots: _masteryList(j['weakSpots']),
       strengths: _masteryList(j['strengths']),
+      isShared: j['isShared'] as bool? ?? true,
     );
 
   @override

@@ -271,12 +271,9 @@ public enum ProgressAudience
 }
 
 /// <summary>
-/// M10-2 / M15-4 gizlilik kapısı. <b>En kısıtlayıcı kazanır</b> (Parents'taki çocuk panosuyla aynı kural):
-/// <list type="bullet">
-///   <item>İlgili paylaşım bayrağı kapalı <b>veya</b> <c>Hidden</c> → tamamen boş özet.</item>
-///   <item><c>Limited</c> → sayaçlar görünür, konu kırılımı (zayıf/güçlü listeleri) gizlenir.</item>
-///   <item><c>Standard</c> → tam özet.</item>
-/// </list>
+/// M10-2 / M15-4 gizlilik kapısı. Gelişim özeti (konu hâkimiyeti) <b>deneme verisidir</b>: izleyicinin
+/// <b>deneme</b> bayrağı (öğretmen/veli) kapalıysa özet tamamen boş döner ve <c>IsShared=false</c> olur
+/// (istemci "paylaşılmıyor" ile "veri yok"u ayırır); açıksa tam özet.
 /// Öğrencinin kendi ucu bu filtreden geçmez; kendi verisini her zaman tam görür.
 /// </summary>
 public static class ProgressPrivacyFilter
@@ -287,21 +284,14 @@ public static class ProgressPrivacyFilter
         ProgressOverviewResponse overview, StudentPrivacy privacy, ProgressAudience audience)
     {
         var isShared = audience == ProgressAudience.Teacher
-            ? privacy.ShareStudyDataWithTeacher
-            : privacy.ShareStudyDataWithParent;
+            ? privacy.ShareTestsWithTeacher
+            : privacy.ShareTestsWithParent;
 
-        if (!isShared || privacy.Level == StudyPrivacyLevel.Hidden)
-        {
-            return Empty(overview.StudentId);
-        }
-
-        return privacy.Level == StudyPrivacyLevel.Limited
-            ? overview with { WeakSpots = NoTopics, Strengths = NoTopics }
-            : overview;
+        return isShared ? overview : Empty(overview.StudentId);
     }
 
     public static ProgressOverviewResponse Empty(Guid studentId) =>
-        new(studentId, 0, 0, 0, 0, 0, 0, NoTopics, NoTopics);
+        new(studentId, 0, 0, 0, 0, 0, 0, NoTopics, NoTopics, IsShared: false);
 }
 
 /// <summary>M10-2: Öğretmen ve veli görünümünün ortak gövdesi — okuma + gizlilik filtresi.</summary>

@@ -60,12 +60,12 @@ public sealed class StudentReportPdfGenerator : IStudentReportPdfGenerator
 
                     content.Item().Text("Ders bazlı performans").FontSize(13).SemiBold();
 
-                    if (data.Subjects.Count == 0)
+                    var subjectsNotice = StudentReportComposer.SubjectsNotice(data);
+                    if (subjectsNotice is not null)
                     {
-                        // Gizlilik seviyesi kırılımı kapatmış ya da dönemde veri yok olabilir; boş bir
-                        // tablo yerine sebebi belirsiz bırakmayan tek satır yazılır.
-                        content.Item().Text("Bu dönem için paylaşılan ders bazlı veri bulunmuyor.")
-                            .FontColor(Colors.Grey.Darken1);
+                        // Deneme verisi paylaşılmıyor ya da dönemde veri yok; boş bir tablo yerine
+                        // sebebi belirsiz bırakmayan tek satır yazılır.
+                        content.Item().Text(subjectsNotice).FontColor(Colors.Grey.Darken1);
                     }
                     else
                     {

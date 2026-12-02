@@ -59,8 +59,6 @@ public sealed class StudyModule : ModuleDefinition
         group.MapGet("/students/{studentId:guid}/streak", GetStreakAsync).WithSummary("Çalışma serisini (streak) getirir");
         group.MapGet("/students/{studentId:guid}/achievements", GetAchievementsAsync).WithSummary("Başarım rozetlerini getirir");
         group.MapGet("/students/{studentId:guid}/dashboard", GetDashboardAsync).WithSummary("Öğrenci çalışma panosu özetini getirir");
-        group.MapGet("/students/{studentId:guid}/sharing", GetSharingAsync).WithSummary("Paylaşım tercihlerini getirir");
-        group.MapPut("/students/{studentId:guid}/sharing", UpdateSharingAsync).WithSummary("Veli/öğretmenle paylaşım tercihlerini günceller");
 
         // Ders/konu kataloğu
         group.MapGet("/students/{studentId:guid}/subjects", ListSubjectsAsync).WithSummary("Öğrencinin ders/konu kataloğunu listeler");
@@ -180,13 +178,6 @@ public sealed class StudyModule : ModuleDefinition
     private static async Task<IResult> GetDashboardAsync(HttpContext ctx, Guid studentId, IQueryDispatcher dispatcher, CancellationToken ct)
         => ToHttpResult(ctx, await dispatcher.Dispatch(new GetStudyDashboardQuery(studentId), ct));
 
-    private static async Task<IResult> GetSharingAsync(HttpContext ctx, Guid studentId, IQueryDispatcher dispatcher, CancellationToken ct)
-        => ToHttpResult(ctx, await dispatcher.Dispatch(new GetStudySharingQuery(studentId), ct));
-
-    private static async Task<IResult> UpdateSharingAsync(HttpContext ctx, Guid studentId, UpdateSharingRequest req, ICommandDispatcher dispatcher, CancellationToken ct)
-        => ToHttpResult(ctx, await dispatcher.Dispatch(new UpdateStudySharingCommand(
-            studentId, req.ShareStudyWithParent, req.ShareTestsWithParent, req.ShareStudyWithTeacher, req.ShareTestsWithTeacher), ct));
-
     private static async Task<IResult> ListSubjectsAsync(HttpContext ctx, Guid studentId, IQueryDispatcher dispatcher, CancellationToken ct)
         => ToHttpResult(ctx, await dispatcher.Dispatch(new ListSubjectCatalogQuery(studentId), ct));
 
@@ -297,10 +288,7 @@ public sealed record MockExamSubjectItem(
     string? TargetExam);
 
 public sealed record UpdateGoalsRequest(
-    int DailyGoalMinutes, int? WeeklyGoalMinutes, decimal? TargetNet, decimal? TargetScore, string? Subject, int StreakThresholdPercent = 60);
-
-public sealed record UpdateSharingRequest(
-    bool ShareStudyWithParent, bool ShareTestsWithParent, bool ShareStudyWithTeacher, bool ShareTestsWithTeacher);
+    int DailyGoalMinutes, int? WeeklyGoalMinutes, decimal? TargetNet, decimal? TargetScore, string? Subject, int? StreakThresholdPercent = null);
 
 public sealed record CreateSubjectRequest(string Name, string? ColorHex);
 

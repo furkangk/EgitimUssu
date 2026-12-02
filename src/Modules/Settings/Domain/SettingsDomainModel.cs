@@ -19,7 +19,8 @@ public sealed class UserSetting : AggregateRoot<Guid>
         bool weeklySummaryEnabled,
         bool shareStudyDataWithTeacher,
         bool shareStudyDataWithParent,
-        PrivacyLevel privacyLevel,
+        bool shareTestsWithTeacher,
+        bool shareTestsWithParent,
         SessionTerminationPolicy sessionTerminationPolicy,
         DateTime lastUpdatedOnUtc)
     {
@@ -33,7 +34,8 @@ public sealed class UserSetting : AggregateRoot<Guid>
         WeeklySummaryEnabled = weeklySummaryEnabled;
         ShareStudyDataWithTeacher = shareStudyDataWithTeacher;
         ShareStudyDataWithParent = shareStudyDataWithParent;
-        PrivacyLevel = privacyLevel;
+        ShareTestsWithTeacher = shareTestsWithTeacher;
+        ShareTestsWithParent = shareTestsWithParent;
         SessionTerminationPolicy = sessionTerminationPolicy;
         LastUpdatedOnUtc = lastUpdatedOnUtc;
     }
@@ -56,16 +58,21 @@ public sealed class UserSetting : AggregateRoot<Guid>
 
     public bool ShareStudyDataWithParent { get; private set; }
 
-    public PrivacyLevel PrivacyLevel { get; private set; }
+    public bool ShareTestsWithTeacher { get; private set; }
+
+    public bool ShareTestsWithParent { get; private set; }
 
     public SessionTerminationPolicy SessionTerminationPolicy { get; private set; }
 
     public DateTime LastUpdatedOnUtc { get; private set; }
 
-    public void SetStudySharing(bool shareWithTeacher, bool shareWithParent, DateTime updatedOnUtc)
+    /// <summary>Çalışma ve deneme paylaşımının dört bayrağını birlikte ayarlar.</summary>
+    public void SetStudySharing(bool studyTeacher, bool testsTeacher, bool studyParent, bool testsParent, DateTime updatedOnUtc)
     {
-        ShareStudyDataWithTeacher = shareWithTeacher;
-        ShareStudyDataWithParent = shareWithParent;
+        ShareStudyDataWithTeacher = studyTeacher;
+        ShareTestsWithTeacher = testsTeacher;
+        ShareStudyDataWithParent = studyParent;
+        ShareTestsWithParent = testsParent;
         LastUpdatedOnUtc = updatedOnUtc;
     }
 
@@ -76,7 +83,6 @@ public sealed class UserSetting : AggregateRoot<Guid>
     /// <param name="homeworkReminderEnabled">Ödev hatırlatması açık mı.</param>
     /// <param name="paymentReminderEnabled">Ödeme hatırlatması açık mı.</param>
     /// <param name="weeklySummaryEnabled">Haftalık özet açık mı.</param>
-    /// <param name="privacyLevel">Çalışma verisi gizlilik seviyesi.</param>
     /// <param name="sessionTerminationPolicy">Girişte diğer oturumlara ne olacağı.</param>
     /// <param name="updatedOnUtc">Güncelleme zamanı (UTC).</param>
     public void UpdatePreferences(
@@ -86,7 +92,6 @@ public sealed class UserSetting : AggregateRoot<Guid>
         bool homeworkReminderEnabled,
         bool paymentReminderEnabled,
         bool weeklySummaryEnabled,
-        PrivacyLevel privacyLevel,
         SessionTerminationPolicy sessionTerminationPolicy,
         DateTime updatedOnUtc)
     {
@@ -96,7 +101,6 @@ public sealed class UserSetting : AggregateRoot<Guid>
         HomeworkReminderEnabled = homeworkReminderEnabled;
         PaymentReminderEnabled = paymentReminderEnabled;
         WeeklySummaryEnabled = weeklySummaryEnabled;
-        PrivacyLevel = privacyLevel;
         SessionTerminationPolicy = sessionTerminationPolicy;
         LastUpdatedOnUtc = updatedOnUtc;
     }
@@ -107,14 +111,7 @@ public sealed class UserSetting : AggregateRoot<Guid>
     /// <returns>Tüm bildirimleri açık, paylaşımı kapalı varsayılan ayar.</returns>
     public static UserSetting Default(Guid userId, DateTime nowUtc)
         => new(Guid.Empty, userId, true, true, true, true, true, true, false, false,
-            PrivacyLevel.Standard, SessionTerminationPolicy.KeepLatest, nowUtc);
-}
-
-public enum PrivacyLevel
-{
-    Standard = 1,
-    Limited = 2,
-    Hidden = 3
+            false, false, SessionTerminationPolicy.KeepLatest, nowUtc);
 }
 
 public enum SessionTerminationPolicy

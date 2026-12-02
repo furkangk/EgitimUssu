@@ -49,10 +49,10 @@ public sealed class RealProjectionRebuildTests(ContainerFixture fixture)
         {
             var db = seed.ServiceProvider.GetRequiredService<EgitimUssu.Modules.Study.Infrastructure.StudyDbContext>();
             var session = EgitimUssu.Modules.Study.Domain.StudySession.CreateManual(
-                Guid.Parse("55555555-5555-5555-5555-555555555555"), studentId, "Matematik", null, 95, September, null, false, false, September);
+                Guid.Parse("55555555-5555-5555-5555-555555555555"), studentId, "Matematik", null, 95, September, null, September);
             var test = new EgitimUssu.Modules.Study.Domain.TestResult(
                 Guid.Parse("66666666-6666-6666-6666-666666666666"), studentId, "Matematik", "Türev", null,
-                EgitimUssu.Modules.Study.Domain.TestType.Subject, 40, 30, 0, 10, 4, null, September, false, false, September);
+                EgitimUssu.Modules.Study.Domain.TestType.Subject, 40, 30, 0, 10, 4, null, September, September);
             session.ClearDomainEvents(); test.ClearDomainEvents();
             db.AddRange(session, test); await db.SaveChangesAsync();
         }

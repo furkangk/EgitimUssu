@@ -17,6 +17,8 @@ class StudentReportState {
     this.reportStatus = ReportingStatus.initial,
     this.weeks = const <StudentStudyWeek>[],
     this.performance = const <StudentPerformanceMonth>[],
+    this.isStudyShared = true,
+    this.isTestsShared = true,
     this.isGenerating = false,
     this.lastReport,
     this.openedFilePath,
@@ -27,6 +29,8 @@ class StudentReportState {
   final ReportingStatus reportStatus;
   final List<StudentStudyWeek> weeks;
   final List<StudentPerformanceMonth> performance;
+  final bool isStudyShared;
+  final bool isTestsShared;
   final bool isGenerating;
   final GeneratedStudentReport? lastReport;
   final String? openedFilePath;
@@ -34,8 +38,8 @@ class StudentReportState {
 
   bool get isLoading => status == ReportingStatus.loading;
 
-  /// Sunucu, öğrenci paylaşımı kapalıyken 403 değil **boş liste** döndürür;
-  /// bu yüzden "veri yok" ile "paylaşım kapalı" istemcide ayırt edilemez.
+  /// Paylaşım durumu [isStudyShared] / [isTestsShared] ile ayrı taşınır; bu
+  /// getter yalnız **gerçekten boş** veriyi söyler (paylaşılmayan tür boş sayılır).
   bool get isEmpty => weeks.isEmpty && performance.isEmpty;
 
   int get totalStudyMinutes =>
@@ -46,6 +50,8 @@ class StudentReportState {
     ReportingStatus? reportStatus,
     List<StudentStudyWeek>? weeks,
     List<StudentPerformanceMonth>? performance,
+    bool? isStudyShared,
+    bool? isTestsShared,
     bool? isGenerating,
     GeneratedStudentReport? lastReport,
     String? openedFilePath,
@@ -58,6 +64,8 @@ class StudentReportState {
       reportStatus: reportStatus ?? this.reportStatus,
       weeks: weeks ?? this.weeks,
       performance: performance ?? this.performance,
+      isStudyShared: isStudyShared ?? this.isStudyShared,
+      isTestsShared: isTestsShared ?? this.isTestsShared,
       isGenerating: isGenerating ?? this.isGenerating,
       lastReport: lastReport ?? this.lastReport,
       openedFilePath:
@@ -89,7 +97,7 @@ class StudentReportCubit extends Cubit<StudentReportState> with SafeEmit<Student
     safeEmit(state.copyWith(status: ReportingStatus.loading, clearError: true));
 
     try {
-      final weeks = await _repository.studentStudyAnalysis(
+      final analysis = await _repository.studentStudyAnalysis(
         studentId: studentId,
         from: from,
         to: to,
@@ -102,8 +110,11 @@ class StudentReportCubit extends Cubit<StudentReportState> with SafeEmit<Student
       );
       safeEmit(state.copyWith(
         status: ReportingStatus.loaded,
-        weeks: weeks,
-        performance: performance,
+        weeks: analysis.weeks,
+        performance: performance.months,
+        isStudyShared: analysis.isStudyShared,
+        // Deneme paylaşımı iki uçta da gelir; biri kapalı derse kapalı sayılır.
+        isTestsShared: analysis.isTestsShared && performance.isShared,
         clearError: true,
       ));
     } on ApiException catch (error) {

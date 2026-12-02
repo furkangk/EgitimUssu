@@ -53,9 +53,9 @@ public sealed class RealKeysetPaginationTests(ContainerFixture fixture)
         for (var i = 0; i < 106; i++)
         {
             var sid = i == 105 ? foreign : student;
-            var session = StudySession.CreateManual(Guid.NewGuid(), sid, "Mat", null, 20, Now, null, false, false, Now);
+            var session = StudySession.CreateManual(Guid.NewGuid(), sid, "Mat", null, 20, Now, null, Now);
             session.ClearDomainEvents(); study.StudySessions.Add(session);
-            var test = new TestResult(Guid.NewGuid(), sid, "Mat", null, null, TestType.Topic, 10, 8, 0, 2, 4, null, Now, false, false, Now);
+            var test = new TestResult(Guid.NewGuid(), sid, "Mat", null, null, TestType.Topic, 10, 8, 0, 2, 4, null, Now, Now);
             test.ClearDomainEvents(); study.TestResults.Add(test);
             study.StudyNotes.Add(new StudyNote(Guid.NewGuid(), sid, "Not", "İçerik", null, null, null, Now));
             var assignment = new Assignment(Guid.NewGuid(), sid, teacher, null, "Ödev", null, null, AssignmentStatus.Pending, null, Now, null);
@@ -132,16 +132,16 @@ public sealed class RealKeysetPaginationTests(ContainerFixture fixture)
             study.StudyStudents.Add(new StudyStudent(owner.Id, owner.Id, Now));
             for (var i = 0; i < 105; i++)
             {
-                var session = StudySession.CreateManual(Guid.NewGuid(), owner.Id, "Http", null, 20, Now, null, false, false, Now);
+                var session = StudySession.CreateManual(Guid.NewGuid(), owner.Id, "Http", null, 20, Now, null, Now);
                 session.ClearDomainEvents(); study.StudySessions.Add(session);
-                var test = new TestResult(Guid.NewGuid(), owner.Id, "Http", null, null, TestType.Topic, 10, 8, 0, 2, 4, null, Now, false, false, Now);
+                var test = new TestResult(Guid.NewGuid(), owner.Id, "Http", null, null, TestType.Topic, 10, 8, 0, 2, 4, null, Now, Now);
                 test.ClearDomainEvents(); study.TestResults.Add(test);
                 study.StudyNotes.Add(new StudyNote(Guid.NewGuid(), owner.Id, "Not", "İçerik", null, null, null, Now));
                 var assignment = new Assignment(Guid.NewGuid(), assignmentProfileId, teacher.Id, null, "Ödev", null, null, AssignmentStatus.Pending, null, Now, null);
                 assignment.ClearDomainEvents(); assignments.Assignments.Add(assignment);
                 notifications.UserNotifications.Add(new UserNotification(Guid.NewGuid(), owner.Id, UserNotificationKind.System, "Başlık", "İçerik", null, Now));
             }
-            var old = StudySession.CreateManual(Guid.NewGuid(), owner.Id, "Old", null, 20, Now.AddDays(-40), null, false, false, Now);
+            var old = StudySession.CreateManual(Guid.NewGuid(), owner.Id, "Old", null, 20, Now.AddDays(-40), null, Now);
             old.ClearDomainEvents(); study.StudySessions.Add(old);
             await study.SaveChangesAsync(); await assignments.SaveChangesAsync(); await notifications.SaveChangesAsync();
         }
@@ -206,16 +206,17 @@ public sealed class RealKeysetPaginationTests(ContainerFixture fixture)
             {
                 await db.Database.MigrateAsync();
                 var migrations = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
-                Assert.EndsWith("_ListKeysetIndexes", migrations[^1]);
-                await db.GetService<IMigrator>().MigrateAsync(migrations[^2]);
+                var keyset = Array.FindIndex(migrations, m => m.EndsWith("_ListKeysetIndexes", StringComparison.Ordinal));
+                Assert.True(keyset > 0, "ListKeysetIndexes migration uygulanmali");
+                await db.GetService<IMigrator>().MigrateAsync(migrations[keyset - 1]);
                 await db.Database.MigrateAsync();
             }
             var student = Guid.NewGuid();
             for (var i = 0; i < 5000; i++)
             {
-                var session = StudySession.CreateManual(Guid.NewGuid(), student, "Scale", "Topic", 20, Now.AddMinutes(-i), null, false, false, Now);
+                var session = StudySession.CreateManual(Guid.NewGuid(), student, "Scale", "Topic", 20, Now.AddMinutes(-i), null, Now);
                 session.ClearDomainEvents(); study.StudySessions.Add(session);
-                var test = new TestResult(Guid.NewGuid(), student, "Scale", "Topic", null, TestType.Topic, 10, 8, 0, 2, 4, null, Now.AddMinutes(-i), false, false, Now);
+                var test = new TestResult(Guid.NewGuid(), student, "Scale", "Topic", null, TestType.Topic, 10, 8, 0, 2, 4, null, Now.AddMinutes(-i), Now);
                 test.ClearDomainEvents(); study.TestResults.Add(test);
             }
             await study.SaveChangesAsync(); study.ChangeTracker.Clear(); reads.Commands.Clear();

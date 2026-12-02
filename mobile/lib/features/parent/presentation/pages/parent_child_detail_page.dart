@@ -8,6 +8,7 @@ import 'package:egitim_ussu_mobile/features/parent/presentation/widgets/parent_w
 import 'package:egitim_ussu_mobile/features/reporting/presentation/cubit/student_report_cubit.dart';
 import 'package:egitim_ussu_mobile/features/reporting/presentation/widgets/report_charts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
+import 'package:egitim_ussu_mobile/shared/widgets/not_shared_card.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
@@ -85,6 +86,8 @@ class _DetailBody extends StatelessWidget {
     final dateFormat = DateFormat.yMMMd(
       Localizations.localeOf(context).toString(),
     );
+    final l10n = AppLocalizations.of(context);
+    final childName = dashboard.childDisplayName ?? l10n.finance_ogrenci;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -100,57 +103,66 @@ class _DetailBody extends StatelessWidget {
         const SizedBox(height: 16),
         TeacherConversationPicker(studentId: studentId),
         const SizedBox(height: 16),
-        ParentCard(
-          title: AppLocalizations.of(context).p21parent_study,
-          icon: Icons.timer_rounded,
-          child: !study.isShared
-              ? Text(AppLocalizations.of(context).p21parent_unavailable)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        if (!study.isShared)
+          NotSharedCard(
+            title: l10n.p21parent_study,
+            icon: Icons.timer_rounded,
+            message: l10n.share_studyHidden(childName),
+          )
+        else
+          ParentCard(
+            title: AppLocalizations.of(context).p21parent_study,
+            icon: Icons.timer_rounded,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
                   children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: _InlineMetric(
-                            value: formatMinutes(
-                              context,
-                              study.weeklyStudyMinutes,
-                            ),
-                            label: AppLocalizations.of(
-                              context,
-                            ).p21parent_thisWeek,
-                          ),
-                        ),
-                        Expanded(
-                          child: _InlineMetric(
-                            value: AppLocalizations.of(
-                              context,
-                            ).p20parent_days(study.streakDays),
-                            label: AppLocalizations.of(
-                              context,
-                            ).p20parent_streak,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    if (study.hasData &&
-                        study.weeklyBreakdownMinutes.isNotEmpty)
-                      ParentWeeklyBars(
-                        minutesPerDay: study.weeklyBreakdownMinutes,
-                      )
-                    else
-                      Text(
-                        AppLocalizations.of(context).p21parent_noStudy,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+                    Expanded(
+                      child: _InlineMetric(
+                        value: formatMinutes(context, study.weeklyStudyMinutes),
+                        label: AppLocalizations.of(context).p21parent_thisWeek,
                       ),
+                    ),
+                    Expanded(
+                      child: _InlineMetric(
+                        value: AppLocalizations.of(
+                          context,
+                        ).p20parent_days(study.streakDays),
+                        label: AppLocalizations.of(context).p20parent_streak,
+                      ),
+                    ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                if (study.hasData && study.weeklyBreakdownMinutes.isNotEmpty)
+                  ParentWeeklyBars(minutesPerDay: study.weeklyBreakdownMinutes)
+                else
+                  Text(
+                    AppLocalizations.of(context).p21parent_noStudy,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 14),
+        _ChildProgressSection(
+          studentId: studentId,
+          studyShared: study.isShared,
+          testsShared: dashboard.tests.isShared,
         ),
         const SizedBox(height: 14),
-        _ChildProgressSection(studentId: studentId),
+        if (!dashboard.tests.isShared)
+          NotSharedCard(
+            title: l10n.share_testsTitle,
+            icon: Icons.assignment_turned_in_outlined,
+            iconColor: _testsAccent,
+            message: l10n.share_testsHidden(childName),
+          )
+        else
+          _ChildTestsCard(tests: dashboard.tests),
         const SizedBox(height: 14),
         ParentCard(
           title: AppLocalizations.of(context).p20parent_lessons,
@@ -271,19 +283,28 @@ class _DetailRow extends StatelessWidget {
   }
 }
 
-/// M10/M14 (P08): Velinin çocuğuna ait gelişim grafiği.
+const Color _testsAccent = Color(0xFF6B3FD8);
+
+/// Velinin çocuğuna ait haftalık çalışma ve ders bazlı net grafikleri.
 ///
-/// Veriler `/api/reporting` uçlarından gelir; yetki **onaylı veli bağı**yla,
-/// gizlilik ise öğrencinin paylaşım ayarıyla sunucuda uygulanır. Paylaşım
-/// kapalıysa sunucu 403 değil **boş seri** döner — bu yüzden boş durum metni
-/// iki olasılığı birden söyler (istemci ikisini ayırt edemez).
+/// Yetki **onaylı veli bağı**yla, gizlilik öğrencinin paylaşım ayarıyla sunucuda
+/// uygulanır; hangi türün paylaşıldığı panodan ([studyShared] / [testsShared])
+/// gelir ve paylaşılmayan tür için grafik hiç çizilmez. İkisi de kapalıysa
+/// bu bölüm boştur — yerini paylaşılmıyor kartları alır.
 class _ChildProgressSection extends StatelessWidget {
-  const _ChildProgressSection({required this.studentId});
+  const _ChildProgressSection({
+    required this.studentId,
+    required this.studyShared,
+    required this.testsShared,
+  });
 
   final String studentId;
+  final bool studyShared;
+  final bool testsShared;
 
   @override
   Widget build(BuildContext context) {
+    if (!studyShared && !testsShared) return const SizedBox.shrink();
     return BlocProvider<StudentReportCubit>(
       create: (_) => StudentReportCubit.create()..load(studentId),
       child: BlocBuilder<StudentReportCubit, StudentReportState>(
@@ -302,7 +323,10 @@ class _ChildProgressSection extends StatelessWidget {
             );
           }
 
-          if (state.status == ReportingStatus.failure || state.isEmpty) {
+          final showWeeks = studyShared && state.weeks.isNotEmpty;
+          final showNet = testsShared && state.performance.isNotEmpty;
+          if (state.status == ReportingStatus.failure ||
+              (!showWeeks && !showNet)) {
             return ParentCard(
               title: AppLocalizations.of(context).p21parent_progress,
               icon: Icons.insights_rounded,
@@ -321,15 +345,15 @@ class _ChildProgressSection extends StatelessWidget {
 
           return Column(
             children: <Widget>[
-              if (state.weeks.isNotEmpty)
+              if (showWeeks)
                 ParentCard(
                   title: AppLocalizations.of(context).p20parent_weekly,
                   icon: Icons.timeline_rounded,
                   iconColor: AppColors.accentTeal,
                   child: WeeklyStudyBarChart(weeks: state.weeks),
                 ),
-              if (state.performance.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 14),
+              if (showNet) ...<Widget>[
+                if (showWeeks) const SizedBox(height: 14),
                 ParentCard(
                   title: AppLocalizations.of(context).p21parent_subjectNet,
                   icon: Icons.school_rounded,
@@ -340,6 +364,123 @@ class _ChildProgressSection extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Velinin çocuğunun son denemeleri (en çok 5 satır; sunucu zaten 5'e kırpar).
+class _ChildTestsCard extends StatelessWidget {
+  const _ChildTestsCard({required this.tests});
+
+  final ChildTests tests;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final dateFormat = DateFormat('d MMM EEEE', locale);
+    final netFormat = NumberFormat.decimalPattern(locale)
+      ..maximumFractionDigits = 2;
+    final rows = tests.items.take(5).toList();
+
+    return ParentCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(
+                Icons.assignment_turned_in_outlined,
+                size: 18,
+                color: _testsAccent,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.share_testsTitle,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Text(
+                l10n.share_last5,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          if (rows.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                l10n.share_noTests,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            )
+          else
+            for (var i = 0; i < rows.length; i++)
+              Container(
+                constraints: const BoxConstraints(minHeight: 52),
+                decoration: BoxDecoration(
+                  border: i == 0
+                      ? null
+                      : const Border(top: BorderSide(color: Color(0xFFF0F2F5))),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            rows[i].title,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              height: 20 / 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            dateFormat.format(rows[i].takenOnUtc.toLocal()),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              height: 16 / 12,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      l10n.share_netValue(netFormat.format(rows[i].net)),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        height: 20 / 16,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                        fontFeatures: <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+        ],
       ),
     );
   }

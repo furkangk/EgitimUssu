@@ -64,8 +64,22 @@ public sealed class SettingsModule : ModuleDefinition
         HttpContext context, Guid userId, SetStudySharingRequest request,
         ICommandDispatcher dispatcher, CancellationToken cancellationToken)
     {
+        // Eski istemci gövdesi (dört bayraktan biri eksik) sessizce false yazılmaz; 400 döner.
+        if (request.ShareWithTeacher is null || request.ShareWithParent is null
+            || request.ShareTestsWithTeacher is null || request.ShareTestsWithParent is null)
+        {
+            return ApiErrorHttpResults.FromError(context, StatusCodes.Status400BadRequest,
+                new Error("settings.invalid_request", "Ayar bilgileri eksik veya hatalı."));
+        }
+
         var result = await dispatcher.Dispatch(
-            new SetStudySharingCommand(userId, request.ShareWithTeacher, request.ShareWithParent, request.ConsentVersion),
+            new SetStudySharingCommand(
+                userId,
+                ShareStudyWithTeacher: request.ShareWithTeacher.Value,
+                ShareTestsWithTeacher: request.ShareTestsWithTeacher.Value,
+                ShareStudyWithParent: request.ShareWithParent.Value,
+                ShareTestsWithParent: request.ShareTestsWithParent.Value,
+                request.ConsentVersion),
             cancellationToken);
         return result.IsSuccess
             ? Results.Ok(result.Value)
@@ -110,7 +124,6 @@ public sealed class SettingsModule : ModuleDefinition
                 request.HomeworkReminderEnabled,
                 request.PaymentReminderEnabled,
                 request.WeeklySummaryEnabled,
-                request.PrivacyLevel,
                 request.SessionTerminationPolicy),
             cancellationToken);
         return result.IsSuccess
@@ -132,7 +145,6 @@ public sealed class SettingsModule : ModuleDefinition
 /// <param name="HomeworkReminderEnabled">Ödev hatırlatması açık mı.</param>
 /// <param name="PaymentReminderEnabled">Ödeme hatırlatması açık mı.</param>
 /// <param name="WeeklySummaryEnabled">Haftalık özet açık mı.</param>
-/// <param name="PrivacyLevel">Çalışma verisi gizlilik seviyesi.</param>
 /// <param name="SessionTerminationPolicy">Girişte diğer oturumlara ne olacağı.</param>
 public sealed record UpdateUserSettingsRequest(
     bool PushNotificationsEnabled,
@@ -141,10 +153,15 @@ public sealed record UpdateUserSettingsRequest(
     bool HomeworkReminderEnabled,
     bool PaymentReminderEnabled,
     bool WeeklySummaryEnabled,
-    PrivacyLevel PrivacyLevel,
     SessionTerminationPolicy SessionTerminationPolicy);
 
 /// <summary>
 /// Öğrencinin çalışma verisini öğretmen/veli ile paylaşım tercihini taşır (Veli V-B).
 /// </summary>
-public sealed record SetStudySharingRequest(bool ShareWithTeacher, bool ShareWithParent, string? ConsentVersion = null);
+/// <remarks>Dört bayrak zorunludur; <c>null</c> (eksik alan) → 400. <c>ShareWith*</c> çalışma, <c>ShareTestsWith*</c> deneme anlamındadır.</remarks>
+public sealed record SetStudySharingRequest(
+    bool? ShareWithTeacher,
+    bool? ShareWithParent,
+    bool? ShareTestsWithTeacher,
+    bool? ShareTestsWithParent,
+    string? ConsentVersion = null);

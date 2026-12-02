@@ -7,14 +7,19 @@ import 'package:egitim_ussu_mobile/features/students/domain/student_contracts.da
 class StudentScope {
   const StudentScope._();
 
+  /// Oturumdaki kullanıcının **var olan** öğrenci profil kimliği; profil yoksa
+  /// `null`. Profil oluşturmaz — öğrenci olmayan roller de (Gizlilik ekranı)
+  /// güvenle çağırabilir.
+  static Future<String?> existing(String userId) async =>
+      (await injector<StudentRepository>().getByUser(userId))?.id;
+
   static Future<String> resolve({
     required String userId,
     required String fullName,
   }) async {
-    final repo = injector<StudentRepository>();
-    final existing = await repo.getByUser(userId);
-    if (existing != null) return existing.id;
-    final created = await repo.createSelfProfile(
+    final String? existingId = await existing(userId);
+    if (existingId != null) return existingId;
+    final created = await injector<StudentRepository>().createSelfProfile(
       userId: userId,
       fullName: fullName.trim().isEmpty ? 'Öğrenci' : fullName.trim(),
       gradeLevel: 'Belirtilmedi',

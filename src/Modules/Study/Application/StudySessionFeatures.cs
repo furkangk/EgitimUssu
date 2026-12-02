@@ -215,7 +215,7 @@ public sealed class StartStudySessionCommandHandler
             return Result<StudySessionResponse>.Failure(StudyErrors.SessionActive);
         }
 
-        var link = await _linkResolver.EnsureAsync(command.StudentId, cancellationToken);
+        await _linkResolver.EnsureAsync(command.StudentId, cancellationToken);
         var (subject, topic) = await StudyCatalogResolve.ResolveAsync(
             _repository, command.StudentId, command.Subject, command.Topic, command.SubjectId, command.TopicId, cancellationToken);
         var session = StudySession.StartStopwatch(
@@ -223,8 +223,6 @@ public sealed class StartStudySessionCommandHandler
             command.StudentId,
             subject,
             topic,
-            link.ShareStudyWithParent,
-            link.ShareStudyWithTeacher,
             _clock.UtcNow,
             command.LessonId);
 
@@ -265,7 +263,7 @@ public sealed class CreateManualStudySessionCommandHandler
             return Result<StudySessionResponse>.Failure(StudyErrors.InvalidRequest);
         }
 
-        var link = await _linkResolver.EnsureAsync(command.StudentId, cancellationToken);
+        await _linkResolver.EnsureAsync(command.StudentId, cancellationToken);
         var (subject, topic) = await StudyCatalogResolve.ResolveAsync(
             _repository, command.StudentId, command.Subject, command.Topic, command.SubjectId, command.TopicId, cancellationToken);
         var session = StudySession.CreateManual(
@@ -276,8 +274,6 @@ public sealed class CreateManualStudySessionCommandHandler
             command.EffectiveMinutes,
             DateTime.SpecifyKind(command.StudiedOnUtc, DateTimeKind.Utc),
             command.PersonalNote?.Trim(),
-            link.ShareStudyWithParent,
-            link.ShareStudyWithTeacher,
             _clock.UtcNow,
             command.LessonId);
 

@@ -29,8 +29,6 @@ public sealed class StudySession : AggregateRoot<Guid>
         int breakMinutes,
         DateTime? endedAtUtc,
         string? personalNote,
-        bool isSharedWithParent,
-        bool isSharedWithTeacher,
         DateTime createdOnUtc,
         Guid? lessonId)
     {
@@ -46,8 +44,6 @@ public sealed class StudySession : AggregateRoot<Guid>
         EndedAtUtc = endedAtUtc;
         PersonalNote = personalNote;
         LastResumedAtUtc = status == StudySessionStatus.Running ? startedAtUtc : null;
-        IsSharedWithParent = isSharedWithParent;
-        IsSharedWithTeacher = isSharedWithTeacher;
         LessonId = lessonId;
         CreatedOnUtc = createdOnUtc;
         UpdatedOnUtc = createdOnUtc;
@@ -80,10 +76,6 @@ public sealed class StudySession : AggregateRoot<Guid>
 
     public StudySessionSource Source { get; private set; }
 
-    public bool IsSharedWithParent { get; private set; }
-
-    public bool IsSharedWithTeacher { get; private set; }
-
     public DateTime CreatedOnUtc { get; private set; }
 
     public DateTime UpdatedOnUtc { get; private set; }
@@ -94,8 +86,6 @@ public sealed class StudySession : AggregateRoot<Guid>
         Guid studentId,
         string subject,
         string? topic,
-        bool isSharedWithParent,
-        bool isSharedWithTeacher,
         DateTime nowUtc,
         Guid? lessonId = null)
     {
@@ -111,8 +101,6 @@ public sealed class StudySession : AggregateRoot<Guid>
             breakMinutes: 0,
             endedAtUtc: null,
             personalNote: null,
-            isSharedWithParent,
-            isSharedWithTeacher,
             nowUtc,
             lessonId);
 
@@ -129,8 +117,6 @@ public sealed class StudySession : AggregateRoot<Guid>
         int effectiveMinutes,
         DateTime studiedOnUtc,
         string? personalNote,
-        bool isSharedWithParent,
-        bool isSharedWithTeacher,
         DateTime nowUtc,
         Guid? lessonId = null)
     {
@@ -151,8 +137,6 @@ public sealed class StudySession : AggregateRoot<Guid>
             breakMinutes: 0,
             endedAtUtc: studiedOnUtc,
             personalNote,
-            isSharedWithParent,
-            isSharedWithTeacher,
             nowUtc,
             lessonId);
 
@@ -340,8 +324,6 @@ public sealed class TestResult : AggregateRoot<Guid>
         int penaltyDivisor,
         int? durationMinutes,
         DateTime takenOnUtc,
-        bool isSharedWithParent,
-        bool isSharedWithTeacher,
         DateTime createdOnUtc)
     {
         if (correct < 0 || wrong < 0 || blank < 0 || totalQuestions < 0)
@@ -373,8 +355,6 @@ public sealed class TestResult : AggregateRoot<Guid>
         Net = Math.Round(correct - ((decimal)wrong / penaltyDivisor), 2, MidpointRounding.AwayFromZero);
         DurationMinutes = durationMinutes;
         TakenOnUtc = takenOnUtc;
-        IsSharedWithParent = isSharedWithParent;
-        IsSharedWithTeacher = isSharedWithTeacher;
         CreatedOnUtc = createdOnUtc;
 
         Raise(new TestResultRecordedDomainEvent(Id, StudentId, Subject, Topic, TotalQuestions, Correct, Wrong, Blank, Net, TakenOnUtc));
@@ -457,10 +437,6 @@ public sealed class TestResult : AggregateRoot<Guid>
     public int? DurationMinutes { get; private set; }
 
     public DateTime TakenOnUtc { get; private set; }
-
-    public bool IsSharedWithParent { get; private set; }
-
-    public bool IsSharedWithTeacher { get; private set; }
 
     public DateTime CreatedOnUtc { get; private set; }
 }
@@ -826,35 +802,9 @@ public sealed class StudyStudent : Entity<Guid>
 
     public Guid UserId { get; private set; }
 
-    /// <summary>Çalışma seansı verisi veliyle paylaşılsın mı (yeni kayıtların varsayılanı).</summary>
-    public bool ShareStudyWithParent { get; private set; }
-
-    /// <summary>Test/deneme verisi veliyle paylaşılsın mı.</summary>
-    public bool ShareTestsWithParent { get; private set; }
-
-    /// <summary>Çalışma seansı verisi bağlı öğretmenle paylaşılsın mı.</summary>
-    public bool ShareStudyWithTeacher { get; private set; }
-
-    /// <summary>Test/deneme verisi bağlı öğretmenle paylaşılsın mı.</summary>
-    public bool ShareTestsWithTeacher { get; private set; }
-
     public DateTime CreatedOnUtc { get; private set; }
 
     public DateTime UpdatedOnUtc { get; private set; }
-
-    public void UpdateSharing(
-        bool shareStudyWithParent,
-        bool shareTestsWithParent,
-        bool shareStudyWithTeacher,
-        bool shareTestsWithTeacher,
-        DateTime nowUtc)
-    {
-        ShareStudyWithParent = shareStudyWithParent;
-        ShareTestsWithParent = shareTestsWithParent;
-        ShareStudyWithTeacher = shareStudyWithTeacher;
-        ShareTestsWithTeacher = shareTestsWithTeacher;
-        UpdatedOnUtc = nowUtc;
-    }
 }
 
 public enum StudySessionStatus

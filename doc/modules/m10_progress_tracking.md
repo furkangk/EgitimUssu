@@ -299,14 +299,17 @@ katılımından gelir, öğrencinin kendi profilininki kendi çalışmasından �
 - **Öğrenci** kendi gelişimini **filtresiz** görür.
 - **Öğretmen** yalnız yaşayan bir `TeacherStudentLink`'i olan öğrencinin, **veli** yalnız **onaylı** bağı olan
   çocuğunun özetini görür. Yetki geçse bile veri gizlilik kapısından geçer.
-- Kapı, M15-4 `StudentPrivacy` sözleşmesini okur ve **en kısıtlayıcı kazanır** (M09 çocuk panosuyla aynı kural):
+- Kapı, M15-4 `StudentPrivacy` sözleşmesini okur. Gelişim özeti (konu hâkimiyeti) **deneme verisi** sayılır
+  (Hedefler H1, spec §6.1d): izleyici öğretmense `ShareTestsWithTeacher`, veliyse `ShareTestsWithParent` denetlenir.
+  Düzey (`Limited`/`Hidden`) kavramı kalktı; özet ya tam görünür ya tamamen boştur:
 
-  | Ayar | Öğretmen/veli ne görür |
-  |------|------------------------|
-  | İlgili paylaşım bayrağı kapalı (`ShareStudyDataWithTeacher`/`...WithParent`) | **Boş özet** (tüm sayaçlar 0, listeler boş) |
-  | `PrivacyLevel.Hidden` | **Boş özet** |
-  | `PrivacyLevel.Limited` | Sayaçlar görünür, **konu kırılımı gizli** (zayıf/güçlü listeleri boş) |
-  | `PrivacyLevel.Standard` | Tam özet |
+  | İlgili deneme bayrağı | Öğretmen/veli ne görür |
+  |------------------------|------------------------|
+  | Kapalı | **Boş özet** (tüm sayaçlar 0, listeler boş), `isShared=false` |
+  | Açık | Tam özet, `isShared=true` |
+
+  `ProgressOverviewResponse` son alan olarak `bool IsShared = true` taşır; `ProgressPrivacyFilter.Empty` `false` kurar
+  (istemci "paylaşılmıyor" ile "veri yok"u ayırır). Çalışma bayrağı gelişim özetini etkilemez.
 
 - Öğrencinin bağlı bir login kullanıcısı yoksa (öğretmenin elle açtığı, henüz devralınmamış kayıt) ayar kaydı da
   yoktur → sözleşme gereği **paylaşım açık** varsayılır.
@@ -466,3 +469,5 @@ Hedef taraması ile iptal/başarım yarışında tarayıcı yalnız veritabanın
 ProgressCubit `SafeEmit` ile geç başarı/hata sonuçlarını kapanmış ekrana göndermez. Özet veya mastery beklenirken kapanmışsa sonraki mastery/snapshot çağrısı başlamaz; kapsam ve mevcut API sözleşmeleri korunur.
 
 Güncelleme: 2026-11-15
+
+Güncelleme: 2026-11-28 — Hedefler H1 Task 2: gelişim özeti gizlilik kapısı deneme bayrağına bağlandı, `PrivacyLevel` kalktı, yanıta `isShared` eklendi.
