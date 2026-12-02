@@ -28,15 +28,20 @@ code_refs:
   - mobile/lib/features/study/presentation/pages/study_goals_page.dart
   - mobile/lib/features/study/presentation/pages/study_history_page.dart
   - mobile/lib/features/study/presentation/pages/achievements_page.dart
+  - mobile/lib/features/study/presentation/achievements/achievement_logic.dart
+  - mobile/lib/features/study/presentation/achievements/achievement_format.dart
+  - mobile/lib/features/study/presentation/achievements/achievement_medal.dart
+  - mobile/lib/features/study/presentation/achievements/achievement_spotlight.dart
+  - mobile/lib/features/study/presentation/achievements/achievement_tile.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 # 📱 Öğrenci — Bireysel Çalışma Ekranları (M08 `study` feature)
 
 > **Feature:** `mobile/lib/features/study/` (`data` / `domain` / `presentation`) · **Backend:** `/api/study` (bkz. [`../modules/m08_study.md`](../modules/m08_study.md))
 > **Rol:** Öğrenci (`Student`). Rol bazlı `redirect` öğrenciyi `/student-home`'a yönlendirir. Öğrenci StudentId'si M03 `by-user` ile çözülür; profil yoksa `SelfRegistered` olarak oluşturulur.
-> **Veri:** 🟢 gerçek API. **Güncelleme:** 2026-11-27
+> **Veri:** 🟢 gerçek API. **Güncelleme:** 2026-11-28
 
 ---
 
@@ -55,7 +60,7 @@ updated: 2026-11-27
 | `/study/test` | `test_entry_page.dart` | form | Ders/konu/deneme adı/tür + toplam/doğru/yanlış/boş + süre; **canlı net önizleme**; `d+y+b=toplam` doğrulaması. |
 | `/study/goals` | `study_goals_page.dart` | form | Günlük/haftalık/net hedef; veli & öğretmenle **paylaşım anahtarları** (çalışma/test ayrı). |
 | `/study/history` | `study_history_page.dart` | sekmeler | Seanslar / Denemeler / Haftalık (gün-bazlı çubuk grafik + ders dağılımı) + **manuel seans** ekleme (bottom sheet). |
-| `/study/achievements` | `achievements_page.dart` | liste | Rozet kataloğu + kazanım durumu + eşik ilerlemesi. |
+| `/study/achievements` | `achievements_page.dart` | vitrin | **R2 (2026-11-28):** üstte seçili rozet paneli (özet + 10 parçalı çubuk, madalyon, durum hapı, açıklama; kilitliyse kalan + ilerleme + Çalışmaya başla / Deneme gir), altında Tümü / Kazanılan / Yoldaki süzgeci ve 3 sütun vitrin. Giriş: Profil › rozet özeti. Ayrıntı §R2. |
 
 ## Navigasyon
 - **Alt navigasyon (`StudentBottomNav`, 4 sekme — Task 1, 2026-08-19):** 🏠 Çalışma (`/student-home`) · 📚 Derslerim (`/student/lessons`) · 📊 Performans (`/student/performance`) · 👤 Profil (`/student/profile`). Keşfet sekmesi kaldırıldı (`student_discover_page.dart` silindi); `/student/discover` artık `/student/lessons`'a redirect'lenir. Eski rotalar redirect'lenir: `/student/tests`→`/student/performance`, `/student/calendar`→`/student/lessons`, `/student/studies`→`/student-home` (Task 3, 2026-07-21; sayfa silindi, içeriği Performans'a taşındı), `/student/more`→`/student/profile` (Task 6, 2026-07-21; sayfa silindi, "Diğer" hub'ı Profil'in Ayarlar menüsüne dağıtıldı). Sekme sayfaları `studentId`'yi bottom nav'dan almadığından `student_scope.dart` (`StudentScope.resolve`) ile oturumdan çözer (StudyHomeCubit ile aynı: M03 `by-user`, yoksa self-register).
@@ -119,3 +124,16 @@ Profilde Hesap bilgileri girişi /account-info üretim rotasını açar; gerçek
 Güncelleme: 2026-11-17
 
 Güncelleme: 2026-11-27 — Kronometre kilit ekranı sonrası duvar saatiyle eşitleme; Çalışma ana sayfası kronometreden dönünce yenilenir; Programdan listesi süren planı da gösterir; Kayıtlarım yerelleştirilmiş hata yedeği.
+
+## R2 — Rozetler (2026-11-28)
+
+Kaynak: spec `docs/superpowers/specs/2026-11-28-rozetler-r2-design.md`, plan `docs/superpowers/plans/2026-11-28-rozetler-r2.md`; tasarım ana tuvalde `Achievements.dc.html`.
+
+- **Yapı:** `pages/achievements_page.dart` (yükleme + seçim + süzgeç; hata → "Tekrar dene"), `achievements/achievement_spotlight.dart` (üst panel), `achievement_tile.dart` (vitrin kutusu), `achievement_medal.dart` (madalyon; tür rengi `badgeColors`, ikon `badgeIcon`), saf hesaplar `achievement_logic.dart` (`badgeKindOf`, `badgePercent`, `badgeRemaining`, `earnedToday`, `defaultSpotlight`), metinler `achievement_format.dart` (`badgeHow`, `badgeLeft`, `badgeAmount`). Metinler `badge_*` ARB anahtarlarında (tr/en).
+- **Panel:** "{kazanılan} / {toplam} rozet kazandın" + 10 parçalı çubuk; seçili rozetin 76px madalyonu, adı, hapı ("Yeni · Bugün kazandın" / "Kazanıldı · 18 Eylül" / "Kilitli · %61") ve açıklaması. Kazanılmışta sunucu açıklaması; kilitlide tür + eşikten üretilen "nasıl" + kalan ("Toplam 50 saat çalış. 19 sa 20 dk daha."; seride "Seri bozulursa sayaç sıfırdan başlar."), ilerleme çubuğu, "30 sa 40 dk / 50 sa" ve düğme: `TestPerformance` → **Deneme gir** (`/study/test`), diğerleri → **Çalışmaya başla** (`/study/timer`); dönünce rozetler yenilenir. Açılışta en yeni kazanılan rozet seçilir; hiç yoksa ilerlemesi en yüksek kilitli. Eşiği 1 olan rozette kalan eklenmez ("İlk denemeni gir." yeterli). Kronometre/deneme dönüşündeki yenileme sürerken ya da başarısız olursa son liste görünmeye devam eder.
+- **Süzgeç + vitrin:** Tümü (n) · Kazanılan (n) · Yoldaki (n); 3 sütun kutucuk (68px madalyon, kilitlide tür renginde ilerleme halkası + kilit, ad, kısa tarih / "Bugün" / "%61"; bugün kazanılanda "Yeni"). Seçili kutu 2px lacivert kenar.
+- **Tür renkleri:** Streak `warningSurfaceStrong`/`warningText`, StudyTime `tealSurface`/`tealText`, Consistency `primaryLight`/`primary`, TestPerformance `purpleSurface`/`purpleText`; kilitli `tabBackground` + `textSecondary`. Yüzde kilitlide en çok %99.
+- **Mock:** rozet kategorileri sunucu adlarına çekildi (`Consistency`, `Streak`, `StudyTime`).
+- **Testler:** `test/features/study/presentation/achievements/{achievement_logic,achievements_page}_test.dart` (320 genişlik + 1,5 yazı ölçeği dahil).
+
+*Güncelleme: 2026-11-28 — R2 Rozetler.*

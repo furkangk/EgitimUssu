@@ -52,7 +52,7 @@ updated: 2026-11-27
 | Deneme gir | `/study/test` | [study_student](study_student.md) | 🟢 |
 | Hedefler & paylaşım | `/study/goals` | [study_student](study_student.md) | 🟢 |
 | Çalışma geçmişi | `/study/history` | [study_student](study_student.md) | 🟢 |
-| Rozetler (Çalış sekmesi kısayolu) | `/study/achievements` | [study_student](study_student.md) | 🟢 (Task 6, 2026-07-21: erişim yolu Diğer yerine Çalış kısayolları) |
+| Rozetler (Profil › rozet özeti) | `/study/achievements` | [study_student](study_student.md) §R2 (seçili rozet paneli + vitrin) | 🟢 (R2 2026-11-28; giriş artık Profil'deki rozet özeti) |
 | Dersler & Konular (Derslerim → Ders araçları) | `/study/catalog` | [study_student](study_student.md) | 🟢 (2026-07-09: ders/konu kataloğu yönetimi) |
 | Notlarım (Derslerim → Ders araçları) | `/study/notes` | [study_student](study_student.md) | 🟢 (2026-07-09: öğrenci kendi ders notları) |
 | Gelişimim (Performans sekmesi kısayolu) | `/student/progress` | — | 🟡 (2026-07-09: M10 konu hâkimiyeti/eksik-güçlü; Task 6, 2026-07-21: erişim yolu Diğer yerine Performans) |
@@ -224,3 +224,5 @@ Güncelleme: 2026-11-17
 Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
 
 Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
+
+Güncelleme: 2026-11-28 — Rozetler R2 (seçili rozet paneli + Tümü/Kazanılan/Yoldaki + 3 sütun vitrin).

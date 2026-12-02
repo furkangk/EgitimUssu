@@ -1980,5 +1980,211 @@
     }
   },
   "krono_goalReached": "Ulaşıldı",
-  "krono_goToRecords": "Kayıtlarıma git"
+  "krono_goToRecords": "Kayıtlarıma git",
+  "badge_title": "Rozetler",
+  "badge_countOf": "{earned} / {total}",
+  "@badge_countOf": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_earnedSuffix": "rozet kazandın",
+  "badge_filterAll": "Tümü ({count})",
+  "@badge_filterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_filterEarned": "Kazanılan ({count})",
+  "@badge_filterEarned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_filterLocked": "Yoldaki ({count})",
+  "@badge_filterLocked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_filterLabel": "Rozetleri süz",
+  "badge_hapNew": "Yeni · Bugün kazandın",
+  "badge_hapEarned": "Kazanıldı · {date}",
+  "@badge_hapEarned": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "badge_hapEarnedNoDate": "Kazanıldı",
+  "badge_hapLocked": "Kilitli · %{percent}",
+  "@badge_hapLocked": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_new": "Yeni",
+  "badge_today": "Bugün",
+  "badge_percent": "%{percent}",
+  "@badge_percent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_howStreak": "{count} gün üst üste çalış.",
+  "@badge_howStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_howStudyTime": "Toplam {hours} saat çalış.",
+  "@badge_howStudyTime": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_howFirstSession": "İlk çalışma seansını tamamla.",
+  "badge_howSessions": "{count} çalışma seansı tamamla.",
+  "@badge_howSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_howFirstTest": "İlk denemeni gir.",
+  "badge_howTests": "{count} deneme gir.",
+  "@badge_howTests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_leftDays": "{count} gün daha",
+  "@badge_leftDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_leftDuration": "{duration} daha",
+  "@badge_leftDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "badge_leftSessions": "{count} seans daha",
+  "@badge_leftSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_leftTests": "{count} deneme daha",
+  "@badge_leftTests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_days": "{count} gün",
+  "@badge_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_sessions": "{count} seans",
+  "@badge_sessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_tests": "{count} deneme",
+  "@badge_tests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_ratio": "{current} / {target}",
+  "@badge_ratio": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "badge_streakNote": "Seri bozulursa sayaç sıfırdan başlar.",
+  "badge_startStudy": "Çalışmaya başla",
+  "badge_enterTest": "Deneme gir",
+  "badge_progressLabel": "{name} ilerlemesi",
+  "@badge_progressLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "badge_tileEarned": "{name}, kazanıldı, {date}",
+  "@badge_tileEarned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "badge_tileLocked": "{name}, kilitli, yüzde {percent}",
+  "@badge_tileLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "badge_emptyEarned": "Henüz rozetin yok. İlk çalışmanı tamamlayınca ilk rozetin burada görünür.",
+  "badge_emptyLocked": "Yolda rozet kalmadı. Hepsini kazandın.",
+  "badge_emptyAll": "Henüz rozet yok",
+  "badge_loadError": "Rozetler yüklenemedi.",
+  "badge_retry": "Tekrar dene",
+  "badge_loading": "Yükleniyor…"
 }

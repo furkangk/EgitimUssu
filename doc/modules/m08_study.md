@@ -470,7 +470,7 @@ RegisterStudyDay → seri devam/kırılma → StreakMilestoneReached / StreakBro
 - `test_entry` — deneme/test girişi (doğru/yanlış/boş → net otomatik).
 - `test_performance` — konu/ders bazlı net trend grafiği (artış/azalış).
 - `goals_streak` — günlük/haftalık hedef belirleme, streak ve kişisel rekor, motivasyon.
-- `achievements` — kazanılan rozetler + bir sonraki rozete ilerleme.
+- `achievements` — R2 (2026-11-28): seçili rozet paneli + vitrin; kilitli rozette kalan miktar istemcide tür + eşik − değerden hesaplanır ("19 sa 20 dk daha"), backend değişmedi.
 - `study_privacy` — veli/öğretmenle paylaşım anahtarları (M15 ile senkron).
 
 ---
