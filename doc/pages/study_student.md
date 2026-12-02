@@ -27,16 +27,22 @@ code_refs:
   - mobile/lib/features/study/presentation/pages/test_entry_page.dart
   - mobile/lib/features/study/presentation/pages/study_goals_page.dart
   - mobile/lib/features/study/presentation/pages/study_history_page.dart
+  - mobile/lib/features/study/presentation/pages/study_notes_page.dart
+  - mobile/lib/features/study/presentation/notes/study_note_editor_page.dart
+  - mobile/lib/features/study/presentation/notes/note_autosaver.dart
+  - mobile/lib/features/study/presentation/notes/notes_logic.dart
+  - mobile/lib/features/study/presentation/notes/note_list_parts.dart
+  - mobile/lib/features/study/presentation/notes/note_delete_sheet.dart
   - mobile/lib/features/study/presentation/pages/achievements_page.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 
 # 📱 Öğrenci — Bireysel Çalışma Ekranları (M08 `study` feature)
 
 > **Feature:** `mobile/lib/features/study/` (`data` / `domain` / `presentation`) · **Backend:** `/api/study` (bkz. [`../modules/m08_study.md`](../modules/m08_study.md))
 > **Rol:** Öğrenci (`Student`). Rol bazlı `redirect` öğrenciyi `/student-home`'a yönlendirir. Öğrenci StudentId'si M03 `by-user` ile çözülür; profil yoksa `SelfRegistered` olarak oluşturulur.
-> **Veri:** 🟢 gerçek API. **Güncelleme:** 2026-11-27
+> **Veri:** 🟢 gerçek API. **Güncelleme:** 2026-11-29
 
 ---
 
@@ -56,6 +62,7 @@ updated: 2026-11-27
 | `/study/goals` | `study_goals_page.dart` | form | Günlük/haftalık/net hedef; veli & öğretmenle **paylaşım anahtarları** (çalışma/test ayrı). |
 | `/study/history` | `study_history_page.dart` | sekmeler | Seanslar / Denemeler / Haftalık (gün-bazlı çubuk grafik + ders dağılımı) + **manuel seans** ekleme (bottom sheet). |
 | `/study/achievements` | `achievements_page.dart` | liste | Rozet kataloğu + kazanım durumu + eşik ilerlemesi. |
+| `/study/notes` | `study_notes_page.dart` + `notes/` (`study_note_editor_page.dart`, `note_autosaver.dart`, `notes_logic.dart`, `note_list_parts.dart`, `note_delete_sheet.dart`) | liste + tam ekran not | **Notlarım — N2 "defter" (2026-11-28):** `RoleScaffold` (1D başlık, `semanticTitle` "Notlarım"); sayfa başlığı metni, FAB ve alttan açılan form yok. Üstte arama alanı (ipucu "Ara", erişilebilir etiket "Notlarında ara"; yalnız not varken) + lacivert **Yeni not** düğmesi (not yokken tam genişlik). Notlar `listNotes` ile **bir kerede ve tümü** yüklenir (cursor sayfalama yok: backend oluşturma zamanına göre sayfalar, ekran son düzenlemeye göre gruplar), `updatedOnUtc` azalan (eşitlikte `id` azalan) sıralanır ve **Bugün / Bu hafta / Daha önce** gruplarında (yerel saat, hafta pazartesi başlar, boş grup gizli) tek beyaz kutuda (r16, `border`, gölgesiz; satır arası `navBorder` çizgi) gösterilir. Satır (en az 68 px): 40×40 ders karosu (dersin ilk iki harfi; renk ders adından kararlı 6 token çiftinden biri, katalog rengi değil; dersi olmayan notta gri zeminde not ikonu) + başlık (tek satır) + "konu · gövdenin ilk satırı" + sağ üstte zaman (`14:20` / `Dün` / gün adı / `21 Kas` / `21 Kas 2025`). Arama tamamen istemcide, Türkçe katlamayla (`foldTr`: İ/I, ş/ğ/ü/ö/ç/ı…) başlık + gövde + ders + konu içinde; sonuç yoksa "“{q}” geçen not bulunamadı.". Hiç not yoksa "Henüz not yok" kutusu. Yüklemede `LoadingStateView`, hatada `ErrorStateView` + Tekrar dene. Satıra ya da Yeni not'a dokununca **tam ekran not sayfası** açılır (`MaterialPageRoute(fullscreenDialog: true)`, `StudyNoteEditorPage`, `RoleScaffold`): araç satırında ders hapı (dokununca yerinde ders çipleri: aktif katalog dersleri → notlardaki diğer dersler → gelen/mevcut ders → "Ders yok"), "Konu ekle" alanı, çöp (yalnız sunucuda olan notta) ve × ("Notu kapat"); gövdede başlık (en çok 200), durum satırı ve not alanı (en çok 8000). **Kendiliğinden kayıt** (`NoteAutosaver`; sahibi liste sayfası): başlık ve not doluyken son değişiklikten **900 ms** sonra kaydeder — ilk kayıt `createNote`, sonrakiler `updateNote`; aynı anda tek istek, POST sürerken yazılanlar ikinci not açmaz; değişmeyen not istek göndermez; sunucu yanıtı alanlara geri yazılmaz. × ya da sistem geri (engellenmez, `PopScope` yok) ile dönülünce liste bekleyen kaydı `flush()` ile tamamlar: hata olursa "Son değişiklikler kaydedilemedi." + **Tekrar dene** SnackBar'ı (ele alınana kadar kalır, taslak o süre korunur; Tekrar dene yeniden gönderir, yine başarısızsa uyarı yeniden çıkar; kaydırarak kapatmak kaydedilmemiş değişikliği bırakır), hiç geçerli olmadan yazılmış yeni not için "Başlık ya da not boş olduğu için kaydedilmedi.". Aynı not için tek canlı kayıt vardır: kaydı süren ya da başarısız kalmış bir not yeniden açılırsa önce bekleyen kayıt tamamlanır; hâlâ başarısızsa not sayfası kaydedilmemiş taslakla açılır ve uyarı kalkar. Çift dokunma tek not sayfası açar. Liste kapanırsa (geri ya da `go`) bekleyen/uçuştaki kayıt ve ardından yazılan yine gönderilir, açık uyarı kalkar. Arama etkinken yeni not oluşturulursa arama temizlenir; not dönüşte Bugün altında görünür. Zaman etiketi satırın en çok yarısını kaplar, büyük yazıda `…` ile kısalır. Kaydedilen not listede bellekte güncellenir ya da eklenir; dönüşte **yeniden yükleme yapılmaz** (uçuştaki bir PUT ile yarışmasın). **Silme:** çöp → "Not silinsin mi?" onay sheet'i (Vazgeç / Sil) → bekleyen kayıt beklenir, `deleteNote`; başarıda not listeden çıkar ve "Not silindi" gösterilir (silme sürerken sistem geri basılsa da tek kez, `onDeleted`), hatada not sayfası açık kalır. **Ders detayından giriş:** `/study/notes?studentId=…&subject=…&new=1` → ilk karede yeni not sayfası o dersle açılır (`initialSubject`, `openEditor`); liste arkada yüklenir ve bu sırada kaydedilen not yükleme yanıtıyla birleşir. Bu dalda ders detayı bağlantıları yalnız `studentId` taşır; `subject`/`new` parametrelerini D2b dalı gönderir. |
 
 ## Navigasyon
 - **Alt navigasyon (`StudentBottomNav`, 4 sekme — Task 1, 2026-08-19):** 🏠 Çalışma (`/student-home`) · 📚 Derslerim (`/student/lessons`) · 📊 Performans (`/student/performance`) · 👤 Profil (`/student/profile`). Keşfet sekmesi kaldırıldı (`student_discover_page.dart` silindi); `/student/discover` artık `/student/lessons`'a redirect'lenir. Eski rotalar redirect'lenir: `/student/tests`→`/student/performance`, `/student/calendar`→`/student/lessons`, `/student/studies`→`/student-home` (Task 3, 2026-07-21; sayfa silindi, içeriği Performans'a taşındı), `/student/more`→`/student/profile` (Task 6, 2026-07-21; sayfa silindi, "Diğer" hub'ı Profil'in Ayarlar menüsüne dağıtıldı). Sekme sayfaları `studentId`'yi bottom nav'dan almadığından `student_scope.dart` (`StudentScope.resolve`) ile oturumdan çözer (StudyHomeCubit ile aynı: M03 `by-user`, yoksa self-register).
@@ -68,11 +75,11 @@ updated: 2026-11-27
 - Teknik modül → [`../modules/m08_study.md`](../modules/m08_study.md) · Rol → [`../roles/ogrenci.md`](../roles/ogrenci.md)
 
 ---
-*Öğrenci Bireysel Çalışma Ekranları | Güncelleme: 2026-11-26 (K6 Kronometre hazırlık + Kayıtlarım + çalışırken/mola/onaylı iptal/özet, hedef süre kalıcılığı; Ç7 Çalışma gövdesi; RoleScaffold başlık/geri) · 2026-11-17 (M04-2/M08-1: özel ders çakışması uyarısı) · 2026-08-19*
+*Öğrenci Bireysel Çalışma Ekranları | Güncelleme: 2026-11-28 (Notlarım N2: gruplu liste + arama, kendiliğinden kaydeden tam ekran not sayfası, onaylı silme, ders detayından yeni not) · 2026-11-26 (K6 Kronometre hazırlık + Kayıtlarım + çalışırken/mola/onaylı iptal/özet, hedef süre kalıcılığı; Ç7 Çalışma gövdesi; RoleScaffold başlık/geri) · 2026-11-17 (M04-2/M08-1: özel ders çakışması uyarısı) · 2026-08-19*
 
 ## P19 Task 7 — Geçmiş ve not sayfaları
 
-`/study/history` seans/deneme sekmeleri bağımsız50'lik cursor sayfalarıyla sonsuz kaydırır; haftalık toplam ayrı summary ucundan gelir. `/study/notes` oluşturulma zamanına göre notları sayfalar; düzenleme cursor anahtarını oynatmaz. Kısa ilk sayfa görünümü doldurur, devam hatası aynı cursor ile tekrar denenir. Yenileme/yeniden yükleme önceki istekleri geçersiz kılar. Bu iki ekranın sabit metinleri tr/en ARB, tarih/gün adları mevcut locale ile biçimlenir. Performans gibi tam geçmiş kullanan diğer ekranların repository adaptörleri tüm sayfaları okuyarak eski hesap anlamını korur.
+`/study/history` seans/deneme sekmeleri bağımsız50'lik cursor sayfalarıyla sonsuz kaydırır; haftalık toplam ayrı summary ucundan gelir. `/study/notes` artık sayfalamaz: N2 (2026-11-28) ile tüm notlar `listNotes` ile bir kerede yüklenir ve son düzenlemeye göre gruplanır (bkz. tablo). Geçmiş ekranında kısa ilk sayfa görünümü doldurur, devam hatası aynı cursor ile tekrar denenir. Yenileme/yeniden yükleme önceki istekleri geçersiz kılar. Bu iki ekranın sabit metinleri tr/en ARB, tarih/gün adları mevcut locale ile biçimlenir. Performans gibi tam geçmiş kullanan diğer ekranların repository adaptörleri tüm sayfaları okuyarak eski hesap anlamını korur.
 
 *Güncelleme: 2026-11-16 — P19 Task 7.*
 
@@ -119,3 +126,7 @@ Profilde Hesap bilgileri girişi /account-info üretim rotasını açar; gerçek
 Güncelleme: 2026-11-17
 
 Güncelleme: 2026-11-27 — Kronometre kilit ekranı sonrası duvar saatiyle eşitleme; Çalışma ana sayfası kronometreden dönünce yenilenir; Programdan listesi süren planı da gösterir; Kayıtlarım yerelleştirilmiş hata yedeği.
+
+Güncelleme: 2026-11-28 — Notlarım N2: `/study/notes` satırı eklendi; notlar artık sayfalanmıyor, tümü yüklenip son düzenlemeye göre gruplanıyor.
+
+Güncelleme: 2026-11-29 — Notlarım: kayıt uyarısı ele alınana kadar kalır; liste kapanırken bekleyen kayıt gönderilir; yeni not aramayı temizler; zaman etiketi kısalır.

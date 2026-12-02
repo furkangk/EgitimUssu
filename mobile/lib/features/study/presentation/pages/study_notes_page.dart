@@ -1,20 +1,42 @@
 import 'package:egitim_ussu_mobile/core/di/injector.dart';
 import 'package:egitim_ussu_mobile/core/network/api_exception.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
-import 'package:egitim_ussu_mobile/core/theme/app_shadows.dart';
 import 'package:egitim_ussu_mobile/features/study/domain/study_contracts.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/notes/note_autosaver.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/notes/note_list_parts.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/notes/notes_logic.dart';
+import 'package:egitim_ussu_mobile/features/study/presentation/notes/study_note_editor_page.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/paged_list_boundary.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
 import 'package:flutter/material.dart';
 
-/// Öğrencinin kendi ders notları. Öğretmenin ders notundan ayrı; öğrenci kendi dersleri için
-/// başlık + içerik (+ opsiyonel ders/konu) ile not ekler, düzenler, siler.
+/// Öğrencinin kendi ders notları — N2 "defter" (2026-11-28).
+///
+/// Liste: arama + "Yeni not", notlar son düzenlemeye göre Bugün / Bu hafta /
+/// Daha önce gruplarında. Not, tam ekran [StudyNoteEditorPage]'de açılır ve
+/// yazdıkça kendiliğinden kaydedilir. Her açılışın [NoteAutosaver]'ının sahibi
+/// bu sayfadır: not sayfası kapanınca (× ya da sistem geri) bekleyen kaydı
+/// burası tamamlar.
 class StudyNotesPage extends StatefulWidget {
-  const StudyNotesPage({super.key, required this.studentId});
+  const StudyNotesPage({
+    super.key,
+    required this.studentId,
+    this.initialSubject,
+    this.openEditor = false,
+  });
 
   final String studentId;
+
+  /// Ders detayından gelişte yeni notun dersi (`?subject=`).
+  final String? initialSubject;
+
+  /// `true` ise ilk karede yeni not sayfası açılır (`?new=1`).
+  final bool openEditor;
+
+  /// Test dikişi: "şimdi"yi sabitler; varsayılan `DateTime.now`.
+  @visibleForTesting
+  static DateTime Function()? debugNow;
 
   @override
   State<StudyNotesPage> createState() => _StudyNotesPageState();
@@ -22,412 +44,491 @@ class StudyNotesPage extends StatefulWidget {
 
 class _StudyNotesPageState extends State<StudyNotesPage> {
   final StudyRepository _repo = injector<StudyRepository>();
+  final Set<NoteAutosaver> _savers = <NoteAutosaver>{};
+  final TextEditingController _query = TextEditingController();
 
+  /// Bu sayfa açıkken kaydedilen / silinen notlar; yükleme yanıtıyla
+  /// birleştirilir (yükleme sürerken not sayfası kaydedebilir, §11).
+  final Map<String, StudyNote> _saved = <String, StudyNote>{};
+  final Set<String> _removed = <String>{};
+
+  /// Not sayfasına bağlı ya da yeniden açılışa devredilmekte olan saver'lar;
+  /// kapanış (`_finish`) ve uyarı kapanışı bunlara dokunmaz.
+  final Set<NoteAutosaver> _claimed = <NoteAutosaver>{};
+
+  /// Saver başına "Tekrar dene" uyarısı.
+  final Map<NoteAutosaver, _RetryBar> _retryBars = <NoteAutosaver, _RetryBar>{};
+
+  /// Bir not sayfası açılırken (ya da açıkken) ikinci açılışı engeller.
+  bool _opening = false;
+
+  List<StudyNote> _notes = const <StudyNote>[];
   bool _loading = true;
-  String? _error;
-  List<StudyNote> _notes = <StudyNote>[];
-
-  String? _nextCursor;
-  bool _loadingMore = false;
-  String? _moreError;
+  Object? _error;
   int _generation = 0;
 
-  Future<void> _loadMore() async {
-    if (_loadingMore || _loading || _nextCursor == null) return;
-    final generation = _generation;
-    setState(() {
-      _loadingMore = true;
-      _moreError = null;
-    });
-    try {
-      final page = await _repo.listNotesPage(
-        widget.studentId,
-        after: _nextCursor,
-      );
-      if (!mounted || generation != _generation) return;
-      setState(() {
-        final ids = _notes.map((x) => x.id).toSet();
-        _notes = [..._notes, ...page.items.where((x) => !ids.contains(x.id))];
-        _nextCursor = page.nextCursor;
-        _loadingMore = false;
-      });
-    } on ApiException catch (error) {
-      if (!mounted || generation != _generation) return;
-      setState(() {
-        _loadingMore = false;
-        _moreError = error.message;
-      });
-    }
-  }
+  DateTime _now() => (StudyNotesPage.debugNow ?? DateTime.now)();
 
   @override
   void initState() {
     super.initState();
     _load();
-  }
-
-  Future<void> _load() async {
-    final generation = ++_generation;
-    setState(() {
-      _loading = true;
-      _loadingMore = false;
-      _moreError = null;
-      _nextCursor = null;
-      _error = null;
-    });
-    try {
-      final page = await _repo.listNotesPage(widget.studentId);
-      if (!mounted || generation != _generation) return;
-      setState(() {
-        _notes = page.items;
-        _nextCursor = page.nextCursor;
-        _loading = false;
+    if (widget.openEditor) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _open(initialSubject: widget.initialSubject);
       });
-    } on ApiException catch (e) {
-      if (mounted && generation == _generation) {
-        setState(() {
-          _error = e.message;
-          _loading = false;
-        });
-      }
     }
-  }
-
-  Future<void> _openEditor({StudyNote? existing}) async {
-    final saved = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) =>
-          _NoteEditor(studentId: widget.studentId, existing: existing),
-    );
-    if (saved == true) await _load();
-  }
-
-  Future<void> _delete(StudyNote note) async {
-    try {
-      await _repo.deleteNote(note.id);
-      await _load();
-    } on ApiException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message), backgroundColor: AppColors.error),
-        );
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RoleScaffold(
-      semanticTitle: AppLocalizations.of(context).p19list_myNotes,
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primary,
-        onPressed: _openEditor,
-        icon: Icon(Icons.add_rounded, color: Colors.white),
-        label: Text(
-          AppLocalizations.of(context).p19list_addNote,
-          style: TextStyle(color: Colors.white),
-        ),
-      ),
-      body: _loading
-          ? LoadingStateView(
-              message: AppLocalizations.of(context).p19list_loading,
-            )
-          : _error != null
-          ? ErrorStateView(message: _error!, onRetry: _load)
-          : _content(),
-    );
-  }
-
-  Widget _content() {
-    if (_notes.isEmpty) {
-      return EmptyStateView(
-        title: AppLocalizations.of(context).p19list_noNotes,
-        subtitle: AppLocalizations.of(context).p19list_notesHint,
-      );
-    }
-    return PagedListBoundary(
-      hasMore: _nextCursor != null,
-      isLoading: _loadingMore,
-      errorMessage: _moreError,
-      onLoadMore: _loadMore,
-      builder: (controller) => ListView.separated(
-        controller: controller,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 96),
-        itemCount: _notes.length,
-        separatorBuilder: (_, __) => SizedBox(height: 12),
-        itemBuilder: (context, i) => _NoteCard(
-          note: _notes[i],
-          onTap: () => _openEditor(existing: _notes[i]),
-          onDelete: () => _delete(_notes[i]),
-        ),
-      ),
-    );
-  }
-}
-
-class _NoteCard extends StatelessWidget {
-  const _NoteCard({
-    required this.note,
-    required this.onTap,
-    required this.onDelete,
-  });
-
-  final StudyNote note;
-  final VoidCallback onTap;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final tag = <String>[
-      if (note.subject != null && note.subject!.isNotEmpty) note.subject!,
-      if (note.topic != null && note.topic!.isNotEmpty) note.topic!,
-    ].join(' · ');
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.skyBorder),
-          boxShadow: AppShadows.soft,
-        ),
-        padding: EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    note.title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                InkWell(
-                  borderRadius: BorderRadius.circular(999),
-                  onTap: onDelete,
-                  child: Padding(
-                    padding: EdgeInsets.all(4),
-                    child: Icon(
-                      Icons.delete_outline_rounded,
-                      color: AppColors.accentRed,
-                      size: 20,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (tag.isNotEmpty) ...<Widget>[
-              SizedBox(height: 4),
-              Text(
-                tag,
-                style: TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-            SizedBox(height: 8),
-            Text(
-              note.body,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _NoteEditor extends StatefulWidget {
-  const _NoteEditor({required this.studentId, this.existing});
-
-  final String studentId;
-  final StudyNote? existing;
-
-  @override
-  State<_NoteEditor> createState() => _NoteEditorState();
-}
-
-class _NoteEditorState extends State<_NoteEditor> {
-  final StudyRepository _repo = injector<StudyRepository>();
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _title;
-  late final TextEditingController _body;
-  late final TextEditingController _subject;
-  late final TextEditingController _topic;
-  bool _saving = false;
-
-  bool get _isEdit => widget.existing != null;
-
-  @override
-  void initState() {
-    super.initState();
-    _title = TextEditingController(text: widget.existing?.title ?? '');
-    _body = TextEditingController(text: widget.existing?.body ?? '');
-    _subject = TextEditingController(text: widget.existing?.subject ?? '');
-    _topic = TextEditingController(text: widget.existing?.topic ?? '');
   }
 
   @override
   void dispose() {
-    _title.dispose();
-    _body.dispose();
-    _subject.dispose();
-    _topic.dispose();
+    // Uyarılar kök ScaffoldMessenger'da yaşar; liste gidince eylemleri ölü
+    // kalmasın. Sırada bekleyen bir uyarı görününce kendini kapatır (stale).
+    for (final bar in _retryBars.values) {
+      bar.stale = true;
+      if (bar.shown && !bar.done) bar.controller.close();
+    }
+    _retryBars.clear();
+    // Bekleyen ya da uçuştaki kayıt (ve onun ardından yazılan metin) yine
+    // gönderilir, sonra saver kapanır; `_upsert` bağlı değilken setState
+    // yapmaz.
+    for (final saver in _savers) {
+      saver.flush().whenComplete(saver.close);
+    }
+    _savers.clear();
+    _query.dispose();
     super.dispose();
   }
 
-  Future<void> _save() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() => _saving = true);
-    final subject = _subject.text.trim().isEmpty ? null : _subject.text.trim();
-    final topic = _topic.text.trim().isEmpty ? null : _topic.text.trim();
-    try {
-      if (_isEdit) {
-        await _repo.updateNote(
-          widget.existing!.id,
-          title: _title.text.trim(),
-          body: _body.text.trim(),
-          subject: subject,
-          topic: topic,
-        );
-      } else {
-        await _repo.createNote(
-          widget.studentId,
-          title: _title.text.trim(),
-          body: _body.text.trim(),
-          subject: subject,
-          topic: topic,
-        );
-      }
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message), backgroundColor: AppColors.error),
-      );
+  /// Tüm notlar bir kerede okunur (§3); not sayfasından dönünce yenilenmez.
+  Future<void> _load() async {
+    final generation = ++_generation;
+    if (!_loading || _error != null) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
     }
+    try {
+      final loaded = await _repo.listNotes(widget.studentId);
+      if (!mounted || generation != _generation) return;
+      final byId = <String, StudyNote>{
+        for (final n in loaded)
+          if (!_removed.contains(n.id)) n.id: n,
+      }..addAll(_saved);
+      setState(() {
+        _notes = sortNotes(byId.values);
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _error = e;
+        _loading = false;
+      });
+    }
+  }
+
+  void _upsert(StudyNote note) {
+    if (!mounted || _removed.contains(note.id)) return;
+    setState(() {
+      _saved[note.id] = note;
+      _notes = sortNotes(<StudyNote>[
+        for (final n in _notes)
+          if (n.id != note.id) n,
+        note,
+      ]);
+    });
+  }
+
+  void _remove(String id) {
+    _removed.add(id);
+    _saved.remove(id);
+    if (!mounted) return;
+    setState(() {
+      _notes = <StudyNote>[
+        for (final n in _notes)
+          if (n.id != id) n,
+      ];
+    });
+  }
+
+  void _retire(NoteAutosaver saver) {
+    saver.close();
+    _savers.remove(saver);
+  }
+
+  /// Saver'ı kapatır ve varsa "Tekrar dene" uyarısını geçersiz kılar.
+  void _release(NoteAutosaver saver) {
+    _dropRetryBar(saver);
+    _retire(saver);
+  }
+
+  /// Bir notun canlı (kapanmamış) saver'ı; aynı not için en çok bir tane olur.
+  NoteAutosaver? _liveSaverFor(String id) {
+    for (final s in _savers) {
+      if (s.noteId == id) return s;
+    }
+    return null;
+  }
+
+  StudyNote? _current(String id) {
+    for (final n in _notes) {
+      if (n.id == id) return n;
+    }
+    return null;
+  }
+
+  List<String> _knownSubjects() => <String>[
+    for (final n in _notes)
+      if ((n.subject ?? '').trim().isNotEmpty) n.subject!,
+  ];
+
+  /// Notu açar. Çift dokunma tek sayfa açar (`_opening`); aynı notun önceki
+  /// saver'ı hâlâ yaşıyorsa önce onun kaydı tamamlanır.
+  Future<void> _open({StudyNote? existing, String? initialSubject}) async {
+    if (_opening) return;
+    _opening = true;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    NoteAutosaver? saver;
+    var seed = existing;
+    // `_edit` bayrağı not sayfası kapanınca sıfırlar; ona ulaşılamazsa
+    // (sayfa kapandı ya da devralma hata verdi) burada sıfırlanır.
+    var handedOff = false;
+    try {
+      if (existing != null) {
+        (saver, seed) = await _takeOver(existing);
+        if (!mounted) return;
+      }
+      saver ??= NoteAutosaver(
+        repository: _repo,
+        studentId: widget.studentId,
+        existing: seed,
+        genericError: l10n.notes_saveFailed,
+        onSaved: existing == null ? _newNoteSaved() : _upsert,
+      );
+      _savers.add(saver);
+      handedOff = true;
+    } finally {
+      if (!handedOff) _opening = false;
+    }
+    await _edit(saver, seed, initialSubject, messenger, l10n);
+  }
+
+  /// Yeni notun kayıt geri çağrısı: ilk kayıtta etkin arama temizlenir ki
+  /// öğrenci dönünce notu Bugün altında görsün.
+  void Function(StudyNote) _newNoteSaved() {
+    var first = true;
+    return (note) {
+      if (first && mounted) {
+        first = false;
+        if (_query.text.isNotEmpty) _query.clear();
+      }
+      _upsert(note);
+    };
+  }
+
+  /// Aynı notun canlı saver'ını devralır ya da bırakır.
+  ///
+  /// Önce bekleyen kayıt tamamlanır (`flush` + `settle`). Kayıt başarısız
+  /// kaldıysa saver yeniden kullanılır ve not sayfası kaydedilmemiş taslakla
+  /// açılır (saver'ın "son kaydedilen" tabanı sunucu hâli olarak kalır);
+  /// değilse saver kapatılır ve güncel liste kaydı açılır.
+  Future<(NoteAutosaver?, StudyNote)> _takeOver(StudyNote existing) async {
+    final live = _liveSaverFor(existing.id);
+    if (live == null) return (null, _current(existing.id) ?? existing);
+    // İlk beklemeden önce, eşzamanlı olarak: saver bu açılışa aittir. Uyarısı
+    // geçersiz kılınır (zaman aşımı/kaydırma artık onu kapatamaz) ve önceki
+    // kapanışın `_finish`'i ona dokunmaz; yoksa beklenen kayıt sürerken
+    // kapanan saver `onSaved`'i atlar ve taslak ya da kayıt kaybolur.
+    _claimed.add(live);
+    _dropRetryBar(live);
+    await live.flush();
+    await live.settle();
+    final latest = _current(existing.id) ?? existing;
+    if (live.state.value.status != NoteSaveStatus.failed ||
+        !_savers.contains(live)) {
+      _claimed.remove(live);
+      _release(live);
+      return (null, latest);
+    }
+    // Beklerken önceki kapanış yeni bir uyarı göstermiş olabilir.
+    _dropRetryBar(live);
+    final d = live.draft;
+    if (d == null) return (live, latest);
+    return (
+      live,
+      StudyNote(
+        id: latest.id,
+        title: d.title,
+        body: d.body,
+        subject: d.subject,
+        topic: d.topic,
+        attachmentUrl: latest.attachmentUrl,
+        updatedOnUtc: latest.updatedOnUtc,
+      ),
+    );
+  }
+
+  Future<void> _edit(
+    NoteAutosaver saver,
+    StudyNote? seed,
+    String? initialSubject,
+    ScaffoldMessengerState messenger,
+    AppLocalizations l10n,
+  ) async {
+    // Silme bir kez işlenir: `onDeleted` (sistem geri silme sürerken de gelir)
+    // ve `NoteEditorResult.deleted` aynı silmeyi bildirebilir.
+    var deleted = false;
+    void handleDeleted(String? id) {
+      if (deleted) return;
+      deleted = true;
+      _release(saver);
+      if (id != null) {
+        for (final other in _savers.where((s) => s.noteId == id).toList()) {
+          _release(other);
+        }
+        _remove(id);
+      }
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.notes_deleted)));
+      }
+    }
+
+    _claimed.add(saver);
+    final NoteEditorResult? result;
+    try {
+      result = await Navigator.of(context).push<NoteEditorResult>(
+        MaterialPageRoute<NoteEditorResult>(
+          fullscreenDialog: true,
+          builder: (_) => StudyNoteEditorPage(
+            studentId: widget.studentId,
+            autosaver: saver,
+            existing: seed,
+            initialSubject: initialSubject,
+            knownSubjects: _knownSubjects(),
+            now: _now,
+            onDeleted: handleDeleted,
+          ),
+        ),
+      );
+    } finally {
+      _claimed.remove(saver);
+      _opening = false;
+    }
+    if (result == NoteEditorResult.deleted) {
+      handleDeleted(saver.noteId ?? seed?.id);
+    }
+    if (deleted || !mounted) return;
+    await _finish(saver, messenger, l10n);
+  }
+
+  /// Not sayfası kapandıktan sonra bekleyen kaydı tamamlar (§9 "Kapanış").
+  Future<void> _finish(
+    NoteAutosaver saver,
+    ScaffoldMessengerState messenger,
+    AppLocalizations l10n,
+  ) async {
+    await saver.flush();
+    // Uçuştaki kayıt kapanıştan sonra başarısız olduysa saver 900 ms'lik bir
+    // yeniden deneme kurar; uyarı görünürken kendiliğinden kaydetmesin,
+    // yeniden deneme yalnız "Tekrar dene" ile olsun.
+    await saver.settle();
+    // Sayfa kapandıysa, not bu arada silindiyse ya da saver yeniden açılan
+    // not sayfasına devredildiyse burada yapılacak bir şey yok.
+    if (!mounted || !_savers.contains(saver) || _claimed.contains(saver)) {
+      return;
+    }
+    if (saver.state.value.status == NoteSaveStatus.failed) {
+      _showRetryBar(saver, messenger, l10n);
+      return;
+    }
+    final discarded = saver.noteId == null && saver.hasTypedSomething;
+    _retire(saver);
+    if (discarded) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.notes_discarded)));
+    }
+  }
+
+  /// "Son değişiklikler kaydedilemedi." + "Tekrar dene". Uyarı ele alınana
+  /// kadar kalır (eylemli SnackBar varsayılanı); taslak bu sürece korunur.
+  /// Eylem kaydı yeniden dener (yine başarısızsa yeni uyarı). Öğrenci uyarıyı
+  /// kaydırarak kapatırsa kaydedilmemiş değişiklik bırakılır. Not yeniden
+  /// açılırsa ya da liste kapanırsa uyarı geçersiz kılınır (`_dropRetryBar`).
+  void _showRetryBar(
+    NoteAutosaver saver,
+    ScaffoldMessengerState messenger,
+    AppLocalizations l10n,
+  ) {
+    _dropRetryBar(saver);
+    final bar = _RetryBar();
+    _retryBars[saver] = bar;
+    bar.controller = messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.notes_unsavedFailed),
+        onVisible: () {
+          bar.shown = true;
+          // Sırada beklerken geçersiz kılındıysa görünür görünmez kapan.
+          if (bar.stale && !bar.done) bar.controller.close();
+        },
+        action: SnackBarAction(
+          label: l10n.notes_retry,
+          onPressed: () {
+            if (bar.stale) return;
+            _retryBars.remove(saver);
+            _finish(saver, messenger, l10n);
+          },
+        ),
+      ),
+    );
+    bar.controller.closed.then((reason) {
+      bar.done = true;
+      if (bar.stale) return;
+      if (_retryBars[saver] == bar) _retryBars.remove(saver);
+      // Yalnız öğrencinin kendi kapatması (kaydırma ya da erişilebilirlik
+      // "kapat") taslağı bırakır. Eylem `_finish`'i yeniden çalıştırır; başka
+      // bir kapanışta (gizleme) saver yaşar: yeniden açılış devralır, liste
+      // kapanırken son kez gönderilir.
+      final byStudent =
+          reason == SnackBarClosedReason.swipe ||
+          reason == SnackBarClosedReason.dismiss;
+      if (byStudent && !_claimed.contains(saver)) _retire(saver);
+    });
+  }
+
+  void _dropRetryBar(NoteAutosaver saver) {
+    final bar = _retryBars.remove(saver);
+    if (bar == null) return;
+    bar.stale = true;
+    // Görünürken o an ScaffoldMessenger'ın ilk uyarısıdır; kapatılabilir.
+    if (bar.shown && !bar.done) bar.controller.close();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-      ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              _isEdit
-                  ? AppLocalizations.of(context).p19list_editNote
-                  : AppLocalizations.of(context).p19list_addNote,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            SizedBox(height: 16),
-            TextFormField(
-              controller: _title,
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).p19list_title,
-              ),
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? AppLocalizations.of(context).p19list_titleRequired
-                  : null,
-            ),
-            SizedBox(height: 12),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: TextFormField(
-                    controller: _subject,
-                    decoration: InputDecoration(
-                      labelText: AppLocalizations.of(
-                        context,
-                      ).p19list_subjectOptional,
-                    ),
-                  ),
-                ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: TextFormField(
-                    controller: _topic,
-                    decoration: InputDecoration(
-                      labelText: AppLocalizations.of(
-                        context,
-                      ).p19list_topicOptional,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 12),
-            TextFormField(
-              controller: _body,
-              maxLines: 6,
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).p19list_content,
-                alignLabelWithHint: true,
-              ),
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? AppLocalizations.of(context).p19list_contentRequired
-                  : null,
-            ),
-            SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                ),
-                onPressed: _saving ? null : _save,
-                child: _saving
-                    ? SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.white,
-                          ),
-                        ),
-                      )
-                    : Text(
-                        _isEdit
-                            ? AppLocalizations.of(context).p19list_save
-                            : AppLocalizations.of(context).p19list_addNote,
-                      ),
-              ),
-            ),
-          ],
+    final l10n = AppLocalizations.of(context);
+    final Widget body;
+    if (_loading) {
+      body = LoadingStateView(message: l10n.p19list_loading);
+    } else if (_error != null) {
+      final e = _error;
+      body = Padding(
+        padding: const EdgeInsets.all(16),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ErrorStateView(
+            message: e is ApiException ? e.message : l10n.notes_loadFailed,
+            retryLabel: l10n.notes_retry,
+            onRetry: _load,
+          ),
         ),
-      ),
+      );
+    } else {
+      body = _list(l10n);
+    }
+    return RoleScaffold(semanticTitle: l10n.p19list_myNotes, body: body);
+  }
+
+  Widget _list(AppLocalizations l10n) {
+    final now = _now();
+    final query = _query.text.trim();
+    final hasNotes = _notes.isNotEmpty;
+    final shown = query.isEmpty
+        ? _notes
+        : _notes.where((n) => noteMatches(n, query)).toList();
+    final groups = <NoteGroup, List<StudyNote>>{
+      for (final g in NoteGroup.values) g: <StudyNote>[],
+    };
+    for (final n in shown) {
+      groups[noteGroupOf(n.updatedOnUtc.toLocal(), now)]!.add(n);
+    }
+    String label(NoteGroup g) => switch (g) {
+      NoteGroup.today => l10n.notes_groupToday,
+      NoteGroup.thisWeek => l10n.notes_groupThisWeek,
+      NoteGroup.earlier => l10n.notes_groupEarlier,
+    };
+
+    final newButton = NewNoteButton(
+      key: const ValueKey<String>('notes-new'),
+      onPressed: _open,
+    );
+    final sections = <Widget>[
+      if (hasNotes)
+        LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: <Widget>[
+              Expanded(
+                child: NoteSearchField(
+                  controller: _query,
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              const SizedBox(width: 8),
+              // Büyük yazıda düğme aramayı ezmesin; metni `…` ile kısalır.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.65,
+                ),
+                child: newButton,
+              ),
+            ],
+          ),
+        )
+      else
+        SizedBox(width: double.infinity, child: newButton),
+      if (!hasNotes) const NoteEmptyBox(),
+      if (hasNotes && shown.isEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.notes_noMatch(query),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 14,
+                height: 20 / 14,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      for (final g in NoteGroup.values)
+        if (groups[g]!.isNotEmpty)
+          NoteGroupSection(
+            key: ValueKey<String>('note-group-${g.name}'),
+            label: label(g),
+            notes: groups[g]!,
+            now: now,
+            onOpen: (note) => _open(existing: note),
+          ),
+    ];
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      children: <Widget>[
+        for (var i = 0; i < sections.length; i++) ...<Widget>[
+          if (i > 0) const SizedBox(height: 12),
+          sections[i],
+        ],
+      ],
     );
   }
+}
+
+/// Bir saver'ın "Tekrar dene" uyarısının durumu.
+class _RetryBar {
+  late final ScaffoldFeatureController<SnackBar, SnackBarClosedReason>
+  controller;
+
+  /// Uyarı ekranda göründü (`onVisible`).
+  bool shown = false;
+
+  /// Uyarı kapandı (`closed`).
+  bool done = false;
+
+  /// Saver devredildi ya da bırakıldı; uyarının eylemi ve kapanışı yok sayılır.
+  bool stale = false;
 }

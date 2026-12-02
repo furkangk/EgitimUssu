@@ -589,15 +589,7 @@
   "p19list_add": "Add",
   "p19list_subjectMinutesRequired": "Subject and duration are required.",
   "p19list_myNotes": "My notes",
-  "p19list_addNote": "Add note",
-  "p19list_noNotes": "No notes yet",
-  "p19list_notesHint": "Add your own notes and optionally link them to a subject and topic.",
-  "p19list_editNote": "Edit note",
   "p19list_title": "Title",
-  "p19list_titleRequired": "Title is required.",
-  "p19list_subjectOptional": "Subject (optional)",
-  "p19list_content": "Content",
-  "p19list_contentRequired": "Content is required.",
   "p19list_save": "Save",
   "p19list_noNotification": "No notifications",
   "p19list_signInNotifications": "Sign in to see your notifications.",
@@ -1859,5 +1851,76 @@
     }
   },
   "krono_goalReached": "Reached",
-  "krono_goToRecords": "Go to my records"
+  "krono_goToRecords": "Go to my records",
+  "notes_today": "today",
+  "notes_yesterday": "yesterday",
+  "notes_yesterdayCap": "Yesterday",
+  "notes_subjectPick": "Pick subject",
+  "notes_subjectNone": "No subject",
+  "notes_topicHint": "Add topic",
+  "notes_titleHint": "Title",
+  "notes_bodyHint": "Write your note…",
+  "notes_statusNeedBoth": "Saves automatically once you write a title and a note.",
+  "notes_statusEmptyExisting": "Title and note can't be empty; the last saved version is kept.",
+  "notes_statusSaving": "Saving…",
+  "notes_statusSaved": "Saved · {stamp}",
+  "@notes_statusSaved": {
+    "placeholders": {
+      "stamp": {
+        "type": "String"
+      }
+    }
+  },
+  "notes_statusLastEdit": "Last edited: {stamp}",
+  "@notes_statusLastEdit": {
+    "placeholders": {
+      "stamp": {
+        "type": "String"
+      }
+    }
+  },
+  "notes_statusFailed": "Couldn't save: {message}",
+  "@notes_statusFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "notes_retry": "Try again",
+  "notes_close": "Close note",
+  "notes_delete": "Delete note",
+  "notes_deleteTitle": "Delete this note?",
+  "notes_deleteBody": "“{title}” will be deleted permanently.",
+  "@notes_deleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notes_deleteCancel": "Cancel",
+  "notes_deleteConfirm": "Delete",
+  "notes_deleteFailed": "Couldn't delete the note.",
+  "notes_saveFailed": "Couldn't save the note.",
+  "notes_search": "Search",
+  "notes_searchLabel": "Search your notes",
+  "notes_new": "New note",
+  "notes_groupToday": "Today",
+  "notes_groupThisWeek": "This week",
+  "notes_groupEarlier": "Earlier",
+  "notes_emptyTitle": "No notes yet",
+  "notes_emptyBody": "Open a page with “New note”; it saves itself as you type.",
+  "notes_noMatch": "No notes contain “{query}”.",
+  "@notes_noMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "notes_deleted": "Note deleted",
+  "notes_discarded": "Not saved because the title or the note was empty.",
+  "notes_unsavedFailed": "Couldn't save the latest changes.",
+  "notes_loadFailed": "Couldn't load your notes."
 }

@@ -3,7 +3,7 @@ title: "UX Kuralları"
 summary: "Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları; rol bazlı öncelikler"
 tags: [mimari, ux, navigasyon]
 authority: derived
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 
 # 📐 UX Kuralları — EğitimÜssü
@@ -11,7 +11,7 @@ updated: 2026-11-27
 > **Kapsam:** Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları.
 > Token değerleri → [`design_system.md`](design_system.md). Widget kataloğu → [`widgets.md`](widgets.md).
 >
-> **Güncelleme:** 2026-11-27
+> **Güncelleme:** 2026-11-29
 
 ---
 
@@ -55,6 +55,7 @@ Her rol için öncelik farklıdır — ekran tasarımı bunu yansıtır:
 - Uzun formlar → bölümlere ayrılır (`SectionHeader` ile), tek sayfada kaydırılır.
 - Dropdown seçenekleri alan genişliğine sığmalı; uzun adlar ve büyük yazı ölçeği için sabit seçenek yüksekliği kullanılmaz (`AppDropdownField`).
 - Tarih/saat → her zaman `AppDateTimeField` (native picker); kullanıcı elle yazmaz.
+- **Kendiliğinden kaydeden tam ekran yazma sayfası (Notlarım N2, 2026-11-28):** Serbest metin yazılan sayfada (öğrenci notu) Kaydet düğmesi yoktur. Geçerli taslak son değişiklikten 900 ms sonra kendiliğinden kaydedilir; aynı anda tek istek uçar, değişmeyen taslak istek göndermez. Durum satırı "Kaydediliyor…" / "Kaydedildi · {zaman}" / "Kaydedilemedi: {neden}" + "Tekrar dene" gösterir; sunucu yanıtı yazılan alana geri yazılmaz (imleç kaymaz). Sayfa tam ekran açılır (`fullscreenDialog`), × ya da sistem geriyle kapanır — **sistem geri engellenmez** (`PopScope` yok). Bu yüzden kaydın sahibi sayfayı açan ekrandır: kapanışta bekleyen kaydı o tamamlar; açan ekran da kapanırsa (geri, `go`) bekleyen ya da uçuştaki kaydı ve ardından yazılanı yine gönderir. Kayıt hatasında "Son değişiklikler kaydedilemedi." uyarısı **ele alınana kadar ekranda kalır** ve taslak o süre korunur: "Tekrar dene" aynı taslağı yeniden gönderir (yine başarısızsa uyarı yeniden çıkar); uyarıyı kaydırarak kapatmak kaydedilmemiş değişikliği bırakır. Not yeniden açılırsa önce bekleyen kayıt tamamlanır, hâlâ başarısızsa sayfa kaydedilmemiş taslakla açılır; açan ekran kapanınca uyarı da kalkar. Hiç geçerli olmadan kapanan yeni taslak için neden kaydedilmediği söylenir; dokunulmadan kapanan sayfa istek göndermez. Silme yalnız onay sheet'inden yapılır.
 
 ---
 
@@ -154,13 +155,13 @@ Türkçe karaktersiz yazım ("Cikis yap", "Odeme hatirlatmalari") ürünün öze
 
 ---
 
-*UX Kuralları | Güncelleme: 2026-11-27 (sistem geri asla engellenmez; başlık düğmeleri aynı ekranı tekrar itmez; kök durum çubuğu koyu) · 2026-11-17 (hata sonrası kayıt tekrarında form verisini koruma) · 2026-09-05 (P13 Task 6 / D-19+D-20: §8 metin dili ve yazım kuralı — eksiksiz Türkçe, ARB'den metin, otomatik denetim) · 2026-06-27*
+*UX Kuralları | Güncelleme: 2026-11-29 (§3 yazma sayfası: kayıt uyarısı ele alınana kadar kalır, kaydırma taslağı bırakır, açan ekran kapanırken bekleyen kayıt gönderilir) · 2026-11-28 (§3 kendiliğinden kaydeden tam ekran yazma sayfası) · 2026-11-27 (sistem geri asla engellenmez; başlık düğmeleri aynı ekranı tekrar itmez; kök durum çubuğu koyu) · 2026-11-17 (hata sonrası kayıt tekrarında form verisini koruma) · 2026-09-05 (P13 Task 6 / D-19+D-20: §8 metin dili ve yazım kuralı — eksiksiz Türkçe, ARB'den metin, otomatik denetim) · 2026-06-27*
 
 *Güncelleme: 2026-11-16 — P18 T4 mobil para ve idempotency.*
 
 ### Cursor ile liste devamı (P19 Task 7)
 
-Ödev, çalışma geçmişi/notlar ve bildirim merkezinde ilk sayfa50kayıttır; aşağı kaydırınca devam eder. Kısa ilk sayfa görünümü doldurur. Devam hatası yüklenmiş satırları silmez, yeniden deneme aynı cursor'u kullanır; hata varken otomatik tekrar döngüsü kurulmaz. Yenileme/filtre değişimi cursor'u ve istek neslini sıfırlar; gecikmiş eski sonuç atılır. Öğretmen ödev özet/filtre sayıları yalnız yüklenen kayıtlar içindir ve bu kapsam etiketle görünürdür. Genel öğretmen panelinin toplamı ise bütün sayfalardan gelir.
+Ödev, çalışma geçmişi ve bildirim merkezinde ilk sayfa 50 kayıttır; aşağı kaydırınca devam eder. Notlarım (`/study/notes`) 2026-11-28'den (N2) beri sayfalamaz: mobil tüm notları bir kerede yükler ve son düzenlemeye göre gruplar (backend `/notes` ucu hâlâ cursor ile sayfalar; mobil sayfaları sırayla okur). Kısa ilk sayfa görünümü doldurur. Devam hatası yüklenmiş satırları silmez, yeniden deneme aynı cursor'u kullanır; hata varken otomatik tekrar döngüsü kurulmaz. Yenileme/filtre değişimi cursor'u ve istek neslini sıfırlar; gecikmiş eski sonuç atılır. Öğretmen ödev özet/filtre sayıları yalnız yüklenen kayıtlar içindir ve bu kapsam etiketle görünürdür. Genel öğretmen panelinin toplamı ise bütün sayfalardan gelir.
 
 *Güncelleme: 2026-11-16 — P19 Task 7.*
 
@@ -275,3 +276,9 @@ Güncelleme: 2026-11-26 — itilen ekranlarda başlık/geri kuralı (Task 3).
 Güncelleme: 2026-11-27 — Bottom Navigation maddesi S2'ye hizalandı.
 
 Güncelleme: 2026-11-27 — Son inceleme düzeltmeleri: sistem geri engellenmez (Ders Detayı `PopScope` kaldırıldı, çağıranlar dönüşte yenilenir), başlık düğmeleri aynı ekranı ikinci kez itmez, kök durum çubuğu stili koyu.
+
+Güncelleme: 2026-11-28 — §3: kendiliğinden kaydeden tam ekran yazma sayfası (Notlarım N2).
+
+Güncelleme: 2026-11-28 — Cursor listesi maddesi: Notlarım artık sayfalamıyor (N2).
+
+Güncelleme: 2026-11-29 — §3 yazma sayfası: "Son değişiklikler kaydedilemedi." uyarısı ele alınana kadar kalır; kaydırma taslağı bırakır; liste kapanırken bekleyen kayıt gönderilir.

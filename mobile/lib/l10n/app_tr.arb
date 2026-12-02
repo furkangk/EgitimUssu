@@ -710,15 +710,7 @@
   "p19list_add": "Ekle",
   "p19list_subjectMinutesRequired": "Ders ve süre zorunlu.",
   "p19list_myNotes": "Notlarım",
-  "p19list_addNote": "Not ekle",
-  "p19list_noNotes": "Henüz not yok",
-  "p19list_notesHint": "Kendi derslerin için not ekle; istersen ders ve konu ile ilişkilendir.",
-  "p19list_editNote": "Notu düzenle",
   "p19list_title": "Başlık",
-  "p19list_titleRequired": "Başlık zorunlu.",
-  "p19list_subjectOptional": "Ders (opsiyonel)",
-  "p19list_content": "İçerik",
-  "p19list_contentRequired": "İçerik zorunlu.",
   "p19list_save": "Kaydet",
   "p19list_noNotification": "Bildirim yok",
   "p19list_signInNotifications": "Bildirimleri görmek için giriş yapmalısın.",
@@ -1980,5 +1972,76 @@
     }
   },
   "krono_goalReached": "Ulaşıldı",
-  "krono_goToRecords": "Kayıtlarıma git"
+  "krono_goToRecords": "Kayıtlarıma git",
+  "notes_today": "bugün",
+  "notes_yesterday": "dün",
+  "notes_yesterdayCap": "Dün",
+  "notes_subjectPick": "Ders seç",
+  "notes_subjectNone": "Ders yok",
+  "notes_topicHint": "Konu ekle",
+  "notes_titleHint": "Başlık",
+  "notes_bodyHint": "Notunu yaz…",
+  "notes_statusNeedBoth": "Başlık ve not yazınca kendiliğinden kaydedilir.",
+  "notes_statusEmptyExisting": "Başlık ve not boş kalamaz; son kaydedilen hâli duruyor.",
+  "notes_statusSaving": "Kaydediliyor…",
+  "notes_statusSaved": "Kaydedildi · {stamp}",
+  "@notes_statusSaved": {
+    "placeholders": {
+      "stamp": {
+        "type": "String"
+      }
+    }
+  },
+  "notes_statusLastEdit": "Son düzenleme: {stamp}",
+  "@notes_statusLastEdit": {
+    "placeholders": {
+      "stamp": {
+        "type": "String"
+      }
+    }
+  },
+  "notes_statusFailed": "Kaydedilemedi: {message}",
+  "@notes_statusFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "notes_retry": "Tekrar dene",
+  "notes_close": "Notu kapat",
+  "notes_delete": "Notu sil",
+  "notes_deleteTitle": "Not silinsin mi?",
+  "notes_deleteBody": "“{title}” kalıcı olarak silinir.",
+  "@notes_deleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notes_deleteCancel": "Vazgeç",
+  "notes_deleteConfirm": "Sil",
+  "notes_deleteFailed": "Not silinemedi.",
+  "notes_saveFailed": "Not kaydedilemedi.",
+  "notes_search": "Ara",
+  "notes_searchLabel": "Notlarında ara",
+  "notes_new": "Yeni not",
+  "notes_groupToday": "Bugün",
+  "notes_groupThisWeek": "Bu hafta",
+  "notes_groupEarlier": "Daha önce",
+  "notes_emptyTitle": "Henüz not yok",
+  "notes_emptyBody": "“Yeni not” ile bir sayfa aç; yazdıkça kendiliğinden kaydedilir.",
+  "notes_noMatch": "“{query}” geçen not bulunamadı.",
+  "@notes_noMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "notes_deleted": "Not silindi",
+  "notes_discarded": "Başlık ya da not boş olduğu için kaydedilmedi.",
+  "notes_unsavedFailed": "Son değişiklikler kaydedilemedi.",
+  "notes_loadFailed": "Notlar yüklenemedi."
 }

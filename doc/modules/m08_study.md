@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Study/**
-updated: 2026-11-26
+updated: 2026-11-28
 ---
 
 # 📚 M08 — Bireysel Çalışma (Study) Modülü — Detaylı Tasarım Dokümanı
@@ -563,7 +563,7 @@ PRD §Faz 2: "Öğrenci kendi çalışmalarını öğretmen olmadan takip eder."
 
 `GET /students/{studentId}/sessions?from=&to=&subject=&after=&limit=&after=&limit=`, `/test-results?subject=&topic=&from=&to=&after=&limit=` ve `/notes?after=&limit=` sayfalıdır. Parametresiz çağrıda eski dizi biçimiyle ilk50 korunur. Seans StartedAtUtc, test TakenOnUtc, not CreatedOnUtc anahtarını kullanır; not düzenlemek sayfa sırasını değiştirmez. Free son30gün geçmiş kapısı seans/test sorgusunda **her sayfadan önce** uygulanır. Öğrenci önekli üç zaman+Id indeksi `ListKeysetIndexes` ile eklenir.
 
-Çalışma geçmişinin seans ve deneme sekmeleri bağımsız cursor; notlar ayrı cursor kullanır. Yükleme hatası yeniden denenebilir; yenilemeden önce başlayan eski istek yeni listeyi ezmez. Bu ekranlar tr/en ARB kullanır. Performans/analiz gibi tam geçmiş isteyen eski mobil repository metotları yeni sayfaları sırayla birleştirir; istatistikleri ilk50'de kesmez. İç seri/özet sorguları isteğe bağlı KeysetPage olmadan tam kaynağı okur.
+Çalışma geçmişinin seans ve deneme sekmeleri bağımsız cursor kullanır. Notlarım ekranı 2026-11-28'den (N2) beri cursor ile sayfalamaz: mobil `listNotes` `/notes` sayfalarını sırayla okuyup tüm notları bir kerede yükler ve son düzenlemeye (`updatedOnUtc`) göre gruplar; uç CreatedOnUtc anahtarıyla sayfalamaya devam eder. Yükleme hatası yeniden denenebilir; yenilemeden önce başlayan eski istek yeni listeyi ezmez. Bu ekranlar tr/en ARB kullanır. Performans/analiz gibi tam geçmiş isteyen eski mobil repository metotları yeni sayfaları sırayla birleştirir; istatistikleri ilk50'de kesmez. İç seri/özet sorguları isteğe bağlı KeysetPage olmadan tam kaynağı okur.
 
 **#272 ölçümü:** Gerçek, ayrı PostgreSQL veritabanında 5.000 tamamlanmış seans +5.000 test için `StudyStatisticsReader` iki dar SELECT ile yaklaşık28–32ms ve4,5MB tahsis kullandı. Değerler yerel test ölçümüdür. Kesin M10/M14 yeniden hesap anlamını korumak için sözleşme ve tam kaynak okuması tutuldu; UI sınırı bu okuyucuya uygulanmaz. Bellek ve maliyet geçmişle doğrusal büyür; ölçek artışında P26'da SQL özet/streaming sözleşmesi ayrıca değerlendirilmelidir.
 
@@ -585,3 +585,5 @@ Mobil ana sayfadaki sabit haftalık sayaçlar, tahmini net hedefi ve sabit konu 
 Mobil çalışma/performans/ders detayı kartları, kronometre ve katalog çipleri dar ekran/büyük yazıya uyarlanmıştır. Backend ve Study sözleşmeleri değişmedi.
 
 *Güncelleme: 2026-11-26 — K6: kronometre Kronometre/Kayıtlarım sekmeleri; manuel seans Kayıtlarım'dan da eklenir; aktif seans kadranı, onaylı iptal, özet ve cihazda saklanan hedef süre (backend değişmedi).*
+
+*Güncelleme: 2026-11-28 — Notlarım N2: mobil not listesi sayfalamıyor, tümünü yükleyip son düzenlemeye göre grupluyor (backend değişmedi).*
