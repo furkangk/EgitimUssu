@@ -2,6 +2,8 @@ import 'package:egitim_ussu_mobile/core/di/injector.dart';
 import 'package:egitim_ussu_mobile/core/network/api_exception.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_colors.dart';
 import 'package:egitim_ussu_mobile/features/assignments/domain/assignment_contracts.dart';
+import 'package:egitim_ussu_mobile/features/assignments/presentation/pages/student_assignments_page.dart'
+    show StudentAssignmentArgs;
 import 'package:egitim_ussu_mobile/features/assignments/presentation/widgets/lesson_resources_section.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:egitim_ussu_mobile/features/lesson_sessions/domain/lesson_occurrence_session.dart';
@@ -1060,7 +1062,16 @@ class _LessonTabsState extends State<_LessonTabs> {
         else
           for (final a in items) ...<Widget>[
             _ListCard(
-              onTap: () => context.push('/student/assignments'),
+              // ÖD2: satır o ödevin tam sayfa detayını açar (kimliksiz kayıtta liste).
+              onTap: () => a.id == null
+                  ? context.push('/student/assignments')
+                  : context.push(
+                      '/student/assignments/${a.id}',
+                      extra: StudentAssignmentArgs(
+                        item: a,
+                        studentId: widget.studentId,
+                      ),
+                    ),
               child: Row(
                 children: <Widget>[
                   Expanded(

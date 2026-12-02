@@ -1,5 +1,7 @@
 import 'package:egitim_ussu_mobile/core/di/injector.dart';
 import 'package:egitim_ussu_mobile/core/theme/app_theme.dart';
+import 'package:egitim_ussu_mobile/features/assignments/presentation/pages/student_assignments_page.dart'
+    show StudentAssignmentArgs;
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:egitim_ussu_mobile/features/scheduling/domain/scheduling_contracts.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_lesson_detail_page.dart';
@@ -79,7 +81,13 @@ Future<void> _pump(
   final auth = AuthCubit(authRepo);
   await auth.restoreSession();
   addTearDown(auth.close);
-  Widget echo(GoRouterState s) => Scaffold(body: Text('route:${s.uri}'));
+  Widget echo(GoRouterState s) => Scaffold(
+    body: Text(
+      s.extra is StudentAssignmentArgs
+          ? 'route:${s.uri} extra:${(s.extra! as StudentAssignmentArgs).item.title}'
+          : 'route:${s.uri}',
+    ),
+  );
   final router = GoRouter(
     routes: [
       GoRoute(
@@ -93,6 +101,11 @@ Future<void> _pump(
       GoRoute(path: '/study/timer', builder: (_, s) => echo(s)),
       GoRoute(path: '/study/notes', builder: (_, s) => echo(s)),
       GoRoute(path: '/study/catalog', builder: (_, s) => echo(s)),
+      GoRoute(path: '/student/assignments', builder: (_, s) => echo(s)),
+      GoRoute(
+        path: '/student/assignments/:assignmentId',
+        builder: (_, s) => echo(s),
+      ),
     ],
   );
   addTearDown(router.dispose);
@@ -241,6 +254,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text('route:/study/notes?studentId=student&subject=Matematik&new=1'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Ödevler sekmesindeki satır o ödevin tam sayfa detayını açar', (
+    tester,
+  ) async {
+    await _pump(tester, _lesson());
+    await tester.tap(find.text('Geometri: Üçgenler ve benzerlik'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'route:/student/assignments/assignment '
+        'extra:Geometri: Üçgenler ve benzerlik',
+      ),
       findsOneWidget,
     );
   });
