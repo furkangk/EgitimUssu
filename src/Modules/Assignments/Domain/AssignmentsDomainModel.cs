@@ -83,6 +83,12 @@ public sealed class Assignment : AggregateRoot<Guid>, IVersioned
     /// <summary>M06-4: Puanın verildiği an.</summary>
     public DateTime? GradedOnUtc { get; private set; }
 
+    /// <summary>
+    /// Öğretmenin ödevi onayladığı an (2026-12-03, karar 5A). Onaylı durum son durumdur, bu yüzden bir kez yazılır.
+    /// Bu alandan önce onaylanmış eski kayıtlarda <c>null</c>; okuyanlar eski anahtara düşer (uydurma değer yazılmaz).
+    /// </summary>
+    public DateTime? ApprovedOnUtc { get; private set; }
+
     /// <summary>M06-3: "Teslime 24 saat kaldı" uyarısının üretildiği an (ödev başına bir kez).</summary>
     public DateTime? DueSoonNotifiedOnUtc { get; private set; }
 
@@ -190,6 +196,7 @@ public sealed class Assignment : AggregateRoot<Guid>, IVersioned
     {
         if (!IsSubmitted) return Result.Failure(InvalidTransition);
         Status = AssignmentStatus.Approved;
+        ApprovedOnUtc = nowUtc;
         TeacherFeedback = feedback;
         LatestSubmission?.SetEvaluation(Score, GradedOnUtc, feedback);
         Raise(new AssignmentApprovedDomainEvent(Id, StudentId, TeacherUserId, nowUtc));

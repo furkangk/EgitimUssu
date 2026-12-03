@@ -83,6 +83,27 @@ public sealed class RealParentAssignmentDirectoryTests(ContainerFixture fixture)
     }
 
     [SkippableFact]
+    public async Task Approved_today_without_score_is_listed_even_if_submitted_long_ago()
+    {
+        // Karar 5A (2026-12-03): pencere onay anına göre işler. Teslimi 45 gün önce, bugün puansız onaylanan
+        // ödev eskiden teslim tarihine düşüp listeden hemen kayboluyordu.
+        Skip.IfNot(fixture.Available, "Docker gerekli (Testcontainers).");
+        using var _ = RealInfrastructure.Use(fixture);
+        await using var factory = new WebApplicationFactory<Program>();
+        var (student, teacher) = (Guid.NewGuid(), Guid.NewGuid());
+
+        var lateApproval = New(student, teacher, "Geç onaylanan", Now.AddDays(-44));
+        Assert.True(lateApproval.SubmitWork("https://example.test/gec", Now.AddDays(-45), Calendar).IsSuccess);
+        Assert.True(lateApproval.Approve(null, Now.AddHours(-1)).IsSuccess);
+        var oldApproval = Approved(student, teacher, "Eski onay", submittedOn: Now.AddDays(-45), gradedOn: null, score: null);
+        await Seed(factory, lateApproval, oldApproval);
+
+        var rows = await Read(factory, student, take: 60);
+
+        Assert.Equal(new[] { lateApproval.Id }, rows.Select(r => r.Id).ToArray());
+    }
+
+    [SkippableFact]
     public async Task Cap_keeps_open_first_and_drops_oldest_approved()
     {
         Skip.IfNot(fixture.Available, "Docker gerekli (Testcontainers).");

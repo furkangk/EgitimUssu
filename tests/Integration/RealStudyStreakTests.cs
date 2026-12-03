@@ -36,7 +36,7 @@ public sealed class RealStudyStreakTests(ContainerFixture fixture, ITestOutputHe
             email = $"streak-{Guid.NewGuid():N}@test.com", password = "Passw0rd!", firstName = "Seri", lastName = "Test", roles = new[] { 3 }
         }));
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.GetProperty("accessToken").GetString());
-        var student = Guid.NewGuid();
+        var student = await StudyTestProfiles.CreateSelfAsync(client);
         try
         {
             var clock = factory.Services.GetRequiredService<IClock>();

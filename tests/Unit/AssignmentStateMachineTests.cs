@@ -48,8 +48,24 @@ public sealed class AssignmentStateMachineTests
         Assert.Equal(status, assignment.Status);
         Assert.Null(assignment.AttachmentStorageKey);
         Assert.Null(assignment.SubmittedOnUtc);
+        Assert.Null(assignment.ApprovedOnUtc);
         Assert.Empty(assignment.SubmissionVersions);
         Assert.Empty(assignment.DomainEvents);
+    }
+
+    [Fact]
+    public void Approve_records_the_approval_moment_and_revision_does_not()
+    {
+        // Karar 5A (2026-12-03): veli Ödevler'in 30 gün penceresi onay anını okur.
+        var a = New();
+        Assert.True(a.AttachSubmission("k1", "ilk.pdf", "application/pdf", 1, Now, Calendar).IsSuccess);
+        Assert.True(a.ReturnForRevision("tekrar", Now.AddMinutes(1)).IsSuccess);
+        Assert.Null(a.ApprovedOnUtc);
+        Assert.True(a.AttachSubmission("k2", "son.pdf", "application/pdf", 1, Now.AddMinutes(2), Calendar).IsSuccess);
+        Assert.True(a.Approve(null, Now.AddMinutes(3)).IsSuccess);
+        Assert.Equal(Now.AddMinutes(3), a.ApprovedOnUtc);
+        Assert.True(a.Grade(90, null, Now.AddDays(2)).IsSuccess);
+        Assert.Equal(Now.AddMinutes(3), a.ApprovedOnUtc);
     }
 
     [Fact]

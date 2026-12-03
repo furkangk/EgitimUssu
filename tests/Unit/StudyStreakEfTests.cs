@@ -14,6 +14,19 @@ public sealed class StudyStreakEfTests
 {
     private static readonly DateTime Now = new(2026, 11, 15, 9, 0, 0, DateTimeKind.Utc);
     private sealed class Clock : IClock { public DateTime UtcNow { get; set; } = Now; }
+    private sealed class OwnedByUser : EgitimUssu.Shared.Contracts.IStudentDirectory
+    {
+        public Task<IReadOnlyCollection<Guid>> GetStudentIdsForUserAsync(Guid userId, CancellationToken ct) =>
+            Task.FromResult<IReadOnlyCollection<Guid>>([]);
+        public Task<Guid?> GetOwnerUserIdAsync(Guid studentId, CancellationToken ct) => Task.FromResult<Guid?>(Guid.Empty);
+        public Task<EgitimUssu.Shared.Contracts.AgreedLessonRate?> GetAgreedLessonRateAsync(
+            Guid teacher, Guid studentId, CancellationToken ct) =>
+            Task.FromResult<EgitimUssu.Shared.Contracts.AgreedLessonRate?>(null);
+        public Task<bool> IsLinkedTeacherOfStudentAsync(Guid teacher, Guid studentId, CancellationToken ct) =>
+            Task.FromResult(false);
+        public Task<string?> GetDisplayNameAsync(Guid studentId, CancellationToken ct) => Task.FromResult<string?>(null);
+    }
+
     private sealed class User : ICurrentUser
     {
         public string? UserId => Guid.Empty.ToString();
@@ -28,6 +41,8 @@ public sealed class StudyStreakEfTests
         services.AddSingleton<ILocalCalendar>(new LocalCalendar("Europe/Istanbul", clock));
         services.AddSingleton<IIdGenerator>(new FakeIdGen());
         services.AddSingleton<ICurrentUser>(new User());
+        // İlk yazım bağı öğrenci profilinin hesabına kurar (karar 1A); her profil oturum kullanıcısınındır.
+        services.AddSingleton<EgitimUssu.Shared.Contracts.IStudentDirectory>(new OwnedByUser());
         services.AddSingleton<IDomainEventMapper>(new NoOpDomainEventMapper());
         services.AddStudyModule(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
             { ["ConnectionStrings:Postgres"] = $"InMemory:{Guid.NewGuid()}" }).Build());

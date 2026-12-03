@@ -44,12 +44,15 @@ public sealed class RealProgressSnapshotTests(ContainerFixture fixture)
             secondRun = await processor.RunAsync();
         }
 
-        Assert.Equal(2, firstRun);   // kapanmış hafta + kapanmış ay (tek ders)
+        // İşlemci ortak veritabanındaki bütün öğrencileri tarar; başka testlerin öğrencileri de sayılır.
+        // Bu öğrencinin payı: kapanmış hafta + kapanmış ay (tek ders).
+        Assert.True(firstRun >= 2, $"firstRun={firstRun}");
         Assert.Equal(0, secondRun);
 
         await using (var scope = factory.Services.CreateAsyncScope())
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<ProgressTrackingDbContext>();
+            Assert.Equal(2, await dbContext.ProgressSnapshots.CountAsync(snapshot => snapshot.StudentId == studentId));
             var weekly = await dbContext.ProgressSnapshots
                 .SingleAsync(snapshot => snapshot.StudentId == studentId && snapshot.Period == SnapshotPeriod.Weekly);
 

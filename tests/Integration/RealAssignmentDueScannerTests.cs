@@ -106,6 +106,10 @@ public sealed class RealAssignmentDueScannerTests(ContainerFixture fixture)
         Assert.Equal(0, await IndexCount(database.ConnectionString));
         await migrator.MigrateAsync(target);
         Assert.Equal(2, await IndexCount(database.ConnectionString));
+        // Hedeften sonraki göçler (ör. 2026-12-03 `AssignmentApprovedOn` sütunu) de geri gelmeli; yoksa
+        // EF modeli olmayan sütunu okur. Son göçe çıkmak indeksleri değiştirmez.
+        await migrator.MigrateAsync(migrations[^1]);
+        Assert.Equal(2, await IndexCount(database.ConnectionString));
         db.ChangeTracker.Clear();
         var stored = await db.Assignments.SingleAsync(a => a.Id == assignment.Id);
         Assert.Equal(Now, stored.MissedNotifiedOnUtc);

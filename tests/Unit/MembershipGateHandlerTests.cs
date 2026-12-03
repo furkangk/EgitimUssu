@@ -2,6 +2,7 @@ using EgitimUssu.Modules.Study.Application;
 using EgitimUssu.Modules.Study.Domain;
 using EgitimUssu.Shared.Contracts;
 using EgitimUssu.Tests.Unit.TestDoubles;
+using EgitimUssu.Shared.Infrastructure;
 using EgitimUssu.Shared.Kernel;
 
 namespace EgitimUssu.Tests.Unit;
@@ -45,6 +46,65 @@ public sealed class MembershipGateHandlerTests
 
         Assert.Null(repo.CapturedSessionsFrom);
     }
+
+    // Karar 2A (2026-12-03): haftalık özet de Free geçmiş penceresine (son 30 gün) uyar; eskiden herhangi bir
+    // eski haftanın ders ders dakikası istenebiliyordu. Now = 20 Temmuz 2026 Pzt 12:00Z, sınır = 20 Haziran 12:00Z.
+    [Fact]
+    public async Task WeeklySummary_Free_OldWeek_IsEmpty_And_Never_Reads()
+    {
+        var repo = new CapturingStudyRepository();
+
+        var result = await WeeklyHandler(repo, MembershipTier.Free)
+            .Handle(new WeeklySummaryQuery(StudentId, new DateOnly(2026, 5, 4)), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Null(repo.CapturedCompletedRange);
+        Assert.Equal(0, result.Value!.TotalEffectiveMinutes);
+        Assert.Equal(7, result.Value.PerDay.Count);
+        Assert.Equal(new DateOnly(2026, 5, 4), result.Value.WeekStartDate);
+    }
+
+    [Fact]
+    public async Task WeeklySummary_Free_CurrentWeek_IsUnchanged()
+    {
+        var repo = new CapturingStudyRepository();
+
+        await WeeklyHandler(repo, MembershipTier.Free).Handle(new WeeklySummaryQuery(StudentId, null), CancellationToken.None);
+
+        // 20 Temmuz 00:00 TR = 19 Temmuz 21:00Z.
+        Assert.Equal(
+            (new DateTime(2026, 7, 19, 21, 0, 0, DateTimeKind.Utc), new DateTime(2026, 7, 26, 21, 0, 0, DateTimeKind.Utc)),
+            repo.CapturedCompletedRange);
+    }
+
+    [Fact]
+    public async Task WeeklySummary_Free_StraddlingWeek_IsClampedToTheWindow()
+    {
+        var repo = new CapturingStudyRepository();
+
+        await WeeklyHandler(repo, MembershipTier.Free)
+            .Handle(new WeeklySummaryQuery(StudentId, new DateOnly(2026, 6, 15)), CancellationToken.None);
+
+        Assert.Equal(
+            (Now.AddDays(-30), new DateTime(2026, 6, 21, 21, 0, 0, DateTimeKind.Utc)),
+            repo.CapturedCompletedRange);
+    }
+
+    [Fact]
+    public async Task WeeklySummary_Premium_OldWeek_IsUnchanged()
+    {
+        var repo = new CapturingStudyRepository();
+
+        await WeeklyHandler(repo, MembershipTier.Premium)
+            .Handle(new WeeklySummaryQuery(StudentId, new DateOnly(2026, 5, 4)), CancellationToken.None);
+
+        Assert.Equal(
+            (new DateTime(2026, 5, 3, 21, 0, 0, DateTimeKind.Utc), new DateTime(2026, 5, 10, 21, 0, 0, DateTimeKind.Utc)),
+            repo.CapturedCompletedRange);
+    }
+
+    private static WeeklySummaryQueryHandler WeeklyHandler(CapturingStudyRepository repo, MembershipTier tier) =>
+        new(repo, Resolver(tier), new FakeClock(), new LocalCalendar("Europe/Istanbul", new FakeClock()));
 
     [Fact]
     public async Task UpdateGoals_Free_WithTargetNet_ReturnsPremiumRequired()
@@ -139,7 +199,7 @@ public sealed class MembershipGateHandlerTests
         new(new FakeCurrentUser { UserId = UserId.ToString() }, new FakeEntitlementDirectory(tier));
 
     private static StudyLinkResolver NoopLinkResolver() =>
-        new(new FakeCurrentUser { UserId = UserId.ToString() }, new CapturingStudyRepository(), new FakeClock());
+        new(new CapturingStudyRepository(), new FakeStudentDirectory(), new FakeClock());
 
     /// <summary>Yalnızca geçmiş-listeleme metotlarının argümanlarını yakalayan fake repository.</summary>
     private sealed class CapturingStudyRepository : IStudyRepository
@@ -166,7 +226,13 @@ public sealed class MembershipGateHandlerTests
         public Task AddLinkAsync(StudyStudent link, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task<StudySession?> GetSessionAsync(Guid sessionId, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task<StudySession?> GetActiveSessionAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
-        public Task<IReadOnlyList<StudySession>> ListCompletedSessionsAsync(Guid studentId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken) => throw new NotImplementedException();
+        public (DateTime From, DateTime To)? CapturedCompletedRange { get; private set; }
+
+        public Task<IReadOnlyList<StudySession>> ListCompletedSessionsAsync(Guid studentId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken)
+        {
+            CapturedCompletedRange = (fromUtc, toUtc);
+            return Task.FromResult<IReadOnlyList<StudySession>>(Array.Empty<StudySession>());
+        }
         public Task<int> CountCompletedSessionsAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task<int> SumEffectiveMinutesAsync(Guid studentId, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task AddSessionAsync(StudySession session, CancellationToken cancellationToken) => throw new NotImplementedException();

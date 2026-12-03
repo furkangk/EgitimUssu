@@ -81,11 +81,13 @@ public sealed class StudyOwnershipGuard
     private static readonly Error Forbidden = new("shared.forbidden", "Bu çalışma verisine erişim yetkiniz yok.");
     private readonly ICurrentUser _currentUser;
     private readonly IStudyRepository _repository;
+    private readonly IStudentDirectory _students;
 
-    public StudyOwnershipGuard(ICurrentUser currentUser, IStudyRepository repository)
+    public StudyOwnershipGuard(ICurrentUser currentUser, IStudyRepository repository, IStudentDirectory students)
     {
         _currentUser = currentUser;
         _repository = repository;
+        _students = students;
     }
 
     public async Task<Result> AuthorizeAsync(Guid studentId, CancellationToken cancellationToken)
@@ -95,41 +97,46 @@ public sealed class StudyOwnershipGuard
             return Result.Failure(Forbidden);
         }
 
-        if (_currentUser.Roles.Contains("Admin"))
-        {
-            return Result.Success();
-        }
-
-        if (!Guid.TryParse(_currentUser.UserId, out var userId))
+        var isAdmin = _currentUser.Roles.Contains("Admin");
+        var hasUserId = Guid.TryParse(_currentUser.UserId, out var userId);
+        if (!isAdmin && !hasUserId)
         {
             return Result.Failure(Forbidden);
         }
 
         var link = await _repository.GetLinkAsync(studentId, cancellationToken);
-        if (link is null)
+        if (link is not null)
         {
-            // Henüz bağ yok: öğrencinin ilk erişimi. Yazım handler'ı bağı oturum kullanıcısına kuracak.
-            return Result.Success();
+            return isAdmin || link.UserId == userId ? Result.Success() : Result.Failure(Forbidden);
         }
 
-        return link.UserId == userId ? Result.Success() : Result.Failure(Forbidden);
+        // Henüz bağ yok (öğrenci Çalışma'yı hiç kullanmadı). Eskiden ilk gelen girişli kullanıcı sahip oluyordu;
+        // bağlı öğretmen/veli öğrencinin yerine geçebiliyordu (2026-12-03, karar 1A). Artık yalnız profilin
+        // hesabı geçer; hesabı olmayan profile Admin dahil kimse çalışma verisi bağlayamaz (fail-closed).
+        var ownerUserId = await _students.GetOwnerUserIdAsync(studentId, cancellationToken);
+        if (ownerUserId is null)
+        {
+            return Result.Failure(Forbidden);
+        }
+
+        return isAdmin || ownerUserId == userId ? Result.Success() : Result.Failure(Forbidden);
     }
 }
 
 /// <summary>
-/// Yazım handler'larının çağırdığı yardımcı: bağ yoksa oturum kullanıcısına StudyStudent oluşturur,
+/// Yazım handler'larının çağırdığı yardımcı: bağ yoksa öğrenci profilinin hesabına StudyStudent oluşturur,
 /// varsa döndürür. Paylaşım bayrakları bu bağda tutulmaz; Settings'ten okunur (`IStudentPrivacyDirectory`).
 /// </summary>
 public sealed class StudyLinkResolver
 {
-    private readonly ICurrentUser _currentUser;
     private readonly IStudyRepository _repository;
+    private readonly IStudentDirectory _students;
     private readonly IClock _clock;
 
-    public StudyLinkResolver(ICurrentUser currentUser, IStudyRepository repository, IClock clock)
+    public StudyLinkResolver(IStudyRepository repository, IStudentDirectory students, IClock clock)
     {
-        _currentUser = currentUser;
         _repository = repository;
+        _students = students;
         _clock = clock;
     }
 
@@ -141,8 +148,12 @@ public sealed class StudyLinkResolver
             return link;
         }
 
-        var userId = Guid.TryParse(_currentUser.UserId, out var parsed) ? parsed : Guid.Empty;
-        link = new StudyStudent(studentId, userId, _clock.UtcNow);
+        // Sahip isteği yapan değil öğrenci profilinin hesabıdır: Admin ilk kaydı yazsa bile öğrenci kilitlenmez.
+        // Hesabı olmayan profili StudyOwnershipGuard zaten reddeder; buraya gelmesi bir programlama hatasıdır.
+        var ownerUserId = await _students.GetOwnerUserIdAsync(studentId, cancellationToken)
+            ?? throw new InvalidOperationException(
+                $"Hesabı olmayan öğrenci profiline ({studentId}) çalışma bağı kurulamaz.");
+        link = new StudyStudent(studentId, ownerUserId, _clock.UtcNow);
         await _repository.AddLinkAsync(link, cancellationToken);
         return link;
     }

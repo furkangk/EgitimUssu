@@ -6,8 +6,10 @@ namespace EgitimUssu.Modules.Assignments.Infrastructure;
 
 /// <summary>
 /// Veli Ödevler VÖ1: veliye görünür ödev satırları (desen: <see cref="StudentNotesDirectory"/>). Salt okunur.
-/// Onay anı saklanmadığı için onaylı ödevin 30 gün penceresi ve sırası
-/// <c>GradedOnUtc ?? SubmittedOnUtc ?? CompletedOnUtc ?? CreatedOnUtc</c> anahtarıyla işler.
+/// Onaylı ödevin 30 gün penceresi ve sırası en son değerlendirme anına göre işler:
+/// <c>GradedOnUtc ?? ApprovedOnUtc</c> (puan yalnız onaydan sonra verilir, yani puan anı hep daha yenidir).
+/// <c>ApprovedOnUtc</c>'den (2026-12-03, karar 5A) önce onaylanmış eski kayıtlar
+/// <c>SubmittedOnUtc ?? CompletedOnUtc ?? CreatedOnUtc</c>'ye düşer.
 /// </summary>
 internal sealed class ParentAssignmentDirectory : IParentAssignmentDirectory
 {
@@ -52,8 +54,8 @@ internal sealed class ParentAssignmentDirectory : IParentAssignmentDirectory
             var since = nowUtc.AddDays(-ApprovedWindowDays);
             approved = await mine
                 .Where(a => a.Status == AssignmentStatus.Approved
-                    && (a.GradedOnUtc ?? a.SubmittedOnUtc ?? a.CompletedOnUtc ?? a.CreatedOnUtc) >= since)
-                .OrderByDescending(a => a.GradedOnUtc ?? a.SubmittedOnUtc ?? a.CompletedOnUtc ?? a.CreatedOnUtc)
+                    && (a.GradedOnUtc ?? a.ApprovedOnUtc ?? a.SubmittedOnUtc ?? a.CompletedOnUtc ?? a.CreatedOnUtc) >= since)
+                .OrderByDescending(a => a.GradedOnUtc ?? a.ApprovedOnUtc ?? a.SubmittedOnUtc ?? a.CompletedOnUtc ?? a.CreatedOnUtc)
                 .ThenBy(a => a.Id)
                 .Take(room)
                 .Select(a => new Row(a.Id, a.TeacherUserId, a.Title, a.Description, a.CreatedOnUtc, a.DueDateUtc, a.Status,

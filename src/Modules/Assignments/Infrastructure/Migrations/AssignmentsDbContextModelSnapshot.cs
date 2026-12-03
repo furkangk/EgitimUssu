@@ -29,6 +29,9 @@ namespace EgitimUssu.Modules.Assignments.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("ApprovedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("AttachmentContentType")
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");

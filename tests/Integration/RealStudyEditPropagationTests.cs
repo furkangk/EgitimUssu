@@ -26,7 +26,7 @@ public sealed class RealStudyEditPropagationTests(ContainerFixture fixture)
         using var infra = RealInfrastructure.Use(fixture);
         await using var factory = new WebApplicationFactory<Program>();
         using var client = await StudentClient(factory);
-        var student = Guid.NewGuid();
+        var student = await StudyTestProfiles.CreateSelfAsync(client);
         try
         {
             var now = factory.Services.GetRequiredService<IClock>().UtcNow.AddMinutes(-5);
@@ -117,7 +117,7 @@ public sealed class RealStudyEditPropagationTests(ContainerFixture fixture)
         using var infra = RealInfrastructure.Use(fixture);
         await using var factory = new WebApplicationFactory<Program>();
         using var client = await StudentClient(factory);
-        var student = Guid.NewGuid();
+        var student = await StudyTestProfiles.CreateSelfAsync(client);
         try
         {
             var now = factory.Services.GetRequiredService<IClock>().UtcNow.AddMinutes(-5);
@@ -162,7 +162,7 @@ public sealed class RealStudyEditPropagationTests(ContainerFixture fixture)
         using var infra = RealInfrastructure.Use(fixture);
         await using var factory = new WebApplicationFactory<Program>();
         using var owner = await StudentClient(factory); using var foreign = await StudentClient(factory, role);
-        var student = Guid.NewGuid();
+        var student = await StudyTestProfiles.CreateSelfAsync(owner);
         try
         {
             var now = factory.Services.GetRequiredService<IClock>().UtcNow.AddMinutes(-5);

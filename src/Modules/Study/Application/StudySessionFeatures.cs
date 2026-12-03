@@ -574,12 +574,15 @@ public sealed class WeeklySummaryQueryHandler
     : IQueryHandler<WeeklySummaryQuery, Result<WeeklySummaryResponse>>
 {
     private readonly IStudyRepository _repository;
+    private readonly StudyMembershipResolver _membership;
     private readonly IClock _clock;
     private readonly ILocalCalendar _calendar;
 
-    public WeeklySummaryQueryHandler(IStudyRepository repository, IClock clock, ILocalCalendar calendar)
+    public WeeklySummaryQueryHandler(
+        IStudyRepository repository, StudyMembershipResolver membership, IClock clock, ILocalCalendar calendar)
     {
         _repository = repository;
+        _membership = membership;
         _clock = clock;
         _calendar = calendar;
     }
@@ -591,7 +594,13 @@ public sealed class WeeklySummaryQueryHandler
         var fromUtc = _calendar.ToUtc(weekStart, TimeOnly.MinValue);
         var toUtc = _calendar.ToUtc(weekStart.AddDays(7), TimeOnly.MinValue);
 
-        var sessions = await _repository.ListCompletedSessionsAsync(query.StudentId, fromUtc, toUtc, cancellationToken);
+        // Karar 2A (2026-12-03): Free geçmiş penceresi (son 30 gün) bu uçta da geçerli — diğer geçmiş uçlarıyla
+        // aynı sessiz kırpma. Pencerenin tamamen dışındaki hafta boş döner (veri hiç okunmaz).
+        var tier = await _membership.CurrentTierAsync(cancellationToken);
+        var visibleFromUtc = MembershipGate.ClampFrom(tier, fromUtc, _clock.UtcNow) ?? fromUtc;
+        IReadOnlyList<StudySession> sessions = visibleFromUtc < toUtc
+            ? await _repository.ListCompletedSessionsAsync(query.StudentId, visibleFromUtc, toUtc, cancellationToken)
+            : [];
 
         var perSubject = sessions
             .GroupBy(s => s.Subject)
