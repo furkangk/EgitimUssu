@@ -7,7 +7,11 @@ public sealed record ParentPaymentLine(
     decimal ExpectedAmount,
     decimal CollectedAmount,
     DateTime DueDateUtc,
-    string Status);
+    string Status,
+    // Kayıttaki en son veli beyanı (Declared/Confirmed/Rejected) ve zamanı; beyan yoksa null.
+    // Kayıt başına tek bekleyen beyan olduğundan hangi velinin verdiğine bakılmaz (Ödemeler ÖM5).
+    string? DeclarationStatus = null,
+    DateTime? DeclaredOnUtc = null);
 
 // Payments uygular; veli paneli öğrencinin ödeme kalemlerini (satır düzeyi) canlı okur (Veli V-F).
 public interface IStudentPaymentDigestDirectory

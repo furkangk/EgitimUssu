@@ -93,7 +93,8 @@ public sealed record ChildProgressSummaryResponse(
     int CompletedLessonCount,
     DateTime? LastLessonCompletedAtUtc,
     int OpenAssignmentCount,
-    int WeeklyStudyMinutes);
+    int WeeklyStudyMinutes,
+    bool IsStudyShared);
 
 public sealed record ChildDashboardResponse(
     Guid StudentId,
@@ -541,10 +542,20 @@ public sealed class GetParentProfileQueryHandler : IQueryHandler<GetParentProfil
 public sealed class ListChildrenQueryHandler : IQueryHandler<ListChildrenQuery, Result<IReadOnlyCollection<ChildLinkResponse>>>
 {
     private readonly IParentRepository _repository;
+    private readonly IStudentPrivacyDirectory _privacy;
+    private readonly IStudyDigestDirectory _studyDigest;
+    private readonly IClock _clock;
 
-    public ListChildrenQueryHandler(IParentRepository repository)
+    public ListChildrenQueryHandler(
+        IParentRepository repository,
+        IStudentPrivacyDirectory privacy,
+        IStudyDigestDirectory studyDigest,
+        IClock clock)
     {
         _repository = repository;
+        _privacy = privacy;
+        _studyDigest = studyDigest;
+        _clock = clock;
     }
 
     public async Task<Result<IReadOnlyCollection<ChildLinkResponse>>> Handle(ListChildrenQuery query, CancellationToken cancellationToken)
@@ -558,13 +569,32 @@ public sealed class ListChildrenQueryHandler : IQueryHandler<ListChildrenQuery, 
             if (link.IsApproved)
             {
                 var snapshot = await _repository.GetSnapshotAsync(link.StudentId, cancellationToken);
-                progress = snapshot.ToProgressSummary();
+                var isStudyShared = await IsStudySharedAsync(link.StudentId, cancellationToken);
+                // Çalışma süresi canlı 7 günlük özetten gelir (Çocuklarım ÇK1): snapshot'taki WeeklyStudyMinutes hiç
+                // yazılmıyordu. Paylaşım kapalıysa özet hiç çağrılmaz, süre 0 ve IsStudyShared=false döner.
+                var weeklyMinutes = isStudyShared
+                    ? (await _studyDigest.GetWeeklyDigestAsync(link.StudentId, _clock.UtcNow, cancellationToken)).WeeklyStudyMinutes
+                    : 0;
+                progress = snapshot.ToProgressSummary(weeklyMinutes, isStudyShared);
             }
 
             responses.Add(link.ToResponse(progress));
         }
 
         return Result<IReadOnlyCollection<ChildLinkResponse>>.Success(responses);
+    }
+
+    // Çocuk detayı ile aynı kural (P15 / N-27 fail-closed): öğrencinin kullanıcısı çözülemezse paylaşım kapalı sayılır.
+    private async Task<bool> IsStudySharedAsync(Guid studentId, CancellationToken cancellationToken)
+    {
+        var known = await _repository.GetKnownStudentAsync(studentId, cancellationToken);
+        if (known?.UserId is not { } studentUserId)
+        {
+            return false;
+        }
+
+        var privacy = await _privacy.GetForUserAsync(studentUserId, cancellationToken);
+        return privacy.ShareStudyDataWithParent;
     }
 }
 
@@ -729,15 +759,19 @@ internal static class ParentMappings
             progress);
     }
 
-    public static ChildProgressSummaryResponse ToProgressSummary(this ChildProgressSnapshot? snapshot)
+    public static ChildProgressSummaryResponse ToProgressSummary(
+        this ChildProgressSnapshot? snapshot,
+        int weeklyStudyMinutes,
+        bool isStudyShared)
     {
         return snapshot is null
-            ? new ChildProgressSummaryResponse(0, null, 0, 0)
+            ? new ChildProgressSummaryResponse(0, null, 0, weeklyStudyMinutes, isStudyShared)
             : new ChildProgressSummaryResponse(
                 snapshot.CompletedLessonCount,
                 snapshot.LastLessonCompletedAtUtc,
                 snapshot.OpenAssignmentCount,
-                snapshot.WeeklyStudyMinutes);
+                weeklyStudyMinutes,
+                isStudyShared);
     }
 
     public static ChildDashboardResponse ToDashboard(

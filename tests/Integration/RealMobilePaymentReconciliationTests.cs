@@ -73,6 +73,46 @@ public sealed class RealMobilePaymentReconciliationTests(ContainerFixture fixtur
         Assert.Equal(1500.25m, rows.Single(r => r.GetProperty("currency").GetString() == "EUR").GetProperty("outstandingTotal").GetDecimal());
     }
 
+    // Ödemeler ÖM5 (2026-12-02): panel satırı kaydın EN SON beyanını (hangi veli verdiyse) taşır.
+    [SkippableFact]
+    public async Task Dashboard_Lines_Carry_Latest_Declaration_Of_Any_Parent()
+    {
+        Skip.IfNot(fixture.Available, "Docker gerekli.");
+        using var env = RealInfrastructure.Use(fixture);
+        await using var app = new WebApplicationFactory<Program>();
+        using var teacher = app.CreateClient(); var teacherId = await Login(teacher, 2, "10.217.4.1");
+        using var parent = app.CreateClient(); var parentId = await Login(parent, 4, "10.217.4.2");
+        using var other = app.CreateClient(); await Login(other, 4, "10.217.4.3");
+        var student = await Student(teacher, teacherId);
+        await Link(teacher, teacherId, parent, student); await Link(teacher, teacherId, other, student);
+        var none = await Payment(teacher, teacherId, student, "TRY", 750m);
+        var byOther = await Payment(teacher, teacherId, student, "TRY", 600m);
+        var redeclared = await Payment(teacher, teacherId, student, "TRY", 900m);
+        Assert.Equal(HttpStatusCode.OK, (await other.PostAsJsonAsync($"/api/payments/records/{byOther}/declare-paid", new { declaredAmount = 600m })).StatusCode);
+        var first = (await Json(await parent.PostAsJsonAsync($"/api/payments/records/{redeclared}/declare-paid", new { declaredAmount = 900m }))).GetProperty("id").GetGuid();
+        Assert.Equal(HttpStatusCode.OK, (await teacher.PostAsync($"/api/payments/payment-declarations/{first}/reject", null)).StatusCode);
+        var rejected = await Line(parent, parentId, student, redeclared);
+        Assert.Equal("Rejected", rejected.GetProperty("declarationStatus").GetString());
+        Assert.Equal(HttpStatusCode.OK, (await parent.PostAsJsonAsync($"/api/payments/records/{redeclared}/declare-paid", new { declaredAmount = 900m })).StatusCode);
+
+        var empty = await Line(parent, parentId, student, none);
+        Assert.Equal(JsonValueKind.Null, empty.GetProperty("declarationStatus").ValueKind);
+        Assert.Equal(JsonValueKind.Null, empty.GetProperty("declaredOnUtc").ValueKind);
+        var fromOther = await Line(parent, parentId, student, byOther);
+        Assert.Equal("Declared", fromOther.GetProperty("declarationStatus").GetString());
+        Assert.NotEqual(JsonValueKind.Null, fromOther.GetProperty("declaredOnUtc").ValueKind);
+        // Mobil gün hesabı UTC işaretine dayanır (toLocal): iki tarih de bölge sonekiyle gelmeli.
+        Assert.EndsWith("Z", fromOther.GetProperty("declaredOnUtc").GetString());
+        Assert.EndsWith("Z", fromOther.GetProperty("dueDateUtc").GetString());
+        Assert.Equal("Declared", (await Line(parent, parentId, student, redeclared)).GetProperty("declarationStatus").GetString());
+    }
+
+    private static async Task<JsonElement> Line(HttpClient parent, Guid parentId, Guid student, Guid payment)
+    {
+        var dashboard = await Json(await parent.GetAsync($"/api/parents/{parentId}/children/{student}/dashboard"));
+        return dashboard.GetProperty("paymentLines").EnumerateArray().Single(l => l.GetProperty("id").GetGuid() == payment);
+    }
+
     [SkippableFact]
     public async Task Teacher_Rate_Currency_Archive_And_Restore_Are_Visible_And_Owner_Scoped()
     {
