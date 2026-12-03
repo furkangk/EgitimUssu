@@ -50,6 +50,7 @@ class MembershipRepositoryImpl implements MembershipRepository {
         planCode: _stringOrNull(json['planCode']),
         subscriptionStatus: _stringOrNull(json['status']),
         entitlement: _entitlement(json['entitlement'] as Map<String, dynamic>?),
+        hasUsedTrial: json['hasUsedTrial'] as bool? ?? false,
       );
 
   static MembershipPlan _plan(Map<String, dynamic> json) => MembershipPlan(

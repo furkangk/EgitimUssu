@@ -66,6 +66,8 @@ class _Shortcut extends StatelessWidget {
       child: Semantics(
         button: true,
         label: label,
+        // excludeSemantics alt ağacın dokunma eylemini de siler: ekran okuyucu için ayrıca.
+        onTap: onTap,
         excludeSemantics: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),

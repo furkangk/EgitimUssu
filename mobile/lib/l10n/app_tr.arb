@@ -1153,7 +1153,6 @@
   "p20parent_weeklyStudy": "Bu hafta çalışma",
   "p20parent_streak": "Çalışma serisi",
   "p20parent_completedLessons": "Tamamlanan ders",
-  "p20parent_openAssignments": "Açık ödev",
   "p20parent_weekly": "Haftalık çalışma",
   "p20parent_notShared": "Bireysel çalışma verisi henüz paylaşılmadı.",
   "p20parent_payments": "Ödeme özeti",
@@ -1161,10 +1160,7 @@
   "p20parent_collected": "Tahsil edilen",
   "p20parent_outstanding": "Kalan",
   "p20parent_detail": "Detaylı gelişim",
-  "p20parent_assignments": "Ödev özeti",
   "p20parent_lessons": "Ders özeti",
-  "p20parent_totalAssignments": "Toplam ödev",
-  "p20parent_completed": "Tamamlanan",
   "parentLessons_title": "Dersler",
   "parentLessons_next": "SIRADAKİ DERS",
   "parentLessons_now": "Şu an sürüyor",
@@ -1576,12 +1572,6 @@
   "p21parent_linkCount": "Onaylı çocuk",
   "p21parent_account": "Veli hesabı",
   "p21parent_detail": "Gelişim detayı",
-  "p21parent_study": "Bireysel çalışma",
-  "p21parent_thisWeek": "Bu hafta",
-  "p21parent_lastLesson": "Son ders",
-  "p21parent_progress": "Gelişim",
-  "p21parent_noProgress": "Gelişim verisi görüntülenemiyor.",
-  "p21parent_subjectNet": "Ders bazlı net",
   "p21parent_navHome": "Ana Sayfa",
   "p21parent_navChildren": "Çocuklar",
   "p21parent_navNotifications": "Bildirim",
@@ -2416,8 +2406,6 @@
     }
   },
   "share_testsTitle": "Deneme sonuçları",
-  "share_last5": "Son 5",
-  "share_noTests": "Henüz deneme sonucu yok.",
   "share_netValue": "{net} net",
   "@share_netValue": {
     "placeholders": {
@@ -4097,5 +4085,239 @@
     }
   },
   "childDetail_payAllPaid": "Hepsi ödendi",
-  "childDetail_payNone": "Ödeme kaydı yok"
+  "childDetail_payNone": "Ödeme kaydı yok",
+  "parentAssignments_title": "Ödevler",
+  "parentAssignments_summaryLabel": "Ödev durumu",
+  "parentAssignments_summaryTitle": "{name}'{suffix} {count} ödevi",
+  "@parentAssignments_summaryTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "suffix": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_summaryTitleNoName": "{count} ödev",
+  "@parentAssignments_summaryTitleNoName": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_legendOverdue": "gecikti",
+  "parentAssignments_legendTodo": "yapacak",
+  "parentAssignments_legendWithTeacher": "öğretmende",
+  "parentAssignments_legendApproved": "onaylandı",
+  "parentAssignments_groupOverdue": "Gecikti",
+  "parentAssignments_groupThisWeek": "Bu hafta",
+  "parentAssignments_groupLater": "Sonra",
+  "parentAssignments_groupUndated": "Tarihsiz",
+  "parentAssignments_groupWithTeacher": "Öğretmende",
+  "parentAssignments_approvedTitle": "Onaylananlar",
+  "parentAssignments_relDaysPast": "{count} gün geçti",
+  "@parentAssignments_relDaysPast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_relToday": "Bugün",
+  "parentAssignments_relTomorrow": "Yarın",
+  "parentAssignments_relDaysLeft": "{count} gün var",
+  "@parentAssignments_relDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_chipRevision": "Düzeltme istendi",
+  "parentAssignments_chipNoFile": "Dosyasız",
+  "parentAssignments_chipApproved": "Onaylandı",
+  "parentAssignments_chipScore": "{score} puan",
+  "@parentAssignments_chipScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_chipLate": "Geç teslim",
+  "parentAssignments_bandRevision": "Düzeltme istendi",
+  "parentAssignments_bandRevisionSub": "{name} yeni çözümünü {date} gün sonuna kadar yükleyecek.",
+  "@parentAssignments_bandRevisionSub": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandRevisionSubNoDue": "{name} yeni çözümünü yükleyecek.",
+  "@parentAssignments_bandRevisionSubNoDue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandNoDue": "Son tarih yok",
+  "parentAssignments_bandNoDueSub": "Öğretmen bu ödeve son gün koymadı. {name} henüz teslim etmedi.",
+  "@parentAssignments_bandNoDueSub": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandOverdue": "{count} gün gecikti",
+  "@parentAssignments_bandOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_bandOverdueSub": "Son gün: {date}. {name} henüz teslim etmedi.",
+  "@parentAssignments_bandOverdueSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandToday": "Bugün son gün",
+  "parentAssignments_notSubmitted": "{name} henüz teslim etmedi.",
+  "@parentAssignments_notSubmitted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandTomorrow": "Yarın son gün",
+  "parentAssignments_bandTomorrowSub": "{date}, gün sonuna kadar. {name} henüz teslim etmedi.",
+  "@parentAssignments_bandTomorrowSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandLater": "Son gün {date}",
+  "@parentAssignments_bandLater": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandLaterSub": "{count} gün var. {name} henüz teslim etmedi.",
+  "@parentAssignments_bandLaterSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandSubmitted": "Teslim etti · öğretmen bakıyor",
+  "parentAssignments_bandSubmittedSub": "{stamp} · dosyayla",
+  "@parentAssignments_bandSubmittedSub": {
+    "placeholders": {
+      "stamp": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandCompleted": "Bitirdi · öğretmen bakıyor",
+  "parentAssignments_bandCompletedSub": "{stamp} · dosya eklemeden",
+  "@parentAssignments_bandCompletedSub": {
+    "placeholders": {
+      "stamp": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandApproved": "Onaylandı",
+  "parentAssignments_bandApprovedScore": "Onaylandı · {score} puan",
+  "@parentAssignments_bandApprovedScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_metaGiven": "Verildi {date}",
+  "@parentAssignments_metaGiven": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_metaDue": "Son gün {date}",
+  "@parentAssignments_metaDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_metaSubmitted": "Teslim {stamp}",
+  "@parentAssignments_metaSubmitted": {
+    "placeholders": {
+      "stamp": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_feedbackTitle": "Öğretmenin notu",
+  "parentAssignments_feedbackTitleWho": "Öğretmenin notu · {teacher}",
+  "@parentAssignments_feedbackTitleWho": {
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_emptyTitle": "{name}'{suffix} henüz ödevi yok",
+  "@parentAssignments_emptyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "suffix": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_emptyTitleNoName": "Henüz ödev yok",
+  "parentAssignments_emptyBody": "Öğretmeni ödev verdiğinde burada görünür.",
+  "parentAssignments_childFallback": "Öğrenci",
+  "childDetail_successError": "Başarı bilgisi yüklenemedi.",
+  "@childDetail_successError": {
+    "description": "Çocuk detayı: çalışma gizliyken başarı bölümü yüklenemedi"
+  },
+  "membership_trialUsedNote": "Ücretsiz deneme hakkını kullandın.",
+  "@membership_trialUsedNote": {
+    "description": "Plus'a geç vitrini: deneme hakkı kullanılmış Free üye notu"
+  }
 }

@@ -1032,7 +1032,6 @@
   "p20parent_weeklyStudy": "Study this week",
   "p20parent_streak": "Study streak",
   "p20parent_completedLessons": "Completed lessons",
-  "p20parent_openAssignments": "Open assignments",
   "p20parent_weekly": "Weekly study",
   "p20parent_notShared": "Individual study data has not been shared yet.",
   "p20parent_payments": "Payment summary",
@@ -1040,10 +1039,7 @@
   "p20parent_collected": "Collected",
   "p20parent_outstanding": "Outstanding",
   "p20parent_detail": "Detailed progress",
-  "p20parent_assignments": "Assignment summary",
   "p20parent_lessons": "Lesson summary",
-  "p20parent_totalAssignments": "Total assignments",
-  "p20parent_completed": "Completed",
   "parentLessons_title": "Lessons",
   "parentLessons_next": "NEXT LESSON",
   "parentLessons_now": "In progress",
@@ -1455,12 +1451,6 @@
   "p21parent_linkCount": "Approved children",
   "p21parent_account": "Parent account",
   "p21parent_detail": "Progress details",
-  "p21parent_study": "Independent study",
-  "p21parent_thisWeek": "This week",
-  "p21parent_lastLesson": "Last lesson",
-  "p21parent_progress": "Progress",
-  "p21parent_noProgress": "Progress data is unavailable.",
-  "p21parent_subjectNet": "Net scores by subject",
   "p21parent_navHome": "Home",
   "p21parent_navChildren": "Children",
   "p21parent_navNotifications": "Alerts",
@@ -2295,8 +2285,6 @@
     }
   },
   "share_testsTitle": "Test results",
-  "share_last5": "Last 5",
-  "share_noTests": "No test results yet.",
   "share_netValue": "{net} net",
   "@share_netValue": {
     "placeholders": {
@@ -3284,7 +3272,7 @@
       }
     }
   },
-  "childDetail_sessions": "{count} sessions",
+  "childDetail_sessions": "{count, plural, =1{1 session} other{{count} sessions}}",
   "@childDetail_sessions": {
     "placeholders": {
       "count": {
@@ -3292,7 +3280,7 @@
       }
     }
   },
-  "childDetail_tests": "{count} tests",
+  "childDetail_tests": "{count, plural, =1{1 test} other{{count} tests}}",
   "@childDetail_tests": {
     "placeholders": {
       "count": {
@@ -3314,7 +3302,7 @@
   "childDetail_retry": "Try again",
   "childDetail_successTitle": "Success by subject",
   "childDetail_vsPrevMonth": "vs previous month",
-  "childDetail_monthTests": "{month} · {count} tests",
+  "childDetail_monthTests": "{month} · {count, plural, =1{1 test} other{{count} tests}}",
   "@childDetail_monthTests": {
     "placeholders": {
       "month": {
@@ -3431,5 +3419,233 @@
     }
   },
   "childDetail_payAllPaid": "All paid",
-  "childDetail_payNone": "No payment records"
+  "childDetail_payNone": "No payment records",
+  "parentAssignments_title": "Assignments",
+  "parentAssignments_summaryLabel": "Assignment status",
+  "parentAssignments_summaryTitle": "{count, plural, =1{{name}'s 1 assignment} other{{name}'s {count} assignments}}",
+  "@parentAssignments_summaryTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "suffix": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_summaryTitleNoName": "{count, plural, =1{1 assignment} other{{count} assignments}}",
+  "@parentAssignments_summaryTitleNoName": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_legendOverdue": "overdue",
+  "parentAssignments_legendTodo": "to do",
+  "parentAssignments_legendWithTeacher": "with teacher",
+  "parentAssignments_legendApproved": "approved",
+  "parentAssignments_groupOverdue": "Overdue",
+  "parentAssignments_groupThisWeek": "This week",
+  "parentAssignments_groupLater": "Later",
+  "parentAssignments_groupUndated": "No due date",
+  "parentAssignments_groupWithTeacher": "With teacher",
+  "parentAssignments_approvedTitle": "Approved",
+  "parentAssignments_relDaysPast": "{count, plural, =1{1 day late} other{{count} days late}}",
+  "@parentAssignments_relDaysPast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_relToday": "Today",
+  "parentAssignments_relTomorrow": "Tomorrow",
+  "parentAssignments_relDaysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@parentAssignments_relDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_chipRevision": "Revision requested",
+  "parentAssignments_chipNoFile": "No file",
+  "parentAssignments_chipApproved": "Approved",
+  "parentAssignments_chipScore": "{score, plural, =1{1 point} other{{score} points}}",
+  "@parentAssignments_chipScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_chipLate": "Late",
+  "parentAssignments_bandRevision": "Revision requested",
+  "parentAssignments_bandRevisionSub": "{name} will upload a new solution by the end of {date}.",
+  "@parentAssignments_bandRevisionSub": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandRevisionSubNoDue": "{name} will upload a new solution.",
+  "@parentAssignments_bandRevisionSubNoDue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandNoDue": "No due date",
+  "parentAssignments_bandNoDueSub": "The teacher set no due date. {name} hasn't submitted yet.",
+  "@parentAssignments_bandNoDueSub": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandOverdue": "{count, plural, =1{1 day overdue} other{{count} days overdue}}",
+  "@parentAssignments_bandOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_bandOverdueSub": "Due: {date}. {name} hasn't submitted yet.",
+  "@parentAssignments_bandOverdueSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandToday": "Due today",
+  "parentAssignments_notSubmitted": "{name} hasn't submitted yet.",
+  "@parentAssignments_notSubmitted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandTomorrow": "Due tomorrow",
+  "parentAssignments_bandTomorrowSub": "{date}, by end of day. {name} hasn't submitted yet.",
+  "@parentAssignments_bandTomorrowSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandLater": "Due {date}",
+  "@parentAssignments_bandLater": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandLaterSub": "{count, plural, =1{1 day left. {name} hasn't submitted yet.} other{{count} days left. {name} hasn't submitted yet.}}",
+  "@parentAssignments_bandLaterSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandSubmitted": "Submitted · teacher is reviewing",
+  "parentAssignments_bandSubmittedSub": "{stamp} · with a file",
+  "@parentAssignments_bandSubmittedSub": {
+    "placeholders": {
+      "stamp": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandCompleted": "Finished · teacher is reviewing",
+  "parentAssignments_bandCompletedSub": "{stamp} · without a file",
+  "@parentAssignments_bandCompletedSub": {
+    "placeholders": {
+      "stamp": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_bandApproved": "Approved",
+  "parentAssignments_bandApprovedScore": "Approved · {score, plural, =1{1 point} other{{score} points}}",
+  "@parentAssignments_bandApprovedScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAssignments_metaGiven": "Assigned {date}",
+  "@parentAssignments_metaGiven": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_metaDue": "Due {date}",
+  "@parentAssignments_metaDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_metaSubmitted": "Submitted {stamp}",
+  "@parentAssignments_metaSubmitted": {
+    "placeholders": {
+      "stamp": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_feedbackTitle": "Teacher's note",
+  "parentAssignments_feedbackTitleWho": "Teacher's note · {teacher}",
+  "@parentAssignments_feedbackTitleWho": {
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_emptyTitle": "No assignments for {name} yet",
+  "@parentAssignments_emptyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "suffix": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAssignments_emptyTitleNoName": "No assignments yet",
+  "parentAssignments_emptyBody": "They show up here when a teacher assigns one.",
+  "parentAssignments_childFallback": "Your child",
+  "childDetail_successError": "Couldn't load success data.",
+  "membership_trialUsedNote": "You've already used your free trial."
 }

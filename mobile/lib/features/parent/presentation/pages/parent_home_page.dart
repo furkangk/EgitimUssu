@@ -15,7 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-enum ParentHomeSection { overview, assignments, payments }
+// Ödevler ayrı sayfadır (`ParentAssignmentsPage`, Veli Ödevler VÖ1).
+enum ParentHomeSection { overview, payments }
 
 class ParentHomePage extends StatelessWidget {
   const ParentHomePage({
@@ -255,24 +256,6 @@ class _SectionSummary extends StatelessWidget {
         l10n.p20parent_payments,
         Icons.account_balance_wallet_rounded,
         <Widget>[ParentPaymentSection(dashboard: dashboard)],
-      ),
-      ParentHomeSection.assignments => (
-        l10n.p20parent_assignments,
-        Icons.assignment_rounded,
-        <Widget>[
-          _CountRow(
-            label: l10n.p20parent_totalAssignments,
-            count: dashboard.assignments.totalCount,
-          ),
-          _CountRow(
-            label: l10n.p20parent_completed,
-            count: dashboard.assignments.completedCount,
-          ),
-          _CountRow(
-            label: l10n.p20parent_openAssignments,
-            count: dashboard.assignments.openCount,
-          ),
-        ],
       ),
       ParentHomeSection.overview => (
         l10n.p20parent_lessons,

@@ -1,4 +1,5 @@
 import 'package:egitim_ussu_mobile/core/di/injector.dart';
+import 'package:egitim_ussu_mobile/core/network/api_exception.dart';
 import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_child_detail_page.dart';
@@ -31,8 +32,13 @@ void main() {
       isShared: true,
       items: <ChildTestItem>[],
     ),
+    FakeReportingRepository? reporting,
   }) async {
     final auth = registerAuditRepositories('Parent');
+    if (reporting != null) {
+      injector.unregister<ReportingRepository>();
+      injector.registerSingleton<ReportingRepository>(reporting);
+    }
     injector.unregister<ParentRepository>();
     injector.registerSingleton<ParentRepository>(
       FakeParentRepository(
@@ -61,6 +67,32 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('iki tür de kapalı: rapor hiç istenmez', (tester) async {
+    final reporting = FakeReportingRepository();
+    await pumpDetail(
+      tester,
+      studyShared: false,
+      tests: const ChildTests(isShared: false, items: <ChildTestItem>[]),
+      reporting: reporting,
+    );
+
+    expect(reporting.studyCalls, isEmpty);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('rapor hatası: Tekrar dene ikinci istek atar', (tester) async {
+    final reporting = FakeReportingRepository(
+      loadError: const ApiException(message: 'kapalı', statusCode: 503),
+    );
+    await pumpDetail(tester, reporting: reporting);
+
+    expect(reporting.studyCalls, <String>['student']);
+    await tester.ensureVisible(find.text('Tekrar dene'));
+    await tester.tap(find.text('Tekrar dene'));
+    await tester.pumpAndSettle();
+    expect(reporting.studyCalls, <String>['student', 'student']);
+  });
 
   // Veli Çocuk detayı ÇD1 (2026-12-03): paylaşılmayan tür tek satıra iner.
   testWidgets(
@@ -114,12 +146,7 @@ void main() {
             ChildTestItem(
               title: 'Deneme $i',
               net: i == 0 ? 78.5 : 74,
-              takenOnUtc: DateTime.utc(
-                2026,
-                11,
-                24,
-                12,
-              ).subtract(Duration(days: i)),
+              takenOnUtc: DateTime(2026, 11, 24 - i, 12).toUtc(),
             ),
         ],
       ),

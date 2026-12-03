@@ -1,0 +1,107 @@
+import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart';
+
+/// Veli Ödevler VÖ1 test verisi (ana tuvaldeki Elif örneği). [now] yerel saattir;
+/// son günler ona göre kurulur (yerel gün sonu 23:00).
+List<ChildAssignmentItem> elifAssignments(DateTime now) {
+  DateTime day(int offset, [int hour = 23, int minute = 0]) =>
+      DateTime(now.year, now.month, now.day + offset, hour, minute).toUtc();
+  return <ChildAssignmentItem>[
+    ChildAssignmentItem(
+      id: 'a3',
+      title: 'Kelime listesi – Unit 4 özeti',
+      description: "Unit 4'teki 30 kelimeyi birer cümle içinde kullanarak yaz.",
+      teacherName: 'Zeynep Arslan',
+      subject: 'İngilizce',
+      createdOnUtc: day(-6, 10),
+      dueDateUtc: day(-1),
+      status: 'Pending',
+    ),
+    ChildAssignmentItem(
+      id: 'a1',
+      title: 'Türev alıştırmaları – 20 soru',
+      description:
+          'Kitaptaki 4. bölüm sonu sorularını çöz, çözümlerini fotoğraflayıp yükle.',
+      teacherName: 'Ayşe Kaya',
+      subject: 'Matematik',
+      createdOnUtc: day(-2, 10),
+      dueDateUtc: day(1),
+      status: 'Pending',
+    ),
+    ChildAssignmentItem(
+      id: 'a2',
+      title: 'Limit konu tekrarı',
+      description: 'Konu anlatım föyündeki 15 soruyu adım adım çöz.',
+      teacherName: 'Ayşe Kaya',
+      subject: 'Matematik',
+      createdOnUtc: day(-5, 10),
+      dueDateUtc: day(2),
+      status: 'ReturnedForRevision',
+      submittedOnUtc: day(-2, 21, 10),
+      teacherFeedback: '3. ve 7. soruların çözüm adımlarını da ekler misin?',
+    ),
+    ChildAssignmentItem(
+      id: 'a4',
+      title: 'Newton yasaları çalışma kâğıdı',
+      description: 'Serbest cisim diyagramı çizerek 10 problemi çöz.',
+      teacherName: 'Mehmet Öztürk',
+      subject: 'Fizik',
+      createdOnUtc: day(-2, 10),
+      dueDateUtc: day(6),
+      status: 'Pending',
+    ),
+    ChildAssignmentItem(
+      id: 'a5',
+      title: 'Okuma: The Little Prince 1–3. bölüm',
+      teacherName: 'Zeynep Arslan',
+      subject: 'İngilizce',
+      createdOnUtc: day(-7, 10),
+      status: 'Pending',
+    ),
+    ChildAssignmentItem(
+      id: 'a6',
+      title: 'Polinomlar – tarama testi',
+      teacherName: 'Ayşe Kaya',
+      subject: 'Matematik',
+      createdOnUtc: day(-4, 10),
+      dueDateUtc: day(-1),
+      status: 'InProgress',
+      submittedOnUtc: day(-1, 22, 40),
+    ),
+    ChildAssignmentItem(
+      id: 'a9',
+      title: 'Kuvvet ve hareket – tekrar videosu',
+      teacherName: 'Mehmet Öztürk',
+      subject: 'Fizik',
+      createdOnUtc: day(-6, 10),
+      dueDateUtc: day(-2),
+      status: 'Completed',
+      submittedOnUtc: day(-3, 19, 5),
+    ),
+    ChildAssignmentItem(
+      id: 'a8',
+      title: 'Fonksiyonlar deneme seti',
+      description: '30 soruluk fonksiyonlar deneme seti.',
+      teacherName: 'Ayşe Kaya',
+      subject: 'Matematik',
+      createdOnUtc: day(-12, 10),
+      dueDateUtc: day(-6),
+      status: 'Approved',
+      submittedOnUtc: day(-7, 20, 30),
+      score: 85,
+      gradedOnUtc: day(-6, 12),
+      teacherFeedback: 'Çok iyi, bileşke fonksiyon sorularında hızlandın.',
+    ),
+    ChildAssignmentItem(
+      id: 'a7',
+      title: 'Elektrik devreleri soru seti',
+      teacherName: 'Mehmet Öztürk',
+      subject: 'Fizik',
+      createdOnUtc: day(-9, 10),
+      dueDateUtc: day(-5),
+      status: 'Approved',
+      submittedOnUtc: day(-4, 9, 15),
+      isLate: true,
+      teacherFeedback: 'Çözümler doğru; bir dahaki sefere son güne dikkat.',
+    ),
+  ];
+}

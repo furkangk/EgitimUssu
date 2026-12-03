@@ -49,6 +49,7 @@ class AchievementTile extends StatelessWidget {
       button: true,
       selected: selected,
       label: semantic,
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: AppColors.surface,

@@ -80,8 +80,12 @@ class _TeacherConversationPickerState extends State<TeacherConversationPicker> {
 
   Widget _compact(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // excludeSemantics düğmenin kendi dokunma eylemini siler; ekran okuyucu
+    // için eylem ve etkinlik burada yeniden verilir.
     return Semantics(
       button: true,
+      enabled: !_busy,
+      onTap: _busy ? null : _choose,
       label: l10n.p21chat_messageTeacher,
       excludeSemantics: true,
       child: OutlinedButton.icon(

@@ -4,6 +4,7 @@ import 'package:egitim_ussu_mobile/features/reporting/domain/reporting_contracts
 import 'package:egitim_ussu_mobile/features/reporting/presentation/cubit/student_report_cubit.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Veli Çocuk detayı ÇD1 (2026-12-03): görünüm. Bugün 26 Kasım 2026 Perşembe;
@@ -135,6 +136,16 @@ Future<_Calls> _pump(
 }
 
 void main() {
+  test('İngilizce tekil ve çoğul', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(en.childDetail_sessions(1), '1 session');
+    expect(en.childDetail_sessions(3), '3 sessions');
+    expect(en.childDetail_tests(1), '1 test');
+    expect(en.childDetail_tests(2), '2 tests');
+    expect(en.childDetail_monthTests('November', 1), 'November · 1 test');
+    expect(en.childDetail_monthTests('November', 2), 'November · 2 tests');
+  });
+
   testWidgets('son 7 gün, kıyas ve 8 hafta', (tester) async {
     await _pump(
       tester,
@@ -267,12 +278,12 @@ void main() {
             ChildTestItem(
               title: 'TYT · Genel deneme',
               net: 74,
-              takenOnUtc: DateTime.utc(2026, 11, 17, 12),
+              takenOnUtc: DateTime(2026, 11, 17, 12).toUtc(),
             ),
             ChildTestItem(
               title: 'TYT · Genel deneme',
               net: 78.5,
-              takenOnUtc: DateTime.utc(2026, 11, 24, 12),
+              takenOnUtc: DateTime(2026, 11, 24, 12).toUtc(),
             ),
           ],
         ),
@@ -456,6 +467,152 @@ void main() {
     expect(find.text('Hepsi ödendi'), findsOneWidget);
   });
 
+  testWidgets(
+    'ana birim ödendi, başka birimde gecikmiş: "Hepsi ödendi" yazmaz',
+    (tester) async {
+      await _pump(
+        tester,
+        _dashboard(
+          paymentSummaries: <PaymentSummary>[
+            PaymentSummary(
+              currency: 'TRY',
+              expectedTotal: 150000,
+              collectedTotal: 150000,
+              outstandingTotal: 0,
+            ),
+            PaymentSummary(
+              currency: 'USD',
+              expectedTotal: 5000,
+              collectedTotal: 0,
+              outstandingTotal: 5000,
+            ),
+          ],
+          paymentLines: <ParentPaymentLine>[
+            ParentPaymentLine(
+              id: 'u1',
+              description: 'Kasım',
+              currency: 'USD',
+              expectedAmount: 5000,
+              collectedAmount: 0,
+              status: 'Overdue',
+              dueDate: DateTime(2026, 11, 10),
+            ),
+          ],
+        ),
+      );
+
+      expect(find.text('Hepsi ödendi'), findsNothing);
+      expect(find.text('1 gecikmiş · 50 USD kalan'), findsOneWidget);
+    },
+  );
+
+  testWidgets('iki birimde kalan: ikisi de yazılır', (tester) async {
+    await _pump(
+      tester,
+      _dashboard(
+        paymentSummaries: <PaymentSummary>[
+          PaymentSummary(
+            currency: 'TRY',
+            expectedTotal: 300000,
+            collectedTotal: 150000,
+            outstandingTotal: 150000,
+          ),
+          PaymentSummary(
+            currency: 'USD',
+            expectedTotal: 5000,
+            collectedTotal: 0,
+            outstandingTotal: 5000,
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('1.500 ₺ + 50 USD kalan'), findsOneWidget);
+  });
+
+  testWidgets(
+    'çalışma gizli, denemeler açık: başarı yüklenemezse hata ve tekrar dene',
+    (tester) async {
+      final calls = await _pump(
+        tester,
+        _dashboard(studyShared: false),
+        report: _report(status: ReportingStatus.failure),
+      );
+
+      expect(find.text('Derslere göre başarı'), findsOneWidget);
+      expect(find.text('Başarı bilgisi yüklenemedi.'), findsOneWidget);
+      // Rapor gelmeden "henüz deneme yok" denmez.
+      expect(find.text('Başarı ve denemeler'), findsNothing);
+      await tester.ensureVisible(find.text('Tekrar dene'));
+      await tester.tap(find.text('Tekrar dene'));
+      expect(calls.retry, 1);
+    },
+  );
+
+  testWidgets('çalışma gizli, denemeler açık: başarı yüklenirken gösterge', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _dashboard(studyShared: false),
+      report: _report(status: ReportingStatus.loading),
+    );
+
+    expect(find.text('Derslere göre başarı'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
+  testWidgets('hafta çubuğu ekran okuyucuyla seçilir', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      _dashboard(),
+      report: _report(
+        weeks: <StudentStudyWeek>[_week(11, 9, 250, 9, 3), _week(11, 16, 225)],
+      ),
+    );
+
+    final node = tester.getSemantics(
+      find.byKey(const ValueKey('child-detail-week-5')),
+    );
+    expect(node, isSemantics(isButton: true, hasTapAction: true));
+    node.owner!.performAction(node.id, SemanticsAction.tap);
+    await tester.pump();
+
+    expect(
+      find.text('9 Kas haftası · 4 sa 10 dk · 9 oturum · 3 deneme'),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('hafta sütununun tamamı dokunma alanı: boşluk ve tarih dahil', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _dashboard(),
+      report: _report(
+        weeks: <StudentStudyWeek>[_week(11, 9, 250, 9, 3), _week(11, 16, 225)],
+      ),
+    );
+
+    final bar = find.byKey(const ValueKey('child-detail-week-5'));
+    final next = find.byKey(const ValueKey('child-detail-week-6'));
+    expect(tester.getTopLeft(next).dx, tester.getTopRight(bar).dx);
+    expect(
+      tester.getRect(bar).contains(tester.getCenter(find.text('9 Kas'))),
+      isTrue,
+    );
+
+    await tester.tap(find.text('9 Kas'));
+    await tester.pump();
+    expect(
+      find.text('9 Kas haftası · 4 sa 10 dk · 9 oturum · 3 deneme'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('dar ekran, büyük yazı: taşma yok', (tester) async {
     tester.view.physicalSize = const Size(960, 9000);
     tester.view.devicePixelRatio = 3;
@@ -476,12 +633,12 @@ void main() {
             ChildTestItem(
               title: 'Matematik · Branş denemesi',
               net: 11.25,
-              takenOnUtc: DateTime.utc(2026, 11, 24, 12),
+              takenOnUtc: DateTime(2026, 11, 24, 12).toUtc(),
             ),
             ChildTestItem(
               title: 'Matematik · Branş denemesi',
               net: 17.5,
-              takenOnUtc: DateTime.utc(2026, 11, 20, 12),
+              takenOnUtc: DateTime(2026, 11, 20, 12).toUtc(),
             ),
           ],
         ),

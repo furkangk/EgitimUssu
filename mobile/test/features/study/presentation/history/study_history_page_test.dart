@@ -8,12 +8,14 @@ import 'package:egitim_ussu_mobile/features/study/presentation/pages/study_histo
 import 'package:egitim_ussu_mobile/features/study/presentation/timer/timer_form_parts.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
 import '../../../../helpers/fake_membership_repository.dart';
 import '../../../../helpers/fake_notification_repository.dart';
+import '../../../../helpers/semantics_audit.dart';
 
 final DateTime _now = DateTime(2026, 11, 26, 15, 40);
 
@@ -228,6 +230,28 @@ void main() {
     expect(find.text('Mola'), findsNothing);
     expect(repo.edits, isEmpty);
   });
+
+  testWidgets(
+    'açık kartta her düğme ekran okuyucuyla dokunulur; sil onay açar',
+    (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pump(tester);
+      await tapKey(tester, 'hist-session-s26a');
+
+      expect(untappableButtons(tester), isEmpty);
+      final SemanticsNode delete = tester.getSemantics(
+        find.byKey(const Key('hist-delete')),
+      );
+      expect(
+        delete,
+        isSemantics(label: 'Kaydı sil', isButton: true, hasTapAction: true),
+      );
+      delete.owner!.performAction(delete.id, SemanticsAction.tap);
+      await tester.pumpAndSettle();
+      expect(find.text('Bu kayıt silinsin mi?'), findsOneWidget);
+      semantics.dispose();
+    },
+  );
 
   testWidgets('sil alttan onay ister, onaylanınca kayıt kalkar', (
     WidgetTester tester,

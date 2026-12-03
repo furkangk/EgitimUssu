@@ -309,6 +309,7 @@ class HistoryActionRow extends StatelessWidget {
         Semantics(
           button: true,
           label: deleteLabel,
+          onTap: onDelete,
           excludeSemantics: true,
           child: Material(
             color: AppColors.errorSurfaceStrong,

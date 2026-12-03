@@ -179,6 +179,19 @@ void main() {
     expect(find.text('Öğretmene mesaj'), findsNothing);
     expect(tester.getSize(pill).height, 44);
     expect(find.bySemanticsLabel('Öğretmene mesaj'), findsOneWidget);
+    final semantics = tester.ensureSemantics();
+    final node = tester.getSemantics(pill);
+    expect(
+      node,
+      isSemantics(
+        label: 'Öğretmene mesaj',
+        isButton: true,
+        hasTapAction: true,
+        hasEnabledState: true,
+        isEnabled: true,
+      ),
+    );
+    semantics.dispose();
 
     await tester.tap(pill);
     await tester.pump();

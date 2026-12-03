@@ -249,6 +249,8 @@ const _migratedFiles = <String>[
   'features/parent/presentation/pages/parent_profile_page.dart',
   'features/parent/presentation/pages/parent_child_detail_page.dart',
   'features/parent/presentation/pages/student_parents_page.dart',
+  'features/parent/presentation/pages/parent_assignments_page.dart',
+  'features/parent/presentation/assignments/parent_assignments_view.dart',
   'core/routing/route_not_found_page.dart',
   'features/scheduling/presentation/pages/scheduling_page.dart',
   'features/teacher_profile/presentation/pages/teacher_profile_page.dart',

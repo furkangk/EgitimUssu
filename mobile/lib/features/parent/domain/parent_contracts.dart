@@ -1,4 +1,7 @@
 import 'package:egitim_ussu_mobile/core/money/money.dart';
+import 'package:egitim_ussu_mobile/features/parent/domain/child_assignment_item.dart';
+
+export 'package:egitim_ussu_mobile/features/parent/domain/child_assignment_item.dart';
 // Veli (Parent) modülü domain sözleşmeleri: entity'ler + repository arayüzü.
 // Backend: `/api/parents` (M09). Bu rol büyük ölçüde okuyan/birleştiren bir read-model rolüdür.
 
@@ -140,6 +143,7 @@ class ChildDashboard {
     this.upcomingLessons = const <ChildUpcomingLesson>[],
     this.lastLesson,
     this.teacherNotes = const <ChildTeacherNote>[],
+    this.assignmentItems = const <ChildAssignmentItem>[],
     this.childDisplayName,
     this.updatedOnUtc,
   });
@@ -152,6 +156,9 @@ class ChildDashboard {
 
   /// Veliye görünür öğretmen notları (en yeni önce).
   final List<ChildTeacherNote> teacherNotes;
+
+  /// Ödevler tek tek (Veli Ödevler VÖ1): sunucu sırasıyla, en çok 60.
+  final List<ChildAssignmentItem> assignmentItems;
 
   final String studentId;
   final String? childDisplayName;

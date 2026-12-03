@@ -60,8 +60,9 @@ class PaywallPage extends StatelessWidget {
               .toList();
           final monthly = _firstWhereOrNull(plans, (p) => !p.isYearly);
           final yearly = _firstWhereOrNull(plans, (p) => p.isYearly);
-          // Deneme kullanıcı başına bir kezdir; Plus olana gösterilmez.
-          final trialPlan = state.isPremium
+          // Deneme kullanıcı başına bir kezdir; Plus olana ve denemeyi
+          // kullanmış olana gösterilmez.
+          final trialPlan = state.isPremium || state.membership.hasUsedTrial
               ? null
               : _firstWhereOrNull(plans, (p) => p.hasTrial);
 
@@ -89,7 +90,11 @@ class PaywallPage extends StatelessWidget {
                       l10n.membership_thereAreNoMembershipPlansForThisRoleYet,
                 )
               else
-                _PricesCard(monthly: monthly, yearly: yearly),
+                _PricesCard(
+                  monthly: monthly,
+                  yearly: yearly,
+                  showTrial: !state.membership.hasUsedTrial,
+                ),
               const SizedBox(height: 12),
               _ReferralRow(
                 rewardMonths: state.referral?.rewardMonths ?? 1,
@@ -156,9 +161,11 @@ class _Showcase extends StatelessWidget {
               : l10n.membership_headlinePlus);
     final until = isPlus ? _untilText(context) : null;
     final note = !isPlus
-        ? (trialPlan == null
-              ? null
-              : l10n.membership_trialNote(trialPlan!.trialDays.toString()))
+        ? (trialPlan != null
+              ? l10n.membership_trialNote(trialPlan!.trialDays.toString())
+              : (membership.hasUsedTrial
+                    ? l10n.membership_trialUsedNote
+                    : null))
         : (isTrial
               ? l10n.membership_trialRunningNote
               : l10n.membership_plusNote);
@@ -396,10 +403,17 @@ class _BenefitRow extends StatelessWidget {
 
 /// Aylık ve yıllık fiyat yan yana; yıllık kazanç yalnız iki plan birlikteyken hesaplanır.
 class _PricesCard extends StatelessWidget {
-  const _PricesCard({required this.monthly, required this.yearly});
+  const _PricesCard({
+    required this.monthly,
+    required this.yearly,
+    required this.showTrial,
+  });
 
   final MembershipPlan? monthly;
   final MembershipPlan? yearly;
+
+  /// Denemeyi kullanmış kullanıcıya "İlk ay ücretsiz" yazılmaz.
+  final bool showTrial;
 
   @override
   Widget build(BuildContext context) {
@@ -452,7 +466,7 @@ class _PricesCard extends StatelessWidget {
                       label: l10n.membership_monthly,
                       price: _price(l10n, locale, m.price, m.currency),
                       period: l10n.membership_everyMonth,
-                      note: m.hasTrial
+                      note: showTrial && m.hasTrial
                           ? (m.trialDays >= 30
                                 ? l10n.membership_firstMonthFree
                                 : l10n.membership_daysFree(

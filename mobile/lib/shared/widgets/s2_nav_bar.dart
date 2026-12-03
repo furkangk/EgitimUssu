@@ -59,9 +59,11 @@ class _S2NavTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = item.selected;
     final color = selected ? AppColors.primary : AppColors.navInactive;
+    // Seçili sekmeye dokunmak bir şey yapmaz; ekran okuyucu onu "düğme" diye
+    // duyurmasın, yalnız "seçili" desin (eylemsiz düğme olmasın).
     return Semantics(
       selected: selected,
-      button: true,
+      button: !selected,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: selected ? null : item.onTap,

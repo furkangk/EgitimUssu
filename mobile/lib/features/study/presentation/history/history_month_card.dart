@@ -242,6 +242,7 @@ class HistoryMonthCard extends StatelessWidget {
       selected: selected,
       enabled: !future,
       label: label,
+      onTap: future ? null : () => onSelectDay(day),
       excludeSemantics: true,
       child: Material(
         key: Key('hist-day-${dayKey(day)}'),
@@ -298,6 +299,7 @@ class _NavButton extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: AppColors.surface,

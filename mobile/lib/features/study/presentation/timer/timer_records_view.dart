@@ -297,6 +297,7 @@ class _DateField extends StatelessWidget {
       button: true,
       label: label,
       value: text,
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: AppColors.surface,
@@ -305,6 +306,7 @@ class _DateField extends StatelessWidget {
           side: const BorderSide(color: AppColors.border),
         ),
         child: InkWell(
+          key: const Key('krono-add-date'),
           borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: ConstrainedBox(

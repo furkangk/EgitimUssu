@@ -211,9 +211,70 @@ FakeAuthRepository registerAuditRepositories(
           childDisplayName: auditName,
         ),
       ],
+      // Veli Ödevler VÖ1: yerleşim denetimi dolu satırlarla çizilir.
+      assignmentItems: _auditChildAssignments(),
     ),
   );
   return auth;
+}
+
+List<ChildAssignmentItem> _auditChildAssignments() {
+  DateTime day(int offset) => auditDate.add(Duration(days: offset));
+  return <ChildAssignmentItem>[
+    ChildAssignmentItem(
+      id: 'audit-overdue',
+      title: 'Kelime listesi – Unit 4 özeti ve örnek cümleler',
+      description: "Unit 4'teki 30 kelimeyi birer cümle içinde kullanarak yaz.",
+      teacherName: 'Zeynep Arslan',
+      subject: 'İngilizce',
+      createdOnUtc: day(-6),
+      dueDateUtc: day(-1),
+      status: 'Pending',
+    ),
+    ChildAssignmentItem(
+      id: 'audit-revision',
+      title: 'Limit konu tekrarı',
+      teacherName: 'Ayşe Kaya',
+      subject: 'Matematik',
+      createdOnUtc: day(-5),
+      dueDateUtc: day(2),
+      status: 'ReturnedForRevision',
+      submittedOnUtc: day(-2),
+      teacherFeedback: '3. ve 7. soruların çözüm adımlarını da ekler misin?',
+    ),
+    ChildAssignmentItem(
+      id: 'audit-later',
+      title: 'Newton yasaları çalışma kâğıdı',
+      teacherName: 'Mehmet Öztürk',
+      subject: 'Fizik',
+      createdOnUtc: day(-2),
+      dueDateUtc: day(6),
+      status: 'Pending',
+    ),
+    ChildAssignmentItem(
+      id: 'audit-teacher',
+      title: 'Kuvvet ve hareket – tekrar videosu',
+      teacherName: 'Mehmet Öztürk',
+      subject: 'Fizik',
+      createdOnUtc: day(-6),
+      dueDateUtc: day(-2),
+      status: 'Completed',
+      submittedOnUtc: day(-3),
+      isLate: true,
+    ),
+    ChildAssignmentItem(
+      id: 'audit-approved',
+      title: 'Fonksiyonlar deneme seti',
+      teacherName: 'Ayşe Kaya',
+      subject: 'Matematik',
+      createdOnUtc: day(-12),
+      dueDateUtc: day(-6),
+      status: 'Approved',
+      submittedOnUtc: day(-7),
+      score: 85,
+      gradedOnUtc: day(-6),
+    ),
+  ];
 }
 
 class _Students implements StudentRepository {
@@ -367,7 +428,12 @@ class _Payments implements PaymentRepository {
 }
 
 class _Sessions implements LessonSessionRepository {
-  @override Future<List<LessonSession>> listStudentSessions(String studentId, {required DateTime dateFromUtc,required DateTime dateToUtc}) async => [];
+  @override
+  Future<List<LessonSession>> listStudentSessions(
+    String studentId, {
+    required DateTime dateFromUtc,
+    required DateTime dateToUtc,
+  }) async => [];
   @override
   Future<List<LessonSession>> listTeacherSessions(String id) async => [
     auditSession,
@@ -457,7 +523,12 @@ class _Devices implements DeviceSessionRepository {
 }
 
 class _Settings implements SettingsRepository {
-  @override Future<void> setStudySharing(String userId, {required StudySharingChoice choice, required String consentVersion}) async {}
+  @override
+  Future<void> setStudySharing(
+    String userId, {
+    required StudySharingChoice choice,
+    required String consentVersion,
+  }) async {}
 
   @override
   Future<UserSettings> load(String id) async => UserSettings(
@@ -468,7 +539,12 @@ class _Settings implements SettingsRepository {
     homeworkReminderEnabled: true,
     paymentReminderEnabled: true,
     weeklySummaryEnabled: true,
-    sharing: StudySharingChoice(studyTeacher: true, testsTeacher: true, studyParent: true, testsParent: true),
+    sharing: StudySharingChoice(
+      studyTeacher: true,
+      testsTeacher: true,
+      studyParent: true,
+      testsParent: true,
+    ),
     sessionTerminationPolicy: SessionTerminationPolicy.keepLatest,
   );
   @override
@@ -572,10 +648,33 @@ class _Invitations implements StudentInvitationRepository {
 }
 
 class _Account implements AccountRepository {
- _Account(this.role);final String role;
- AccountDeletion deletion=const AccountDeletion();
- @override Future<AccountInfo> getAccount()async=>AccountInfo(userId:'test-user',fullName:auditName,email:'audit@example.com',roles:[role],status:'Active',emailConfirmed:true,createdOnUtc:DateTime.utc(2026,7,1));
- @override Future<AccountDeletion> getDeletion()async=>deletion;
- @override Future<AccountDeletion> requestDeletion()async{deletion=AccountDeletion(pending:true,requestedOnUtc:DateTime.now().toUtc(),scheduledForUtc:DateTime.now().toUtc().add(const Duration(days:30)));return deletion;}
- @override Future<void> cancelDeletion()async{deletion=const AccountDeletion();}
+  _Account(this.role);
+  final String role;
+  AccountDeletion deletion = const AccountDeletion();
+  @override
+  Future<AccountInfo> getAccount() async => AccountInfo(
+    userId: 'test-user',
+    fullName: auditName,
+    email: 'audit@example.com',
+    roles: [role],
+    status: 'Active',
+    emailConfirmed: true,
+    createdOnUtc: DateTime.utc(2026, 7, 1),
+  );
+  @override
+  Future<AccountDeletion> getDeletion() async => deletion;
+  @override
+  Future<AccountDeletion> requestDeletion() async {
+    deletion = AccountDeletion(
+      pending: true,
+      requestedOnUtc: DateTime.now().toUtc(),
+      scheduledForUtc: DateTime.now().toUtc().add(const Duration(days: 30)),
+    );
+    return deletion;
+  }
+
+  @override
+  Future<void> cancelDeletion() async {
+    deletion = const AccountDeletion();
+  }
 }

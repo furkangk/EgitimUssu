@@ -204,6 +204,7 @@ class ProfileGoalCard extends StatelessWidget {
                 Semantics(
                   button: true,
                   label: l.profile_editGoal,
+                  onTap: onEdit,
                   excludeSemantics: true,
                   child: Material(
                     color: AppColors.tabBackground,
@@ -622,6 +623,7 @@ class _PersonButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: l.profile_personSemantics(fullName, role),
+      onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -678,6 +680,7 @@ class _AddPersonButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: l.profile_addSemantics,
+      onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
         key: const Key('profile-add-person'),

@@ -746,22 +746,27 @@ class _CurrencyField extends StatelessWidget {
       children: <Widget>[
         AppFieldLabel(text: AppLocalizations.of(context).finance_paraBirimi),
         const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
-          isExpanded: true,
-          isDense: false,
-          itemHeight: null,
-          initialValue: value,
-          decoration: appInputDecoration(
-            AppLocalizations.of(context).finance_paraBirimi,
+        // Düzenlemede para birimi kilitli: Flutter kapalı açılır listede seçili
+        // değeri yine "düğme" duyurur; devre dışı olduğunu ayrıca söyle.
+        Semantics(
+          enabled: onChanged != null,
+          child: DropdownButtonFormField<String>(
+            isExpanded: true,
+            isDense: false,
+            itemHeight: null,
+            initialValue: value,
+            decoration: appInputDecoration(
+              AppLocalizations.of(context).finance_paraBirimi,
+            ),
+            items: <DropdownMenuItem<String>>[
+              if (!['TRY', 'USD', 'EUR'].contains(value))
+                DropdownMenuItem<String>(value: value, child: Text(value)),
+              DropdownMenuItem<String>(value: 'TRY', child: Text('TRY')),
+              DropdownMenuItem<String>(value: 'USD', child: Text('USD')),
+              DropdownMenuItem<String>(value: 'EUR', child: Text('EUR')),
+            ],
+            onChanged: onChanged,
           ),
-          items: <DropdownMenuItem<String>>[
-            if (!['TRY', 'USD', 'EUR'].contains(value))
-              DropdownMenuItem<String>(value: value, child: Text(value)),
-            DropdownMenuItem<String>(value: 'TRY', child: Text('TRY')),
-            DropdownMenuItem<String>(value: 'USD', child: Text('USD')),
-            DropdownMenuItem<String>(value: 'EUR', child: Text('EUR')),
-          ],
-          onChanged: onChanged,
         ),
       ],
     );

@@ -1,4 +1,5 @@
 import 'package:egitim_ussu_mobile/core/money/money.dart';
+import 'package:egitim_ussu_mobile/features/parent/data/models/child_assignment_item_mapper.dart';
 import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart';
 
 /// `/api/parents` JSON yanıtlarını domain entity'lerine çeviren yardımcılar.
@@ -147,6 +148,7 @@ class ParentMappers {
       upcomingLessons: _upcomingLessons(json['upcomingLessons']),
       lastLesson: _lastLesson(json['lastLesson']),
       teacherNotes: _teacherNotes(json['teacherNotes']),
+      assignmentItems: childAssignmentItemsFromJson(json['assignmentItems']),
       tests: ChildTests(
         isShared: tests['isShared'] as bool? ?? false,
         items: (tests['items'] as List? ?? []).map((v) {

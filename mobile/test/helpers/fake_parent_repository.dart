@@ -29,13 +29,19 @@ class FakeParentRepository implements ParentRepository {
     this.failure,
     this.studyShared = true,
     this.tests = const ChildTests(isShared: true, items: <ChildTestItem>[]),
+    this.assignmentItems = const <ChildAssignmentItem>[],
   });
+
+  /// Veli Ödevler VÖ1: her çocuğun panosunda dönen ödev satırları.
+  final List<ChildAssignmentItem> assignmentItems;
 
   final bool studyShared;
   final ChildTests tests;
 
   final List<ChildLink> children;
-  final Object? failure;
+
+  /// Testte sonradan `null` yapılabilir (ilk yük hatası → tekrar dene).
+  Object? failure;
   final List<String> dashboardRequests = <String>[];
   String? ensuredFullName;
 
@@ -72,6 +78,7 @@ class FakeParentRepository implements ParentRepository {
           .map((c) => c.childDisplayName)
           .firstOrNull,
       tests: tests,
+      assignmentItems: assignmentItems,
       study: StudySummary(
         weeklyStudyMinutes: studyShared ? 120 : 0,
         streakDays: studyShared ? 3 : 0,

@@ -19,6 +19,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/screen_audit_fixture.dart';
+import '../helpers/semantics_audit.dart';
 
 const capture = bool.fromEnvironment('AUDIT_CAPTURE');
 final captureKey = GlobalKey();
@@ -127,6 +128,11 @@ void main() {
           tester.view.physicalSize = variant.size;
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
+          // Ekran okuyucu denetimi yalnız telefon varyantında (süre).
+          final semantics = variant.name == 'phone'
+              ? tester.ensureSemantics()
+              : null;
+          final untappable = <String>{};
           final auth = AuthCubit(registerAuditRepositories(group.key));
           await auth.restoreSession();
           final notifications = NotificationsCubit(
@@ -200,6 +206,7 @@ void main() {
               Uri.parse(route).path,
               reason: 'Expected screen must really render',
             );
+            if (semantics != null) untappable.addAll(untappableButtons(tester));
             if (capture) {
               await _saveCapture(
                 tester,
@@ -225,6 +232,9 @@ void main() {
                   scroll.position.maxScrollExtent * fraction,
                 );
                 await tester.pumpAndSettle();
+                if (semantics != null) {
+                  untappable.addAll(untappableButtons(tester));
+                }
               }
             }
           } finally {
@@ -235,7 +245,13 @@ void main() {
             await notifications.close();
             await membership.close();
             FlutterError.onError = previousHandler;
+            semantics?.dispose();
           }
+          expect(
+            untappable,
+            isEmpty,
+            reason: 'Düğme duyurulup ekran okuyucuyla dokunulamayan öğeler',
+          );
           expect(errors, isEmpty);
           expect(tester.takeException(), isNull);
         });

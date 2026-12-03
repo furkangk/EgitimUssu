@@ -10,6 +10,7 @@ import 'package:egitim_ussu_mobile/features/reporting/domain/reporting_contracts
 import 'package:egitim_ussu_mobile/features/reporting/presentation/pages/student_analysis_page.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -267,6 +268,17 @@ void main() {
     await tapText(tester, '19 Eki');
     expect(find.text('3 sa 10 dk'), findsOneWidget);
     expect(find.text('Ortalamanın 37 dk altında'), findsOneWidget);
+  });
+
+  testWidgets('sütun ekran okuyucuyla seçilir', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester);
+    final node = tester.getSemantics(find.text('2 Kas'));
+    expect(node, isSemantics(isButton: true, hasTapAction: true));
+    node.owner!.performAction(node.id, SemanticsAction.tap);
+    await tester.pumpAndSettle();
+    expect(find.text('2–8 Kasım'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('6 ay: Kasım sürüyor; Test ölçüsü', (tester) async {

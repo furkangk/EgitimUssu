@@ -350,6 +350,7 @@ class _Bar extends StatelessWidget {
       button: true,
       selected: selected,
       label: semanticsLabel,
+      onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,

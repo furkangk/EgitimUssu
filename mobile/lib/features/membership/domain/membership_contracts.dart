@@ -61,6 +61,7 @@ class MembershipSnapshot {
     required this.planCode,
     required this.subscriptionStatus,
     required this.entitlement,
+    this.hasUsedTrial = false,
   });
 
   final String tier;
@@ -70,6 +71,10 @@ class MembershipSnapshot {
   /// `Trialing` | `Active` | `PastDue` | `Cancelled` | `Expired`; abonelik yoksa `null`.
   final String? subscriptionStatus;
   final MembershipEntitlement entitlement;
+
+  /// Ücretsiz deneme daha önce kullanıldı mı (deneme kullanıcı başına bir kez).
+  /// Eski sunucu alanı göndermezse `false`.
+  final bool hasUsedTrial;
 
   bool get isPremium => tier == kMembershipTierPremium;
 

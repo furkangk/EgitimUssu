@@ -246,6 +246,23 @@ void main() {
       expect(find.text('Üyeliğini yönet'), findsOneWidget);
     });
 
+    testWidgets('denemeyi kullanmış Free üye: düğme yok, kullanıldı notu', (
+      tester,
+    ) async {
+      final repository = FakeMembershipRepository(
+        snapshot: _free(hasUsedTrial: true),
+        plans: <MembershipPlan>[_monthly()],
+      );
+
+      await _pump(tester, repository, const PaywallPage());
+
+      expect(find.text('30 gün ücretsiz dene'), findsNothing);
+      expect(find.text('Ücretsiz deneme hakkını kullandın.'), findsOneWidget);
+      // Fiyat karosu da artık "İlk ay ücretsiz" vaat etmez.
+      expect(find.text('İlk ay ücretsiz'), findsNothing);
+      expect(repository.trialCalls, isEmpty);
+    });
+
     testWidgets('Plus üyeye deneme düğmesi gösterilmez, haklar açık yazılır', (
       tester,
     ) async {
@@ -410,21 +427,23 @@ Future<void> _pumpRouter(
   });
 }
 
-MembershipSnapshot _free({int maxStudents = 5}) => MembershipSnapshot(
-  tier: 'Free',
-  effectiveUntilUtc: null,
-  planCode: null,
-  subscriptionStatus: null,
-  entitlement: MembershipEntitlement(
-    tier: 'Free',
-    effectiveUntilUtc: null,
-    maxStudents: maxStudents,
-    canSeeAds: true,
-    detailedAnalytics: false,
-    pdfReports: false,
-    richNotifications: false,
-  ),
-);
+MembershipSnapshot _free({int maxStudents = 5, bool hasUsedTrial = false}) =>
+    MembershipSnapshot(
+      tier: 'Free',
+      effectiveUntilUtc: null,
+      planCode: null,
+      subscriptionStatus: hasUsedTrial ? 'Expired' : null,
+      hasUsedTrial: hasUsedTrial,
+      entitlement: MembershipEntitlement(
+        tier: 'Free',
+        effectiveUntilUtc: null,
+        maxStudents: maxStudents,
+        canSeeAds: true,
+        detailedAnalytics: false,
+        pdfReports: false,
+        richNotifications: false,
+      ),
+    );
 
 MembershipSnapshot _premium({String status = 'Active', DateTime? until}) =>
     MembershipSnapshot(

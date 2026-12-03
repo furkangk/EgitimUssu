@@ -34,6 +34,21 @@ void main() {
             childDisplayName: 'Ada',
           ),
         ],
+        // Veli Ödevler VÖ1: ödev rotası tek tek ödevleri gösterir.
+        assignmentItems: <ChildAssignmentItem>[
+          ChildAssignmentItem(
+            id: 'odev-1',
+            title: 'Türev alıştırmaları',
+            createdOnUtc: DateTime.utc(2026, 11, 20),
+            status: 'Pending',
+          ),
+          ChildAssignmentItem(
+            id: 'odev-2',
+            title: 'Limit tekrarı',
+            createdOnUtc: DateTime.utc(2026, 11, 21),
+            status: 'InProgress',
+          ),
+        ],
       ),
     );
     injector.registerSingleton<MessagingRepository>(FakeMessagingRepository());
@@ -105,7 +120,7 @@ void main() {
 
   for (final entry in {
     'payments': 'Ödenecek',
-    'assignments': 'Ödev özeti',
+    'assignments': "Ada'nın 2 ödevi",
     'lessons': 'Planlanmış ders yok',
   }.entries) {
     testWidgets(
@@ -120,7 +135,10 @@ void main() {
           // Ödemeler ÖM1: kalan tutar sunucu özetinden (500,00 TRY).
           expect(find.text('500 ₺'), findsOneWidget);
         }
-        if (entry.key == 'assignments') expect(find.text('5'), findsOneWidget);
+        if (entry.key == 'assignments') {
+          expect(find.text('Türev alıştırmaları'), findsOneWidget);
+          expect(find.text('Ödev özeti'), findsNothing);
+        }
         expect(tester.takeException(), isNull);
       },
     );

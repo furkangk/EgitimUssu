@@ -77,9 +77,15 @@ class _ParentChildDetailViewState extends State<ParentChildDetailView> {
     final testRows = testsShared
         ? childTestRows(d.tests.items)
         : const <ChildTestRow>[];
+    // Çalışma gizliyken rapor durumu (yükleniyor / hata) Çalışma kartında
+    // görünmez; başarı bölümü kendi durumunu gösterir.
+    final successPending = testsShared && !studyShared && !reportLoaded;
     final testsPlaceholder =
         !testsShared ||
-        (!reportLoading && subjectRows.isEmpty && testRows.isEmpty);
+        (!reportLoading &&
+            !successPending &&
+            subjectRows.isEmpty &&
+            testRows.isEmpty);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,6 +101,40 @@ class _ParentChildDetailViewState extends State<ParentChildDetailView> {
         if (subjectRows.isNotEmpty) ...<Widget>[
           const SizedBox(height: 12),
           _SuccessCard(rows: subjectRows),
+        ],
+        if (successPending) ...<Widget>[
+          const SizedBox(height: 12),
+          _DetailCard(
+            icon: Icons.bar_chart_rounded,
+            tileColor: AppColors.infoSurface,
+            iconColor: AppColors.infoText,
+            title: l.childDetail_successTitle,
+            child: reportLoading
+                ? const SizedBox(
+                    height: 64,
+                    child: Center(
+                      child: SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  )
+                : Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          l.childDetail_successError,
+                          style: _bodyStyle,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: widget.onRetryReport,
+                        child: Text(l.childDetail_retry),
+                      ),
+                    ],
+                  ),
+          ),
         ],
         if (testRows.isNotEmpty) ...<Widget>[
           const SizedBox(height: 12),
@@ -604,54 +644,23 @@ class _WeekBars extends StatelessWidget {
       children: <Widget>[
         Text(l.childDetail_weeksHint, style: _captionStyle),
         const SizedBox(height: 8),
-        SizedBox(
-          height: _area,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              for (var i = 0; i < buckets.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(width: 6),
-                Expanded(
-                  child: _bar(
-                    i,
-                    buckets[i],
-                    max,
-                    '${label(buckets[i])}, '
-                    '${format(buckets[i].minutes)}',
-                  ),
+        // Sütunun tamamı (aradaki boşluk ve alttaki tarih dahil) dokunma
+        // alanıdır; çubuğun kendisi 3 px iç boşlukla çizilir.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            for (var i = 0; i < buckets.length; i++)
+              Expanded(
+                child: _column(
+                  i,
+                  buckets[i],
+                  max,
+                  dayMonth.format(buckets[i].start),
+                  '${label(buckets[i])}, '
+                  '${format(buckets[i].minutes)}',
                 ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        ExcludeSemantics(
-          child: Row(
-            children: <Widget>[
-              for (var i = 0; i < buckets.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(width: 6),
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      dayMonth.format(buckets[i].start),
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 10,
-                        height: 14 / 10,
-                        fontWeight: i == selected
-                            ? FontWeight.w800
-                            : FontWeight.w500,
-                        color: i == selected
-                            ? AppColors.textPrimary
-                            : AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
+              ),
+          ],
         ),
         const SizedBox(height: 8),
         Semantics(
@@ -678,7 +687,13 @@ class _WeekBars extends StatelessWidget {
     );
   }
 
-  Widget _bar(int i, AnalysisBucket b, int max, String semanticLabel) {
+  Widget _column(
+    int i,
+    AnalysisBucket b,
+    int max,
+    String dateText,
+    String semanticLabel,
+  ) {
     final on = i == selected;
     final height = (b.minutes / max * _tallest).roundToDouble().clamp(
       4.0,
@@ -694,24 +709,51 @@ class _WeekBars extends StatelessWidget {
     } else {
       color = AppColors.accentTeal;
     }
+    void select() => onSelect(i);
     return Semantics(
       button: true,
       selected: on,
       label: semanticLabel,
+      onTap: select,
       excludeSemantics: true,
       child: GestureDetector(
         key: ValueKey('child-detail-week-$i'),
         behavior: HitTestBehavior.opaque,
-        onTap: () => onSelect(i),
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: Container(
-            height: height,
-            decoration: BoxDecoration(
-              color: color,
-              border: border,
-              borderRadius: BorderRadius.circular(6),
-            ),
+        onTap: select,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              SizedBox(
+                height: _area,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Container(
+                    height: height,
+                    decoration: BoxDecoration(
+                      color: color,
+                      border: border,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  dateText,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 10,
+                    height: 14 / 10,
+                    fontWeight: on ? FontWeight.w800 : FontWeight.w500,
+                    color: on ? AppColors.textPrimary : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1172,12 +1214,22 @@ class _LinksSection extends StatelessWidget {
     final main = overview.main;
     final String paymentLine;
     var paymentLate = false;
+    // Kalan: ana birim + diğer birimler. "Hepsi ödendi" yalnız hiçbir
+    // birimde kalan ve gecikme yokken.
+    final due = <PaymentSummary>[
+      if (main != null && main.outstandingTotal > 0) main,
+      ...overview.others,
+    ];
     if (main == null) {
       paymentLine = l.childDetail_payNone;
-    } else if (overview.allPaid) {
+    } else if (due.isEmpty && overview.lateCount == 0) {
       paymentLine = l.childDetail_payAllPaid;
     } else {
-      final amount = formatParentMoney(main.outstandingTotal, main.currency);
+      final amount = due.isEmpty
+          ? formatParentMoney(main.outstandingTotal, main.currency)
+          : due
+                .map((s) => formatParentMoney(s.outstandingTotal, s.currency))
+                .join(' + ');
       paymentLate = overview.lateCount > 0;
       paymentLine = paymentLate
           ? l.childDetail_payLate(overview.lateCount, amount)

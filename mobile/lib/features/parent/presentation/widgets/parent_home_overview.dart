@@ -609,6 +609,7 @@ class _UpcomingLessons extends StatelessWidget {
             Semantics(
               button: true,
               label: l.parentHome_seeAllLessons,
+              onTap: onAll,
               excludeSemantics: true,
               child: InkWell(
                 onTap: onAll,

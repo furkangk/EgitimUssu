@@ -9,6 +9,7 @@ class ParentCubit extends Cubit<ParentState> {
   final ParentRepository _repository;
   int _generation = 0;
   String? _parentUserId;
+  String? _preferredStudentId;
   factory ParentCubit.create() => ParentCubit(injector<ParentRepository>());
   bool _current(int generation, String parent) =>
       !isClosed && generation == _generation && parent == _parentUserId;
@@ -22,10 +23,16 @@ class ParentCubit extends Cubit<ParentState> {
   }) async {
     if (isClosed) return;
     final generation = ++_generation;
-    final previous =
-        (_parentUserId == parentUserId ? state.selectedStudentId : null) ??
-        preferredStudentId;
     final sameUser = _parentUserId == parentUserId;
+    // Bağlantıyla gelen çocuk (`?child=`) ilk yükleme hata verse de
+    // unutulmaz: "Tekrar dene" tercihsiz `load` çağırır.
+    if (preferredStudentId != null) {
+      _preferredStudentId = preferredStudentId;
+    } else if (!sameUser) {
+      _preferredStudentId = null;
+    }
+    final previous =
+        (sameUser ? state.selectedStudentId : null) ?? _preferredStudentId;
     _parentUserId = parentUserId;
     emit(
       ParentState(

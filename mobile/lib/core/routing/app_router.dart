@@ -28,6 +28,7 @@ import 'package:egitim_ussu_mobile/features/more/presentation/pages/device_sessi
 import 'package:egitim_ussu_mobile/features/more/presentation/pages/more_page.dart';
 import 'package:egitim_ussu_mobile/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_add_child_page.dart';
+import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_assignments_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_child_detail_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_children_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_home_page.dart';
@@ -532,8 +533,7 @@ class AppRouter {
         ),
         GoRoute(
           path: '/parent/assignments',
-          builder: (context, state) => ParentHomePage(
-            section: ParentHomeSection.assignments,
+          builder: (context, state) => ParentAssignmentsPage(
             initialChildId: state.uri.queryParameters['child'],
           ),
         ),
