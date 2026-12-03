@@ -306,7 +306,7 @@ Uç yok; mesaj şikayeti M18 AbuseReport ile gelecek.
 | Sohbet | `/messages/:conversationId` | `ChatCubit` | [`../pages/messaging_chat.md`](../pages/messaging_chat.md) |
 
 **Giriş noktaları:** öğretmen `/more` → "Mesajlar" ve öğrenci detayında "Mesaj Gonder" ·
-öğrenci `/student/profile` → "Mesajlar" ve `/student/teacher` satırındaki mesaj düğmesi ve öğretmen ayrıntısındaki "Mesaj gönder" (2026-11-28) ·
+öğrenci `/student/profile` → "Mesajlar" ve öğretmen ayrıntısındaki "Mesaj gönder" (2026-11-28; liste satırındaki mesaj düğmesi 2026-12-03'te listeyle birlikte silindi) ·
 veli ana sayfa başlığındaki mesaj ikonu.
 
 **Push'tan derin bağlantı ek kod istemez:** bildirim `Route = "/messages/{conversationId}"` taşır,
@@ -453,3 +453,5 @@ Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti
 Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
 
 Güncelleme: 2026-11-28 — öğrencinin mesaj girişi: `/student/teacher` satırındaki mesaj düğmesi ve öğretmen ayrıntısı (Ö1).
+
+Güncelleme: 2026-12-03 — Öğrencinin mesaj girişleri: Profil → Mesajlar ve öğretmen ayrıntısı (eski `/student/teacher` listesi silindi).

@@ -106,7 +106,7 @@ updated: 2026-11-17
 
 ### P19 T3 — Ödev teslim sürümleri
 
-`assignments.assignments` yeni `SubmittedOnUtc` (`timestamptz?`) ve `IsLate` (`bool`) tutar. `assignments.assignment_submission_versions`:
+`assignments.assignments` yeni `SubmittedOnUtc` (`timestamptz?`) ve `IsLate` (`bool`) tutar. 2026-12-03'ten beri `ApprovedOnUtc` (`timestamptz?`, göç `AssignmentApprovedOn`; eski onaylılarda `NULL`) da tutar. `assignments.assignment_submission_versions`:
 
 | Anahtar / alan | Tür / kural |
 |---|---|
@@ -328,3 +328,5 @@ Identity `consent_records`: Id UUID, Sequence DB identity bigint, UserId FK, Doc
 Güncelleme: 2026-11-28
 
 Güncelleme: 2026-11-28 — `reporting.student_reports`: `IncludesStudy` / `IncludesTests` (`boolean`, NOT NULL, DB varsayılanı `true`) eklendi — PDF'in üretildiği anda hangi bölümleri içerdiği; indirmede güncel paylaşımla yeniden denetlenir. Migration `AddStudentReportSections`.
+
+Güncelleme: 2026-12-03 — `assignments.assignments.ApprovedOnUtc` (`timestamptz?`) eklendi (karar 5A).

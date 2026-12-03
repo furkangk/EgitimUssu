@@ -238,3 +238,5 @@ Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti
 Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
 
 *Güncelleme: 2026-12-03 — Çocuk detayı ÇD1 Gelişim: sayfa yalnız gelişimi gösterir (çalışma eğilimi, derslere göre başarı, son denemeler); Dersler/Ödevler/Ödemeler aynı çocuk seçili sekmeye gider; "Mesaj" hapı her zaman görünür.*
+
+*Güncelleme: 2026-12-03 — Ödevler: puansız onaylanan ödev de onaydan sonra 30 gün listede kalır (onay anı artık saklanıyor).*

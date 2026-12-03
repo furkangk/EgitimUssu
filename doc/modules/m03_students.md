@@ -470,7 +470,7 @@ Profiller birleştirildi      → StudentProfilesMergedDomainEvent (FromStudentI
 
 Veli kodu yeniden üretildiğinde aynı öğrenci/üreticinin önceki Pending kodları iptal edilir. Öğrenci profil satır kilidi ve execution strategy içindeki tek transaction, iptal ile yeni kod eklemesini atomik tutar; kod tüketimi koşullu Pending güncellemesiyle yarışır. Farklı üreticilerin kodları birbirini iptal etmez. Şema değişmedi; migration yok. Kullanılmış/iptal edilmiş/süresi geçmiş kod listede paylaşılabilir kod olarak dönmez. Öğrenci claim mevcut sahiplik/birleşme kurallarını kullanır; mobil başarıdan sonra profil kimliğini tekrar çözer.
 
-Mobil `/student-invitations`: mevcut öğrenci seçimi, öğrenci/veli kodu, süre, kopyalama, sistem paylaşımı, yenileme ve teyitli iptal. `/student/teacher` ekranındaki "Öğretmen ekle" satırı tam sayfa `/student/teacher/join` formunu açar (kodla katılım, 2026-11-28). E-posta gönderildi şeklinde sahte başarı yoktur.
+Mobil `/student-invitations`: mevcut öğrenci seçimi, öğrenci/veli kodu, süre, kopyalama, sistem paylaşımı, yenileme ve teyitli iptal. Öğrencinin Profil kişiler kartındaki "+ Ekle" → "Öğretmen ekle" tam sayfa `/student/teacher/join` formunu açar (kodla katılım, 2026-11-28; eski `/student/teacher` listesi 2026-12-03'te silindi). E-posta gönderildi şeklinde sahte başarı yoktur.
 
 Güncelleme: 2026-11-28
 
@@ -506,3 +506,5 @@ Güncelleme: 2026-11-17
 Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti/kodla claim ve kanonik profil → öğrencinin koduyla veli doğrudan Approved → seçili tekrar oluşumundan tamamlanan ders/tek ücret → veli Ödedim → öğretmen onayı/tek tahsilat (tekrar onay 409). Ayrı senaryoda öğretmenin kayıtlı veli bağı Pending gelir; öğrenci onay/ret/iptal eder, iptal sonrası panel ve yeni mesaj 403 olur, sohbet geçmişi okunur. Davet kodu ve bağ kimlikleri API yanıtından alınır. T6 testleri kaynak erişimi, orijinal oluşum ve öğretmen onaylı erteleme/iptali kapsar.
 
 Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
+
+Güncelleme: 2026-12-03 — Öğrenci davet kodu girişi Profil'den (eski `/student/teacher` listesi silindi).

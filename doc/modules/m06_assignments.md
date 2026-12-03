@@ -78,6 +78,7 @@ updated: 2026-12-03
 | `TeacherFeedback` | `string?` | Öğretmenin onay/geri gönder/puanlama geri bildirimi (T-06.7/8, M06-4) |
 | `Score` | `int?` | M06-4: öğretmen puanı **0–100**; puanlanmadıysa `null` |
 | `GradedOnUtc` | `DateTime?` | M06-4: puanın verildiği an |
+| `ApprovedOnUtc` | `DateTime?` | Onaylandığı an (2026-12-03, karar 5A). `Approve()` yazar; Approved son durum olduğundan bir daha değişmez. Göçten önce onaylanmış kayıtlarda `null` (uydurma değer yazılmadı); yanıtlarda yer almaz |
 | `DueSoonNotifiedOnUtc` | `DateTime?` | M06-3: "teslime 24 saat kaldı" uyarısının üretildiği an (ödev başına bir kez) |
 | `MissedNotifiedOnUtc` | `DateTime?` | M06-3: "teslim edilmedi" uyarısının üretildiği an (ödev başına bir kez) |
 
@@ -431,9 +432,11 @@ Yeni Shared.Contracts sözleşmesi `IParentAssignmentDirectory.GetForParentAsync
 
 - Öğrencinin **bütün öğretmenlerinden** ödevler; öğrenci **profil kimliğiyle** sorgulanır (ödev `lessonSession.StudentId` ile yazılır). **Düzeltildi (2026-12-03):** `IStudentAssignmentDigestDirectory` artık profil kimliği bekler; Reporting PDF'i öğrenci profil kimliğini geçirir (önce hesap kimliği geçiyordu ve ödev tamamlama oranı hep %0'dı). Gerçek Postgres testi: `RealStudentAssignmentDigestTests`.
 - `Pending`, `InProgress`, `Completed`, `ReturnedForRevision` her zaman döner; `Approved` yalnız son 30 gün; `Cancelled` hiç dönmez.
-- Onay/geri gönderme anı kalıcı tutulmadığı için 30 gün ölçütü ve onaylıların sırası `GradedOnUtc ?? SubmittedOnUtc ?? CompletedOnUtc ?? CreatedOnUtc`.
+- 30 gün ölçütü ve onaylıların sırası `GradedOnUtc ?? ApprovedOnUtc ?? SubmittedOnUtc ?? CompletedOnUtc ?? CreatedOnUtc` (en son değerlendirme anı; puan yalnız onaydan sonra verildiği için puan anı onaydan hep yenidir). `ApprovedOnUtc` olmayan eski kayıtlar eski ölçüte düşer. Testi: `RealParentAssignmentDirectoryTests.Approved_today_without_score_is_listed_even_if_submitted_long_ago`.
 - Tavan `take` (panelde 60): önce açık ödevler (son güne göre artan, tarihsizler sonda), kalan yere en yeni onaylılar.
 - `ParentVisibleAssignment` alanları: kimlik, öğretmen kullanıcı kimliği, başlık, açıklama, oluşturma, son gün, durum (enum adı), teslim zamanı, geç teslim, puan, puanlama zamanı, öğretmen geri bildirimi. Dosya, teslim sürümleri ve dosya adları **taşınmaz**.
 - Tablo/göç değişmedi. Testler: `tests/Integration/RealParentAssignmentDirectoryTests.cs` (gerçek Postgres, 4 senaryo) ve `RealThreeRoleJourneyTests` (HTTP: ders sonrası verilen ödev veli panelinin `assignmentItems` alanında öğretmen adı ve dersiyle görünür).
 
 Güncelleme: 2026-12-03 — VÖ1: `IParentAssignmentDirectory` (veliye tek tek ödev listesi).
+
+Güncelleme: 2026-12-03 — `Assignment.ApprovedOnUtc` (göç `AssignmentApprovedOn`, boş geçilebilir sütun, geri alınabilir); veli ödev listesinin 30 gün penceresi onay anını okur (karar 5A).
