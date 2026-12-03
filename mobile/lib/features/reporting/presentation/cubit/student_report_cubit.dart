@@ -68,21 +68,23 @@ class StudentReportState {
       isTestsShared: isTestsShared ?? this.isTestsShared,
       isGenerating: isGenerating ?? this.isGenerating,
       lastReport: lastReport ?? this.lastReport,
-      openedFilePath:
-          clearOpenedFile ? null : (openedFilePath ?? this.openedFilePath),
+      openedFilePath: clearOpenedFile
+          ? null
+          : (openedFilePath ?? this.openedFilePath),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 }
 
-class StudentReportCubit extends Cubit<StudentReportState> with SafeEmit<StudentReportState> {
+class StudentReportCubit extends Cubit<StudentReportState>
+    with SafeEmit<StudentReportState> {
   StudentReportCubit(this._repository, this._fileOpener)
-      : super(const StudentReportState());
+    : super(const StudentReportState());
 
   factory StudentReportCubit.create() => StudentReportCubit(
-        injector<ReportingRepository>(),
-        injector<ReportFileOpener>(),
-      );
+    injector<ReportingRepository>(),
+    injector<ReportFileOpener>(),
+  );
 
   final ReportingRepository _repository;
   final ReportFileOpener _fileOpener;
@@ -108,25 +110,31 @@ class StudentReportCubit extends Cubit<StudentReportState> with SafeEmit<Student
         from: from,
         to: to,
       );
-      safeEmit(state.copyWith(
-        status: ReportingStatus.loaded,
-        weeks: analysis.weeks,
-        performance: performance.months,
-        isStudyShared: analysis.isStudyShared,
-        // Deneme paylaşımı iki uçta da gelir; biri kapalı derse kapalı sayılır.
-        isTestsShared: analysis.isTestsShared && performance.isShared,
-        clearError: true,
-      ));
+      safeEmit(
+        state.copyWith(
+          status: ReportingStatus.loaded,
+          weeks: analysis.weeks,
+          performance: performance.months,
+          isStudyShared: analysis.isStudyShared,
+          // Deneme paylaşımı iki uçta da gelir; biri kapalı derse kapalı sayılır.
+          isTestsShared: analysis.isTestsShared && performance.isShared,
+          clearError: true,
+        ),
+      );
     } on ApiException catch (error) {
-      safeEmit(state.copyWith(
-        status: ReportingStatus.failure,
-        errorMessage: error.message,
-      ));
+      safeEmit(
+        state.copyWith(
+          status: ReportingStatus.failure,
+          errorMessage: error.message,
+        ),
+      );
     } catch (_) {
-      safeEmit(state.copyWith(
-        status: ReportingStatus.failure,
-        errorMessage: 'Çalışma analizi yüklenemedi.',
-      ));
+      safeEmit(
+        state.copyWith(
+          status: ReportingStatus.failure,
+          errorMessage: 'Çalışma analizi yüklenemedi.',
+        ),
+      );
     }
   }
 
@@ -137,12 +145,14 @@ class StudentReportCubit extends Cubit<StudentReportState> with SafeEmit<Student
     if (_studentId.isEmpty) {
       return;
     }
-    safeEmit(state.copyWith(
-      isGenerating: true,
-      reportStatus: ReportingStatus.loading,
-      clearError: true,
-      clearOpenedFile: true,
-    ));
+    safeEmit(
+      state.copyWith(
+        isGenerating: true,
+        reportStatus: ReportingStatus.loading,
+        clearError: true,
+        clearOpenedFile: true,
+      ),
+    );
 
     GeneratedStudentReport report;
     try {
@@ -155,19 +165,24 @@ class StudentReportCubit extends Cubit<StudentReportState> with SafeEmit<Student
       // 403 = paylaşım/yetki kapalı; Plus almak bunu çözmez, hata olarak gösterilir
       // (AN3: iki tür de paylaşılmıyorsa düğme zaten baştan pasiftir).
       final locked = error.statusCode == 402;
-      safeEmit(state.copyWith(
-        isGenerating: false,
-        reportStatus:
-            locked ? ReportingStatus.premiumRequired : ReportingStatus.failure,
-        errorMessage: error.message,
-      ));
+      safeEmit(
+        state.copyWith(
+          isGenerating: false,
+          reportStatus: locked
+              ? ReportingStatus.premiumRequired
+              : ReportingStatus.failure,
+          errorMessage: error.message,
+        ),
+      );
       return;
     } catch (_) {
-      safeEmit(state.copyWith(
-        isGenerating: false,
-        reportStatus: ReportingStatus.failure,
-        errorMessage: 'Rapor oluşturulamadı.',
-      ));
+      safeEmit(
+        state.copyWith(
+          isGenerating: false,
+          reportStatus: ReportingStatus.failure,
+          errorMessage: 'Rapor oluşturulamadı.',
+        ),
+      );
       return;
     }
 
@@ -178,11 +193,13 @@ class StudentReportCubit extends Cubit<StudentReportState> with SafeEmit<Student
       final bytes = await _repository.downloadReport(report.reportId);
       if (isClosed) return;
       if (bytes == null) {
-        safeEmit(state.copyWith(
-          isGenerating: false,
-          reportStatus: ReportingStatus.failure,
-          errorMessage: 'Rapor dosyası bulunamadı.',
-        ));
+        safeEmit(
+          state.copyWith(
+            isGenerating: false,
+            reportStatus: ReportingStatus.failure,
+            errorMessage: 'Rapor dosyası bulunamadı.',
+          ),
+        );
         return;
       }
 
@@ -190,24 +207,30 @@ class StudentReportCubit extends Cubit<StudentReportState> with SafeEmit<Student
         fileName: report.fileName,
         bytes: bytes,
       );
-      safeEmit(state.copyWith(
-        isGenerating: false,
-        reportStatus: ReportingStatus.loaded,
-        openedFilePath: path,
-        clearError: true,
-      ));
+      safeEmit(
+        state.copyWith(
+          isGenerating: false,
+          reportStatus: ReportingStatus.loaded,
+          openedFilePath: path,
+          clearError: true,
+        ),
+      );
     } on ApiException catch (error) {
-      safeEmit(state.copyWith(
-        isGenerating: false,
-        reportStatus: ReportingStatus.failure,
-        errorMessage: error.message,
-      ));
+      safeEmit(
+        state.copyWith(
+          isGenerating: false,
+          reportStatus: ReportingStatus.failure,
+          errorMessage: error.message,
+        ),
+      );
     } catch (error) {
-      safeEmit(state.copyWith(
-        isGenerating: false,
-        reportStatus: ReportingStatus.failure,
-        errorMessage: 'Rapor açılamadı: $error',
-      ));
+      safeEmit(
+        state.copyWith(
+          isGenerating: false,
+          reportStatus: ReportingStatus.failure,
+          errorMessage: 'Rapor açılamadı: $error',
+        ),
+      );
     }
   }
 }

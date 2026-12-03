@@ -72,8 +72,10 @@ class _MonthSwitcher extends StatelessWidget {
     final cubit = context.read<TeacherReportsCubit>();
     final label = state.year == 0
         ? '—'
-        : DateFormat('MMMM yyyy', 'tr_TR')
-            .format(DateTime(state.year, state.month));
+        : DateFormat(
+            'MMMM yyyy',
+            'tr_TR',
+          ).format(DateTime(state.year, state.month));
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
@@ -86,9 +88,9 @@ class _MonthSwitcher extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w800,
-              ),
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         IconButton(
           onPressed: state.isLoading ? null : cubit.showNextMonth,
@@ -231,8 +233,10 @@ class _FreeSlots extends StatelessWidget {
 
     final dayFormat = DateFormat('d MMM EEEE', 'tr_TR');
     final timeFormat = DateFormat('HH:mm');
-    final totalMinutes =
-        slots.fold<int>(0, (sum, slot) => sum + slot.durationMinutes);
+    final totalMinutes = slots.fold<int>(
+      0,
+      (sum, slot) => sum + slot.durationMinutes,
+    );
 
     return ReportCard(
       title: 'Boş zamanların',

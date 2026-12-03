@@ -4,7 +4,8 @@ import 'package:egitim_ussu_mobile/core/network/api_client.dart';
 import 'package:egitim_ussu_mobile/features/reporting/domain/reporting_contracts.dart';
 
 class ReportingRepositoryImpl implements ReportingRepository {
-  ReportingRepositoryImpl({required ApiClient apiClient}) : _apiClient = apiClient;
+  ReportingRepositoryImpl({required ApiClient apiClient})
+    : _apiClient = apiClient;
 
   final ApiClient _apiClient;
 
@@ -65,11 +66,16 @@ class ReportingRepositoryImpl implements ReportingRepository {
         if (to != null) 'to': to.toUtc().toIso8601String(),
       },
     );
-    return r.whereType<Map<String, dynamic>>().map((j) => FreeSlot(
-          startAtUtc: _date(j['startAtUtc']),
-          endAtUtc: _date(j['endAtUtc']),
-          durationMinutes: _int(j['durationMinutes']),
-        )).toList();
+    return r
+        .whereType<Map<String, dynamic>>()
+        .map(
+          (j) => FreeSlot(
+            startAtUtc: _date(j['startAtUtc']),
+            endAtUtc: _date(j['endAtUtc']),
+            durationMinutes: _int(j['durationMinutes']),
+          ),
+        )
+        .toList();
   }
 
   @override
@@ -87,14 +93,16 @@ class ReportingRepositoryImpl implements ReportingRepository {
     );
     final weeks = (body['weeks'] as List? ?? const <dynamic>[])
         .whereType<Map<String, dynamic>>()
-        .map((j) => StudentStudyWeek(
-              year: _int(j['year']),
-              weekOfYear: _int(j['weekOfYear']),
-              weekStart: _date(j['weekStart']),
-              studyMinutes: _int(j['studyMinutes']),
-              sessionCount: _int(j['sessionCount']),
-              testCount: _int(j['testCount']),
-            ))
+        .map(
+          (j) => StudentStudyWeek(
+            year: _int(j['year']),
+            weekOfYear: _int(j['weekOfYear']),
+            weekStart: _date(j['weekStart']),
+            studyMinutes: _int(j['studyMinutes']),
+            sessionCount: _int(j['sessionCount']),
+            testCount: _int(j['testCount']),
+          ),
+        )
         .toList();
     return StudentStudyAnalysis(
       isStudyShared: body['isStudyShared'] as bool? ?? false,
@@ -120,15 +128,17 @@ class ReportingRepositoryImpl implements ReportingRepository {
     );
     final months = (body['months'] as List? ?? const <dynamic>[])
         .whereType<Map<String, dynamic>>()
-        .map((j) => StudentPerformanceMonth(
-              subject: '${j['subject']}',
-              year: _int(j['year']),
-              month: _int(j['month']),
-              masteryScore: _int(j['masteryScore']),
-              averageNet: _double(j['averageNet']),
-              testCount: _int(j['testCount']),
-              delta: _int(j['delta']),
-            ))
+        .map(
+          (j) => StudentPerformanceMonth(
+            subject: '${j['subject']}',
+            year: _int(j['year']),
+            month: _int(j['month']),
+            masteryScore: _int(j['masteryScore']),
+            averageNet: _double(j['averageNet']),
+            testCount: _int(j['testCount']),
+            delta: _int(j['delta']),
+          ),
+        )
         .toList();
     return StudentPerformance(
       isShared: body['isShared'] as bool? ?? false,

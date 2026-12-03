@@ -43,9 +43,9 @@ class ReportCard extends StatelessWidget {
                     Text(
                       title,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w800,
-                          ),
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     if (subtitle != null) ...<Widget>[
                       const SizedBox(height: 2),
@@ -107,10 +107,10 @@ class WeeklyStudyBarChart extends StatelessWidget {
               getTooltipColor: (_) => AppColors.primary,
               getTooltipItem: (group, groupIndex, rod, rodIndex) =>
                   BarTooltipItem(
-                '${visible[groupIndex].studyMinutes} dk\n'
-                '${visible[groupIndex].sessionCount} oturum',
-                const TextStyle(color: Colors.white, fontSize: 11),
-              ),
+                    '${visible[groupIndex].studyMinutes} dk\n'
+                    '${visible[groupIndex].sessionCount} oturum',
+                    const TextStyle(color: Colors.white, fontSize: 11),
+                  ),
             ),
           ),
           titlesData: FlTitlesData(
@@ -180,7 +180,8 @@ class SubjectNetChart extends StatelessWidget {
     final latest = <String, StudentPerformanceMonth>{};
     for (final row in performance) {
       final current = latest[row.subject];
-      final isNewer = current == null ||
+      final isNewer =
+          current == null ||
           row.year > current.year ||
           (row.year == current.year && row.month > current.month);
       if (isNewer) {
@@ -195,9 +196,7 @@ class SubjectNetChart extends StatelessWidget {
       ..sort((a, b) => b.averageNet.compareTo(a.averageNet));
 
     return Column(
-      children: <Widget>[
-        for (final row in rows) _SubjectNetRow(row: row),
-      ],
+      children: <Widget>[for (final row in rows) _SubjectNetRow(row: row)],
     );
   }
 }
@@ -213,10 +212,10 @@ class _SubjectNetRow extends StatelessWidget {
     final color = ratio >= 0.75
         ? AppColors.accentGreen
         : ratio >= 0.5
-            ? AppColors.accentBlue
-            : ratio >= 0.25
-                ? AppColors.accentOrange
-                : AppColors.accentRed;
+        ? AppColors.accentBlue
+        : ratio >= 0.25
+        ? AppColors.accentOrange
+        : AppColors.accentRed;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

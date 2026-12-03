@@ -47,7 +47,8 @@ class TeacherReportsState {
   }
 }
 
-class TeacherReportsCubit extends Cubit<TeacherReportsState> with SafeEmit<TeacherReportsState> {
+class TeacherReportsCubit extends Cubit<TeacherReportsState>
+    with SafeEmit<TeacherReportsState> {
   TeacherReportsCubit(this._repository) : super(const TeacherReportsState());
 
   factory TeacherReportsCubit.create() =>
@@ -64,14 +65,14 @@ class TeacherReportsCubit extends Cubit<TeacherReportsState> with SafeEmit<Teach
   }
 
   Future<void> showPreviousMonth() => _fetch(
-        state.month == 1 ? state.year - 1 : state.year,
-        state.month == 1 ? 12 : state.month - 1,
-      );
+    state.month == 1 ? state.year - 1 : state.year,
+    state.month == 1 ? 12 : state.month - 1,
+  );
 
   Future<void> showNextMonth() => _fetch(
-        state.month == 12 ? state.year + 1 : state.year,
-        state.month == 12 ? 1 : state.month + 1,
-      );
+    state.month == 12 ? state.year + 1 : state.year,
+    state.month == 12 ? 1 : state.month + 1,
+  );
 
   Future<void> refresh() => _fetch(state.year, state.month);
 
@@ -80,12 +81,14 @@ class TeacherReportsCubit extends Cubit<TeacherReportsState> with SafeEmit<Teach
     if (teacherUserId == null) {
       return;
     }
-    safeEmit(state.copyWith(
-      status: ReportingStatus.loading,
-      year: year,
-      month: month,
-      clearError: true,
-    ));
+    safeEmit(
+      state.copyWith(
+        status: ReportingStatus.loading,
+        year: year,
+        month: month,
+        clearError: true,
+      ),
+    );
 
     try {
       final monthly = await _repository.teacherMonthly(
@@ -103,22 +106,28 @@ class TeacherReportsCubit extends Cubit<TeacherReportsState> with SafeEmit<Teach
         to: from.add(const Duration(days: 7)),
       );
 
-      safeEmit(state.copyWith(
-        status: ReportingStatus.loaded,
-        monthly: monthly,
-        freeSlots: slots,
-        clearError: true,
-      ));
+      safeEmit(
+        state.copyWith(
+          status: ReportingStatus.loaded,
+          monthly: monthly,
+          freeSlots: slots,
+          clearError: true,
+        ),
+      );
     } on ApiException catch (error) {
-      safeEmit(state.copyWith(
-        status: ReportingStatus.failure,
-        errorMessage: error.message,
-      ));
+      safeEmit(
+        state.copyWith(
+          status: ReportingStatus.failure,
+          errorMessage: error.message,
+        ),
+      );
     } catch (_) {
-      safeEmit(state.copyWith(
-        status: ReportingStatus.failure,
-        errorMessage: 'Rapor yüklenemedi.',
-      ));
+      safeEmit(
+        state.copyWith(
+          status: ReportingStatus.failure,
+          errorMessage: 'Rapor yüklenemedi.',
+        ),
+      );
     }
   }
 }

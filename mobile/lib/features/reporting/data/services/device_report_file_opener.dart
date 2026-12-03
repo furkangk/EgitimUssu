@@ -23,7 +23,9 @@ class DeviceReportFileOpener implements ReportFileOpener {
     final result = await OpenFilex.open(file.path);
     if (result.type != ResultType.done) {
       // Sessizce yutma: görüntüleyici yoksa kullanıcı dosyanın nerede olduğunu bilmeli.
-      throw StateError('Rapor açılamadı (${result.message}). Dosya: ${file.path}');
+      throw StateError(
+        'Rapor açılamadı (${result.message}). Dosya: ${file.path}',
+      );
     }
     return file.path;
   }

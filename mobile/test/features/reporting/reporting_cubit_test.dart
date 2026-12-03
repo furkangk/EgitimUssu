@@ -119,16 +119,19 @@ void main() {
       await cubit.close();
     });
 
-    test('bos seri hata degil bos durumdur (gizlilik kapali olabilir)', () async {
-      final repository = FakeReportingRepository();
-      final cubit = StudentReportCubit(repository, FakeReportFileOpener());
+    test(
+      'bos seri hata degil bos durumdur (gizlilik kapali olabilir)',
+      () async {
+        final repository = FakeReportingRepository();
+        final cubit = StudentReportCubit(repository, FakeReportFileOpener());
 
-      await cubit.load('student-1');
+        await cubit.load('student-1');
 
-      expect(cubit.state.status, ReportingStatus.loaded);
-      expect(cubit.state.isEmpty, isTrue);
-      await cubit.close();
-    });
+        expect(cubit.state.status, ReportingStatus.loaded);
+        expect(cubit.state.isEmpty, isTrue);
+        await cubit.close();
+      },
+    );
 
     test('rapor uretilir, indirilir ve cihazda acilir', () async {
       final opener = FakeReportFileOpener();
@@ -149,24 +152,27 @@ void main() {
       await cubit.close();
     });
 
-    test('402 premium gerektirir durumuna dusurur, hata mesaji basmaz', () async {
-      final repository = FakeReportingRepository(
-        generateError: const ApiException(
-          message: 'PDF rapor premium uyelik gerektirir.',
-          code: 'reporting.premium_required',
-          statusCode: 402,
-        ),
-      );
-      final cubit = StudentReportCubit(repository, FakeReportFileOpener());
-      await cubit.load('student-1');
+    test(
+      '402 premium gerektirir durumuna dusurur, hata mesaji basmaz',
+      () async {
+        final repository = FakeReportingRepository(
+          generateError: const ApiException(
+            message: 'PDF rapor premium uyelik gerektirir.',
+            code: 'reporting.premium_required',
+            statusCode: 402,
+          ),
+        );
+        final cubit = StudentReportCubit(repository, FakeReportFileOpener());
+        await cubit.load('student-1');
 
-      await cubit.generateAndOpenReport();
+        await cubit.generateAndOpenReport();
 
-      expect(cubit.state.reportStatus, ReportingStatus.premiumRequired);
-      expect(cubit.state.status, ReportingStatus.loaded);
-      expect(cubit.state.isGenerating, isFalse);
-      await cubit.close();
-    });
+        expect(cubit.state.reportStatus, ReportingStatus.premiumRequired);
+        expect(cubit.state.status, ReportingStatus.loaded);
+        expect(cubit.state.isGenerating, isFalse);
+        await cubit.close();
+      },
+    );
 
     test('403 hata olarak gosterilir, Plus kilidi acmaz', () async {
       final repository = FakeReportingRepository(
@@ -237,37 +243,37 @@ void main() {
 }
 
 TeacherMonthlyReport _monthly() => const TeacherMonthlyReport(
-      teacherUserId: 'teacher-1',
-      year: 2026,
-      month: 8,
-      completedLessonCount: 12,
-      cancelledLessonCount: 1,
-      activeStudentCount: 5,
-      expectedAmount: 4800,
-      collectedAmount: 3600,
-    );
+  teacherUserId: 'teacher-1',
+  year: 2026,
+  month: 8,
+  completedLessonCount: 12,
+  cancelledLessonCount: 1,
+  activeStudentCount: 5,
+  expectedAmount: 4800,
+  collectedAmount: 3600,
+);
 
 FreeSlot _slot() => FreeSlot(
-      startAtUtc: DateTime.utc(2026, 9, 7, 9),
-      endAtUtc: DateTime.utc(2026, 9, 7, 11),
-      durationMinutes: 120,
-    );
+  startAtUtc: DateTime.utc(2026, 9, 7, 9),
+  endAtUtc: DateTime.utc(2026, 9, 7, 11),
+  durationMinutes: 120,
+);
 
 StudentStudyWeek _week() => StudentStudyWeek(
-      year: 2026,
-      weekOfYear: 35,
-      weekStart: DateTime.utc(2026, 8, 24),
-      studyMinutes: 180,
-      sessionCount: 4,
-      testCount: 2,
-    );
+  year: 2026,
+  weekOfYear: 35,
+  weekStart: DateTime.utc(2026, 8, 24),
+  studyMinutes: 180,
+  sessionCount: 4,
+  testCount: 2,
+);
 
 StudentPerformanceMonth _performance() => const StudentPerformanceMonth(
-      subject: 'Matematik',
-      year: 2026,
-      month: 8,
-      masteryScore: 72,
-      averageNet: 0.68,
-      testCount: 6,
-      delta: 5,
-    );
+  subject: 'Matematik',
+  year: 2026,
+  month: 8,
+  masteryScore: 72,
+  averageNet: 0.68,
+  testCount: 6,
+  delta: 5,
+);
