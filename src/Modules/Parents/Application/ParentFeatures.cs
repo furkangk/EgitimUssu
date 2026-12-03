@@ -110,7 +110,11 @@ public sealed record ChildDashboardResponse(
     IReadOnlyCollection<ParentPaymentLine> PaymentLines,
     IReadOnlyCollection<StudentPaymentCurrencySummary> PaymentSummaries,
     DateTime? UpdatedOnUtc,
-    ChildTestsResponse Tests);
+    ChildTestsResponse Tests)
+{
+    /// <summary>Veli Ödevler VÖ1: ödevler tek tek (en çok 60; kayıt `ChildAssignmentItems.cs`).</summary>
+    public IReadOnlyCollection<ChildAssignmentItemResponse> AssignmentItems { get; init; } = [];
+}
 
 public sealed record ChildTestItemResponse(string Title, decimal Net, DateTime TakenOnUtc);
 
@@ -614,6 +618,8 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
     private readonly IStudentNotesDirectory _notes;
     private readonly IStudentPaymentDigestDirectory _payments;
     private readonly IStudentPaymentSummaryDirectory _paymentSummaries;
+    private readonly IParentAssignmentDirectory _assignments;
+    private readonly ITeacherDirectory _teachers;
     private readonly IClock _clock;
 
     public GetChildDashboardQueryHandler(
@@ -626,6 +632,8 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
         IStudentNotesDirectory notes,
         IStudentPaymentDigestDirectory payments,
         IStudentPaymentSummaryDirectory paymentSummaries,
+        IParentAssignmentDirectory assignments,
+        ITeacherDirectory teachers,
         IClock clock)
     {
         _repository = repository;
@@ -637,6 +645,8 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
         _notes = notes;
         _payments = payments;
         _paymentSummaries = paymentSummaries;
+        _assignments = assignments;
+        _teachers = teachers;
         _clock = clock;
     }
 
@@ -697,8 +707,12 @@ public sealed class GetChildDashboardQueryHandler : IQueryHandler<GetChildDashbo
         // Ödeme detay listesi (canlı okuma, Veli V-F).
         var paymentLines = await _payments.GetLinesAsync(query.StudentId, PaymentLinesTake, cancellationToken);
 
+        // Veli Ödevler VÖ1: ödevler tek tek, profil kimliğiyle. Öğretmen notları gibi öğretmen verisidir: paylaşım
+        // anahtarına ve öğrencinin hesabının çözülmesine bağlı değildir (karar 2026-12-03).
+        var assignmentItems = await ChildAssignmentItems.ReadAsync(_assignments, _teachers, query.StudentId, _clock.UtcNow, cancellationToken);
+
         var snapshot = await _repository.GetSnapshotAsync(query.StudentId, cancellationToken);
-        return Result<ChildDashboardResponse>.Success(snapshot.ToDashboard(query.StudentId, link, study, tests, upcoming, lastLesson, teacherNotes, paymentLines) with { PaymentSummaries = await _paymentSummaries.GetByCurrencyAsync(query.StudentId, cancellationToken) });
+        return Result<ChildDashboardResponse>.Success(snapshot.ToDashboard(query.StudentId, link, study, tests, upcoming, lastLesson, teacherNotes, paymentLines) with { PaymentSummaries = await _paymentSummaries.GetByCurrencyAsync(query.StudentId, cancellationToken), AssignmentItems = assignmentItems });
     }
 }
 

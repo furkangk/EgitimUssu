@@ -27,4 +27,21 @@ internal sealed class TeacherDirectory : ITeacherDirectory, ICancellationPolicyD
             .Select(profile => profile.FullName)
             .FirstOrDefaultAsync(cancellationToken);
     }
+
+    // Veli Ödevler VÖ1: ödev satırlarındaki öğretmen adı + ders (ana branş) tek sorguda.
+    public async Task<IReadOnlyCollection<TeacherCard>> GetCardsAsync(
+        IReadOnlyCollection<Guid> teacherUserIds, CancellationToken cancellationToken)
+    {
+        if (teacherUserIds.Count == 0)
+        {
+            return [];
+        }
+
+        var ids = teacherUserIds.Distinct().ToArray();
+        return await _dbContext.TeacherProfiles
+            .AsNoTracking()
+            .Where(profile => ids.Contains(profile.UserId))
+            .Select(profile => new TeacherCard(profile.UserId, profile.FullName, profile.Subject))
+            .ToArrayAsync(cancellationToken);
+    }
 }

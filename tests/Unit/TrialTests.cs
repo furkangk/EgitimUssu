@@ -37,6 +37,7 @@ public sealed class TrialTests
         Assert.Equal("student-premium-monthly", result.Value.PlanCode);
         Assert.Equal(Now.AddDays(30), result.Value.EffectiveUntilUtc);
         Assert.False(result.Value.Entitlement.CanSeeAds);
+        Assert.True(result.Value.HasUsedTrial);
 
         var stored = await dbContext.UserSubscriptions.SingleAsync(row => row.UserId == UserId);
         Assert.True(stored.HasUsedTrial);

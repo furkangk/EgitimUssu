@@ -49,7 +49,13 @@ public sealed class RealThreeRoleJourneyTests(ContainerFixture fixture)
         Assert.Equal(HttpStatusCode.Conflict,(await teacher.PostAsync($"/api/payments/payment-declarations/{declarationId}/confirm",null)).StatusCode);
         var paid=await Json(await teacher.GetAsync($"/api/payments/records/{paymentId}"));
         Assert.Equal(1500.25m,paid.GetProperty("collectedAmount").GetDecimal());Assert.Single(paid.GetProperty("transactions").EnumerateArray());
+        // Veli Ödevler VÖ1: öğretmenin verdiği ödev veli panelinde öğretmen adı ve dersiyle tek tek görünür.
+        var followUp=await teacher.PostAsJsonAsync($"/api/assignments/lesson-sessions/{sessionId}/follow-up",new {summary="Kesirler tekrarı",assignments=new[]{new {title="VÖ1 kesir alıştırması",description="10 soru",dueDateUtc=DateTime.UtcNow.AddDays(2)}}});
+        Assert.True(followUp.IsSuccessStatusCode,await followUp.Content.ReadAsStringAsync());
         var dashboard=await Json(await parent.GetAsync($"/api/parents/{pid}/children/{child}/dashboard"));Assert.Equal(child,dashboard.GetProperty("studentId").GetGuid());
+        var assignmentItem=Assert.Single(dashboard.GetProperty("assignmentItems").EnumerateArray());
+        Assert.Equal("VÖ1 kesir alıştırması",assignmentItem.GetProperty("title").GetString());Assert.Equal("Pending",assignmentItem.GetProperty("status").GetString());
+        Assert.Equal("Yolculuk Ogretmeni",assignmentItem.GetProperty("teacherName").GetString());Assert.Equal("Matematik",assignmentItem.GetProperty("subject").GetString());
         foreach(var client in new[]{teacher,student,parent}) {var me=await Json(await client.GetAsync("/api/identity/me"));Assert.NotEqual(default,me.GetProperty("createdOnUtc").GetDateTime());}
         }
         finally

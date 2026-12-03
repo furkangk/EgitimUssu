@@ -17,6 +17,8 @@ public static class DependencyInjection
         services.AddScoped<IAssignmentRepository, AssignmentRepository>();
         services.AddScoped<IStudentAssignmentStatusReader, StudentAssignmentStatusReader>();
         services.AddScoped<EgitimUssu.Shared.Contracts.IStudentNotesDirectory, StudentNotesDirectory>();
+        // Veli Ödevler VÖ1: veliye görünür ödev satırları (Parents paneli tüketir).
+        services.AddScoped<IParentAssignmentDirectory, ParentAssignmentDirectory>();
         services.AddScoped<ICommandHandler<CreateLessonSessionFollowUpCommand, Result<LessonSessionFollowUpResponse>>, CreateLessonSessionFollowUpCommandHandler>();
         services.AddScoped<IQueryHandler<GetLessonSessionFollowUpQuery, Result<LessonSessionFollowUpResponse>>, GetLessonSessionFollowUpQueryHandler>();
         services.AddScoped<IQueryHandler<ListAssignmentsQuery, Result<PagedResult<AssignmentResponse>>>, ListAssignmentsQueryHandler>();

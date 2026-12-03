@@ -242,10 +242,9 @@ public sealed class StudentReportAssembler
             (periodEnd.Year, periodEnd.Month),
             cancellationToken);
 
-        var ownerUserId = await _students.GetOwnerUserIdAsync(studentId, cancellationToken);
-        var assignments = ownerUserId is { } studentUserId
-            ? await _assignments.GetCompletionAsync(studentUserId, fromUtc, toExclusiveUtc, cancellationToken)
-            : new AssignmentCompletionSummary(0, 0);
+        // Ödevler öğrenci profil kimliğiyle tutulur; hesap kimliğiyle sorgu hep 0 bulurdu.
+        var assignments = await _assignments.GetCompletionAsync(
+            studentId, fromUtc, toExclusiveUtc, cancellationToken);
 
         var subjects = visibility.IsTestsShared
             ? await BuildSubjectsAsync(studentId, periodStart, periodEnd, cancellationToken)

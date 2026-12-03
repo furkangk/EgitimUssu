@@ -10,7 +10,7 @@ public sealed class StudentPrivacyFilterTests
     private static readonly DateTime Now = new(2026, 7, 20, 9, 0, 0, DateTimeKind.Utc);
 
     private static GetChildDashboardQueryHandler Handler(IParentRepository repo, IStudentPrivacyDirectory privacy)
-        => new(repo, privacy, new FakeStudyDigest(), new NoTestDigest(), new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new NoPaymentSummaries(), new FixedClock(Now));
+        => new(repo, privacy, new FakeStudyDigest(), new NoTestDigest(), new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new NoPaymentSummaries(), new FakeParentAssignments(), new FakeTeacherCards(), new FixedClock(Now));
 
     [Fact]
     public async Task Dashboard_WhenNotShared_MasksStudyFields()
@@ -142,7 +142,7 @@ public sealed class StudentPrivacyFilterTests
         var repo = new FakeParentRepository(link, new ChildProgressSnapshot(Guid.NewGuid(), studentId, Now), Guid.NewGuid());
         return new GetChildDashboardQueryHandler(
             repo, new FakePrivacyDirectory(privacy), new RichStudyDigest(), testDigest ?? new NoTestDigest(),
-            new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new NoPaymentSummaries(), new FixedClock(Now));
+            new FakeUpcoming(), new FakeLastLesson(), new FakeNotes(), new FakePayments(), new NoPaymentSummaries(), new FakeParentAssignments(), new FakeTeacherCards(), new FixedClock(Now));
     }
 
     // Dolu bir digest: seviyeye göre hangi alanların kırpıldığını görebilmek için.

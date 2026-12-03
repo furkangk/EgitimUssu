@@ -48,11 +48,13 @@ public static class EntitlementPolicy
 /// <param name="EffectiveUntilUtc">Premium'un geçerli olduğu son an; Free ise <c>null</c>.</param>
 /// <param name="Status">Abonelik durumu; abonelik kaydı yoksa <c>null</c>.</param>
 /// <param name="PlanCode">Abone olunan planın kararlı kodu; kayıt yoksa <c>null</c>.</param>
+/// <param name="HasUsedTrial">Kullanıcı ücretsiz denemeyi daha önce kullandı mı (deneme bir kez).</param>
 public sealed record UserMembershipSnapshot(
     MembershipTier Tier,
     DateTime? EffectiveUntilUtc,
     SubscriptionStatus? Status,
-    string? PlanCode);
+    string? PlanCode,
+    bool HasUsedTrial = false);
 
 /// <summary>
 /// Üyelik durumunun modül-içi okuma sözleşmesi (<c>GET /api/membership/me</c> için).
@@ -76,12 +78,14 @@ public sealed record GetMyMembershipQuery : IQuery<Result<MembershipStatusRespon
 /// <param name="PlanCode">Abone olunan plan kodu; yoksa <c>null</c>.</param>
 /// <param name="Status">Abonelik durumu; yoksa <c>null</c>.</param>
 /// <param name="Entitlement">Kullanıcının hakları (mobil paywall ve reklam yerleşimi bunu okur).</param>
+/// <param name="HasUsedTrial">Ücretsiz deneme daha önce kullanıldıysa <c>true</c>; vitrin deneme düğmesini gizler.</param>
 public sealed record MembershipStatusResponse(
     string Tier,
     DateTime? EffectiveUntilUtc,
     string? PlanCode,
     string? Status,
-    Entitlement Entitlement);
+    Entitlement Entitlement,
+    bool HasUsedTrial);
 
 /// <summary>Üyelik modülünün hata kodlarının Application karşılıkları.</summary>
 public static class MembershipApplicationErrors
@@ -125,7 +129,8 @@ public sealed class GetMyMembershipQueryHandler : IQueryHandler<GetMyMembershipQ
             snapshot.EffectiveUntilUtc,
             snapshot.PlanCode,
             snapshot.Status?.ToString(),
-            EntitlementPolicy.For(snapshot.Tier, snapshot.EffectiveUntilUtc)));
+            EntitlementPolicy.For(snapshot.Tier, snapshot.EffectiveUntilUtc),
+            snapshot.HasUsedTrial));
     }
 }
 
@@ -326,7 +331,8 @@ public static class MembershipStatusFactory
             effectiveUntil,
             planCode,
             subscription.Status.ToString(),
-            EntitlementPolicy.For(tier, effectiveUntil));
+            EntitlementPolicy.For(tier, effectiveUntil),
+            subscription.HasUsedTrial);
     }
 
     /// <summary>Plan kaydından istemci görünümü üretir.</summary>

@@ -16,13 +16,13 @@ internal sealed class StudentAssignmentDigestDirectory : IStudentAssignmentDiges
     }
 
     public async Task<AssignmentCompletionSummary> GetCompletionAsync(
-        Guid studentUserId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken)
+        Guid studentId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken)
     {
         // Dönem ölçütü teslim tarihidir; teslim tarihi girilmemiş ödev oluşturulma tarihine düşer,
         // yoksa hiçbir döneme girmez ve oran sessizce eksik çıkardı.
         var query = _dbContext.Assignments
             .AsNoTracking()
-            .Where(assignment => assignment.StudentId == studentUserId)
+            .Where(assignment => assignment.StudentId == studentId)
             .Where(assignment => (assignment.DueDateUtc ?? assignment.CreatedOnUtc) >= fromUtc
                 && (assignment.DueDateUtc ?? assignment.CreatedOnUtc) < toUtc);
 

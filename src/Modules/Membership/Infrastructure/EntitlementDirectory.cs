@@ -131,14 +131,16 @@ internal sealed class EntitlementDirectory : IEntitlementDirectory, IMembershipR
                 : null;
 
             return new UserMembershipSnapshot(
-                MembershipTier.Premium, subscription.CurrentPeriodEndUtc, subscription.Status, planCode);
+                MembershipTier.Premium, subscription.CurrentPeriodEndUtc, subscription.Status, planCode,
+                subscription.HasUsedTrial);
         }
 
         var legacyTier = await LegacyTierAsync(userId, cancellationToken);
 
         // Köprüden gelen premium'un bitiş tarihi yoktur (eski alan yalnız seviye taşıyor).
         return new UserMembershipSnapshot(
-            legacyTier, EffectiveUntilUtc: null, subscription?.Status, PlanCode: null);
+            legacyTier, EffectiveUntilUtc: null, subscription?.Status, PlanCode: null,
+            HasUsedTrial: subscription?.HasUsedTrial ?? false);
     }
 
     /// <summary>Eski üyelik alanlarından en yüksek seviyeyi okur (geçici köprü).</summary>

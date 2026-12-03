@@ -322,6 +322,22 @@ public sealed class StudentReportPdfGeneratorTests
     }
 
     [Fact]
+    public async Task Assignment_Rate_Should_Be_Read_By_Student_Profile_Id()
+    {
+        // Ödevler öğrenci PROFİL kimliğiyle yazılır (lessonSession.StudentId). Hesap (kullanıcı) kimliğiyle
+        // sorgulamak hiçbir ödev bulmaz ve PDF'teki ödev oranı her zaman %0 çıkar (2026-12-03 düzeltmesi).
+        var assignments = new FakeAssignmentDigestDirectory();
+        var handler = CreateHandler(new FakeFileStorage(), new FakeStudentReportRepository(), assignments: assignments);
+
+        var result = await handler.Handle(
+            new GenerateStudentReportCommand(StudentId, null, null, null), CancellationToken.None);
+
+        Assert.True(result.IsSuccess, result.Error.Message);
+        Assert.Equal(StudentId, assignments.LastStudentId);
+        Assert.NotEqual(StudentUserId, assignments.LastStudentId);
+    }
+
+    [Fact]
     public async Task Generate_Should_Reject_Inverted_Range()
     {
         var handler = CreateHandler(new FakeFileStorage(), new FakeStudentReportRepository());
@@ -582,15 +598,22 @@ public sealed class StudentReportPdfGeneratorTests
     {
         public Task<string?> GetDisplayNameAsync(Guid teacherUserId, CancellationToken cancellationToken)
             => Task.FromResult<string?>(teacherUserId == TeacherUserId ? "Mehmet Öğretmen" : null);
+
+        public Task<IReadOnlyCollection<TeacherCard>> GetCardsAsync(
+            IReadOnlyCollection<Guid> teacherUserIds, CancellationToken cancellationToken)
+            => Task.FromResult<IReadOnlyCollection<TeacherCard>>([]);
     }
 
     private sealed class FakeAssignmentDigestDirectory : IStudentAssignmentDigestDirectory
     {
         public (DateTime FromUtc, DateTime ToUtc)? LastRange { get; private set; }
 
+        public Guid? LastStudentId { get; private set; }
+
         public Task<AssignmentCompletionSummary> GetCompletionAsync(
-            Guid studentUserId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken)
+            Guid studentId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken)
         {
+            LastStudentId = studentId;
             LastRange = (fromUtc, toUtc);
             return Task.FromResult(new AssignmentCompletionSummary(4, 2));
         }

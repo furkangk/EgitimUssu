@@ -169,6 +169,49 @@ public sealed class EntitlementDirectoryTests
     }
 
     [Fact]
+    public async Task Snapshot_Should_Report_Used_Trial_After_It_Expires()
+    {
+        // PL1: denemesi bitmiş Free kullanıcıya vitrin "30 gün ücretsiz dene" göstermemeli.
+        await using var dbContext = NewDbContext();
+        await SeedAsync(dbContext, subscription =>
+        {
+            subscription.StartTrial(7, Now.AddDays(-20));
+            subscription.ExpireIfDue(Now);
+        });
+        var directory = NewDirectory(dbContext);
+
+        var snapshot = await ((IMembershipReader)directory).GetSnapshotAsync(UserId, CancellationToken.None);
+
+        Assert.Equal(MembershipTier.Free, snapshot.Tier);
+        Assert.True(snapshot.HasUsedTrial);
+    }
+
+    [Fact]
+    public async Task Snapshot_Without_Subscription_Should_Not_Report_Used_Trial()
+    {
+        await using var dbContext = NewDbContext();
+        var directory = NewDirectory(dbContext);
+
+        var snapshot = await ((IMembershipReader)directory).GetSnapshotAsync(UserId, CancellationToken.None);
+
+        Assert.False(snapshot.HasUsedTrial);
+    }
+
+    [Fact]
+    public async Task Me_Query_Should_Pass_Used_Trial_Through()
+    {
+        var handler = new GetMyMembershipQueryHandler(
+            new FakeCurrentUser { UserId = UserId.ToString() },
+            new FakeMembershipReader(new UserMembershipSnapshot(
+                MembershipTier.Free, null, SubscriptionStatus.Expired, null, HasUsedTrial: true)));
+
+        var result = await handler.Handle(new GetMyMembershipQuery(), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.True(result.Value!.HasUsedTrial);
+    }
+
+    [Fact]
     public async Task Me_Query_Should_Return_Current_User_Entitlement()
     {
         var handler = new GetMyMembershipQueryHandler(

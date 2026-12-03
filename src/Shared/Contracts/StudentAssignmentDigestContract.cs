@@ -15,15 +15,15 @@ public sealed record AssignmentCompletionSummary(int TotalCount, int CompletedCo
 public interface IStudentAssignmentDigestDirectory
 {
     /// <summary>
-    /// Verilen aralıkta öğrencinin ödev tamamlama sayıları. <b>Öğrencinin kullanıcı kimliği</b> beklenir
-    /// (Assignments öğrenciyi kullanıcı kimliğiyle tutar, öğrenci profili kimliğiyle değil).
-    /// Hiç ödev yoksa (0, 0) döner.
+    /// Verilen aralıkta öğrencinin ödev tamamlama sayıları. <b>Öğrencinin profil kimliği</b> beklenir:
+    /// ödev, dersin oturumundaki öğrenci profil kimliğiyle yazılır (<c>lessonSession.StudentId</c>);
+    /// kullanıcı kimliğiyle sorgu hiçbir ödev bulmaz (2026-12-03 düzeltmesi). Hiç ödev yoksa (0, 0) döner.
     /// </summary>
-    /// <param name="studentUserId">Öğrencinin login kullanıcı kimliği.</param>
+    /// <param name="studentId">Öğrenci profil kimliği (login kullanıcı kimliği değil).</param>
     /// <param name="fromUtc">Aralık başlangıcı (dahil).</param>
     /// <param name="toUtc">Aralık bitişi (hariç).</param>
     /// <param name="cancellationToken">İptal belirteci.</param>
     /// <returns>Toplam ve tamamlanan ödev sayısı.</returns>
     Task<AssignmentCompletionSummary> GetCompletionAsync(
-        Guid studentUserId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken);
+        Guid studentId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken);
 }

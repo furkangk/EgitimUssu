@@ -234,7 +234,7 @@ public sealed class ParentAccessRevocationTests
 
         var result = await new GetChildDashboardQueryHandler(
                 repository, new SharingPrivacy(), new RichStudyDigest(), new StudentPrivacyFilterTests.NoTestDigest(), new NoUpcoming(), new NoLastLesson(),
-                new NoNotes(), new NoPayments(), new NoPaymentSummaries(), new FixedClock(Now))
+                new NoNotes(), new NoPayments(), new NoPaymentSummaries(), new FakeParentAssignments(), new FakeTeacherCards(), new FixedClock(Now))
             .Handle(new GetChildDashboardQuery(parentUserId, studentId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -254,7 +254,7 @@ public sealed class ParentAccessRevocationTests
 
         var result = await new GetChildDashboardQueryHandler(
                 repository, new SharingPrivacy(), new RichStudyDigest(), new StudentPrivacyFilterTests.NoTestDigest(), new NoUpcoming(), new NoLastLesson(),
-                new NoNotes(), new NoPayments(), new NoPaymentSummaries(), new FixedClock(Now))
+                new NoNotes(), new NoPayments(), new NoPaymentSummaries(), new FakeParentAssignments(), new FakeTeacherCards(), new FixedClock(Now))
             .Handle(new GetChildDashboardQuery(parentUserId, studentId), CancellationToken.None);
 
         Assert.False(result.Value!.Study.IsShared);
