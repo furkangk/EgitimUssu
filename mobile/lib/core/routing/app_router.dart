@@ -59,7 +59,6 @@ import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_pro
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_profile_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_teacher_detail_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_teacher_join_page.dart';
-import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_teacher_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/student_tests_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/study_history_page.dart';
 import 'package:egitim_ussu_mobile/features/study/presentation/pages/study_notes_page.dart';
@@ -218,10 +217,6 @@ class AppRouter {
         GoRoute(
           path: '/student/profile',
           builder: (context, state) => const StudentProfilePage(),
-        ),
-        GoRoute(
-          path: '/student/teacher',
-          builder: (context, state) => const StudentTeacherPage(),
         ),
         // `join`, `:teacherUserId` kalıbından önce eşleşmeli.
         GoRoute(

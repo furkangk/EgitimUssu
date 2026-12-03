@@ -35,8 +35,7 @@ import 'package:intl/intl.dart' as intl;
 /// Ç-06 ile birleşen [LessonSchedule] modelinde öğretmen dersi ile öğrencinin kendi
 /// (öğretmensiz) dersi aynı kayıttır; ayrım backend'de `TeacherUserId is null` iledir.
 /// Dart tarafında bu alan (`LessonScheduleModel.fromJson`) `null` yerine `''` boş
-/// dize kullanır (bkz. `lesson_schedule_model.dart`, `student_teacher_page.dart`
-/// `.isNotEmpty` filtresiyle aynı sözleşme) — bu yüzden sahiplik burada
+/// dize kullanır (bkz. `lesson_schedule_model.dart`) — bu yüzden sahiplik burada
 /// `teacherUserId.isEmpty` ile belirlenir; brief'teki `== null` bunun mobil karşılığıdır.
 ///
 /// Görünüm D2b (2026-11-28, `docs/superpowers/specs/2026-11-28-ogrenci-ders-detayi-d2b-design.md`):

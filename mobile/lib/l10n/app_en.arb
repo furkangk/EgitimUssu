@@ -794,7 +794,6 @@
   "study_mostStudied": "Most studied",
   "study_badges": "Badges",
   "study_settings": "Settings",
-  "study_myTeachers": "My teachers",
   "study_yourTeachersAndContactDetails": "Your teachers and contact details",
   "study_chatWithYourTeachers": "Chat with your teachers",
   "study_addGoal": "Add goal",
@@ -1319,9 +1318,6 @@
   "p21_text25": "Improve mathematics exam results",
   "p21_text26": "Review of fundamentals needed",
   "p21_text27": "Search students",
-  "p21_text28": "Loading your teachers...",
-  "p21_text29": "No teachers yet",
-  "p21_text30": "Add your teacher with the invite code they gave you.",
   "p21_text31": "Send message",
   "p21_text32": "Hourly",
   "p21_recordCount": "{count} records",
@@ -2847,21 +2843,11 @@
   "hist_loadError": "Couldn't load records.",
   "hist_retry": "Try again",
   "myTeachers_addTitle": "Add teacher",
-  "myTeachers_addSubtitle": "Join with the invite code from your teacher",
-  "myTeachers_noProfile": "Profile not ready yet",
   "myTeachers_unknownTeacher": "Teacher",
   "myTeachers_verified": "Verified teacher",
   "myTeachers_location": "Location",
   "myTeachers_lessonFormat": "Lesson format",
   "myTeachers_joinIntro": "Enter the 8-character invite code from your teacher. Once connected, your teacher appears in your list.",
-  "myTeachers_messageA11y": "Message {name}",
-  "@myTeachers_messageA11y": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "perf_thisWeek": "This week",
   "perf_thisMonth": "This month",
   "perf_studyTime": "Study time",

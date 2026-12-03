@@ -1,6 +1,6 @@
 // Ç-06 kod gerçeği adaptasyonu: `LessonSchedule.teacherUserId` mobilde non-nullable
 // `String` — backend `null` yerine `''` boş dize sentinel'i döner (bkz.
-// `lesson_schedule_model.dart`, `student_teacher_page.dart`, `student_lesson_detail_page.dart`
+// `lesson_schedule_model.dart`, `student_lesson_detail_page.dart`
 // `.isEmpty` deseni). Bu yüzden imzalar brief'teki `String?`/`== null` yerine non-null
 // `String` + boş-dize kontrolü kullanır.
 import 'package:egitim_ussu_mobile/features/study/presentation/lessons/lesson_ownership.dart';

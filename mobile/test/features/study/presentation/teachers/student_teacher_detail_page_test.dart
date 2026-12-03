@@ -18,17 +18,18 @@ void main() {
   tearDown(injector.reset);
 
   testWidgets(
-    'row tap opens full-page detail and system back returns to list',
+    'profile person tap opens full-page detail and system back returns to profile',
     (tester) async {
       final app = await pumpStudentApp(
         tester,
-        '/student/teacher',
+        '/student/profile',
         configure: () => replaceSingleton<TeacherRepository>(
           ProfileDirectory({'teacher': teacherProfile('teacher', 'Ayşe Kaya')}),
         ),
       );
 
-      await tester.tap(find.text('Ayşe Kaya'));
+      // Profil kişiler kartı kısa ad gösterir.
+      await tester.tap(find.text('Ayşe K.'));
       await tester.pumpAndSettle();
 
       expect(find.byType(StudentTeacherDetailPage), findsOneWidget);
@@ -51,12 +52,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(StudentTeacherDetailPage), findsNothing);
-      expect(currentPath(app), '/student/teacher');
+      expect(currentPath(app), '/student/profile');
       expect(
         app.router.routeInformationProvider.value.uri.path,
-        '/student/teacher',
+        '/student/profile',
       );
-      expect(find.text('Ayşe Kaya'), findsOneWidget);
+      expect(find.text('Ayşe K.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

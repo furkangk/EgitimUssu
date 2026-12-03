@@ -21,7 +21,12 @@ Future<void> _configure(ClaimingInvitations invitations) async {
   );
 }
 
+/// 2026-12-03 (karar 3A): eski `/student/teacher` listesi silindi; katılma formu
+/// Profil'deki kişiler kartından açılır (Ekle → Öğretmen ekle).
 Future<void> _openJoin(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Ekle'));
+  await tester.tap(find.text('Ekle'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Öğretmen ekle'));
   await tester.pumpAndSettle();
 }
@@ -29,10 +34,10 @@ Future<void> _openJoin(WidgetTester tester) async {
 void main() {
   tearDown(injector.reset);
 
-  testWidgets('add row opens full-page join form', (tester) async {
+  testWidgets('profile add opens full-page join form', (tester) async {
     final app = await pumpStudentApp(
       tester,
-      '/student/teacher',
+      '/student/profile',
       configure: () => _configure(ClaimingInvitations()),
     );
 
@@ -52,7 +57,7 @@ void main() {
     final invitations = ClaimingInvitations();
     final app = await pumpStudentApp(
       tester,
-      '/student/teacher',
+      '/student/profile',
       configure: () => _configure(invitations),
     );
     await _openJoin(tester);
@@ -67,17 +72,18 @@ void main() {
   });
 
   testWidgets(
-    'successful claim shows snackbar and returns to a reloaded list',
+    'successful claim shows snackbar and returns to a reloaded profile',
     (tester) async {
       final invitations = ClaimingInvitations(
         joined: const StudentTeacher('t-new', 'Can Demir'),
       );
       final app = await pumpStudentApp(
         tester,
-        '/student/teacher',
+        '/student/profile',
         configure: () => _configure(invitations),
       );
-      expect(find.text('Can Demir'), findsNothing);
+      // Profil kişiler kartı kısa ad gösterir.
+      expect(find.text('Can D.'), findsNothing);
       await _openJoin(tester);
 
       await tester.enterText(find.byKey(const Key('invite-code')), 'K7PX4M2Q');
@@ -87,9 +93,9 @@ void main() {
       expect(invitations.claimed, ['K7PX4M2Q']);
       expect(find.text('Öğretmen bağlantın kuruldu.'), findsOneWidget);
       expect(find.byType(StudentTeacherJoinPage), findsNothing);
-      expect(currentPath(app), '/student/teacher');
-      expect(find.text('Can Demir'), findsOneWidget);
-      expect(find.text('Ayşe Kaya'), findsOneWidget);
+      expect(currentPath(app), '/student/profile');
+      expect(find.text('Can D.'), findsOneWidget);
+      expect(find.text('Ayşe K.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -102,7 +108,7 @@ void main() {
     );
     final app = await pumpStudentApp(
       tester,
-      '/student/teacher',
+      '/student/profile',
       configure: () => _configure(invitations),
     );
     await _openJoin(tester);
@@ -116,14 +122,14 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(StudentTeacherJoinPage), findsNothing);
-    expect(currentPath(app), '/student/teacher');
+    expect(currentPath(app), '/student/profile');
 
     pending.complete();
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(currentPath(app), '/student/teacher');
+    expect(currentPath(app), '/student/profile');
     expect(find.text('Öğretmen bağlantın kuruldu.'), findsNothing);
-    expect(find.text('Ayşe Kaya'), findsOneWidget);
+    expect(find.text('Ayşe K.'), findsOneWidget);
   });
 }

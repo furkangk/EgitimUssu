@@ -51,7 +51,6 @@ void main() {
       '/student/profile',
       '/student/profile/edit',
       '/student/parents',
-      '/student/teacher',
       '/student/teacher/join',
       '/student/teacher/teacher',
       '/student/assignments',

@@ -126,7 +126,6 @@ void main() {
           '/account-info',
         ],
         3: [
-          '/student/teacher',
           '/student/parents',
           '/student/lessons',
           '/messages',
