@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Assignments/**
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # 📝 Ödev, Not & Kaynak (M06) — Detaylı Tasarım Dokümanı
@@ -424,3 +424,16 @@ Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, 
 Güncelleme: 2026-11-29 — ÖD2: mobil `AssignmentItem` artık `teacherUserId`, `lessonSessionId`, `completedOnUtc`, `submittedOnUtc`, `isLate`, `submissionVersions` alanlarını ayrıştırır; öğrenci liste + detay ekranları (backend değişmedi).
 
 Güncelleme: 2026-12-02 — ÖDD1: öğrenci ödev detayı yeniden yerleşti (yalnız mobil; backend değişmedi).
+
+## Veli Ödevler VÖ1 — `IParentAssignmentDirectory` (2026-12-03)
+
+Yeni Shared.Contracts sözleşmesi `IParentAssignmentDirectory.GetForParentAsync(studentId, nowUtc, take)` (öğrenci **profil** kimliği) (`src/Shared/Contracts/ParentAssignmentDirectoryContract.cs`); uygulayıcı `Assignments/Infrastructure/ParentAssignmentDirectory.cs` (internal, scoped). Tek tüketicisi M09 veli çocuk paneli (`ChildDashboardResponse.AssignmentItems`).
+
+- Öğrencinin **bütün öğretmenlerinden** ödevler; öğrenci **profil kimliğiyle** sorgulanır (ödev `lessonSession.StudentId` ile yazılır). **Düzeltildi (2026-12-03):** `IStudentAssignmentDigestDirectory` artık profil kimliği bekler; Reporting PDF'i öğrenci profil kimliğini geçirir (önce hesap kimliği geçiyordu ve ödev tamamlama oranı hep %0'dı). Gerçek Postgres testi: `RealStudentAssignmentDigestTests`.
+- `Pending`, `InProgress`, `Completed`, `ReturnedForRevision` her zaman döner; `Approved` yalnız son 30 gün; `Cancelled` hiç dönmez.
+- Onay/geri gönderme anı kalıcı tutulmadığı için 30 gün ölçütü ve onaylıların sırası `GradedOnUtc ?? SubmittedOnUtc ?? CompletedOnUtc ?? CreatedOnUtc`.
+- Tavan `take` (panelde 60): önce açık ödevler (son güne göre artan, tarihsizler sonda), kalan yere en yeni onaylılar.
+- `ParentVisibleAssignment` alanları: kimlik, öğretmen kullanıcı kimliği, başlık, açıklama, oluşturma, son gün, durum (enum adı), teslim zamanı, geç teslim, puan, puanlama zamanı, öğretmen geri bildirimi. Dosya, teslim sürümleri ve dosya adları **taşınmaz**.
+- Tablo/göç değişmedi. Testler: `tests/Integration/RealParentAssignmentDirectoryTests.cs` (gerçek Postgres, 4 senaryo) ve `RealThreeRoleJourneyTests` (HTTP: ders sonrası verilen ödev veli panelinin `assignmentItems` alanında öğretmen adı ve dersiyle görünür).
+
+Güncelleme: 2026-12-03 — VÖ1: `IParentAssignmentDirectory` (veliye tek tek ödev listesi).

@@ -3,7 +3,7 @@ title: "UX Kuralları"
 summary: "Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları; rol bazlı öncelikler"
 tags: [mimari, ux, navigasyon]
 authority: derived
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # 📐 UX Kuralları — EğitimÜssü
@@ -11,7 +11,7 @@ updated: 2026-12-02
 > **Kapsam:** Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları.
 > Token değerleri → [`design_system.md`](design_system.md). Widget kataloğu → [`widgets.md`](widgets.md).
 >
-> **Güncelleme:** 2026-11-29
+> **Güncelleme:** 2026-12-03
 
 ---
 
@@ -309,6 +309,13 @@ Güncelleme: 2026-11-29 — §3 yazma sayfası: "Son değişiklikler kaydedileme
 
 Güncelleme: 2026-12-02 — ÖDD1 detay kuralları (önceki: 2026-11-29)
 
+## Veli Ödevler (VÖ1, 2026-12-03)
+
+- Ödev ayrıntısı **yerinde** açılır (tam sayfa değil): satıra dokununca altında açılır, aynı anda tek satır açık; ikinci dokunuş kapatır. Veli yalnız okur, işlem düğmesi yoktur.
+- Gruplar: Gecikti · Bu hafta (0–3 gün) · Sonra · Tarihsiz · Öğretmende; onaylananlar ayrı katlı kartta (varsayılan kapalı, son 30 gün). Bu "Bu hafta" tanımı öğrenci ÖD2'den (bugünden Pazar'a) bilerek farklıdır.
+- Göreli gün etiketi (sağdaki "Yarın", "6 gün var") dar kartta (< 330 px) veya büyük yazı ölçeğinde (> 1.15) başlığın altına iner; başlık tek kelimelik sütuna sıkışmaz.
+- Çocuk değiştirilince açık satır ve katlı bölüm sıfırlanır.
+
 ## Derslerim — kart eylemi ve ekle düğmesi (2026-11-28)
 
 - Kart eylemleri (Başla/Düzenle/Sil) alttan seçenek sayfası veya açılır menü yerine **kartın içinde yerinde** açılır.
@@ -334,3 +341,5 @@ Kısa bir değer (hedef süre, hedef net) ayrı form sayfasında değil, kartın
 Güncelleme: 2026-11-28
 
 Güncelleme: 2026-12-02 — §2: birbirine bağlı iki ekranda döngü kurulmaz (Üyelik ↔ Plus'a geç, `?from=membership` → pop).
+
+Güncelleme: 2026-12-03 — Veli Ödevler VÖ1: yerinde açılan salt okunur ayrıntı, gruplar, dar ekranda göreli gün yerleşimi.

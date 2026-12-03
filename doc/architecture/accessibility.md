@@ -3,7 +3,7 @@ title: "Erişilebilirlik (Accessibility) — Flutter"
 summary: "Tüm ekranlarda uygulanacak erişilebilirlik kuralları: ekran okuyucu, renk kontrastı, dokunma hedefleri, yazı boyutu ölçekleme"
 tags: [mimari, erisilebilirlik, flutter]
 authority: derived
-updated: 2026-11-16
+updated: 2026-12-03
 ---
 
 # ♿ Erişilebilirlik (Accessibility) — EğitimÜssü Flutter
@@ -11,7 +11,7 @@ updated: 2026-11-16
 > **Kapsam:** Tüm ekranlarda uygulanacak erişilebilirlik kuralları — ekran okuyucu, renk kontrastı,
 > dokunma hedefleri, yazı boyutu ölçekleme.
 >
-> **Güncelleme:** 2026-11-16
+> **Güncelleme:** 2026-12-03
 
 ---
 
@@ -101,6 +101,34 @@ Semantics(
   button: true,
   label: 'Ders ekle',
   child: AppPrimaryButton(label: '+', onPressed: ...),
+)
+```
+
+### `excludeSemantics: true` dokunma eylemini de siler
+Etiketi tek parça okutmak için alt ağacı gizleyen bir `Semantics`, içindeki `InkWell` / `GestureDetector` /
+düğmenin **dokunma eylemini de** gizler: ekran okuyucu "…, düğme" der ama çift dokunuş hiçbir şey yapmaz.
+Eylemi (ve devre dışı hâlini) sarmalayıcıya ayrıca verin; testte `isSemantics(isButton: true, hasTapAction: true)`
+ile doğrulayın (2026-12-03, ÇD1 incelemesi).
+
+**Otomatik denetim (2026-12-03):** `test/helpers/semantics_audit.dart` → `untappableButtons(tester)` semantik ağaçta
+"düğme" duyurulan, devre dışı olmayan ve dokunma eylemi taşımayan her düğümü listeler. `test/shared/all_pages_layout_test.dart`
+**telefon** varyantında her rotada (açılışta ve kaydırma sonrası) bu listenin boş olmasını ister. Rotada görünmeyen
+parçalar (açılan form, açık kart, tek kart) hedefli testle aynı yardımcıyı kullanır.
+Bu denetimle kapanan yerler: öğrenci ana sayfa kısayolları, rozet karosu, Kronometre kayıtları tarih alanı,
+profil hedef kalemi / kişi / "ekle" düğmeleri, Çalışma geçmişi gün hücresi + ay okları + kayıt silme, veli ana sayfa
+"Tüm dersler". İki ilgili kural:
+- **Seçili alt menü sekmesi düğme değildir** (`S2NavBar`): ona dokunmak bir şey yapmaz, bu yüzden `button: !selected`;
+  ekran okuyucu yalnız "seçili" der.
+- **Kilitli açılır liste** (`DropdownButtonFormField`, `onChanged: null`): Flutter seçili değeri yine "düğme" duyurur;
+  `Semantics(enabled: onChanged != null, child: ...)` ile sarın (öğretmen ödeme düzenlemede para birimi).
+```dart
+Semantics(
+  button: true,
+  enabled: !busy,
+  onTap: busy ? null : onTap,   // excludeSemantics varken zorunlu
+  label: 'Öğretmene mesaj',
+  excludeSemantics: true,
+  child: OutlinedButton(onPressed: busy ? null : onTap, child: ...),
 )
 ```
 
@@ -198,7 +226,7 @@ Yeni ekran teslim edilmeden önce:
 
 ---
 
-*Erişilebilirlik | Güncelleme: 2026-11-16*
+*Erişilebilirlik | Güncelleme: 2026-12-03 — `excludeSemantics` ile dokunma eylemi kuralı; tüm rotalarda otomatik "dokunulamayan düğme" denetimi, seçili sekme ve kilitli açılır liste kuralları.*
 
 ## 16 Kasım 2026 — Ekran onarımı
 

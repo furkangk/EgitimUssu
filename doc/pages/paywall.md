@@ -10,7 +10,7 @@ code_refs:
   - mobile/lib/features/membership/presentation/widgets/membership_widgets.dart
   - mobile/lib/shared/widgets/premium_lock.dart
   - mobile/lib/core/routing/app_router.dart
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # Plus'a geç (Paywall)
@@ -18,7 +18,7 @@ updated: 2026-12-02
 > **Route:** `/membership/paywall` (Üyelik ekranından `?from=membership`) · **Feature:** `membership` · **Veri:** 🟡 (katalog + deneme gerçek, **satın alma yok**)
 > **Giriş:** `/membership` durum kartındaki "Plus'a geç" / "Planları gör" · her `PremiumLockCard`'ın "Plus'a geç" düğmesi
 > **Tasarım:** PL1 "lacivert vitrin" — 2026-12-02 onaylandı; ana tuvalde `Paywall.dc.html` (ortak sayfa)
-> **Güncelleme:** 2026-12-02
+> **Güncelleme:** 2026-12-03
 
 ---
 
@@ -46,10 +46,12 @@ yönlendirmesiyle birebir aynıdır** (veli > yalnız-öğrenci > öğretmen).
 | Üyelik | Hap | Başlık | Alt satır | Haklar altı | Eylem | Dipnot |
 |--------|-----|--------|-----------|-------------|-------|--------|
 | Ücretsiz | `Öğretmen Plus` / `Öğrenci Plus` / `Veli Plus` | Rol başlığı (aşağıda) | — | Ücretsiz'deki karşılığı | Yeşil **"30 gün ücretsiz dene"** | "Ödeme bilgisi istemez. 30 gün sonra kendiliğinden Ücretsiz'e dönersin." |
+| Ücretsiz, deneme kullanıldı | `Öğretmen Plus` / `Öğrenci Plus` / `Veli Plus` | Rol başlığı | — | Ücretsiz'deki karşılığı | — (düğme yok; satın alma P28'de) | "Ücretsiz deneme hakkını kullandın." |
 | Deneme sürüyor | `Deneme sürüyor` | "Plus denemen sürüyor" | "{tarih} tarihine kadar · {n} gün kaldı" | "Açık" | Beyaz çerçeveli **"Üyeliğini yönet"** | "Deneme bitince kendiliğinden Ücretsiz'e dönersin. Ödeme alınmaz." |
 | Plus | `Plus üyesin` | "Tüm Plus hakların açık" | "{tarih} tarihine kadar" | "Açık" | Beyaz çerçeveli **"Üyeliğini yönet"** | "Planını ve bitiş tarihini Üyelik ekranında görürsün." |
 
-- Deneme düğmesi yalnız Ücretsiz kullanıcıda ve rolün **denemesi olan ilk planı** (`hasTrial`;
+- Deneme düğmesi yalnız Ücretsiz kullanıcıda, **denemeyi daha önce kullanmamışsa** (`/me` `hasUsedTrial == false`;
+  eski sunucu alanı göndermezse `false` sayılır) ve rolün **denemesi olan ilk planı** (`hasTrial`;
   katalog sırasıyla — bugün yalnız aylık planlarda deneme var) varsa çıkar. Gün sayısı plandan
   (`trialDays`) okunur. Kalan gün = `effectiveUntilUtc − şimdi` süresinin yukarı yuvarlanmış gün
   karşılığı (son saatlerde de "1 gün kaldı"); tarih `DateFormat.yMMMMd(locale)`.
@@ -66,7 +68,7 @@ yönlendirmesiyle birebir aynıdır** (veli > yalnız-öğrenci > öğretmen).
 
 ### 1.3 Fiyatlar
 
-- **Aylık** karo: fiyat + "her ay" + (denemesi varsa) "İlk ay ücretsiz" (30 gün altı denemede "{n} gün ücretsiz").
+- **Aylık** karo: fiyat + "her ay" + (denemesi varsa) "İlk ay ücretsiz" (30 gün altı denemede "{n} gün ücretsiz"); denemeyi kullanmış kullanıcıda bu not yazılmaz.
 - **Yıllık** karo: fiyat + "yılda bir" + "ayda {yıllık/12}" (kesirliyse iki hane: `ayda 207,50 TL`).
 - **Kazanç rozeti sabit yazılmaz, katalogdan hesaplanır:** `kazanç = aylık×12 − yıllık`;
   `ay = round(kazanç / aylık)`; `ay ≥ 1` → "{ay} ay bedava", değilse "%{oran} indirim". Kazanç
@@ -115,12 +117,11 @@ istemez, süre bitince kendiliğinden Ücretsiz) ve **referans ödülü** ([`mem
 
 ## 5. Bilinen açık
 
-- **Denemesi bitmiş kullanıcı düğmeyi görür.** `GET /me` `HasUsedTrial` döndürmüyor; denemesini
-  kullanıp Ücretsiz'e dönen kullanıcı "30 gün ücretsiz dene"ye basınca sunucudan
-  `membership.trial_already_used` alır (SnackBar). Düzeltme `/me`'ye alan eklemeyi ister (backend).
+- ~~Denemesi bitmiş kullanıcı düğmeyi görür.~~ ✅ Düzeltildi (2026-12-03): `GET /me` `hasUsedTrial` döndürür;
+  denemesini kullanmış Ücretsiz kullanıcıda düğme yerine "Ücretsiz deneme hakkını kullandın." dipnotu çıkar.
 - Yeşil zemin + lacivert yazılı ana düğme (vitrin CTA'sı) yalnız bu lacivert kartın içinde kullanılır;
   genel ana düğme kuralı (`AppColors.primary`) değişmedi.
 
 ---
 
-*Sayfa dokümanı | Güncelleme: 2026-12-02 — PL1 lacivert vitrin: karşılaştırma tablosu ve plan kartları kaldırıldı; rol hakları + tek deneme düğmesi + yan yana fiyatlar (yıllık kazanç katalogdan) + Arkadaşını getir; ad "Premium" → "Plus"; Üyelik'e dönüşte `?from=membership` ile pop. Önceki: 2026-11-26 (`RoleScaffold` başlığı), 2026-11-15 (P20 T1: satın alma düğmesi gizlendi, metinler ARB'de).*
+*Sayfa dokümanı | Güncelleme: 2026-12-03 — deneme kullanıldıysa düğme yerine dipnot (`/me` `hasUsedTrial`). Önceki: 2026-12-02 — PL1 lacivert vitrin: karşılaştırma tablosu ve plan kartları kaldırıldı; rol hakları + tek deneme düğmesi + yan yana fiyatlar (yıllık kazanç katalogdan) + Arkadaşını getir; ad "Premium" → "Plus"; Üyelik'e dönüşte `?from=membership` ile pop. Önceki: 2026-11-26 (`RoleScaffold` başlığı), 2026-11-15 (P20 T1: satın alma düğmesi gizlendi, metinler ARB'de).*

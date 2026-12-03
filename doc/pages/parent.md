@@ -1,18 +1,20 @@
 ---
 title: "Veli Ana Sayfası ve Bildirim Özetleri"
-summary: "Onaylı çocuk seçicili veli paneli, mesaj/bildirim girişleri ve ödev/ödeme/ders özet rotaları"
+summary: "Onaylı çocuk seçicili veli paneli, mesaj/bildirim girişleri, Ödevler VÖ1 ve ödeme/ders rotaları"
 tags: [sayfa, veli, parents]
 status: "🟢"
 authority: code
 code_refs:
   - mobile/lib/features/parent/presentation/pages/parent_home_page.dart
+  - mobile/lib/features/parent/presentation/pages/parent_assignments_page.dart
+  - mobile/lib/features/parent/presentation/assignments/parent_assignments_view.dart
   - mobile/lib/features/parent/presentation/pages/parent_children_page.dart
   - mobile/lib/features/parent/presentation/pages/parent_add_child_page.dart
   - mobile/lib/features/parent/presentation/children/children_widgets.dart
   - mobile/lib/features/parent/presentation/cubit/parent_cubit.dart
   - mobile/lib/core/routing/route_access.dart
   - mobile/lib/core/push/push_route_mapping.dart
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # Veli ana sayfası ve özetleri
@@ -22,11 +24,11 @@ updated: 2026-12-02
 | Rota | Görünüm |
 |------|---------|
 | `/parent` | VA2 (2026-12-02): çocuk kartı (son 7 gün çalışma + seri, sıradaki ders / açık ödev / son deneme, derslere göre dakika), yaklaşan dersler, ödeme kartı (Ödedim), öğretmen notu |
-| `/parent/assignments` | Seçili çocuğun toplam/tamamlanan/açık ödev sayıları |
+| `/parent/assignments` | VÖ1 (2026-12-03): ayrı `ParentAssignmentsPage` — özet çubuğu, son güne göre gruplar, yerinde ayrıntı, katlı Onaylananlar (aşağıda) |
 | `/parent/payments` | ÖM1+ÖM2+ÖM5 (2026-12-03): lacivert "Ödenecek" kartı, ay ay ödeme dökümü, alttan ödeme detayı ve "Ödedim, öğretmene bildir" (aşağıda) |
 | `/parent/lessons` | VD1 (2026-12-02): ayrı `ParentLessonsPage` — sıradaki ders kartı, sonraki dersler, son ders, öğretmen notları (aşağıda) |
 
-Ödev ve ödeme rotaları `ParentHomeSection` ile aynı panelin bölümünü gösterir; ödeme bölümü canlı özet ve son 20 kayıt üzerinden beyan akışını içerir. `/parent/lessons` 2026-12-02'den beri ayrı sayfadır (`ParentHomeSection.lessons` kaldırıldı). `?child=<studentId>` verilirse o çocuk seçili açılır (onaylı değilse yok sayılır); bildirim hedefleri çocuk kimliği taşımadığından onlarda ilk onaylı çocuk seçilir. Veli ortak seçiciden (`ChildAvatarSelector`) diğer çocuğa geçebilir. Yeni liste ve işlem akışları P21 kapsamındadır.
+Ödeme rotası `ParentHomeSection` ile aynı panelin bölümünü gösterir (ödev rotası 2026-12-03'ten beri ayrı sayfa, `ParentHomeSection.assignments` kaldırıldı); ödeme bölümü canlı özet ve son 20 kayıt üzerinden beyan akışını içerir. `/parent/lessons` 2026-12-02'den beri ayrı sayfadır (`ParentHomeSection.lessons` kaldırıldı). `?child=<studentId>` verilirse o çocuk seçili açılır (onaylı değilse yok sayılır); bildirim hedefleri çocuk kimliği taşımadığından onlarda ilk onaylı çocuk seçilir. Veli ortak seçiciden (`ChildAvatarSelector`) diğer çocuğa geçebilir. Yeni liste ve işlem akışları P21 kapsamındadır.
 
 Veli ekranları `RoleScaffold` (lacivert rol başlığı) kullanır; eski `ParentHeader` kaldırıldı. Sayfa adı görünür başlık olarak yazılmaz (yalnız ekran okuyucu için `semanticTitle`). Başlıkta ad + “Veli” hapı, sağda “Mesajlar” (`RoleHeader` kendisi ekler) ve zil bulunur; itilen veli sayfalarında AppBar/geri düğmesi yoktur, sistem geri çalışır. Başlıktaki “Mesajlar” `/messages`, zil `/notifications` rotasına gider. Alt menüdeki `/parent/notifications` eski veli bildirim **tercihleri** ekranıdır. Ortak ayarlar/hesap/üyelik rotaları veliye açıktır; profil ekranı mesajlar, gelen kutusu, tercihler, gizlilik, oturumlar ve üyelik girişlerini sunar. Özetlerde Ana Sayfa sekmesi seçili değildir; dokunulduğunda `/parent` açılır. Ana ekranın sabit metinleri tr/en ARB'dedir.
 
@@ -38,6 +40,7 @@ Güncelleme: 2026-11-26 — RoleScaffold geçişi.
 Güncelleme: 2026-11-28 — çocuk detayında Deneme sonuçları kartı ve paylaşılmıyor durumları.
 Güncelleme: 2026-12-02 — Çocuklarım ÇK1 (aşağıda) ve tam sayfa "Çocuk ekle" (`/parent/children/add`).
 Güncelleme: 2026-12-02 — Ana sayfa VA2 + S1 avatar şeridi (aşağıda).
+Güncelleme: 2026-12-03 — Ödevler VÖ1: `/parent/assignments` ayrı sayfa (aşağıda).
 
 ## Ana sayfa (VA2 + S1) — `/parent`
 
@@ -79,6 +82,25 @@ Kod: `pages/parent_lessons_page.dart` (`ParentLessonsPage`), gövde `lessons/par
 - Veri: `ChildDashboard.upcomingLessons` / `lastLesson` / `teacherNotes` (sunucu zaten gönderiyordu; mobil 2026-12-02'de okumaya başladı). Backend değişmedi. Öğretmen adı ve ders konusu yaklaşan derslerde yok.
 
 Güncelleme: 2026-12-03 — Dersler VD1 + ortak çocuk seçici S2 (karar 2026-12-02); büyük yazı boyutunda saat satırı ve başlıklar sarar.
+
+## Ödevler (VÖ1) — `/parent/assignments`
+
+Tasarım: ana tuval `ParentAssignments.dc.html` + ortak bileşen `VeliCocukSecici.dc.html`; öneri tuvali `#page-veliodevler` (VÖ1 seçildi, spec `docs/superpowers/specs/2026-12-02-veli-odevler-vo1-design.md`).
+Kod: `pages/parent_assignments_page.dart` (`ParentAssignmentsPage`), gövde `assignments/parent_assignments_view.dart` (`ParentAssignmentsView`), saf mantık `assignments/parent_assignments_logic.dart`, model `domain/child_assignment_item.dart` (+ `data/models/child_assignment_item_mapper.dart`).
+
+- **Açılış:** ödev bildirimi (`/parent/assignments`) ve çocuk detayındaki ödev bağlantısı (`/parent/assignments?child=<id>`). Alt menüde seçili sekme yok. Kabuk `ParentLessonsPage` ile aynıdır (yükleniyor / hata + "Tekrar dene" / onaylı çocuk yoksa "Çocuk bağla" / erişim bitti).
+- **Çocuk seçici:** ortak `ChildAvatarSelector`; yalnız 2 ve üstü onaylı çocukta. Çocuk değişince açık satır ve katlı bölüm sıfırlanır.
+- **Özet kartı:** "Elif'in 9 ödevi" (iyelik eki ünlü uyumuyla; ad yoksa "9 ödev"), 10 px dilimli çubuk — gecikti kırmızı, yapacak lacivert, öğretmende mavi, onaylandı yeşil; genişlik sayıyla orantılı, sıfır olan dilim çizilmez — ve sayı + etiket açıklaması (ekran okuyucu "1 gecikti" diye tek parça okur). Gecikti/yapacak: teslim edilmemiş ve düzeltme istenen ödevler son gün geçmişse gecikti, değilse yapacak.
+- **Gruplar** (boş grup gizli): Gecikti (kırmızı başlık) · Bu hafta (0–3 gün) · Sonra · Tarihsiz · Öğretmende (teslim etti ya da dosyasız bitirdi). Tarihli gruplar son güne göre artan, Tarihsiz verilişe göre, Öğretmende teslime göre en yeni üstte.
+- **Satır:** tarih karosu (gün + ay kısaltması; tarihsizde takvim simgesi; gecikti dolu kırmızı, 0–1 gün açık kırmızı, sonra açık mavi, öğretmende/onaylıda gri), başlık, "Öğretmen · Ders" (profil yoksa satır yok), haplar (Düzeltme istendi, Dosyasız, Onaylandı, puan, Geç teslim), sağda göreli gün ("1 gün geçti", "Bugün", "Yarın", hafta günü, "6 gün var"; öğretmendekilerde teslim günü). Kart 330 px'ten darsa ya da yazı büyükse göreli gün başlığın altına iner.
+- **Yerinde ayrıntı:** satıra dokununca altında açılır, aynı anda tek satır açık. Durum bandı ("Yarın son gün · 27 Kasım Cuma, gün sonuna kadar. Elif henüz teslim etmedi.", "N gün gecikti", "Düzeltme istendi · Elif yeni çözümünü … gün sonuna kadar yükleyecek.", "Teslim etti · öğretmen bakıyor · 25 Kasım 22:40 · dosyayla", "Bitirdi · öğretmen bakıyor · … · dosya eklemeden", "Onaylandı · 85 puan · Ayşe Kaya · 20 Kasım"), açıklama, "Verildi … · Son gün … · Teslim …" satırı, düzeltme istenen ve onaylanan ödevde "Öğretmenin notu · Ayşe Kaya" kutusu.
+- **Onaylananlar:** ayrı kart, varsayılan katlı, sayı rozeti; son 30 gün. Satırlar soluk başlıklı, göreli gün yok.
+- **Boş durum:** "Elif'in henüz ödevi yok · Öğretmeni ödev verdiğinde burada görünür."
+- **Erişilebilirlik:** satır ve Onaylananlar başlığı düğme + açık/kapalı durumu bildirir, en az 44 px; grup başlıkları başlık olarak okunur; 320 px + 1.3 yazı ölçeğinde taşma yok (widget testi).
+- Veri: `ChildDashboard.assignmentItems` (dashboard `assignmentItems`, en çok 60; açık + son 30 gün onaylı; iptal hiç). Salt okunur: dosya, teslim sürümü ve işlem yok. Onay/geri gönderme anı saklanmadığı için tuvaldeki "Düzeltme istendi · {tarih}" tarihi çizilmez; onaylı bandın tarihi puanlama tarihidir (puanlanmadıysa yalnız öğretmen adı). Bilinen sınır: 30 gün ölçütü `puanlama ?? teslim ?? tamamlanma ?? oluşturma` anıdır; puansız onaylanan ve teslimi 30 günden eski bir ödev, onaylandığı an listeden düşer (gerçek çözüm `ApprovedOnUtc` sütunu ister). Yükleme hatasında "Tekrar dene" `?child=` ile gelen çocuğu korur (`ParentCubit` bağlantı tercihini hatırlar; Dersler, Ödemeler ve Ana sayfa için de geçerli).
+
+Güncelleme: 2026-12-03 — Ödevler VÖ1 (spec onayı 2026-12-03).
+Güncelleme: 2026-12-03 — VÖ1 inceleme düzeltmeleri: tekrar denemede `?child=` korunur; İngilizcede "N days late", "1 point", "Saturday, November 28".
 
 ## Ödemeler (ÖM1 + ÖM2 + ÖM5) — `/parent/payments`
 
@@ -158,7 +180,9 @@ Giriş: ana sayfa "Detaylı gelişim" ve Çocuklarım kartı (`extra` = `student
 2. **Çalışma kartı:** seri > 0 ise "N gün seri" hapı; büyük süre = panonun `study.weeklyStudyMinutes` + "son 7 gün".
    - Kıyas: "Önceki haftaların ortalamasından X fazla/az" (fark 5 dk'dan azsa "…ortalamasıyla aynı"). Ortalama
      **biten** haftalardan, **ilk çalışmalı haftadan** itibaren (aradaki boş hafta 0); biten çalışmalı hafta yoksa satır yok.
-   - "Hafta hafta · çubuğa dokun": AN3 `weeklyBuckets` ile son 8 ISO haftası (boş hafta 0). Seçili çubuk lacivert,
+   - "Hafta hafta · çubuğa dokun": AN3 `weeklyBuckets` ile son 8 ISO haftası (boş hafta 0). Dokunma alanı sütunun
+     tamamıdır (aradaki boşluk ve alttaki tarih dahil; 8 hafta yan yana olduğundan 360 px'te ~37 px genişlik, ~134 px
+     yükseklik); ekran okuyucuda her sütun "{9 Kas haftası}, {süre}" adlı, seçilebilir bir düğmedir. Seçili çubuk lacivert,
      içinde bulunulan hafta açık teal + çerçeve, diğerleri teal. Altındaki satır: "{9 Kas} haftası · süre · N oturum · N deneme"
      (içinde bulunulan hafta "Bu hafta (sürüyor)"); deneme paylaşılmıyorsa "· N deneme" yazılmaz.
    - "Son 7 gün derslere göre": panonun `subjectBreakdown`'ı, en çok 4 dilim (`subjectSlices`) + gösterge.
@@ -169,7 +193,8 @@ Giriş: ana sayfa "Detaylı gelişim" ve Çocuklarım kartı (`extra` = `student
    son üç takvim ayı içindeki en yeni ay; değişim hapı aynı dersin bir önceki ayının oranına göre puan farkıdır
    (mobil hesaplar; yanıttaki `delta` hâkimiyet farkıdır, kullanılmaz; fark 0 ise hap yok). Alt satır "Kasım · 4 deneme".
    Sıra: bu ay sonucu olanlar önce, sonra yüzde büyükten küçüğe. Renk: ≥75 yeşil, ≥50 mavi, ≥25 turuncu, altı kırmızı.
-   Son üç ayda denemesi olmayan ders görünmez.
+   Son üç ayda denemesi olmayan ders görünmez. Çalışma paylaşılmıyor ama deneme paylaşılıyorsa rapor durumu bu kartta
+   görünür: yüklenirken gösterge, hatada "Başarı bilgisi yüklenemedi." + "Tekrar dene" (2026-12-03 düzeltme).
 4. **Deneme sonuçları** ("Son N"): panonun `tests.items`'ı (en çok 5, yeniden eskiye) · başlık · "24 Kas Salı" · "78,5 net";
    aynı başlıklı (büyük/küçük harf yok sayılır) daha eski deneme varsa "+4,5 net · öncekine göre" (yeşil/kırmızı).
 5. **Başarı ve denemeler** (yer tutucu): 3 ve 4 hiç yoksa tek kart — deneme kapalıysa "{ad} deneme sonuçlarını seninle
@@ -179,7 +204,8 @@ Giriş: ana sayfa "Detaylı gelişim" ve Çocuklarım kartı (`extra` = `student
    - Ödevler → `/parent/assignments?child=` (rota artık `child` parametresini geçirir) · "2 açık · 7 tamamlandı"
      (açık varsa turuncu) / "Açık ödev yok · 4 tamamlandı" / "Ödev yok".
    - Ödemeler → `/parent/payments?child=` · `parentPaymentOverview` ile "1 gecikmiş · 1.500 ₺ kalan" (kırmızı) /
-     "1.500 ₺ kalan" / "Hepsi ödendi" / "Ödeme kaydı yok".
+     "1.500 ₺ kalan" / "Hepsi ödendi" / "Ödeme kaydı yok". Kalan tüm para birimlerinden toplanır ("1.500 ₺ + 50 USD
+     kalan"); "Hepsi ödendi" yalnız hiçbir birimde kalan ve gecikme yokken yazılır.
 
 - **Çalışma paylaşılmıyorsa** Çalışma kartında yalnız "{ad} çalışma süresini seninle paylaşmıyor." (göz kapalı); "0 dk"
   gibi uydurma değer gösterilmez. İki tür de kapalıysa rapor hiç istenmez.
@@ -189,6 +215,7 @@ Giriş: ana sayfa "Detaylı gelişim" ve Çocuklarım kartı (`extra` = `student
 - Pano yükleme, erişim kapalı (403), hata ve boş durumları önceki gibidir. Metinler tr/en ARB'de (`childDetail_*`, `share_*`).
 
 Güncelleme: 2026-12-03 — Çocuk detayı ÇD1 Gelişim.
+Güncelleme: 2026-12-03 — ÇD1 inceleme düzeltmeleri: ekran okuyucuda Mesaj ve hafta sütunlarının dokunma eylemi, sütunun tamamı dokunma alanı, çalışma gizliyken başarı kartında yükleniyor/hata, ödeme satırında diğer para birimleri, İngilizce tekil/çoğul.
 
 ## P21 Task 3 — Veli katılımı ve panel
 

@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Teachers/**
-updated: 2026-11-16
+updated: 2026-12-03
 ---
 
 # 👨‍🏫 Öğretmen Profili (Teachers) Modülü (M02) — Detaylı Tasarım Dokümanı
@@ -369,3 +369,9 @@ P20 T1 inceleme düzeltmesi: `TeacherRepositoryImpl.getProfile` 404 yanıtını 
 Mobil öğretmen profili GET isteği yalnız `404 teachers.profile_not_found` dönerse boş oluşturma formu açılır. Ağ/500 hatası tekrar deneme ekranıdır. Kullanıcı ad, branş, konum, eğitim, deneyim, ücret/para birimi ve ders biçimini girer; `POST /api/teachers/profiles` idempotency anahtarı taşır. Ücret girişinde Money kuruş ayrıştırması kullanılır; mevcut profil DTO'suna JSON sınırında dönüştürülür. Uydurma profil otomatik kaydedilmez.
 
 Güncelleme: 2026-11-16
+
+## Veli Ödevler VÖ1 — `ITeacherDirectory.GetCardsAsync` (2026-12-03)
+
+`ITeacherDirectory` yeni bir toplu okuma kazandı: `GetCardsAsync(teacherUserIds)` → `TeacherCard(UserId, FullName, Subject)` (Shared.Contracts). Kimlikler tekilleştirilip tek sorguda okunur; profili olmayan kimlik sonuçta yer almaz, boş liste sorgu atmadan boş döner. Tüketici: M09 veli paneli (ödev satırında "Ayşe Kaya · Matematik"). Mevcut `GetDisplayNameAsync` değişmedi.
+
+Güncelleme: 2026-12-03

@@ -5,7 +5,7 @@ tags: [mimari, mobile, flutter]
 authority: code
 code_refs:
   - mobile/lib/**
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # 📱 Mobil Mimari & UI — Flutter
@@ -197,7 +197,7 @@ Takvim istek ve cache anahtarı birlikte UTC gün sınırına normalize edilir (
 (`DeviceTokenRepositoryImpl`), silme `DELETE /api/notifications/device-tokens/{token}`.
 `DevicePlatform` **sayısal** gönderilir (`android=1`, `ios=2`, `web=3`) — backend enum'u JSON'da sayıdır.
 
-**Derin bağlantı (P20 T2):** `app.dart` `PushService.taps` akışını dinler; `mapPushRoute` ile hedefi rol izin tablosundan doğrular. `/scheduling` öğretmende takvim, öğrencide `/student/lessons`, velide `/parent/lessons`; veli ödeme/ödev bildirimleri `/parent/payments` ve `/parent/assignments` özetlerini açar. Sohbet kimliği ve sorgu parametreleri korunur. Boş/bilinmeyen/yetkisiz/dış URL hedefi `/notifications` olur. Bildirim merkezi aynı eşleyiciyi kullanır; hedef yine merkezse yeni kopya açmaz.
+**Derin bağlantı (P20 T2):** `app.dart` `PushService.taps` akışını dinler; `mapPushRoute` ile hedefi rol izin tablosundan doğrular. `/scheduling` öğretmende takvim, öğrencide `/student/lessons`, velide `/parent/lessons`; veli ödeme/ödev bildirimleri `/parent/payments` özetini ve `/parent/assignments` ödev listesini (VÖ1, ayrı `ParentAssignmentsPage`, 2026-12-03) açar. Sohbet kimliği ve sorgu parametreleri korunur. Boş/bilinmeyen/yetkisiz/dış URL hedefi `/notifications` olur. Bildirim merkezi aynı eşleyiciyi kullanır; hedef yine merkezse yeni kopya açmaz.
 
 Oturum geri yüklenirken son dokunma bekletilir; oturum ve ilk frame hazır olunca bir kez açılır. Çıkışta bekleyen hedef temizlenir. Bu, Firebase'e bağımlı olmayan widget akışıyla doğrulanır; gerçek cihaz FCM Q8/P25, ön plan `onMessage` ve sohbet poll P20 T4 ile uygulanmıştır.
 
@@ -739,3 +739,5 @@ Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, 
 Güncelleme: 2026-12-02 — Öğrenci Profil PR2: Öğretmenlerim listesine profilden giriş kalktı (öğretmenler Profil kişi şeridinde).
 
 Güncelleme: 2026-12-02 — §13.19b Plus'a geç PL1 vitrini.
+
+Güncelleme: 2026-12-03 — Veli Ödevler VÖ1: `/parent/assignments` derin bağlantısı ayrı `ParentAssignmentsPage`'i açar.

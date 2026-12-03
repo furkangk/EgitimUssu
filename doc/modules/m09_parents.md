@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Parents/**
-updated: 2026-11-17
+updated: 2026-12-03
 ---
 
 # 👪 M09 — Veli (Parents) Modülü — Detaylı Tasarım Dokümanı
@@ -219,7 +219,9 @@ GET /api/parents/{parentUserId}/children/{studentId}/dashboard
 > - **Öğretmen notları** `IStudentNotesDirectory` (Assignments/M06 `LessonNote`) — yalnız `Visibility ∈ {Student, StudentAndParent}`; **`Private` asla** → `TeacherNotes`.
 > - **Ödeme detay listesi** `IStudentPaymentDigestDirectory` (Payments) — kalem düzeyi (tutar/vade/durum) → `PaymentLines`. Ödemeler ÖM5 (2026-12-03): her satır kaydın en son veli beyanını da taşır (`DeclarationStatus` Declared/Confirmed/Rejected, `DeclaredOnUtc`; beyan yoksa null; hangi veli verdiyse).
 >
-> Yanıt: `ChildDashboardResponse(StudentId, ChildDisplayName, LinkStatus, Study{…,SubjectBreakdown}, Lessons, Assignments, Payments, UpcomingLessons[], LastLesson?, TeacherNotes[], PaymentLines[], UpdatedOnUtc)`.
+> - **Ödev listesi (Veli Ödevler VÖ1, 2026-12-03)** `IParentAssignmentDirectory` (Assignments) + `ITeacherDirectory.GetCardsAsync` (Teachers) → `AssignmentItems` (en çok 60): açık ödevler + son 30 günün onaylıları, iptal asla; her satırda öğretmen adı ve dersi (profil yoksa `null`), puan ve öğretmen geri bildirimi. Çalışma paylaşım ayarından **bağımsızdır** (ödevler öğretmen verisidir); dizin öğrenci profil kimliğiyle (`query.StudentId`) çağrılır; öğrencinin hesabı çözülmese de ödevler görünür. Dosya/teslim sürümü taşınmaz.
+>
+> Yanıt: `ChildDashboardResponse(StudentId, ChildDisplayName, LinkStatus, Study{…,SubjectBreakdown}, Lessons, Assignments, Payments, UpcomingLessons[], LastLesson?, TeacherNotes[], PaymentLines[], UpdatedOnUtc) { AssignmentItems[] }` — `AssignmentItems` init özelliğidir (`ChildAssignmentItemResponse`; konumsal sıra değişmedi).
 
 > **Gizlilik filtresi (Veli V-B, 2026-07-19):** Dashboard'un `study` bölümü öğrencinin paylaşım tercihine uyar. Handler,
 > `KnownStudent` read-model'i ile `StudentId → UserId` çözer ve `IStudentPrivacyDirectory` (Settings uygular) üzerinden
@@ -366,7 +368,8 @@ M06 [ödev teslim tarihi geçti] → AssignmentMissed event
 > Alt menü: **`ParentBottomNav`** (Ana Sayfa / Çocuklar / Bildirim / Profil).
 
 - `parent_lessons_page` (2026-12-02, VD1) — `/parent/lessons?child=`: dashboard'un `upcomingLessons` / `lastLesson` / `teacherNotes` alanlarını (sunucu zaten dönüyordu) sıradaki ders kartı + liste olarak gösterir; backend değişmedi. Ortak çocuk seçici `ChildAvatarSelector` (+ `ChildAvatar`).
-- `parent_home_page` — **onaylı çocuk seçici** + haftalık KPI/çalışma ve ödeme özeti. P20 T2: `ParentHomeSection` ile `/parent/assignments`, `/parent/payments` ilgili gerçek dashboard özetini açar; ayrı yazma/liste API eklenmedi. Mesaj ve ortak bildirim merkezi girişleri aktiftir. [Ekran sözleşmesi](../pages/parent.md).
+- `parent_assignments_page` (2026-12-03, VÖ1) — `/parent/assignments?child=`: dashboard'un `assignmentItems` listesi; özet çubuğu, son güne göre gruplar, yerinde açılan ayrıntı, katlı Onaylananlar. Salt okunur.
+- `parent_home_page` — **onaylı çocuk seçici** + haftalık KPI/çalışma ve ödeme özeti. P20 T2: `ParentHomeSection` ile `/parent/payments` ilgili gerçek dashboard özetini açar (ödev bölümü 2026-12-03'te ayrı sayfaya taşındı); ayrı yazma/liste API eklenmedi. Mesaj ve ortak bildirim merkezi girişleri aktiftir. [Ekran sözleşmesi](../pages/parent.md).
 - `parent_children_page` — satır içi sekiz karakterli davet kodu kartı, Pending/Approved bağlar ve ayrı Rejected/Revoked geçmişi.
 - `parent_child_detail_page` — seçili çocuğun detaylı gelişimi (çalışma / ders / ödev / ödeme).
 - `parent_notifications_page` — bildirim tercihleri switch'leri + kanal seçimi.
@@ -502,3 +505,5 @@ Güncelleme: 2026-12-02 — Veli Ana sayfa VA2 (mobil): dashboard yanıtındaki 
 Güncelleme: 2026-12-03 — Veli Dersler VD1 (mobil): `/parent/lessons` ayrı `ParentLessonsPage`; dashboard'un `upcomingLessons` / `lastLesson` / `teacherNotes` alanları mobilde okunuyor (`ChildUpcomingLesson`, `ChildLastLesson`, `ChildTeacherNote`). `ParentHomeSection.lessons` kaldırıldı. Backend değişikliği yok.
 
 Güncelleme: 2026-12-03 — Veli Ödemeler ÖM1+ÖM2+ÖM5: dashboard `paymentLines` satırlarında yeni `declarationStatus` / `declaredOnUtc` (Shared `ParentPaymentLine` sona varsayılanlı iki alan; Parents kaydı olduğu gibi geçirir, handler değişmedi). Mobil `/parent/payments` yeni görünüm; `?child=<id>` ile çocuk seçili açılır (`ParentCubit.load(preferredStudentId:)`). Ayrıntı: [`doc/pages/parent.md`](../pages/parent.md).
+
+Güncelleme: 2026-12-03 — Veli Ödevler VÖ1: dashboard yanıtına `assignmentItems` (Assignments `IParentAssignmentDirectory` + Teachers `ITeacherDirectory.GetCardsAsync`; en çok 60; açık + son 30 gün onaylı; iptal yok; paylaşım ayarından bağımsız). Mobil `/parent/assignments` ayrı `ParentAssignmentsPage`; `ParentHomeSection.assignments` kaldırıldı. Yeni uç yok.

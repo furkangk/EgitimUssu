@@ -14,7 +14,7 @@ code_refs:
   - mobile/lib/features/membership/presentation/cubit/membership_cubit.dart
   - mobile/lib/shared/widgets/premium_lock.dart
   - tests/Integration/RealMembershipEntitlementTests.cs
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # 💳 Üyelik ve Para Kazanma Modülü (M17) — Detaylı Tasarım Dokümanı
@@ -67,7 +67,9 @@ updated: 2026-12-02
     `IMembershipReader`, `GetMyMembershipQuery` + handler + authorizer.
   - `Membership.Infrastructure/EntitlementDirectory.cs` → aboneliğe bakar; `HasAccess` dönemi açıksa Premium.
     **Fail-safe:** kaynak okunamazsa `LogWarning` + Free (fail-closed değil).
-  - `GET /api/membership/me` (auth) → `{ tier, effectiveUntilUtc, planCode, status, entitlement }`.
+  - `GET /api/membership/me` (auth) → `{ tier, effectiveUntilUtc, planCode, status, entitlement, hasUsedTrial }`.
+    `hasUsedTrial` (2026-12-03): kullanıcı ücretsiz denemeyi daha önce kullandıysa `true` (abonelik kaydının
+    `HasUsedTrial`'ı; kayıt yoksa `false`). Deneme, iptal ve referans komutlarının yanıtı da aynı alanı taşır.
   - **Devralınan kapılar:** `Study/StudyMembershipResolver`, `Students` öğretmen öğrenci limiti
     (`entitlement.MaxStudents`), `Reporting/ReportEntitlementResolver` (PDF), `Parents`
     `ParentNotificationDirectory` (veli bildirim seviyesi). 11 birim testi
@@ -514,3 +516,5 @@ Güncelleme: 2026-11-16
 Güncelleme: 2026-11-28 — Hedef net/puan kapısı yalnız değişen değerde çalışır (M08).
 
 Güncelleme: 2026-12-02 — Mobil vitrin PL1 ("Plus'a geç"); kullanıcıya görünen ad "Plus", seviye/plan kodları `Premium` olarak kaldı. Açık: `GET /me` `HasUsedTrial` döndürmüyor → denemesi bitmiş kullanıcı deneme düğmesini görüp `membership.trial_already_used` alır.
+
+Güncelleme: 2026-12-03 — `GET /me` ve komut yanıtları `hasUsedTrial` taşır; vitrin denemesini kullanmış kullanıcıya deneme düğmesini göstermez (PL1 açığı kapandı).
