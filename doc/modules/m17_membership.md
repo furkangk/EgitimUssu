@@ -14,7 +14,7 @@ code_refs:
   - mobile/lib/features/membership/presentation/cubit/membership_cubit.dart
   - mobile/lib/shared/widgets/premium_lock.dart
   - tests/Integration/RealMembershipEntitlementTests.cs
-updated: 2026-11-16
+updated: 2026-12-02
 ---
 
 # 💳 Üyelik ve Para Kazanma Modülü (M17) — Detaylı Tasarım Dokümanı
@@ -128,7 +128,7 @@ updated: 2026-11-16
   öğretmen öğrenci limiti 5, PDF raporu Premium (402), veli zengin bildirimleri. PRD §9'daki tam
   özellik matrisi (reklam, mesajlaşma limitleri, profil öne çıkarma, streak/motivasyon) hâlâ
   uygulanmadı. **Bu yüzden mobil paywall tablosu PRD §9'un tamamını göstermez**: uygulanmayan
-  satırlar P20 T1’den itibaren paywall’da gösterilmez (bkz. [`../pages/paywall.md`](../pages/paywall.md) §2).
+  satırlar P20 T1’den itibaren paywall’da gösterilmez (bkz. [`../pages/paywall.md`](../pages/paywall.md) §3).
 
 ### ✅ Uçtan uca doğrulanan (P09 Task 7 — **kısmi kapanış**, 2026-09-04)
 
@@ -423,7 +423,7 @@ Ayrıntı: [`../pages/membership.md`](../pages/membership.md) · [`../pages/payw
 
 | Ekran / bileşen | Rota | Durum |
 |-----------------|------|-------|
-| **Paywall** — rol bazlı karşılaştırma, plan kartları, "ilk ay ücretsiz" rozeti, kampanyalar | `/membership/paywall` | 🟡 **kodda** — satın alma düğmesi gizli (P20 T1) (checkout ucu Task 4) |
+| **Plus'a geç (paywall)** — PL1 lacivert vitrin: rolün kapılı hakları, tek deneme düğmesi, yan yana aylık/yıllık fiyat (yıllık kazanç katalogdan), Arkadaşını getir | `/membership/paywall` | 🟡 **kodda** — satın alma yok (checkout ucu Task 4 / P28) |
 | **Üyelik yönetimi** — mevcut plan, dönem bitişi, iptal | `/membership` | 🟡 **kodda** — otomatik yenileme anahtarı yok (`AutoRenew` ne dönülüyor ne değiştirilebiliyor) |
 | **Referans** — kod, kopyala, kaç kişi kullandı | `/membership` içinde bölüm | 🟢 **kodda** |
 | **Kod kullan** — referans/kampanya kodu girişi | `/membership` içinde bölüm | 🟢 **kodda** (kayıt akışına henüz bağlı değil) |
@@ -512,3 +512,5 @@ Paywall ve ortak plan kartlarında işlevsiz satın alma düğmesi ile henüz ka
 Güncelleme: 2026-11-16
 
 Güncelleme: 2026-11-28 — Hedef net/puan kapısı yalnız değişen değerde çalışır (M08).
+
+Güncelleme: 2026-12-02 — Mobil vitrin PL1 ("Plus'a geç"); kullanıcıya görünen ad "Plus", seviye/plan kodları `Premium` olarak kaldı. Açık: `GET /me` `HasUsedTrial` döndürmüyor → denemesi bitmiş kullanıcı deneme düğmesini görüp `membership.trial_already_used` alır.

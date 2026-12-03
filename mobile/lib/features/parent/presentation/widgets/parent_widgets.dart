@@ -10,7 +10,6 @@ import 'package:egitim_ussu_mobile/shared/widgets/s2_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 /// Veli paneline özgü alt navigasyon. Öğretmen [AppBottomNav]'inden ayrıdır çünkü
 /// veli sekmeleri farklıdır (Ana Sayfa · Çocuklar · Bildirimler · Profil).
@@ -231,72 +230,6 @@ class ParentStatusBadge extends StatelessWidget {
           color: color,
           fontWeight: FontWeight.w800,
         ),
-      ),
-    );
-  }
-}
-
-/// Basit haftalık çubuk grafik (fl_chart bağımlılığı olmadan; sağlam & hafif).
-class ParentWeeklyBars extends StatelessWidget {
-  const ParentWeeklyBars({super.key, required this.minutesPerDay});
-
-  final List<int> minutesPerDay;
-
-  @override
-  Widget build(BuildContext context) {
-    final maxMinutes = minutesPerDay.isEmpty
-        ? 1
-        : minutesPerDay.reduce((a, b) => a > b ? a : b);
-    final safeMax = maxMinutes == 0 ? 1 : maxMinutes;
-    return SizedBox(
-      height: 130,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: List<Widget>.generate(7, (index) {
-          final minutes = index < minutesPerDay.length
-              ? minutesPerDay[index]
-              : 0;
-          final ratio = minutes / safeMax;
-          return Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: <Widget>[
-                  Text(
-                    '$minutes',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.textMuted,
-                      fontSize: 9,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Container(
-                    height: (90 * ratio).clamp(4, 90).toDouble(),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: <Color>[AppColors.primary, AppColors.secondary],
-                      ),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    DateFormat.E(
-                      Localizations.localeOf(context).toString(),
-                    ).format(DateTime(2024, 1, 1 + index)),
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.textSecondary,
-                      fontSize: 10,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }),
       ),
     );
   }

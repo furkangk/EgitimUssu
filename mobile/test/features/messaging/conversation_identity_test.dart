@@ -142,7 +142,8 @@ void main() {
         ),
       );
       await tester.tap(find.text('Öğretmene mesaj'));
-      await tester.pump(); await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.text('Deniz'));
       await tester.pumpAndSettle();
       expect(repo.selectedStudent, 'child-2');
@@ -150,6 +151,40 @@ void main() {
       expect(find.text('chat:c-1'), findsOneWidget);
     },
   );
+  // Veli Çocuk detayı ÇD1 (2026-12-03): kimlik satırındaki 44 px "Mesaj" hapı.
+  testWidgets('compact picker: 44 px Mesaj hapı, aynı öğretmen seçimi', (
+    tester,
+  ) async {
+    final repo = PickerRepo()
+      ..teachers = [const StudentTeacher('t-2', 'Deniz')];
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Center(
+            child: TeacherConversationPicker(
+              studentId: 'child-2',
+              repository: repo,
+              compact: true,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final pill = find.byKey(const ValueKey('teacher-picker-compact'));
+    expect(find.text('Mesaj'), findsOneWidget);
+    expect(find.text('Öğretmene mesaj'), findsNothing);
+    expect(tester.getSize(pill).height, 44);
+    expect(find.bySemanticsLabel('Öğretmene mesaj'), findsOneWidget);
+
+    await tester.tap(pill);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Deniz'), findsOneWidget);
+  });
   test(
     'relationship ended 403 immediately closes retry and preserves failed body',
     () async {

@@ -4,7 +4,7 @@ summary: "Öğrenci ekranlarının UX/UI vizyonu — günlük kullanım, hız, m
 tags: [rol, ogrenci, ux, tasarim]
 status: "🟡"
 authority: derived
-updated: 2026-11-29
+updated: 2026-12-02
 ---
 
 # 🎓 Öğrenci Deneyimi (Student UX) — EğitimÜssü
@@ -291,8 +291,8 @@ Her hedef **Progress Bar** ile gösterilecektir.
 > açıklama ("Bugün 15 dk kaldı", "Son deneme 26 net · 4 net kaldı") ve oranla. Aylık ve üniversite hedefi backend'i
 > olmadığı için gösterilmez. Kalem kartı **yerinde** açar (−/+ adımlayıcı, ipucu, Vazgeç / Kaydet; aynı anda tek kart);
 > ayrı form sayfası yoktur, eski `/study/goals` buraya yönlenir. Günlük ipucu motivasyonu somutlaştırır: "Günün
-> seriye sayılması için en az 36 dk çalışman gerekir." Net hedefi Premium'dur; ücretsiz üyede kilit hapı ve
-> "Premium'a geç" görünür. Altta "Kimler görebilir?" kartıyla veli ve öğretmen paylaşımı aynı sayfadan yönetilir.
+> seriye sayılması için en az 36 dk çalışman gerekir." Net hedefi Plus'a özeldir; ücretsiz üyede kilit hapı ve
+> "Plus'a geç" görünür. Altta "Kimler görebilir?" kartıyla veli ve öğretmen paylaşımı aynı sayfadan yönetilir.
 > Ayrıntı: [`../pages/study_student.md`](../pages/study_student.md).
 
 ---
@@ -442,3 +442,5 @@ Güncelleme: 2026-11-28 — Derslerim D3-A düzeni ve ders formu v2 (§9a).
 Güncelleme: 2026-11-28 — §9 Hedefler kod gerçeği (H1 yerinde düzenleme, Premium net kilidi, paylaşım kartı); Profil menüsü bağlantıları güncel rotalara düzeltildi.
 
 Güncelleme: 2026-12-02 — Profil PR2: hedef kartı + öğretmen/veli şeridi (bekleyen veli talebi profilde onaylanır) + 2×2 ayar karoları; istatistik karoları ve Hedef ekle satırı kaldırıldı.
+
+Güncelleme: 2026-12-02 — Hedefler net kilidi metni "Plus" (ürün adı Premium → Plus).

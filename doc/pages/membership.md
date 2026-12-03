@@ -10,7 +10,7 @@ code_refs:
   - mobile/lib/features/membership/domain/membership_contracts.dart
   - mobile/lib/features/membership/data/repositories/membership_repository_impl.dart
   - mobile/lib/features/membership/presentation/widgets/membership_widgets.dart
-updated: 2026-11-16
+updated: 2026-12-02
 ---
 
 # Üyelik
@@ -18,7 +18,7 @@ updated: 2026-11-16
 > **Route:** `/membership` · **Feature:** `membership` · **Veri:** 🟢 `/api/membership`
 > **Giriş:** `/more` → "Uyelik" satırı (P05'te "Yakında" pasifti, P09 Task 6'da aktifleşti — D-15)
 > **State:** `MembershipCubit` — **uygulama kökünde** (`app/app.dart`) tek örnek olarak sağlanır
-> **Güncelleme:** 2026-11-15
+> **Güncelleme:** 2026-12-02
 
 ---
 
@@ -35,9 +35,9 @@ Cubit oturum değiştiğinde `AuthCubit` dinleyicisinden tazelenir
 
 | Bölüm | Kaynak | Not |
 |-------|--------|-----|
-| Durum kartı | `GET /me` | Seviye rozeti, başlık (`Ücretsiz` / `Deneme sürüyor` / `Premium aktif` / `İptal edildi`), dönem sonu, plan kodu, öğrenci limiti |
-| Eylem | — | Free → "Premium'a geç" (`/membership/paywall`); Premium → "Planları gör" + "Aboneliği iptal et" |
-| Referans kodun | `GET /referral-code` | Kod, kopyala düğmesi (`Clipboard`), ödül ayı, kaç kişi kullandı |
+| Durum kartı | `GET /me` | Seviye rozeti (`Ücretsiz` / `Plus`), başlık (`Ücretsiz üyelik` / `Ücretsiz deneme sürüyor` / `Plus üyelik aktif` / `Abonelik iptal edildi`), dönem sonu, plan kodu, öğrenci limiti |
+| Eylem | — | Free → "Plus'a geç"; Plus → "Planları gör" + "Aboneliği iptal et". İkisi de `/membership/paywall?from=membership` iter: vitrindeki "Üyeliğini yönet" / "Arkadaşını getir" buraya **geri döner** (ikinci Üyelik kopyası itilmez — [`paywall.md`](paywall.md) §2) |
+| Referans kodun | `GET /referral-code` | Kod, kopyala düğmesi (`Clipboard`), ödül ayı ("… 1 ay Plus yazılır"), kaç kişi kullandı |
 | Kod kullan | `POST /referral/redeem` | Girilen kod **büyük harfe** çevrilip gönderilir; boş kod sunucuya hiç gitmez |
 
 ## 3. Kritik davranışlar (sunucu kuralının mobil karşılığı)
@@ -73,3 +73,5 @@ Mevcut üyelik/iptal/referans davranışları korunur. Paywall’a gidildiğinde
 Güncelleme: 2026-11-16
 
 *Güncelleme: 2026-11-26 — `AppBar`/`AppPageHeader`/özel geri düğmesi yerine ortak `RoleScaffold` başlığı; uygulama içi geri düğmesi yok (sistem geri).*
+
+*Güncelleme: 2026-12-02 — Ad "Premium" → "Plus" (rozet, başlık, "Plus'a geç", referans metni; sunucu seviyesi `Premium` değişmedi). Plus'a geç vitrini PL1'e geçti; Üyelik düğmeleri vitrini `?from=membership` ile açar.*

@@ -98,11 +98,10 @@ bayrağı da `true` döndürür, bu yüzden değişiklik yoktur.
 
 ## 3. Veli çocuk detayındaki gelişim bölümü
 
-`parent_child_detail_page.dart` içindeki `_ChildProgressSection` aynı iki grafiği (`WeeklyStudyBarChart`,
-`SubjectNetChart`) `StudentReportCubit` ile çizer. Yetki onaylı veli bağıyla, gizlilik öğrencinin ayarıyla
-sunucuda uygulanır. Hangi türün paylaşıldığı veli panosundan (`study.isShared`, `tests.isShared`) gelir:
-çalışma kapalıysa "Bireysel çalışma" + "Haftalık çalışma" yerine tek `NotSharedCard`, deneme kapalıysa
-"Ders bazlı net" + "Deneme sonuçları" yerine tek `NotSharedCard` görünür; kapalı tür için grafik hiç çizilmez.
+Veli çocuk detayı ÇD1 (2026-12-03) bu grafikleri artık kullanmaz. Aynı rapor uçlarını `StudentReportCubit` ile
+AN3'ün saf mantığından (`weeklyBuckets`, `subjectTrends`) okur: 8 haftalık dokunulabilir çubuk ve derslere göre net
+oranı (önceki aya göre fark mobilde, `delta` kullanılmaz). Yetki onaylı veli bağıyla, gizlilik öğrencinin ayarıyla
+sunucuda uygulanır; kapalı tür için hiçbir değer gösterilmez. Ayrıntı: [`parent.md`](parent.md) "Çocuk detayı (ÇD1)".
 
 ## İlgili
 - Modül: [`../modules/m14_reporting.md`](../modules/m14_reporting.md) · [`../modules/m10_progress_tracking.md`](../modules/m10_progress_tracking.md)
@@ -118,3 +117,5 @@ sunucuda uygulanır. Hangi türün paylaşıldığı veli panosundan (`study.isS
 *Güncelleme: 2026-11-28 — PDF indirme artık güncel paylaşımı da denetler: öğrenci bir paylaşım anahtarını kapatırsa (paylaşımı yalnız öğrenci yönetir) o bölümü içeren daha önce üretilmiş PDF indirilemez (403 `reporting.report_not_shared`, "Bu rapor artık paylaşılmıyor."); yeni rapor üretmek gerekir.*
 
 *Güncelleme: 2026-12-02 — §2 Çalışma analizi AN3 "Grafik ve eğilim": tek grafik (Süre / Çalışma / Test, 8 hafta / 6 ay, sütuna dokununca ortalamaya fark), derslerde önceki aya göre net oranı (fark iki ayın oranından, `delta` kullanılmaz), tek satır PDF; sayfa `from` ile son 6 ayı yükler; `403` artık Plus kilidi değil hata.*
+
+*Güncelleme: 2026-12-03 — §3 veli çocuk detayı ÇD1: grafik bileşenleri yerine AN3 mantığıyla 8 hafta + net oranı.*

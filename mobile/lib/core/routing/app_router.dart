@@ -27,9 +27,11 @@ import 'package:egitim_ussu_mobile/features/more/presentation/pages/account_info
 import 'package:egitim_ussu_mobile/features/more/presentation/pages/device_sessions_page.dart';
 import 'package:egitim_ussu_mobile/features/more/presentation/pages/more_page.dart';
 import 'package:egitim_ussu_mobile/features/notifications/presentation/pages/notifications_page.dart';
+import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_add_child_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_child_detail_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_children_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_home_page.dart';
+import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_lessons_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_notifications_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/parent_profile_page.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/pages/student_parents_page.dart';
@@ -340,7 +342,10 @@ class AppRouter {
         ),
         GoRoute(
           path: '/membership/paywall',
-          builder: (context, state) => const PaywallPage(),
+          // Üyelik ekranından açılırsa geri döner, ikinci Üyelik kopyası itilmez.
+          builder: (context, state) => PaywallPage(
+            fromMembership: state.uri.queryParameters['from'] == 'membership',
+          ),
         ),
         // D-08 (M16): Gelen kutusu + sohbet. Sohbet rotası push bildiriminin
         // `route` alanıyla birebir aynıdır (`/messages/{conversationId}`), böylece
@@ -527,18 +532,23 @@ class AppRouter {
         ),
         GoRoute(
           path: '/parent/assignments',
-          builder: (context, state) =>
-              const ParentHomePage(section: ParentHomeSection.assignments),
+          builder: (context, state) => ParentHomePage(
+            section: ParentHomeSection.assignments,
+            initialChildId: state.uri.queryParameters['child'],
+          ),
         ),
         GoRoute(
           path: '/parent/payments',
-          builder: (context, state) =>
-              const ParentHomePage(section: ParentHomeSection.payments),
+          builder: (context, state) => ParentHomePage(
+            section: ParentHomeSection.payments,
+            initialChildId: state.uri.queryParameters['child'],
+          ),
         ),
         GoRoute(
           path: '/parent/lessons',
-          builder: (context, state) =>
-              const ParentHomePage(section: ParentHomeSection.lessons),
+          builder: (context, state) => ParentLessonsPage(
+            initialChildId: state.uri.queryParameters['child'],
+          ),
         ),
         // Veli (Parent) paneli
         GoRoute(
@@ -548,6 +558,10 @@ class AppRouter {
         GoRoute(
           path: '/parent/children',
           builder: (context, state) => const ParentChildrenPage(),
+        ),
+        GoRoute(
+          path: '/parent/children/add',
+          builder: (context, state) => const ParentAddChildPage(),
         ),
         GoRoute(
           path: '/parent/notifications',

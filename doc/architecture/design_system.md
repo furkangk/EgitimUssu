@@ -3,7 +3,7 @@ title: "Tasarım Sistemi (Design System) — Platformlar Arası"
 summary: "Mobil ve web için ortak görsel dil: renk, tipografi, spacing, radius, gölge token'ları + Atomic/Bileşen Tabanlı Design ilkeleri"
 tags: [mimari, tasarim-sistemi, design-tokens]
 authority: derived
-updated: 2026-11-29
+updated: 2026-12-02
 ---
 
 # 🎨 Tasarım Sistemi (Design System) — Platformlar Arası
@@ -49,7 +49,7 @@ Faz 0.6 hedefi olan "UI tasarım sistemi ve bileşen kütüphanesi" doğrultusun
 | `primaryDark` | `#061F3A` | `0xFF061F3A` | Basılı/koyu varyant |
 | `primaryLight` | `#EAF2FB` | `0xFFEAF2FB` | Hafif arka plan, bilgi kartı |
 | `secondary` / `accentBlue` | `#3D8BFF` | `0xFF3D8BFF` | İkincil vurgu, link |
-| `accentGreen` | `#20B486` | `0xFF20B486` | Başarı, tamamlandı, ödeme alındı, devam oranı |
+| `accentGreen` | `#20B486` | `0xFF20B486` | Başarı, tamamlandı, ödeme alındı, devam oranı. **Tek istisna:** "Plus'a geç" lacivert vitrin kartındaki ana eylem (yeşil zemin + `primary` yazı, 52px, radius 14) — lacivert zeminde `primary` düğme görünmediği için; başka yerde ana buton `primary` kalır |
 | `accentOrange` | `#FFA726` | `0xFFFFA726` | Uyarı, yaklaşan ders, bekleyen ödeme, streak |
 | `accentRed` | `#FF5A5F` | `0xFFFF5A5F` | Hata, geciken ödev, iptal, durdur |
 | `accentTeal` | `#20A4A9` | `0xFF20A4A9` | Çalışma süresi grafikleri, motivasyon |
@@ -191,3 +191,5 @@ Tüm kart/sheet/panel **bu tek token'ı** kullanır; ekran başına ayrı `BoxSh
 - PDF s.28/29/51/55'teki planlanan veya kaldırılmış özellikler (uzun vadeli hedef, satın alma, sahte hesap/2FA satırları), s.42 davet girişi ve s.46–48 sohbet adları yalnız görsel gerekçeyle uygulanmadı. Mevcut P21/P28 işlev kapsamları korunur.
 
 Güncelleme: 2026-11-16
+
+Güncelleme: 2026-12-02 — `accentGreen` satırına "Plus'a geç" vitrin CTA istisnası (PL1).

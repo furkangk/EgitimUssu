@@ -104,22 +104,23 @@ void main() {
   });
 
   for (final entry in {
-    'payments': 'Ödeme özeti',
+    'payments': 'Ödenecek',
     'assignments': 'Ödev özeti',
-    'lessons': 'Ders özeti',
+    'lessons': 'Planlanmış ders yok',
   }.entries) {
     testWidgets(
       'parent ${entry.key} route opens the matching real child summary',
       (tester) async {
         await pumpParent(tester, '/parent/${entry.key}');
         expect(find.text(entry.value), findsOneWidget);
-        expect(find.text('Ada'), findsOneWidget);
-        expect(find.text('Haftalık çalışma'), findsNothing);
+        // Tek onaylı çocukta ortak seçici (S2) çizilmez.
+        expect(find.text('Ada'), findsNothing);
+        expect(find.text('Detaylı gelişim'), findsNothing);
         if (entry.key == 'payments') {
-          expect(find.text('500,00 TRY'), findsOneWidget);
+          // Ödemeler ÖM1: kalan tutar sunucu özetinden (500,00 TRY).
+          expect(find.text('500 ₺'), findsOneWidget);
         }
         if (entry.key == 'assignments') expect(find.text('5'), findsOneWidget);
-        if (entry.key == 'lessons') expect(find.text('6'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -130,7 +131,7 @@ void main() {
       await tester.tap(find.text('Ana Sayfa'));
       await tester.pumpAndSettle();
       expect(app.router.state.uri.path, '/parent');
-      expect(find.text('Haftalık çalışma'), findsOneWidget);
+      expect(find.text('Detaylı gelişim'), findsOneWidget);
     });
   }
   testWidgets(
@@ -170,9 +171,34 @@ void main() {
       );
       await pumpParent(tester, '/parent/payments');
       expect(find.text('Henüz onaylı çocuk yok'), findsOneWidget);
-      expect(find.text('500,00 TRY'), findsNothing);
+      expect(find.text('500 ₺'), findsNothing);
     },
   );
+  // Veli Çocuk detayı ÇD1 (2026-12-03): "Ödevler" bağlantısı aynı çocuğu seçili açar.
+  testWidgets('/parent/assignments?child= ikinci çocuğun panosunu açar', (
+    tester,
+  ) async {
+    await injector.unregister<ParentRepository>();
+    final parents = FakeParentRepository(
+      children: [
+        for (final (id, name) in [('ada', 'Ada'), ('can', 'Can')])
+          ChildLink(
+            id: 'link-$id',
+            parentUserId: 'test-user',
+            studentId: id,
+            status: 'Approved',
+            isPrimaryContact: true,
+            requestedOnUtc: DateTime.utc(2026),
+            childDisplayName: name,
+          ),
+      ],
+    );
+    injector.registerSingleton<ParentRepository>(parents);
+
+    await pumpParent(tester, '/parent/assignments?child=can');
+
+    expect(parents.dashboardRequests, <String>['can']);
+  });
 }
 
 Future<AppRouter> pumpParent(WidgetTester tester, String location) async {

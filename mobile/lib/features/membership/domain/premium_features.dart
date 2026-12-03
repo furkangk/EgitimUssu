@@ -1,104 +1,61 @@
-// PRD §9 (Free vs. Premium) tablosunun mobil karşılığı.
+// PRD §9 (Free vs. Plus) farklarının mobil karşılığı — "Plus'a geç" vitrini (PL1).
 //
 // ⚠️ **Kod gerçeği esastır** (kök `CLAUDE.md`). Bu liste PRD §9'un tamamını değil, sunucunun
-// **bugün gerçekten uyguladığı** farkları taşır. Gerekçe: uygulanmayan bir kısıtlamayı paywall'da
-// "Premium'a özel" diye satmak, kullanıcıya zaten bedava kullandığı şeyi satmaktır.
+// **bugün gerçekten uyguladığı** farkları taşır. Gerekçe: uygulanmayan bir kısıtlamayı vitrinde
+// "Plus'a özel" diye satmak, kullanıcıya zaten bedava kullandığı şeyi satmaktır.
 //
 // Bugün uygulanan kapılar ve yerleri:
 // - `Entitlement.MaxStudents`  → `Students/Application/StudentProfileFeatures.cs` (409)
-// - `Entitlement.PdfReports`   → `Reporting/Application/StudentReportFeatures.cs` (402)
+// - `Entitlement.PdfReports`   → `Reporting/Application/StudentReportFeatures.cs` (402; rol
+//   bakmaksızın kullanıcı başına — öğretmenin öğrenci raporu ve öğrencinin kendi raporu)
 // - `PremiumFeature.TargetTracking` → `Study/Application/StudyProgressFeatures.cs` (402)
 // - `MembershipGate.HistoryWindowDays` → Study geçmiş/test/net sorguları (Free = son 30 gün)
-// - `Entitlement.RichNotifications` → `Parents/Infrastructure/ParentNotificationDirectory.cs`
+// - Veli bildirimleri → `Notifications/Infrastructure` (haftalık özet, ödev, ders/ödeme
+//   işleyicileri yalnız Premium veliye yazar)
 //
-// PRD §9'un kalan satırları [premiumRoadmap]'te "yakında" olarak durur; kapı geldiğinde
-// (reklamlar P09 Task 5, gelir/boş zaman analizi ve profil öne çıkarma P11-P12) buraya taşınır.
+// Ürün adı kullanıcıya "Plus"tur; sunucudaki seviye değeri (`Premium`) değişmez.
 
-/// Paywall karşılaştırma tablosunun bir satırı.
-class PremiumFeatureRow {
-  const PremiumFeatureRow({
-    required this.title,
-    required this.free,
-    required this.premium,
-  });
+/// Vitrinde listelenen, bugün sunucuda kapılı tek bir Plus hakkı.
+enum PremiumBenefit {
+  /// Öğretmen: bağlanabilecek öğrenci sınırı kalkar.
+  unlimitedStudents,
 
-  final String title;
+  /// Öğretmen: öğrencinin PDF gelişim raporu.
+  pdfStudentReport,
 
-  /// Free kullanıcının bugün sahip olduğu değer ("Son 30 gün", "5 öğrenci", "—").
-  final String free;
+  /// Öğrenci: 30 günden eski çalışma ve deneme kayıtları.
+  fullHistory,
 
-  /// Premium kullanıcının değeri.
-  final String premium;
+  /// Öğrenci: hedef net takibi.
+  targetTracking,
+
+  /// Öğrenci: kendi PDF gelişim raporu.
+  pdfProgressReport,
+
+  /// Veli: haftalık gelişim özeti bildirimi.
+  weeklySummary,
+
+  /// Veli: yeni ödev ve teslim edilmeyen ödev uyarıları.
+  assignmentAlerts,
+
+  /// Veli: biten ders, ödeme ve geciken ödeme bildirimleri.
+  lessonPaymentAlerts,
 }
 
-/// Rolün bugün gerçekten farklılaşan hakları.
-List<PremiumFeatureRow> premiumFeaturesFor(String role, {int? freeMaxStudents}) {
-  switch (role) {
-    case 'Student':
-      return const <PremiumFeatureRow>[
-        PremiumFeatureRow(
-          title: 'Çalışma ve deneme geçmişi',
-          free: 'Son 30 gün',
-          premium: 'Sınırsız',
-        ),
-        PremiumFeatureRow(
-          title: 'Hedef net / puan takibi',
-          free: '—',
-          premium: 'Açık',
-        ),
-      ];
-    case 'Parent':
-      return const <PremiumFeatureRow>[
-        PremiumFeatureRow(
-          title: 'Zengin bildirimler',
-          free: 'Temel',
-          premium: 'Haftalık özet + ödev/ödeme uyarıları',
-        ),
-      ];
-    default:
-      return <PremiumFeatureRow>[
-        PremiumFeatureRow(
-          title: 'Bağlanabilecek öğrenci',
-          free: '${freeMaxStudents ?? 5} öğrenci',
-          premium: 'Sınırsız',
-        ),
-        const PremiumFeatureRow(
-          title: 'PDF öğrenci raporu',
-          free: '—',
-          premium: 'Açık',
-        ),
-      ];
-  }
-}
-
-/// PRD §9'un henüz kapısı yazılmamış vaatleri — paywall'da açıkça "yakında" olarak gösterilir.
-List<String> premiumRoadmapFor(String role) {
-  switch (role) {
-    case 'Student':
-      return const <String>[
-        'Reklamsız kullanım',
-        'Motivasyon ve rozet sistemi',
-        'Detaylı haftalık/aylık analiz',
-      ];
-    case 'Parent':
-      return const <String>[
-        'Reklamsız kullanım',
-        'Detaylı gelişim grafikleri',
-        'Haftalık veli raporu',
-      ];
-    default:
-      return const <String>[
-        'Reklamsız kullanım',
-        'Gelir analizi ve geciken ödeme listesi',
-        'Boş zaman analizi',
-        'İlanda profil öne çıkarma',
-      ];
-  }
-}
-
-/// Rolün insan okunur adı (paywall başlığı için).
-String membershipRoleLabel(String role) => switch (role) {
-  'Student' => 'Öğrenci',
-  'Parent' => 'Veli',
-  _ => 'Öğretmen',
+/// Rolün bugün gerçekten farklılaşan hakları, vitrindeki sırasıyla.
+List<PremiumBenefit> premiumBenefitsFor(String role) => switch (role) {
+  'Student' => const <PremiumBenefit>[
+    PremiumBenefit.fullHistory,
+    PremiumBenefit.targetTracking,
+    PremiumBenefit.pdfProgressReport,
+  ],
+  'Parent' => const <PremiumBenefit>[
+    PremiumBenefit.weeklySummary,
+    PremiumBenefit.assignmentAlerts,
+    PremiumBenefit.lessonPaymentAlerts,
+  ],
+  _ => const <PremiumBenefit>[
+    PremiumBenefit.unlimitedStudents,
+    PremiumBenefit.pdfStudentReport,
+  ],
 };

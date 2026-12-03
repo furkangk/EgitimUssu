@@ -3,7 +3,7 @@ title: "UX Kuralları"
 summary: "Tüm ekranlarda geçerli UX kararları, etkileşim ilkeleri ve navigasyon kuralları; rol bazlı öncelikler"
 tags: [mimari, ux, navigasyon]
 authority: derived
-updated: 2026-11-29
+updated: 2026-12-02
 ---
 
 # 📐 UX Kuralları — EğitimÜssü
@@ -36,7 +36,7 @@ Her rol için öncelik farklıdır — ekran tasarımı bunu yansıtır:
 
 - **Bottom Navigation:** Maksimum 5 sekme. Aktif sekme `primary (#082B4F)` (dolu ikon + üstte çizgi, arka plan hapı yok), pasif `navInactive`; ayrıntı §Alt menü (S2).
 - **Stack derinliği:** 3 seviyeyi geçme — Ana → Liste → Detay.
-- **Başlık ve geri:** Giriş/kayıt dışındaki her ekran `RoleScaffold` ile ortak lacivert rol başlığını (1D) çizer; itilen (alt) ekranlarda da `AppBar` yoktur. **Uygulama içi geri düğmesi yoktur** — geri dönüş yalnız sistem geri tuşu/hareketiyle olur. Sayfa adı görünür metin değil `semanticTitle`'dır (ekran okuyucu); AppBar eylemleri başlıktaki en fazla 2 `RoleHeaderAction`'a, `TabBar` gibi `bottom` öğeleri gövdenin üstüne taşınır. Program kabuğundaki alt sayfalar (`/payment-declarations`, `/lesson-requests`) başlığı kabuktan alır. **Sistem geri asla engellenmez:** başlıklı ekranlarda `PopScope(canPop: false)`/`WillPopScope` kullanılmaz — iOS'ta `canPop: false` kenardan kaydırmayı kapatır ve geri düğmesi olmadığından kullanıcı ekranda kalır. Ekrandan çağırana bilgi taşımak gerekiyorsa pop sonucu yerine çağıran `await context.push(...)` sonrasında kendini yeniler (örn. Ders Detayı → dersler listesi/pano/takvim, Kronometre → Çalışma ana sayfası, öğretmen ayrıntısı/"Öğretmen ekle" → Öğretmenlerim). İşlem sürerken de geri engellenmez: öğrencinin kodla katılımı artık tam sayfa formdur (`/student/teacher/join`), kaydederken geri gidilirse sonuç yok sayılır ve liste yine yenilenir. Başlıktaki zil (`/notifications`), veli Mesajlar (`/messages`) ve öğretmen avatarı (`/teacher-profile`) hedef ekran zaten açıksa aynı sayfanın ikinci kopyasını itmez. Durum çubuğu: `RoleScaffold` lacivert başlıkta açık ikon verir; uygulama kökü (`MaterialApp.builder`) koyu ikonu varsayılan yapar, böylece başlıksız açık zeminli ekranlarda (giriş/karşılama/kayıt, tam ekran formlar) ikonlar görünür kalır.
+- **Başlık ve geri:** Giriş/kayıt dışındaki her ekran `RoleScaffold` ile ortak lacivert rol başlığını (1D) çizer; itilen (alt) ekranlarda da `AppBar` yoktur. **Uygulama içi geri düğmesi yoktur** — geri dönüş yalnız sistem geri tuşu/hareketiyle olur. Sayfa adı görünür metin değil `semanticTitle`'dır (ekran okuyucu); AppBar eylemleri başlıktaki en fazla 2 `RoleHeaderAction`'a, `TabBar` gibi `bottom` öğeleri gövdenin üstüne taşınır. Program kabuğundaki alt sayfalar (`/payment-declarations`, `/lesson-requests`) başlığı kabuktan alır. **Sistem geri asla engellenmez:** başlıklı ekranlarda `PopScope(canPop: false)`/`WillPopScope` kullanılmaz — iOS'ta `canPop: false` kenardan kaydırmayı kapatır ve geri düğmesi olmadığından kullanıcı ekranda kalır. Ekrandan çağırana bilgi taşımak gerekiyorsa pop sonucu yerine çağıran `await context.push(...)` sonrasında kendini yeniler (örn. Ders Detayı → dersler listesi/pano/takvim, Kronometre → Çalışma ana sayfası, öğretmen ayrıntısı/"Öğretmen ekle" → Öğretmenlerim, veli "Çocuk ekle" `/parent/children/add` → Çocuklarım). İşlem sürerken de geri engellenmez: öğrencinin kodla katılımı artık tam sayfa formdur (`/student/teacher/join`), kaydederken geri gidilirse sonuç yok sayılır ve liste yine yenilenir. Başlıktaki zil (`/notifications`), veli Mesajlar (`/messages`) ve öğretmen avatarı (`/teacher-profile`) hedef ekran zaten açıksa aynı sayfanın ikinci kopyasını itmez. **İki ekran birbirine bağlıysa döngü kurulmaz:** Üyelik → "Plus'a geç" `/membership/paywall?from=membership` iter; vitrindeki "Üyeliğini yönet" / "Arkadaşını getir" bu durumda `pop` ile geri döner, başka yerden (kilit kartı) açılmışsa `/membership`'i iter. Durum çubuğu: `RoleScaffold` lacivert başlıkta açık ikon verir; uygulama kökü (`MaterialApp.builder`) koyu ikonu varsayılan yapar, böylece başlıksız açık zeminli ekranlarda (giriş/karşılama/kayıt, tam ekran formlar) ikonlar görünür kalır.
 - **Modal / Bottom Sheet:** Yıkıcı işlemler (silme, iptal) modal'da onaylanır. Sheet üst köşe radius: 24.
 - **Tab geçişi:** Sekme değişiminde scroll pozisyonu sıfırlanmaz.
 - **Deep link:** Kayıtlı rota, rol izin tablosuna göre açılır. Yetkisiz alan rolün ana ekranına döner; bilinmeyen adres “Sayfa bulunamadı” ve ana sayfa düğmesi gösterir.
@@ -289,6 +289,7 @@ Güncelleme: 2026-11-29
 - **Ücretsiz üyelikte 30 gün:** liste son 30 günle sınırlı olduğu için "hiç test girmedin" denmez; "son 30 günde test yok" denir ve 30 gün notu + Plus bağlantısı gösterilir. Not yalnız üyelik gerçekten yüklenmiş ve ücretsizse çıkar.
 - **Dar ekran / büyük yazı:** ders adı ile süre iki satıra iner, iki eylem alt alta dizilir, grafik 44px aralıkla sığan en yeni sonuçları çizer (360 genişlikten itibaren altı sonucun tamamı).
 
+Güncelleme: 2026-12-02 — Çocuklarım ÇK1: veli "Çocuk ekle" tam sayfa itilen rota (`/parent/children/add`); dönüşte Çocuklarım koşulsuz yenilenir.
 Güncelleme: 2026-11-28 — Öğretmenlerim Ö1: kodla katıl diyaloğundaki `canPop: !saving` istisnası kalktı; öğretmen ayrıntısı ve "Öğretmen ekle" tam sayfa itilen rotalar, dönüşte liste yenilenir.
 
 Güncelleme: 2026-11-28 — §3: kendiliğinden kaydeden tam ekran yazma sayfası (Notlarım N2).
@@ -331,3 +332,5 @@ Güncelleme: 2026-11-28
 Kısa bir değer (hedef süre, hedef net) ayrı form sayfasında değil, kartın kendisinde düzenlenir: kalem kartı açar, kartın kalemi ve ilerleme satırı gizlenir, altında −/+ adımlayıcı (sınırda düğme pasif; değer elle yazılmaz), ipucu ve iki sütun Vazgeç / Kaydet görünür. Sayfada aynı anda tek düzenleyici açıktır; başka bir kalem açık olanı kaydetmeden kapatır, Vazgeç hiçbir şey değiştirmez. Kaydet sürerken düğmeler pasiftir. Başarı koyu bildirimle (tasarım onaylı `textPrimary` zemin, ortalı metin) söylenir ve kart kapanır; hata kırmızı bildirimle söylenir, düzenleyici ve taslak açık kalır. Kayıt isteği düzenlenmeyen alanları kayıtlı değerleriyle aynen gönderir.
 
 Güncelleme: 2026-11-28
+
+Güncelleme: 2026-12-02 — §2: birbirine bağlı iki ekranda döngü kurulmaz (Üyelik ↔ Plus'a geç, `?from=membership` → pop).

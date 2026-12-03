@@ -112,12 +112,18 @@ class ChildProgressSummary {
     required this.openAssignmentCount,
     required this.weeklyStudyMinutes,
     this.lastLessonCompletedAtUtc,
+    this.isStudyShared = false,
   });
 
   final int completedLessonCount;
   final int openAssignmentCount;
+
+  /// Son 7 günün çalışma dakikası; [isStudyShared] `false` ise 0'dır.
   final int weeklyStudyMinutes;
   final DateTime? lastLessonCompletedAtUtc;
+
+  /// Öğrenci çalışma verisini veliyle paylaşıyor mu (sunucu göndermezse kapalı).
+  final bool isStudyShared;
 }
 
 class ChildDashboard {
@@ -131,9 +137,21 @@ class ChildDashboard {
     this.tests = const ChildTests(isShared: false, items: <ChildTestItem>[]),
     this.paymentSummaries = const [],
     this.paymentLines = const [],
+    this.upcomingLessons = const <ChildUpcomingLesson>[],
+    this.lastLesson,
+    this.teacherNotes = const <ChildTeacherNote>[],
     this.childDisplayName,
     this.updatedOnUtc,
   });
+
+  /// Yaklaşan öğretmen dersleri (sunucu en çok 5 döner, en yakın önce).
+  final List<ChildUpcomingLesson> upcomingLessons;
+
+  /// Son tamamlanan ders; hiç ders bitmediyse null.
+  final ChildLastLesson? lastLesson;
+
+  /// Veliye görünür öğretmen notları (en yeni önce).
+  final List<ChildTeacherNote> teacherNotes;
 
   final String studentId;
   final String? childDisplayName;
@@ -148,6 +166,47 @@ class ChildDashboard {
   final List<PaymentSummary> paymentSummaries;
   final List<ParentPaymentLine> paymentLines;
   final DateTime? updatedOnUtc;
+}
+
+/// Çocuğun yaklaşan bir öğretmen dersi (Dersler sayfası VD1).
+class ChildUpcomingLesson {
+  const ChildUpcomingLesson({
+    required this.id,
+    required this.subject,
+    required this.startAtUtc,
+    required this.endAtUtc,
+  });
+
+  final String id;
+  final String subject;
+  final DateTime startAtUtc;
+  final DateTime endAtUtc;
+}
+
+/// Çocuğun son tamamlanan dersi.
+class ChildLastLesson {
+  const ChildLastLesson({
+    required this.id,
+    required this.topicTitle,
+    this.completedOnUtc,
+  });
+
+  final String id;
+  final String topicTitle;
+  final DateTime? completedOnUtc;
+}
+
+/// Öğretmenin veliye görünür notu.
+class ChildTeacherNote {
+  const ChildTeacherNote({
+    required this.id,
+    required this.content,
+    required this.createdOnUtc,
+  });
+
+  final String id;
+  final String content;
+  final DateTime createdOnUtc;
 }
 
 /// Velinin çocuk panosundaki deneme sonuçları bölümü.
@@ -177,6 +236,7 @@ class StudySummary {
     required this.hasData,
     this.isShared = false,
     this.weeklyBreakdownMinutes = const <int>[],
+    this.subjectBreakdown = const <ChildSubjectMinutes>[],
   });
 
   final int weeklyStudyMinutes;
@@ -186,6 +246,16 @@ class StudySummary {
 
   /// Pzt→Paz 7 günlük dakika dağılımı (grafik için; API vermezse boş).
   final List<int> weeklyBreakdownMinutes;
+
+  /// Son 7 günün derslere göre dakikası (sunucu `study.subjectBreakdown`).
+  final List<ChildSubjectMinutes> subjectBreakdown;
+}
+
+class ChildSubjectMinutes {
+  const ChildSubjectMinutes({required this.subject, required this.minutes});
+
+  final String subject;
+  final int minutes;
 }
 
 class LessonSummary {
@@ -220,12 +290,30 @@ class ParentPaymentLine {
     required this.expectedAmount,
     required this.collectedAmount,
     required this.status,
+    this.dueDate,
+    this.declarationStatus,
+    this.declaredOn,
   });
   final String id, description, currency, status;
   final int expectedAmount, collectedAmount;
+
+  /// Son ödeme günü (yerel saat); eski sunucu göndermezse `null`.
+  final DateTime? dueDate;
+
+  /// Kayıttaki en son veli beyanı: `Declared` (öğretmen onayı bekliyor),
+  /// `Confirmed`, `Rejected`; beyan yoksa `null` (Ödemeler ÖM1+ÖM2, 2026-12-02).
+  final String? declarationStatus;
+
+  /// En son beyanın verildiği an (yerel saat); beyan yoksa `null`.
+  final DateTime? declaredOn;
+
   int get outstandingAmount =>
       (expectedAmount - collectedAmount).clamp(0, Money.maxMinor);
-  bool get canDeclare => status != 'Cancelled' && outstandingAmount > 0;
+  bool get isAwaitingApproval => declarationStatus == 'Declared';
+
+  /// Sunucu kayıt başına tek bekleyen beyana izin verir; beklerken yeni beyan yok.
+  bool get canDeclare =>
+      status != 'Cancelled' && outstandingAmount > 0 && !isAwaitingApproval;
 }
 
 class PaymentSummary {

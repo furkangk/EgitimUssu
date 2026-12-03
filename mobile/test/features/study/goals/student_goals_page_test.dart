@@ -246,7 +246,7 @@ void main() {
     final app = await _pump(tester);
 
     expect(find.text('Deneme neti hedefi'), findsOneWidget);
-    expect(find.text('Premium'), findsOneWidget);
+    expect(find.text('Plus'), findsOneWidget);
     expect(_edit('net'), findsNothing);
     expect(find.text('30 net'), findsNothing);
     expect(
@@ -256,7 +256,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    await _tap(tester, find.text("Premium'a geç"));
+    await _tap(tester, find.text("Plus'a geç"));
     expect(
       app.router.routerDelegate.currentConfiguration.last.matchedLocation,
       '/membership/paywall',

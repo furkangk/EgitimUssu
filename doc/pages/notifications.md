@@ -11,21 +11,25 @@ code_refs:
   - mobile/lib/features/notifications/data/repositories/notification_repository_impl.dart
   - mobile/lib/shared/widgets/role_header.dart
   - mobile/lib/shared/widgets/role_scaffold.dart
-updated: 2026-11-27
+updated: 2026-12-02
 ---
 
 # Bildirim Merkezi (`/notifications`)
 
 > **Feature:** `notifications` · **State:** `NotificationCenterCubit` / `NotificationCenterState` · **Veri:** Gerçek API (mock fallback **yok**)
-> **Güncelleme:** 2026-11-27
+> **Güncelleme:** 2026-12-02
 
 ## Rota davranışı (P20 T2)
 
 Veli dahil bütün oturumlu roller bu merkeze erişebilir. Kart önce okundu işaretlenir; hedef varsa OS push ile aynı `mapPushRoute` kullanılır. `/scheduling` rolün ders görünümünü, veli ödev/ödeme hedefleri onaylı çocuk özetini açar. Bilinmeyen veya yetkisiz hedefte kullanıcı bildirim merkezinde kalır. Başlık ve göreli zamanlar tr/en ARB'dedir. Veli ana sayfasındaki zil bu ekranı açar; `/parent/notifications` ayrı tercih ekranıdır.
 
 ## Amaç
-Öğrenci, öğretmen ve velinin **tek** bildirim merkezi. Ders hatırlatması, ödev, ödeme ve sistem
-bildirimleri aynı listede toplanır; okunmamışlar rozetle sayılır.
+Öğrenci, öğretmen ve velinin **tek** bildirim merkezi. Mesaj, ödev, ödeme, ders tamamlandı ve sistem
+bildirimleri aynı listede toplanır; okunmamışlar rozetle sayılır. **Ders hatırlatmaları bu listede yok** —
+yalnız push olarak gider (M11 `LessonReminder`, `UserNotification` yazmaz). Rol bazında gelen türler:
+öğrenci → ödev son gün/kaçırıldı, hedefe ulaşıldı, mesaj; öğretmen → yalnız mesaj ve geciken ödeme;
+veli → Premium + tercih kapılı: yeni ödev, ders tamamlandı, ödeme güncellemesi/gecikmesi, kaçırılan ödev;
+yalnız Premium kapılı: yeni veli bağlantısı; koşulsuz: ödeme beyanı sonucu, mesaj.
 
 ## Erişim
 Her rol. Zil ikonundan (`RoleHeader`) veya bir push bildirimine dokunarak açılır.
@@ -86,3 +90,5 @@ Güncelleme: 2026-11-15
 *Güncelleme: 2026-11-26 — Özel `_Header` ve geri butonu kaldırıldı: ortak `RoleScaffold` başlığı; okunmamış sayısı listenin üstünde tek satır (`{n} okunmamış`, 0 ise gizli).*
 
 Güncelleme: 2026-11-27 — eski `AppPageHeader` anılarının `RoleHeader`'a düzeltilmesi.
+
+Güncelleme: 2026-12-02 — Amaç bölümü koda göre düzeltildi: ders hatırlatmaları merkezde değil (yalnız push); rol bazında gelen türler eklendi.

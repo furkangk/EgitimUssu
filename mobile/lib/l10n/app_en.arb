@@ -146,7 +146,7 @@
   "more_logoutSubtitle": "End the session and return to the sign-in screen",
   "more_logoutTitle": "Sign out",
   "more_membershipSubtitleFree": "See plans, start a free trial and use a referral code",
-  "more_membershipSubtitlePremium": "Premium plan, period end and referral code",
+  "more_membershipSubtitlePremium": "Plus plan, period end and referral code",
   "more_membershipTitle": "Membership",
   "more_messagesSubtitle": "Chat with students and parents",
   "more_messagesTitle": "Messages",
@@ -836,38 +836,13 @@
   "study_youHaveNoNotesForThisSubject": "You have no notes for this subject.",
   "study_viewYourNetScoresStudyAnalysisAndProgress": "View your net scores, study analysis and progress.",
   "study_own": "Own",
-  "membership_premium": "Premium",
+  "membership_premium": "Plus",
   "membership_loadingPlans": "Loading plans...",
-  "membership_whatChangesWithThePlan": "What changes with the {value} plan?",
-  "@membership_whatChangesWithThePlan": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "membership_plans": "Plans",
   "membership_noPlansAvailable": "No plans available",
   "membership_thereAreNoMembershipPlansForThisRoleYet": "There are no membership plans for this role yet. Try again later.",
-  "membership_offers": "Offers",
-  "membership_yourPremiumMembershipIsActive": "Your Premium membership is active",
-  "membership_goFurtherWithEItimSsPremium": "Go further with EğitimÜssü Premium",
-  "membership_allYourPremiumBenefitsAreActiveManageYourPlan": "All your Premium benefits are active. Manage your plan on the Membership screen.",
-  "membership_removeLimitsWithThePlanAndAccessDetailedAnalysis": "Remove limits with the {value} plan and access detailed analysis and reports.",
-  "@membership_removeLimitsWithThePlanAndAccessDetailedAnalysis": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "membership_firstMonthFree": "First month free",
-  "membership_tryAMonthlyPlanFreeFor30DaysOnce": "Try a monthly plan free for 30 days. Once per user.",
   "membership_inviteAFriend": "Invite a friend",
-  "membership_shareYourReferralCodeToGiveBothYouAnd": "Share your referral code to give both you and your friend one month of Premium. Find your code on the Membership screen.",
   "membership_free": "Free",
-  "membership_yearlyPremium": "Yearly Premium",
-  "membership_monthlyPremium": "Monthly Premium",
   "membership_daysFree": "{value} days free",
   "@membership_daysFree": {
     "placeholders": {
@@ -908,27 +883,107 @@
       }
     }
   },
-  "membership_monthlyPeriod": "monthly",
-  "membership_yearlyPeriod": "yearly",
-  "membership_linkableStudents": "Students you can link",
-  "membership_pdfStudentReport": "PDF student report",
-  "membership_studyExamHistory": "Study and practice exam history",
-  "membership_last30Days": "Last 30 days",
-  "membership_unlimited": "Unlimited",
-  "membership_targetTracking": "Net / score goal tracking",
   "membership_included": "Included",
-  "membership_richNotifications": "Enhanced notifications",
   "membership_basic": "Basic",
-  "membership_parentAlerts": "Weekly summary + assignment/payment alerts",
-  "membership_studentCount": "{value} students",
-  "@membership_studentCount": {
+  "membership_pillTeacher": "Teacher Plus",
+  "membership_pillStudent": "Student Plus",
+  "membership_pillParent": "Parent Plus",
+  "membership_pillTrial": "Trial in progress",
+  "membership_pillPlus": "You're a Plus member",
+  "membership_headlineTeacher": "No student limit, reports as PDF",
+  "membership_headlineStudent": "See your full history, track your target score",
+  "membership_headlineParent": "Your child's week, right in your pocket",
+  "membership_headlineTrial": "Your Plus trial is running",
+  "membership_headlinePlus": "All your Plus benefits are on",
+  "membership_untilDate": "Until {date}",
+  "@membership_untilDate": {
     "placeholders": {
-      "value": {
+      "date": {
         "type": "String"
       }
     }
   },
-  "membership_roleParent": "Parent",
+  "membership_untilDateDaysLeft": "Until {date} · {days} days left",
+  "@membership_untilDateDaysLeft": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "membership_benefitUnlimitedStudents": "Unlimited students",
+  "membership_freeUpToStudents": "Free: up to {count} students",
+  "@membership_freeUpToStudents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membership_benefitPdfStudentReport": "PDF student report",
+  "membership_freeNone": "Not in Free",
+  "membership_benefitFullHistory": "Full study and practice-test history",
+  "membership_freeLast30Days": "Free: last 30 days",
+  "membership_benefitTargetTracking": "Target score tracking",
+  "membership_benefitPdfProgressReport": "PDF progress report",
+  "membership_benefitWeeklySummary": "Weekly progress summary",
+  "membership_freeNotSent": "Not sent in Free",
+  "membership_benefitAssignmentAlerts": "Assignment alerts",
+  "membership_assignmentAlertsNote": "New and missed assignments",
+  "membership_benefitLessonPaymentAlerts": "Lesson and payment notifications",
+  "membership_lessonPaymentAlertsNote": "Finished lessons, payments and overdue payments",
+  "membership_trialNote": "No payment details needed. You go back to Free automatically after {days} days.",
+  "@membership_trialNote": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "membership_trialRunningNote": "When the trial ends you go back to Free automatically. You won't be charged.",
+  "membership_plusNote": "See your plan and end date on the Membership screen.",
+  "membership_manage": "Manage membership",
+  "membership_pricesTitle": "PRICES",
+  "membership_monthly": "Monthly",
+  "membership_yearly": "Yearly",
+  "membership_everyMonth": "every month",
+  "membership_oncePerYear": "once a year",
+  "membership_perMonthPrice": "{price} per month",
+  "@membership_perMonthPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "membership_monthsFree": "{count, plural, =1{1 month free} other{{count} months free}}",
+  "@membership_monthsFree": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membership_percentOff": "{percent}% off",
+  "@membership_percentOff": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "membership_currencyTry": "TL",
+  "membership_referralSubtitle": "Share your code, you both get {months, plural, =1{1 month} other{{months} months}} of Plus",
+  "@membership_referralSubtitle": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
   "study_hoursMinutes": "{hours}h {minutes}min",
   "@study_hoursMinutes": {
     "placeholders": {
@@ -989,6 +1044,97 @@
   "p20parent_lessons": "Lesson summary",
   "p20parent_totalAssignments": "Total assignments",
   "p20parent_completed": "Completed",
+  "parentLessons_title": "Lessons",
+  "parentLessons_next": "NEXT LESSON",
+  "parentLessons_now": "In progress",
+  "parentLessons_inMinutes": "in {count} min",
+  "@parentLessons_inMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_inHours": "in {count} h",
+  "@parentLessons_inHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_tomorrow": "Tomorrow",
+  "parentLessons_inDays": "in {count} days",
+  "@parentLessons_inDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_today": "Today, {date}",
+  "@parentLessons_today": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentLessons_tomorrowDate": "Tomorrow, {date}",
+  "@parentLessons_tomorrowDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentLessons_hours": "{hours} h",
+  "@parentLessons_hours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_minutes": "{minutes} min",
+  "@parentLessons_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_hoursMinutes": "{hours} h {minutes} min",
+  "@parentLessons_hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_upcoming": "Upcoming lessons",
+  "parentLessons_last": "Last lesson · {date}",
+  "@parentLessons_last": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentLessons_completedTotal": "{count} lessons completed so far",
+  "@parentLessons_completedTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_notes": "Teacher notes",
+  "parentLessons_emptyTitle": "No lessons scheduled",
+  "parentLessons_emptyBody": "The next lesson appears here once the teacher schedules it.",
   "p20parent_plannedLessons": "Planned lessons",
   "p20parent_role": "Parent",
   "p20parent_messages": "Messages",
@@ -1232,10 +1378,73 @@
   "p21parent_children": "My children",
   "p21parent_childrenHint": "Children and link status",
   "p21parent_claim": "Link with code",
-  "p21parent_codeHelp": "Enter the 8-character code shared by the student or teacher. Accepting the code immediately approves the link.",
-  "p21parent_pendingHelp": "This request is waiting for student approval.",
   "p21parent_history": "Previous links",
-  "p21parent_noLinks": "No links yet",
+  "parentChildren_addTitle": "Add child",
+  "parentChildren_addSubtitle": "Connect with an invite code",
+  "parentChildren_addIntro": "Enter the 8-character invite code shared by your child or their teacher. If the code is valid, you are connected right away.",
+  "parentChildren_addHint": "Your child can create a code in the My parents section of their app.",
+  "parentChildren_addSuccess": "You are now connected with your child.",
+  "parentChildren_emptyTitle": "Add your child",
+  "parentChildren_lastLesson": "Last lesson {date}",
+  "@parentChildren_lastLesson": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentChildren_noLesson": "No lessons yet",
+  "parentChildren_last7Days": "Last 7 days",
+  "parentChildren_openAssignments": "Open homework",
+  "parentChildren_completedLessons": "Lessons done",
+  "parentChildren_notShared": "Not shared",
+  "parentChildren_studyInfo": "Study info",
+  "parentChildren_pendingBadge": "Awaiting approval",
+  "parentChildren_pendingHelp": "Once {name} approves, you will see their study, lessons and homework here.",
+  "@parentChildren_pendingHelp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentChildren_requestedOn": "Requested on {date}",
+  "@parentChildren_requestedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentChildren_revoked": "Access removed",
+  "parentChildren_rejected": "Request declined",
+  "parentChildren_hoursMinutes": "{hours} h {minutes} min",
+  "@parentChildren_hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parentChildren_hours": "{hours} h",
+  "@parentChildren_hours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "parentChildren_minutes": "{minutes} min",
+  "@parentChildren_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "p21parent_unavailable": "Study data is unavailable.",
   "p21parent_noStudy": "No study data yet.",
   "p21parent_accessEnded": "Access to this child’s data is unavailable.",
@@ -1300,6 +1509,180 @@
   "p21pay_unarchive": "Restore link",
   "p21pay_archiveHint": "This teacher–student link will be archived. History is retained; new lessons, payments and parent invitations are disabled.",
   "p21pay_unarchiveHint": "The teacher–student link will be restored.",
+  "p22pay_due": "To pay",
+  "p22pay_allPaid": "All paid",
+  "p22pay_alsoDue": "Also to pay",
+  "p22pay_summaryLabel": "Payment summary",
+  "p22pay_lateCount": "{count, plural, =1{1 overdue payment} other{{count} overdue payments}}",
+  "@p22pay_lateCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p22pay_awaitingAmount": "{amount} awaiting teacher approval",
+  "@p22pay_awaitingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_paidOfTotal": "Paid {paid} of {total}",
+  "@p22pay_paidOfTotal": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_totalPaid": "{amount} paid in total",
+  "@p22pay_totalPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_barLabel": "Paid {paid}, total {total}",
+  "@p22pay_barLabel": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_pillOverdue": "Overdue",
+  "p22pay_pillDueSoon": "Due soon",
+  "p22pay_pillWaiting": "Pending",
+  "p22pay_pillAwaiting": "In review",
+  "p22pay_pillRejected": "Not approved",
+  "p22pay_pillPaid": "Paid",
+  "p22pay_pillCancelled": "Cancelled",
+  "p22pay_paidPart": "{amount} paid",
+  "@p22pay_paidPart": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_daysLate": "{count, plural, =1{1 day late} other{{count} days late}}",
+  "@p22pay_daysLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p22pay_daysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@p22pay_daysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p22pay_dueToday": "due today",
+  "p22pay_dueTomorrow": "due tomorrow",
+  "p22pay_canRedeclare": "you can report it again",
+  "p22pay_declaredOn": "reported {when}",
+  "@p22pay_declaredOn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_declaredNoDate": "reported to the teacher",
+  "p22pay_today": "today",
+  "p22pay_yesterday": "yesterday",
+  "p22pay_noDate": "No due date",
+  "p22pay_rowLabel": "{title}, due {date}, {status}, {amount}",
+  "@p22pay_rowLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_emptyTitle": "No payment records for {name} yet",
+  "@p22pay_emptyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_emptyTitleNoName": "No payment records yet",
+  "p22pay_emptyBody": "Payments appear here once the teacher adds a lesson fee.",
+  "p22pay_latestNote": "Showing the latest 20 records; totals cover all records.",
+  "p22pay_dueLine": "Due {date}",
+  "@p22pay_dueLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_remaining": "Remaining",
+  "p22pay_cancelledAmount": "Cancelled",
+  "p22pay_amount": "Amount",
+  "p22pay_collected": "Paid",
+  "p22pay_stepsLabel": "Payment steps",
+  "p22pay_stepWaiting": "Awaiting payment",
+  "p22pay_stepDeclared": "Reported to teacher",
+  "p22pay_stepRejected": "Not approved",
+  "p22pay_stepApproved": "Teacher approved",
+  "p22pay_headLate": "{count, plural, =1{1 day overdue} other{{count} days overdue}}",
+  "@p22pay_headLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p22pay_headDueToday": "Due today",
+  "p22pay_headDueTomorrow": "Due tomorrow",
+  "p22pay_subLate": "If you've paid, report it to the teacher; it counts as paid once approved.",
+  "p22pay_subPay": "If you've paid, report it to the teacher.",
+  "p22pay_headAwaiting": "Waiting for teacher approval",
+  "p22pay_subAwaiting": "Reported {when}. It counts as paid once the teacher approves, and you'll be notified.",
+  "@p22pay_subAwaiting": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_subAwaitingNoDate": "It counts as paid once the teacher approves, and you'll be notified.",
+  "p22pay_headRejected": "The teacher did not approve the report",
+  "p22pay_subRejected": "Check the payment; message the teacher if needed and report it again.",
+  "p22pay_subPaid": "The teacher recorded the payment.",
+  "p22pay_subCancelled": "This payment was cancelled; there is nothing to pay.",
+  "p22pay_noteLabel": "Note (optional)",
+  "p22pay_noteHint": "E.g. sent by bank transfer on 1 December",
+  "p22pay_declare": "I paid, notify the teacher",
+  "p22pay_redeclare": "Report again",
+  "p22pay_notCharged": "The app doesn't take any money; this is only a notification.",
+  "p22pay_declaredToast": "Reported to the teacher. It counts as paid once approved.",
+  "p22pay_close": "Close",
   "p21pay_rate": "Lesson rate",
   "p21pay_currency": "Currency",
   "p21pay_rateInvalid": "Enter a valid amount greater than zero.",
@@ -1843,8 +2226,8 @@
     }
   },
   "goals_lockedTextNoTest": "Set a goal for your exam net and see how far you are after every exam.",
-  "goals_premium": "Premium",
-  "goals_upgrade": "Go Premium",
+  "goals_premium": "Plus",
+  "goals_upgrade": "Go Plus",
   "goals_perDay": "Per day",
   "goals_perWeek": "Per week",
   "goals_netTarget": "Goal",
@@ -2818,5 +3201,235 @@
       }
     }
   },
-  "profile_parentRejected": "Parent request declined."
+  "profile_parentRejected": "Parent request declined.",
+  "parentHome_studyLine": "Studied {duration} in the last 7 days",
+  "parentHome_noStudy": "No study in the last 7 days",
+  "parentHome_notSharing": "{name} doesn't share study time",
+  "parentHome_hoursMinutes": "{hours} h {minutes} min",
+  "parentHome_minutes": "{minutes} min",
+  "parentHome_streak": "{days}-day streak",
+  "parentHome_nextLesson": "Next lesson",
+  "parentHome_none": "None",
+  "parentHome_noPlan": "Nothing planned",
+  "parentHome_openAssignments": "Open homework",
+  "parentHome_completedCount": "{count} completed",
+  "parentHome_noAssignments": "No homework",
+  "parentHome_lastTest": "Last test",
+  "parentHome_net": "{net} net",
+  "parentHome_hidden": "Hidden",
+  "parentHome_notShared": "Not shared",
+  "parentHome_noTests": "No tests",
+  "parentHome_bySubject": "Last 7 days by subject",
+  "parentHome_other": "Other",
+  "parentHome_subjectsLabel": "Study in the last 7 days by subject: {list}",
+  "parentHome_detail": "Detailed progress",
+  "parentHome_upcoming": "Upcoming lessons",
+  "parentHome_seeAll": "All",
+  "parentHome_seeAllLessons": "All lessons",
+  "parentHome_noLessons": "No lessons planned. They appear here once the teacher plans one.",
+  "parentHome_today": "Today",
+  "parentHome_tomorrow": "Tomorrow",
+  "parentHome_payments": "Payments",
+  "parentHome_overdueCount": "{count} overdue",
+  "parentHome_pendingCount": "{count} due",
+  "parentHome_awaitingCount": "{count} reported",
+  "parentHome_allPaid": "All paid",
+  "parentHome_remaining": "remaining",
+  "parentHome_total": "Total {amount}",
+  "parentHome_paidAmount": "{amount} paid",
+  "parentHome_paidProgress": "Amount paid",
+  "parentHome_daysLate": "{days, plural, =1{1 day late} other{{days} days late}}",
+  "parentHome_late": "Overdue",
+  "parentHome_dueOn": "due {date}",
+  "parentHome_declare": "I paid",
+  "parentHome_noPayments": "No payment records.",
+  "parentHome_allPayments": "All payments",
+  "parentHome_teacherNote": "Teacher's note",
+  "childDetail_message": "Message",
+  "childDetail_subtitle": "Detailed progress",
+  "childDetail_studyTitle": "Study",
+  "childDetail_last7Days": "last 7 days",
+  "childDetail_hours": "{hours} h",
+  "@childDetail_hours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_cmpMore": "{duration} more than the average of previous weeks",
+  "@childDetail_cmpMore": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_cmpLess": "{duration} less than the average of previous weeks",
+  "@childDetail_cmpLess": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_cmpSame": "Same as the average of previous weeks",
+  "childDetail_weeksHint": "Week by week · tap a bar",
+  "childDetail_thisWeek": "This week (in progress)",
+  "childDetail_weekOf": "Week of {date}",
+  "@childDetail_weekOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_sessions": "{count} sessions",
+  "@childDetail_sessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_tests": "{count} tests",
+  "@childDetail_tests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_bySubject": "Last 7 days by subject",
+  "childDetail_noStudyTitle": "No study in the last 7 days",
+  "childDetail_noStudyBody": "No study records yet. Weeks appear here as {name} studies.",
+  "@childDetail_noStudyBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_weeksError": "Weekly data could not be loaded.",
+  "childDetail_retry": "Try again",
+  "childDetail_successTitle": "Success by subject",
+  "childDetail_vsPrevMonth": "vs previous month",
+  "childDetail_monthTests": "{month} · {count} tests",
+  "@childDetail_monthTests": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_deltaUp": "Up {points} vs previous month",
+  "@childDetail_deltaUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_deltaDown": "Down {points} vs previous month",
+  "@childDetail_deltaDown": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_successBar": "{subject} success",
+  "@childDetail_successBar": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_lastN": "Last {count}",
+  "@childDetail_lastN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_netUnit": "net",
+  "childDetail_netDiff": "{diff} net · vs previous",
+  "@childDetail_netDiff": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_testsCardTitle": "Success and tests",
+  "childDetail_noTestsBody": "No test results yet. They appear here as {name} enters tests.",
+  "@childDetail_noTestsBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_linksTitle": "Lessons, assignments and payments",
+  "childDetail_lessons": "Lessons",
+  "childDetail_assignments": "Assignments",
+  "childDetail_payments": "Payments",
+  "childDetail_nextLesson": "Next: {when} · {subject}",
+  "@childDetail_nextLesson": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_noLesson": "No planned lessons",
+  "childDetail_assignOpen": "{open} open · {done} completed",
+  "@childDetail_assignOpen": {
+    "placeholders": {
+      "open": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_assignNoOpen": "No open assignments · {done} completed",
+  "@childDetail_assignNoOpen": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_assignNone": "No assignments",
+  "childDetail_payLate": "{count} overdue · {amount} left",
+  "@childDetail_payLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_payRemaining": "{amount} left",
+  "@childDetail_payRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_payAllPaid": "All paid",
+  "childDetail_payNone": "No payment records"
 }

@@ -125,23 +125,24 @@ class _StatusPanel extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: () => context.push(kPaywallRoute),
+                onPressed: () => context.push('$kPaywallRoute?from=membership'),
                 icon: const Icon(Icons.workspace_premium_rounded, size: 18),
-                label: const Text("Premium'a geç"),
+                label: const Text("Plus'a geç"),
               ),
             )
           else ...<Widget>[
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: () => context.push(kPaywallRoute),
+                onPressed: () => context.push('$kPaywallRoute?from=membership'),
                 icon: const Icon(Icons.list_alt_rounded, size: 18),
                 label: const Text('Planları gör'),
               ),
             ),
             // İptal yalnız hâlâ yürüyen bir abonelikte anlamlıdır; iptal edilmiş
             // aboneliği tekrar iptal etmek sunucudan 404 alırdı.
-            if (membership.hasSubscription && !membership.isCancelled) ...<Widget>[
+            if (membership.hasSubscription &&
+                !membership.isCancelled) ...<Widget>[
               const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
@@ -172,21 +173,18 @@ class _StatusPanel extends StatelessWidget {
     if (membership.isCancelled) {
       return 'Abonelik iptal edildi';
     }
-    return 'Premium üyelik aktif';
+    return 'Plus üyelik aktif';
   }
 
   String _detail(MembershipSnapshot membership) {
     final until = membership.effectiveUntilUtc;
     if (!membership.isPremium) {
-      return 'Premium haklarına geçerek limitleri kaldırabilirsin.';
+      return "Plus'a geçerek limitleri kaldırabilirsin.";
     }
     if (until == null) {
-      return 'Premium hakların açık.';
+      return 'Plus hakların açık.';
     }
-    final formatted = DateFormat(
-      'd MMMM y',
-      'tr_TR',
-    ).format(until.toLocal());
+    final formatted = DateFormat('d MMMM y', 'tr_TR').format(until.toLocal());
     // İptal edilse bile ödenen süre kaybolmaz — sunucudaki kural budur.
     return membership.isCancelled
         ? 'Erişimin $formatted tarihine kadar sürüyor, sonra Ücretsiz üyeliğe döneceksin.'
@@ -320,7 +318,7 @@ class _ReferralPanel extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Kodunu paylaş: kodu kullanana da sana da '
-            '${referral.rewardMonths} ay Premium yazılır.',
+            '${referral.rewardMonths} ay Plus yazılır.',
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),

@@ -17,7 +17,7 @@ updated: 2026-12-02
 > **Otorite:** Bir widget kodda varsa **kod doğruluk kaynağıdır** (sınıf adı, parametreler buradan alınır). Token
 > değerleri → [`design_system.md`](design_system.md). Karmaşık widget'ın derin tasarımı kendi dosyasındadır (ör. tab → [`../tab_widget.md`](../tab_widget.md)).
 >
-> **Güncelleme:** 2026-12-02 (`ConversationTile` rol hapı, MS4) · 2026-11-28 (`NotSharedCard`; paylaşım kartı; ortak `AppSwitch`; Hedefler kart bileşenleri) · 2026-11-27 (RoleScaffold üst boşluk + başlık düğmesi tekrar itme/semantik düzeltmeleri) · 2026-11-26 (RoleHeader + RoleScaffold + S2NavBar alt menü) · 2026-11-16 (dar ekran ve %200 metin ölçeği: dropdown uzun seçenekleri satıra sarar, hata kartında tekrar düğmesi ayrı satırdadır, boş durum kısa alanda kaydırılabilir).
+> **Güncelleme:** 2026-12-03 (veli `ChildAvatar` + `ChildAvatarSelector`, S2) · 2026-12-02 (`ConversationTile` rol hapı, MS4) · 2026-11-28 (`NotSharedCard`; paylaşım kartı; ortak `AppSwitch`; Hedefler kart bileşenleri) · 2026-11-27 (RoleScaffold üst boşluk + başlık düğmesi tekrar itme/semantik düzeltmeleri) · 2026-11-26 (RoleHeader + RoleScaffold + S2NavBar alt menü) · 2026-11-16 (dar ekran ve %200 metin ölçeği: dropdown uzun seçenekleri satıra sarar, hata kartında tekrar düğmesi ayrı satırdadır, boş durum kısa alanda kaydırılabilir).
 
 ---
 
@@ -99,6 +99,7 @@ updated: 2026-12-02
 | ConversationTile | `ConversationTile` @ `messaging_widgets.dart` | `conversation, title, onTap` | Gelen kutusu satırı (MS4, 2026-12-02): baş-harf avatarı + ad ve hemen yanında rol hapı (`_RolePill`, 20px, 11/700: öğrenci `infoSurface`/`infoText`, veli `tealSurface`/`tealText`, öğretmen `primaryLight`/`primary`; en az 20px yükseklik, büyük yazıda büyür; uzun ad kısalır, hap ve saat görünür kalır; hap + 72px ad satıra sığmazsa (dar ekran + büyük yazı) hap adın altına iner) + göreli zaman (`textSecondary`) + önizleme + okunmamış rozeti + kilit/engel ikonu. Ayrı rol satırı yok, kart iki satır. Min yükseklik 56 (ux_rules §6), `splashColor: primaryLight` | 🟢 |
 | MessageBubble | `MessageBubble` @ `messaging_widgets.dart` | `message, isMine, onRetry` | Kendi mesajı sağda `primary` zeminde, karşı taraf solda `surface`; silinmişte `tabBackground` + italik "Bu mesaj silindi"; altında saat / "Gönderiliyor…" / hata + "Tekrar dene". Okundu ✓✓ **yalnız kendi** mesajında | 🟢 |
 | MessageComposer | `MessageComposer` @ `messaging_widgets.dart` | `enabled, onSend, disabledHint?` | 1-5 satır büyüyen alan + 48px yuvarlak gönder düğmesi. `enabled: false` iken alan **hiç çizilmez**, yerine `errorSurface` zeminli açıklama gelir — boşuna yazdırmak yerine neden söylenir | 🟢 |
+| TeacherConversationPicker | `TeacherConversationPicker` @ `teacher_conversation_picker.dart` | `studentId, repository?, compact` (false) | Çocuğa yetkili öğretmen listesinden seçip sohbeti açar (öğretmen yoksa pencere bunu söyler). Varsayılan: "Öğretmene mesaj" çerçeveli düğme. `compact: true` (veli çocuk detayı ÇD1, 2026-12-03): 44 px hap, `StadiumBorder`, `border` kenar, `primary` metin 14/700, ikon + "Mesaj"; erişilebilirlik etiketi "Öğretmene mesaj" | 🟢 |
 
 Yardımcılar: `initialsOf(name)` (baş harfler), `relativeTime(utc)` (bugün→saat, dün→"Dün", <7 gün→gün kısaltması, öncesi→`gg.aa`), `clockTime(utc)`.
 
@@ -111,7 +112,7 @@ Yardımcılar: `initialsOf(name)` (baş harfler), `relativeTime(utc)` (bugün→
 | EmptyState | `EmptyStateView` @ `state_views.dart` | `title, subtitle` | İkon + ortalı başlık + açıklama; kısa alanda kaydırılabilir | 🟢 |
 | SessionRequired | `SessionRequiredView` @ `session_required_view.dart` | `title?, subtitle?` | Oturum yokken sahte kullanıcı uydurmak yerine kilit ikonu + "Giriş yap" (D-17) | 🟢 |
 | PremiumLock | `PremiumLock` @ `premium_lock.dart` | `child, message?` | Premium'da `child` doğrudan; Free'de bulanık + `IgnorePointer` önizleme (`premiumLockPreviewKey`) + kilit kartı. Kararı **kökteki `MembershipCubit`** verir (K-09) — ekran kendi tier'ını hesaplamaz (D-10) | 🟢 |
-| PremiumLockCard | `PremiumLockCard` @ `premium_lock.dart` | `message, title?` | Cubit'e bağlı **değil**; sunucudan `402 *_premium_required` alan ekranlar kendi mesajıyla gösterir. "Premium'a geç" → `kPaywallRoute` (`/membership/paywall`) | 🟢 |
+| PremiumLockCard | `PremiumLockCard` @ `premium_lock.dart` | `message, title?` | Cubit'e bağlı **değil**; sunucudan `402 *_premium_required` alan ekranlar kendi mesajıyla gösterir. Varsayılan başlık "Plus üyelik gerekiyor", düğme "Plus'a geç" → `kPaywallRoute` (`/membership/paywall`) | 🟢 |
 
 ## 4. Önerilen Tamamlama Sırası (🔴/🟡)
 
@@ -171,7 +172,7 @@ ihtiyaç duyduğunda taşınmalıdır.
 - Slot bazlı "Online" / "Yüz yüze" anahtarları seçiliyken de **ikon + metin** taşır — renk tek başına durum göstergesi olmaz ([`accessibility.md`](accessibility.md)).
 - Renk/gölge/radius token'ları `AppColors` + `AppShadows.soft`; hata kutusu `errorSurface`/`errorBorder`/`error` semantik token'ları.
 
-### 3.4 Üyelik / paywall bileşenleri (P09, `features/membership/presentation/widgets/membership_widgets.dart`)
+### 3.4 Üyelik / Plus'a geç bileşenleri (P09; PL1 2026-12-02, `features/membership/presentation/widgets/membership_widgets.dart`)
 
 `membership` feature'ına özeldirler; premium kilidi ise **ortak** olduğu için `shared/widgets/premium_lock.dart`'tadır (§3 tablosu).
 
@@ -180,9 +181,12 @@ ihtiyaç duyduğunda taşınmalıdır.
 | `MembershipScaffold` | `title, child` | Üyelik + paywall ekranlarının ortak kabuğu (`AppColors.background` + `AppBar`) |
 | `MembershipPanel` | `child, padding?` | Beyaz, 20 radius, `AppColors.border` kenarlıklı bölüm kartı |
 | `MembershipSectionTitle` | `text` | Bölüm başlığı |
-| `MembershipTierBadge` | `isPremium` | Free/Premium rozeti; renk `textSecondary` / `amber` |
-| `PlanCard` | `plan, canStartTrial, isBusy, onStartTrial` | Fiyat + periyot + deneme rozeti; **satın alma düğmesi `onPressed: null`** (checkout ucu P09 Task 4) |
-| `FeatureComparisonTable` | `rows` | PRD §9'dan türeyen üç sütunlu tablo; satırlar `premium_features.dart`'tan gelir ve **yalnız sunucunun uyguladığı farkları** taşır |
+| `MembershipTierBadge` | `isPremium` | Ücretsiz/Plus rozeti (sunucu seviyesi `Premium`); renk `textSecondary` / `amber` |
+
+`PlanCard` ve `FeatureComparisonTable` **2026-12-02'de silindi** (PL1): Plus'a geç vitrininin parçaları
+(`_Showcase` lacivert kart, `_PricesCard`/`_PriceTile` yan yana fiyat, `_ReferralRow`) yalnız o ekranda
+kullanıldığı için `paywall_page.dart` içinde özeldir; haklar `premium_features.dart` → `premiumBenefitsFor(role)`.
+Ayrıntı: [`../pages/paywall.md`](../pages/paywall.md).
 
 ---
 
@@ -280,8 +284,23 @@ Güncelleme: 2026-11-28
 | `GoalEditor` | `children, cancelLabel, saveLabel, onCancel, onSave, busy` | Üst `divider` çizgisi, içerik, iki sütun 48px Vazgeç (çerçeveli) / Kaydet (`TimerPrimaryButton`); 200 ms soluk + 4px iniş |
 | `GoalStepper` | `label, valueText, widestValueText, decreaseLabel, increaseLabel, onDecrease?, onIncrease?` | 44px −/+ (`StepSquareButton`), ortada 20/800 değer kutusu (en az 84, `widestValueText` genişliğinde sabit — adımlarken düğmeler kaymaz); yerleşim en geniş değere göre seçilir, satıra sığmazsa etiket üste geçer. Sınırda düğme null → pasif |
 | `GoalSwitchRow` / `GoalHint` / `GoalNote` | — | `AppSwitch`'li satır (min 44) · 12/17 ipucu · 13/18 açıklama |
-| `GoalPremiumPill` / `GoalUpgradeButton` | `label` / `label, onPressed` | Ücretsiz üyede değer yerine kilitli "Premium" hapı (`warningSurfaceStrong`/`warningText`) · lacivert çerçeveli 44px "Premium'a geç" |
+| `GoalPremiumPill` / `GoalUpgradeButton` | `label` / `label, onPressed` | Ücretsiz üyede değer yerine kilitli "Plus" hapı (`warningSurfaceStrong`/`warningText`) · lacivert çerçeveli 44px "Plus'a geç" |
 
 `StepSquareButton` (`features/study/presentation/timer/timer_form_parts.dart`): Kronometre (`TimerStepper`) ve Hedefler adımlayıcısının ortak 44px kare −/+ düğmesi.
 
 Güncelleme: 2026-11-28
+
+Güncelleme: 2026-12-02 — §3.4: `PlanCard` + `FeatureComparisonTable` silindi (PL1 vitrin, ekrana özel parçalar); `PremiumLockCard` metni "Plus".
+
+## Veli çocuk seçici (S2 / ÖM5, `features/parent/presentation/widgets/`)
+
+Özellik klasöründe; yalnız veli ekranları kullanır (Ana sayfa, Ödevler, Ödemeler, Dersler, Çocuklarım kartı).
+
+| Widget | Dosya | Parametre | Not | Durum |
+|---|---|---|---|---|
+| ChildAvatar | `child_avatar.dart` | `name`, `colorIndex`, `size` (48) | İlk adın baş harfi (Türkçe İ/I), harf `size*0.375` w800. Renk `childAvatarColors(i)`: primaryLight/primary · tealSurface/tealText · purpleSurface/purpleText · warningSurfaceStrong/warningText, 4'ten sonra başa sarar; i = onaylı çocuklar listesindeki sıra. Ekran okuyucudan gizli (ad yanında yazar). `childInitial(name)` ayrıca dışa açık. | 🟢 |
+| ChildAvatarSelector | `child_avatar_selector.dart` | `children` (`List<ChildLink>`), `selectedId`, `onSelect(studentId)` | 2'den az çocukta `SizedBox.shrink`. Yatay şerit: öğe 62, aralık 4, yükseklik 76; avatar 48 + 2 px boşluk + 2 px primary halka (seçili), ad 12.5/16 (seçili w800 primary, diğerleri w600 textSecondary, üç nokta). `Clip.none` ile çağıranın 16 px yatay boşluğuna taşar; seçili çocuğu görünür alana kaydırır. Ad satırı sistem yazı boyutuyla en çok 1.5x büyür, şerit yüksekliği onunla uzar. Semantics: düğme + selected + tam ad. Ana tuvaldeki karşılığı `VeliCocukSecici.dc.html`. | 🟢 |
+
+*Güncelleme: 2026-12-03 — veli çocuk seçici (S2) ve harfli avatar.*
+
+*Güncelleme: 2026-12-03 — `TeacherConversationPicker` satırı (`compact` hap, ÇD1).*

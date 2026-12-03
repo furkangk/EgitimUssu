@@ -239,7 +239,7 @@
   "more_logoutSubtitle": "Oturumu kapat ve giriş ekranına dön",
   "more_logoutTitle": "Çıkış yap",
   "more_membershipSubtitleFree": "Planı gör, ücretsiz dene ve referans kodunu kullan",
-  "more_membershipSubtitlePremium": "Premium plan, dönem sonu ve referans kodu",
+  "more_membershipSubtitlePremium": "Plus plan, dönem sonu ve referans kodu",
   "more_membershipTitle": "Üyelik",
   "more_messagesSubtitle": "Öğrenci ve velilerle sohbet",
   "more_messagesTitle": "Mesajlar",
@@ -957,38 +957,13 @@
   "study_youHaveNoNotesForThisSubject": "Bu branş için not eklemedin.",
   "study_viewYourNetScoresStudyAnalysisAndProgress": "Net gelişimini, çalışma analizini ve eksik konuları gör.",
   "study_own": "Kendi",
-  "membership_premium": "Premium",
+  "membership_premium": "Plus",
   "membership_loadingPlans": "Planlar yükleniyor...",
-  "membership_whatChangesWithThePlan": "{value} paketinde ne değişiyor?",
-  "@membership_whatChangesWithThePlan": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "membership_plans": "Planlar",
   "membership_noPlansAvailable": "Satışta plan yok",
   "membership_thereAreNoMembershipPlansForThisRoleYet": "Bu rol için henüz bir üyelik planı tanımlanmamış. Daha sonra tekrar dene.",
-  "membership_offers": "Kampanyalar",
-  "membership_yourPremiumMembershipIsActive": "Premium üyeliğin aktif",
-  "membership_goFurtherWithEItimSsPremium": "EğitimÜssü Premium ile derinleş",
-  "membership_allYourPremiumBenefitsAreActiveManageYourPlan": "Tüm Premium hakların açık. Üyeliğini \"Üyelik\" ekranından yönetebilirsin.",
-  "membership_removeLimitsWithThePlanAndAccessDetailedAnalysis": "{value} paketinde limitleri kaldır, derinlemesine analiz ve raporlara eriş.",
-  "@membership_removeLimitsWithThePlanAndAccessDetailedAnalysis": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "membership_firstMonthFree": "İlk ay ücretsiz",
-  "membership_tryAMonthlyPlanFreeFor30DaysOnce": "Aylık planı ilk kez denerken 30 gün ücretsiz. Kullanıcı başına bir kez.",
   "membership_inviteAFriend": "Arkadaşını getir",
-  "membership_shareYourReferralCodeToGiveBothYouAnd": "Referans kodunu paylaş; kodu kullanana da sana da 1 ay Premium yazılır. Kodun \"Üyelik\" ekranında.",
   "membership_free": "Ücretsiz",
-  "membership_yearlyPremium": "Yıllık Premium",
-  "membership_monthlyPremium": "Aylık Premium",
   "membership_daysFree": "{value} gün ücretsiz",
   "@membership_daysFree": {
     "placeholders": {
@@ -1029,27 +1004,107 @@
       }
     }
   },
-  "membership_monthlyPeriod": "aylık",
-  "membership_yearlyPeriod": "yıllık",
-  "membership_linkableStudents": "Bağlanabilecek öğrenci",
-  "membership_pdfStudentReport": "PDF öğrenci raporu",
-  "membership_studyExamHistory": "Çalışma ve deneme geçmişi",
-  "membership_last30Days": "Son 30 gün",
-  "membership_unlimited": "Sınırsız",
-  "membership_targetTracking": "Hedef net / puan takibi",
   "membership_included": "Açık",
-  "membership_richNotifications": "Zengin bildirimler",
   "membership_basic": "Temel",
-  "membership_parentAlerts": "Haftalık özet + ödev/ödeme uyarıları",
-  "membership_studentCount": "{value} öğrenci",
-  "@membership_studentCount": {
+  "membership_pillTeacher": "Öğretmen Plus",
+  "membership_pillStudent": "Öğrenci Plus",
+  "membership_pillParent": "Veli Plus",
+  "membership_pillTrial": "Deneme sürüyor",
+  "membership_pillPlus": "Plus üyesin",
+  "membership_headlineTeacher": "Öğrenci sınırı kalksın, raporlar PDF olsun",
+  "membership_headlineStudent": "Tüm geçmişini gör, hedef netini takip et",
+  "membership_headlineParent": "Çocuğunun haftası cebine gelsin",
+  "membership_headlineTrial": "Plus denemen sürüyor",
+  "membership_headlinePlus": "Tüm Plus hakların açık",
+  "membership_untilDate": "{date} tarihine kadar",
+  "@membership_untilDate": {
     "placeholders": {
-      "value": {
+      "date": {
         "type": "String"
       }
     }
   },
-  "membership_roleParent": "Veli",
+  "membership_untilDateDaysLeft": "{date} tarihine kadar · {days} gün kaldı",
+  "@membership_untilDateDaysLeft": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "membership_benefitUnlimitedStudents": "Sınırsız öğrenci",
+  "membership_freeUpToStudents": "Ücretsiz'de en fazla {count} öğrenci",
+  "@membership_freeUpToStudents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membership_benefitPdfStudentReport": "PDF öğrenci raporu",
+  "membership_freeNone": "Ücretsiz'de yok",
+  "membership_benefitFullHistory": "Tüm çalışma ve deneme geçmişi",
+  "membership_freeLast30Days": "Ücretsiz'de son 30 gün",
+  "membership_benefitTargetTracking": "Hedef net takibi",
+  "membership_benefitPdfProgressReport": "PDF gelişim raporu",
+  "membership_benefitWeeklySummary": "Haftalık gelişim özeti",
+  "membership_freeNotSent": "Ücretsiz'de gelmez",
+  "membership_benefitAssignmentAlerts": "Ödev uyarıları",
+  "membership_assignmentAlertsNote": "Yeni ödev ve teslim edilmeyen ödev",
+  "membership_benefitLessonPaymentAlerts": "Ders ve ödeme bildirimleri",
+  "membership_lessonPaymentAlertsNote": "Biten ders, ödeme ve geciken ödeme",
+  "membership_trialNote": "Ödeme bilgisi istemez. {days} gün sonra kendiliğinden Ücretsiz'e dönersin.",
+  "@membership_trialNote": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "membership_trialRunningNote": "Deneme bitince kendiliğinden Ücretsiz'e dönersin. Ödeme alınmaz.",
+  "membership_plusNote": "Planını ve bitiş tarihini Üyelik ekranında görürsün.",
+  "membership_manage": "Üyeliğini yönet",
+  "membership_pricesTitle": "FİYATLAR",
+  "membership_monthly": "Aylık",
+  "membership_yearly": "Yıllık",
+  "membership_everyMonth": "her ay",
+  "membership_oncePerYear": "yılda bir",
+  "membership_perMonthPrice": "ayda {price}",
+  "@membership_perMonthPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "membership_monthsFree": "{count, plural, other{{count} ay bedava}}",
+  "@membership_monthsFree": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membership_percentOff": "%{percent} indirim",
+  "@membership_percentOff": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "membership_currencyTry": "TL",
+  "membership_referralSubtitle": "Kodunu paylaş, ikinize de {months} ay Plus",
+  "@membership_referralSubtitle": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
   "study_hoursMinutes": "{hours}s {minutes}dk",
   "@study_hoursMinutes": {
     "placeholders": {
@@ -1110,6 +1165,97 @@
   "p20parent_lessons": "Ders özeti",
   "p20parent_totalAssignments": "Toplam ödev",
   "p20parent_completed": "Tamamlanan",
+  "parentLessons_title": "Dersler",
+  "parentLessons_next": "SIRADAKİ DERS",
+  "parentLessons_now": "Şu an sürüyor",
+  "parentLessons_inMinutes": "{count} dk sonra",
+  "@parentLessons_inMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_inHours": "{count} saat sonra",
+  "@parentLessons_inHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_tomorrow": "Yarın",
+  "parentLessons_inDays": "{count} gün sonra",
+  "@parentLessons_inDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_today": "Bugün, {date}",
+  "@parentLessons_today": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentLessons_tomorrowDate": "Yarın, {date}",
+  "@parentLessons_tomorrowDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentLessons_hours": "{hours} saat",
+  "@parentLessons_hours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_minutes": "{minutes} dk",
+  "@parentLessons_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_hoursMinutes": "{hours} saat {minutes} dk",
+  "@parentLessons_hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_upcoming": "Sonraki dersler",
+  "parentLessons_last": "Son ders · {date}",
+  "@parentLessons_last": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentLessons_completedTotal": "Bugüne kadar {count} ders tamamlandı",
+  "@parentLessons_completedTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentLessons_notes": "Öğretmen notları",
+  "parentLessons_emptyTitle": "Planlanmış ders yok",
+  "parentLessons_emptyBody": "Öğretmen ders planladığında sıradaki ders burada görünür.",
   "p20parent_plannedLessons": "Planlanan ders",
   "p20parent_role": "Veli",
   "p20parent_messages": "Mesajlar",
@@ -1353,10 +1499,73 @@
   "p21parent_children": "Çocuklarım",
   "p21parent_childrenHint": "Bağlı çocuklar ve bağ durumları",
   "p21parent_claim": "Kodla bağlan",
-  "p21parent_codeHelp": "Öğrencinin veya öğretmeninin paylaştığı 8 karakterli kodu girin. Kod kabul edilince bağlantı doğrudan onaylanır.",
-  "p21parent_pendingHelp": "Bu talep öğrencinin onayını bekliyor.",
   "p21parent_history": "Geçmiş bağlantılar",
-  "p21parent_noLinks": "Henüz bağlantı yok",
+  "parentChildren_addTitle": "Çocuk ekle",
+  "parentChildren_addSubtitle": "Davet koduyla bağlan",
+  "parentChildren_addIntro": "Çocuğunun ya da öğretmeninin paylaştığı 8 karakterlik davet kodunu yaz. Kod doğruysa bağlantı hemen kurulur.",
+  "parentChildren_addHint": "Çocuğun kodu kendi uygulamasındaki Velilerim bölümünden oluşturabilir.",
+  "parentChildren_addSuccess": "Çocuğunla bağlantın kuruldu.",
+  "parentChildren_emptyTitle": "Çocuğunu ekle",
+  "parentChildren_lastLesson": "Son ders {date}",
+  "@parentChildren_lastLesson": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentChildren_noLesson": "Henüz ders yok",
+  "parentChildren_last7Days": "Son 7 gün",
+  "parentChildren_openAssignments": "Açık ödev",
+  "parentChildren_completedLessons": "Biten ders",
+  "parentChildren_notShared": "Paylaşmıyor",
+  "parentChildren_studyInfo": "Çalışma bilgisi",
+  "parentChildren_pendingBadge": "Onay bekliyor",
+  "parentChildren_pendingHelp": "{name} onaylayınca çalışmasını, derslerini ve ödevlerini burada görürsün.",
+  "@parentChildren_pendingHelp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentChildren_requestedOn": "{date} tarihinde istendi",
+  "@parentChildren_requestedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentChildren_revoked": "Erişim kaldırıldı",
+  "parentChildren_rejected": "Talep reddedildi",
+  "parentChildren_hoursMinutes": "{hours} sa {minutes} dk",
+  "@parentChildren_hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parentChildren_hours": "{hours} sa",
+  "@parentChildren_hours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "parentChildren_minutes": "{minutes} dk",
+  "@parentChildren_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "p21parent_unavailable": "Çalışma verisi görüntülenemiyor.",
   "p21parent_noStudy": "Henüz çalışma verisi yok.",
   "p21parent_accessEnded": "Bu çocuğun verilerine erişim kapalı.",
@@ -1421,6 +1630,180 @@
   "p21pay_unarchive": "Arşivden çıkar",
   "p21pay_archiveHint": "Bu öğretmen–öğrenci bağı arşivlenecek. Geçmiş kayıtlar korunur; yeni ders, ödeme ve veli daveti kapatılır.",
   "p21pay_unarchiveHint": "Öğretmen–öğrenci bağı yeniden etkinleştirilecek.",
+  "p22pay_due": "Ödenecek",
+  "p22pay_allPaid": "Hepsi ödendi",
+  "p22pay_alsoDue": "Ayrıca ödenecek",
+  "p22pay_summaryLabel": "Ödeme özeti",
+  "p22pay_lateCount": "{count, plural, other{{count} gecikmiş ödeme}}",
+  "@p22pay_lateCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p22pay_awaitingAmount": "{amount} öğretmen onayında",
+  "@p22pay_awaitingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_paidOfTotal": "Ödenen {paid} / toplam {total}",
+  "@p22pay_paidOfTotal": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_totalPaid": "Toplam {amount} ödendi",
+  "@p22pay_totalPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_barLabel": "Ödenen {paid}, toplam {total}",
+  "@p22pay_barLabel": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_pillOverdue": "Gecikti",
+  "p22pay_pillDueSoon": "Yaklaştı",
+  "p22pay_pillWaiting": "Bekliyor",
+  "p22pay_pillAwaiting": "Onayda",
+  "p22pay_pillRejected": "Onaylanmadı",
+  "p22pay_pillPaid": "Ödendi",
+  "p22pay_pillCancelled": "İptal",
+  "p22pay_paidPart": "{amount} ödendi",
+  "@p22pay_paidPart": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_daysLate": "{count, plural, other{{count} gün geçti}}",
+  "@p22pay_daysLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p22pay_daysLeft": "{count, plural, other{{count} gün var}}",
+  "@p22pay_daysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p22pay_dueToday": "son gün bugün",
+  "p22pay_dueTomorrow": "son gün yarın",
+  "p22pay_canRedeclare": "yeniden bildirebilirsin",
+  "p22pay_declaredOn": "{when} bildirildi",
+  "@p22pay_declaredOn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_declaredNoDate": "öğretmene bildirildi",
+  "p22pay_today": "bugün",
+  "p22pay_yesterday": "dün",
+  "p22pay_noDate": "Son günü olmayanlar",
+  "p22pay_rowLabel": "{title}, son gün {date}, {status}, {amount}",
+  "@p22pay_rowLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_emptyTitle": "{name} için henüz ödeme kaydı yok",
+  "@p22pay_emptyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_emptyTitleNoName": "Henüz ödeme kaydı yok",
+  "p22pay_emptyBody": "Öğretmen ders ücretini eklediğinde ödemeler burada görünür.",
+  "p22pay_latestNote": "Son 20 kayıt gösteriliyor; toplamlar tüm kayıtları kapsar.",
+  "p22pay_dueLine": "Son gün {date}",
+  "@p22pay_dueLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_remaining": "Kalan",
+  "p22pay_cancelledAmount": "İptal edildi",
+  "p22pay_amount": "Tutar",
+  "p22pay_collected": "Ödenen",
+  "p22pay_stepsLabel": "Ödemenin adımları",
+  "p22pay_stepWaiting": "Ödeme bekleniyor",
+  "p22pay_stepDeclared": "Öğretmene bildirildi",
+  "p22pay_stepRejected": "Onaylanmadı",
+  "p22pay_stepApproved": "Öğretmen onayladı",
+  "p22pay_headLate": "{count, plural, other{{count} gün gecikti}}",
+  "@p22pay_headLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "p22pay_headDueToday": "Son gün bugün",
+  "p22pay_headDueTomorrow": "Son gün yarın",
+  "p22pay_subLate": "Ödemeyi yaptıysan öğretmene bildir; onaylayınca ödendi sayılır.",
+  "p22pay_subPay": "Ödemeyi yaptıysan öğretmene bildir.",
+  "p22pay_headAwaiting": "Öğretmen onayı bekleniyor",
+  "p22pay_subAwaiting": "{when} bildirildi. Öğretmen onaylayınca ödendi sayılır ve bildirim gelir.",
+  "@p22pay_subAwaiting": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "p22pay_subAwaitingNoDate": "Öğretmen onaylayınca ödendi sayılır ve bildirim gelir.",
+  "p22pay_headRejected": "Öğretmen bildirimi onaylamadı",
+  "p22pay_subRejected": "Ödemeyi kontrol et; gerekiyorsa öğretmene mesaj at ve yeniden bildir.",
+  "p22pay_subPaid": "Öğretmen ödemeyi kaydetti.",
+  "p22pay_subCancelled": "Bu ödeme iptal edildi; ödenmesi gerekmiyor.",
+  "p22pay_noteLabel": "Not (isteğe bağlı)",
+  "p22pay_noteHint": "Örn. 1 Aralık'ta havale ile gönderdim",
+  "p22pay_declare": "Ödedim, öğretmene bildir",
+  "p22pay_redeclare": "Yeniden bildir",
+  "p22pay_notCharged": "Uygulama para çekmez; bu yalnızca bir bildirimdir.",
+  "p22pay_declaredToast": "Öğretmene bildirildi. Onaylayınca ödendi sayılır.",
+  "p22pay_close": "Kapat",
   "p21pay_rate": "Ders ücreti",
   "p21pay_currency": "Para birimi",
   "p21pay_rateInvalid": "Sıfırdan büyük geçerli bir tutar girin.",
@@ -1964,8 +2347,8 @@
     }
   },
   "goals_lockedTextNoTest": "Deneme netine hedef koy; her denemeden sonra hedefine ne kadar kaldığını gör.",
-  "goals_premium": "Premium",
-  "goals_upgrade": "Premium'a geç",
+  "goals_premium": "Plus",
+  "goals_upgrade": "Plus'a geç",
   "goals_perDay": "Günde",
   "goals_perWeek": "Haftada",
   "goals_netTarget": "Hedef",
@@ -3376,5 +3759,343 @@
       }
     }
   },
-  "profile_parentRejected": "Veli talebi reddedildi."
+  "profile_parentRejected": "Veli talebi reddedildi.",
+  "parentHome_studyLine": "Son 7 günde {duration} çalıştı",
+  "@parentHome_studyLine": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "parentHome_noStudy": "Son 7 günde çalışma yok",
+  "parentHome_notSharing": "{name} çalışma süresini paylaşmıyor",
+  "@parentHome_notSharing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentHome_hoursMinutes": "{hours} sa {minutes} dk",
+  "@parentHome_hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHome_minutes": "{minutes} dk",
+  "@parentHome_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHome_streak": "{days} gün seri",
+  "@parentHome_streak": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHome_nextLesson": "Sıradaki ders",
+  "parentHome_none": "Yok",
+  "parentHome_noPlan": "Plan yok",
+  "parentHome_openAssignments": "Açık ödev",
+  "parentHome_completedCount": "{count} tamamlandı",
+  "@parentHome_completedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHome_noAssignments": "Ödev yok",
+  "parentHome_lastTest": "Son deneme",
+  "parentHome_net": "{net} net",
+  "@parentHome_net": {
+    "placeholders": {
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "parentHome_hidden": "Gizli",
+  "parentHome_notShared": "Paylaşmıyor",
+  "parentHome_noTests": "Deneme yok",
+  "parentHome_bySubject": "Son 7 gün derslere göre",
+  "parentHome_other": "Diğer",
+  "parentHome_subjectsLabel": "Son 7 gün derslere göre çalışma: {list}",
+  "@parentHome_subjectsLabel": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "parentHome_detail": "Detaylı gelişim",
+  "parentHome_upcoming": "Yaklaşan dersler",
+  "parentHome_seeAll": "Tümü",
+  "parentHome_seeAllLessons": "Tüm dersler",
+  "parentHome_noLessons": "Planlanmış ders yok. Öğretmen ders planladığında burada görünür.",
+  "parentHome_today": "Bugün",
+  "parentHome_tomorrow": "Yarın",
+  "parentHome_payments": "Ödemeler",
+  "parentHome_overdueCount": "{count} gecikmiş",
+  "@parentHome_overdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHome_pendingCount": "{count} bekliyor",
+  "@parentHome_pendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHome_awaitingCount": "{count} bildirildi",
+  "@parentHome_awaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHome_allPaid": "Hepsi ödendi",
+  "parentHome_remaining": "kalan",
+  "parentHome_total": "Toplam {amount}",
+  "@parentHome_total": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "parentHome_paidAmount": "{amount} ödendi",
+  "@parentHome_paidAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "parentHome_paidProgress": "Ödenen tutar",
+  "parentHome_daysLate": "{days, plural, other{{days} gün gecikti}}",
+  "@parentHome_daysLate": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHome_late": "Gecikti",
+  "parentHome_dueOn": "son gün {date}",
+  "@parentHome_dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentHome_declare": "Ödedim",
+  "parentHome_noPayments": "Ödeme kaydı yok.",
+  "parentHome_allPayments": "Tüm ödemeler",
+  "parentHome_teacherNote": "Öğretmen notu",
+  "childDetail_message": "Mesaj",
+  "childDetail_subtitle": "Detaylı gelişim",
+  "childDetail_studyTitle": "Çalışma",
+  "childDetail_last7Days": "son 7 gün",
+  "childDetail_hours": "{hours} sa",
+  "@childDetail_hours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_cmpMore": "Önceki haftaların ortalamasından {duration} fazla",
+  "@childDetail_cmpMore": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_cmpLess": "Önceki haftaların ortalamasından {duration} az",
+  "@childDetail_cmpLess": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_cmpSame": "Önceki haftaların ortalamasıyla aynı",
+  "childDetail_weeksHint": "Hafta hafta · çubuğa dokun",
+  "childDetail_thisWeek": "Bu hafta (sürüyor)",
+  "childDetail_weekOf": "{date} haftası",
+  "@childDetail_weekOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_sessions": "{count} oturum",
+  "@childDetail_sessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_tests": "{count} deneme",
+  "@childDetail_tests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_bySubject": "Son 7 gün derslere göre",
+  "childDetail_noStudyTitle": "Son 7 günde çalışma yok",
+  "childDetail_noStudyBody": "Henüz çalışma kaydı yok. {name} çalıştıkça haftalar burada görünür.",
+  "@childDetail_noStudyBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_weeksError": "Haftalık veriler yüklenemedi.",
+  "childDetail_retry": "Tekrar dene",
+  "childDetail_successTitle": "Derslere göre başarı",
+  "childDetail_vsPrevMonth": "önceki aya göre",
+  "childDetail_monthTests": "{month} · {count} deneme",
+  "@childDetail_monthTests": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_deltaUp": "Önceki aya göre artı {points}",
+  "@childDetail_deltaUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_deltaDown": "Önceki aya göre eksi {points}",
+  "@childDetail_deltaDown": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_successBar": "{subject} başarısı",
+  "@childDetail_successBar": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_lastN": "Son {count}",
+  "@childDetail_lastN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_netUnit": "net",
+  "childDetail_netDiff": "{diff} net · öncekine göre",
+  "@childDetail_netDiff": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_testsCardTitle": "Başarı ve denemeler",
+  "childDetail_noTestsBody": "Henüz deneme sonucu yok. {name} deneme girdikçe burada görünür.",
+  "@childDetail_noTestsBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_linksTitle": "Dersler, ödevler ve ödemeler",
+  "childDetail_lessons": "Dersler",
+  "childDetail_assignments": "Ödevler",
+  "childDetail_payments": "Ödemeler",
+  "childDetail_nextLesson": "Sıradaki: {when} · {subject}",
+  "@childDetail_nextLesson": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_noLesson": "Planlanmış ders yok",
+  "childDetail_assignOpen": "{open} açık · {done} tamamlandı",
+  "@childDetail_assignOpen": {
+    "placeholders": {
+      "open": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_assignNoOpen": "Açık ödev yok · {done} tamamlandı",
+  "@childDetail_assignNoOpen": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "childDetail_assignNone": "Ödev yok",
+  "childDetail_payLate": "{count} gecikmiş · {amount} kalan",
+  "@childDetail_payLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_payRemaining": "{amount} kalan",
+  "@childDetail_payRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "childDetail_payAllPaid": "Hepsi ödendi",
+  "childDetail_payNone": "Ödeme kaydı yok"
 }

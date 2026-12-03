@@ -5,7 +5,7 @@ tags: [mimari, mobile, flutter]
 authority: code
 code_refs:
   - mobile/lib/**
-updated: 2026-11-17
+updated: 2026-12-02
 ---
 
 # 📱 Mobil Mimari & UI — Flutter
@@ -527,7 +527,7 @@ Tipler: Ders mor/pembe · Ödev yeşil · Not mavi · Ödeme kırmızı.
 ### 13.19b Üyelik ve Paywall (P09 Task 6)
 **Amaç:** Üyelik durumu, iptal, referans kampanyası ve premium vitrini.
 **UI:** `/membership` — seviye rozeti + dönem sonu kartı, referans kodu (kopyala) ve kod kullanma alanı;
-`/membership/paywall` — rol bazlı Free/Premium tablosu, plan kartları ve çalışan kampanyalar; işlevsiz satın alma/gelecek vaatleri gizli (P20 T1).
+`/membership/paywall` — "Plus'a geç" PL1 vitrini (2026-12-02): lacivert kartta rolün kapılı hakları + tek "30 gün ücretsiz dene", yan yana aylık/yıllık fiyat (kazanç katalogdan), Arkadaşını getir; satın alma yok (P28). Kullanıcıya ad "Plus", sunucu seviyesi `Premium`.
 → `pages/membership.md`, `pages/paywall.md`
 
 **Kural (K-09'un mobil karşılığı):** premium kararı **tek** kaynaktan gelir — `MembershipCubit`
@@ -737,3 +737,5 @@ Gerçek PostgreSQL/Redis HTTP senaryosu: öğretmen profili → öğrenci daveti
 Mobil gerçek router/cubit ağacında üç rolün davet, Velim, takvim, ödeme, talep, sohbet ve hesap girişleri; çıkışta önbellek/bildirim temizliği doğrulandı. Kayıt ekranından girişe geçiş seçilen öğrenci/veli rolünü korur. Bu fake testleri gerçek cihaz kanıtı değildir. Hukuk/yayın onayı P27, fiziksel cihaz/FCM ve mağaza işleri P25, IAP P28 açıktır. İsteğe bağlı paylaşım olmadan kayıt açılır; öğrenci dersi doğrudan iptal edemez.
 
 Güncelleme: 2026-12-02 — Öğrenci Profil PR2: Öğretmenlerim listesine profilden giriş kalktı (öğretmenler Profil kişi şeridinde).
+
+Güncelleme: 2026-12-02 — §13.19b Plus'a geç PL1 vitrini.

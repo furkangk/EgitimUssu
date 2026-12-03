@@ -28,7 +28,7 @@ class PremiumLock extends StatelessWidget {
   const PremiumLock({
     super.key,
     required this.child,
-    this.message = 'Bu özellik Premium üyeliğe özeldir.',
+    this.message = 'Bu özellik Plus üyeliğe özeldir.',
   });
 
   final Widget child;
@@ -65,7 +65,7 @@ class PremiumLock extends StatelessWidget {
   }
 }
 
-/// Kilit kartı: sebep + "Premium'a geç" düğmesi.
+/// Kilit kartı: sebep + "Plus'a geç" düğmesi.
 ///
 /// `MembershipCubit`'e **bağlı değildir**; sunucudan `402 *_premium_required` alan ekranlar
 /// (PDF rapor, hedef net takibi) kendi hata mesajlarıyla doğrudan bu kartı gösterir.
@@ -73,7 +73,7 @@ class PremiumLockCard extends StatelessWidget {
   const PremiumLockCard({
     super.key,
     required this.message,
-    this.title = 'Premium üyelik gerekiyor',
+    this.title = 'Plus üyelik gerekiyor',
   });
 
   final String message;
@@ -124,7 +124,7 @@ class PremiumLockCard extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: () => context.push(kPaywallRoute),
               icon: const Icon(Icons.lock_open_rounded, size: 18),
-              label: const Text("Premium'a geç"),
+              label: const Text("Plus'a geç"),
             ),
           ),
         ],

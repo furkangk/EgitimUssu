@@ -11,6 +11,52 @@ class ParentMappers {
   static int _toInt(dynamic value) =>
       value == null ? 0 : (value as num).toInt();
 
+  // Dersler sayfası (VD1): tarihi okunamayan ders atlanır.
+  static List<ChildUpcomingLesson> _upcomingLessons(dynamic value) {
+    final items = <ChildUpcomingLesson>[];
+    for (final v in value as List? ?? const []) {
+      final j = v as Map<String, dynamic>;
+      final start = _dateOrNull(j['startAtUtc']);
+      if (start == null) continue;
+      items.add(
+        ChildUpcomingLesson(
+          id: j['lessonScheduleId'] as String? ?? '',
+          subject: j['subject'] as String? ?? '',
+          startAtUtc: start,
+          endAtUtc: _dateOrNull(j['endAtUtc']) ?? start,
+        ),
+      );
+    }
+    return items;
+  }
+
+  static ChildLastLesson? _lastLesson(dynamic value) {
+    if (value is! Map<String, dynamic>) return null;
+    return ChildLastLesson(
+      id: value['lessonSessionId'] as String? ?? '',
+      topicTitle: value['topicTitle'] as String? ?? '',
+      completedOnUtc: _dateOrNull(value['completedOnUtc']),
+    );
+  }
+
+  static List<ChildTeacherNote> _teacherNotes(dynamic value) {
+    final items = <ChildTeacherNote>[];
+    for (final v in value as List? ?? const []) {
+      final j = v as Map<String, dynamic>;
+      final created = _dateOrNull(j['createdOnUtc']);
+      final content = (j['content'] as String? ?? '').trim();
+      if (created == null || content.isEmpty) continue;
+      items.add(
+        ChildTeacherNote(
+          id: j['id'] as String? ?? '',
+          content: content,
+          createdOnUtc: created,
+        ),
+      );
+    }
+    return items;
+  }
+
   static ParentNotificationPreferences preferences(Map<String, dynamic> json) {
     return ParentNotificationPreferences(
       missedAssignment: json['missedAssignment'] as bool? ?? false,
@@ -44,6 +90,7 @@ class ParentMappers {
       openAssignmentCount: _toInt(json['openAssignmentCount']),
       weeklyStudyMinutes: _toInt(json['weeklyStudyMinutes']),
       lastLessonCompletedAtUtc: _dateOrNull(json['lastLessonCompletedAtUtc']),
+      isStudyShared: json['isStudyShared'] as bool? ?? false,
     );
   }
 
@@ -91,9 +138,15 @@ class ParentMappers {
           expectedAmount: Money.fromJson(j['expectedAmount']).minor,
           collectedAmount: Money.fromJson(j['collectedAmount']).minor,
           status: j['status'] as String,
+          dueDate: _dateOrNull(j['dueDateUtc'])?.toLocal(),
+          declarationStatus: j['declarationStatus'] as String?,
+          declaredOn: _dateOrNull(j['declaredOnUtc'])?.toLocal(),
         );
       }).toList(),
       childDisplayName: json['childDisplayName'] as String?,
+      upcomingLessons: _upcomingLessons(json['upcomingLessons']),
+      lastLesson: _lastLesson(json['lastLesson']),
+      teacherNotes: _teacherNotes(json['teacherNotes']),
       tests: ChildTests(
         isShared: tests['isShared'] as bool? ?? false,
         items: (tests['items'] as List? ?? []).map((v) {
@@ -101,8 +154,7 @@ class ParentMappers {
           return ChildTestItem(
             title: j['title'] as String? ?? '',
             net: (j['net'] as num? ?? 0).toDouble(),
-            takenOnUtc:
-                _dateOrNull(j['takenOnUtc']) ?? DateTime.now().toUtc(),
+            takenOnUtc: _dateOrNull(j['takenOnUtc']) ?? DateTime.now().toUtc(),
           );
         }).toList(),
       ),
@@ -113,6 +165,13 @@ class ParentMappers {
         streakDays: _toInt(study['streakDays']),
         hasData: study['hasData'] as bool? ?? false,
         isShared: study['isShared'] as bool? ?? false,
+        subjectBreakdown: (study['subjectBreakdown'] as List? ?? []).map((v) {
+          final j = v as Map<String, dynamic>;
+          return ChildSubjectMinutes(
+            subject: j['subject'] as String? ?? '',
+            minutes: _toInt(j['minutes']),
+          );
+        }).toList(),
       ),
       lessons: LessonSummary(
         completedLessonCount: _toInt(lessons['completedLessonCount']),

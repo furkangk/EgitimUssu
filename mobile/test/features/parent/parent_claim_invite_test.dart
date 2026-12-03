@@ -43,7 +43,7 @@ class ClaimParents extends FakeParentRepository {
 void main() {
   tearDown(injector.reset);
   testWidgets(
-    'inline code field replaces GUID form and approved link appears',
+    'empty state inline code field claims and shows the approved child',
     (tester) async {
       final repo = ClaimParents();
       injector.registerSingleton<ParentRepository>(repo);
@@ -71,7 +71,11 @@ void main() {
       await tester.tap(find.text('Kodla bağlan'));
       await tester.pumpAndSettle();
       expect(repo.claims, 1);
-      expect(find.text('Onaylı'), findsOneWidget);
+      // ÇK1: onaylı çocuk kartı görünür, boş durum formu kalkar, bildirim çıkar.
+      expect(find.text('Öğrenci'), findsOneWidget);
+      expect(find.byKey(const Key('invite-code')), findsNothing);
+      expect(find.text('Çocuğunla bağlantın kuruldu.'), findsOneWidget);
+      expect(find.text('Onaylı'), findsNothing);
       expect(find.text('Onay bekliyor'), findsNothing);
       await auth.close();
     },

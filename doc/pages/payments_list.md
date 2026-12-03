@@ -65,7 +65,7 @@ updated: 2026-11-17
 - `successMessage` / `errorMessage` → `SnackBar` (BlocConsumer listener)
 
 ## Grafikler (2026-07-06) — `_StatsSection` (varsayılan KAPALI)
-İki grafik kartı, mavi özet altındaki **katlanabilir "İstatistikler"** bölümündedir; **varsayılan kapalı** (tek dokunuşla açılır, `AnimatedSize`). Veriler **sunucu özetinden** gelir (`state.summary`), böylece sayfalama açıkken de tüm kayıtlara ihtiyaç yok. Ev-stili **hafif özel grafikler** (bkz. `ParentWeeklyBars`).
+İki grafik kartı, mavi özet altındaki **katlanabilir "İstatistikler"** bölümündedir; **varsayılan kapalı** (tek dokunuşla açılır, `AnimatedSize`). Veriler **sunucu özetinden** gelir (`state.summary`), böylece sayfalama açıkken de tüm kayıtlara ihtiyaç yok. Ev-stili **hafif özel grafikler** (fl_chart'sız; eski `ParentWeeklyBars` 2026-12-03'te silindi).
 - `MonthlyCollectionCard(points: summary.monthsForCurrency(currency), currency: currency)` — son 6 ayın **beklenen vs tahsil edilen** çubuk grafiği (arka plan beklenen, dolu tahsil edilen).
 - `PaymentDistributionCard(summary: summary.forCurrency(currency), currency: currency)` — özet toplamlarından tutar bazında **donut** (tahsil edilen/bekleyen/geciken) + ortada **tahsilat oranı %** (`_DonutPainter`). Dosya: `presentation/widgets/finance_charts.dart`.
 

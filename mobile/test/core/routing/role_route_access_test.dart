@@ -68,6 +68,7 @@ void main() {
     {AppRole.parent}: [
       '/parent',
       '/parent/children',
+      '/parent/children/add',
       '/parent/notifications',
       '/parent/profile',
       '/parent/child-detail',

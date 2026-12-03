@@ -37,7 +37,7 @@ void main() {
     await _pump(tester, cubit);
 
     expect(find.byType(PremiumLockCard), findsOneWidget);
-    expect(find.text("Premium'a geç"), findsOneWidget);
+    expect(find.text("Plus'a geç"), findsOneWidget);
     expect(
       tester.widget<IgnorePointer>(find.byKey(premiumLockPreviewKey)).ignoring,
       isTrue,
@@ -53,7 +53,7 @@ void main() {
     await cubit.load();
 
     await _pump(tester, cubit);
-    await tester.tap(find.text("Premium'a geç"));
+    await tester.tap(find.text("Plus'a geç"));
     await tester.pumpAndSettle();
 
     expect(find.text('PAYWALL'), findsOneWidget);
@@ -75,7 +75,7 @@ void main() {
       );
 
       expect(find.text('PDF rapor Premium üyelik gerektirir.'), findsOneWidget);
-      expect(find.text("Premium'a geç"), findsOneWidget);
+      expect(find.text("Plus'a geç"), findsOneWidget);
     },
   );
 }

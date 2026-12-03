@@ -13,12 +13,18 @@ class ParentCubit extends Cubit<ParentState> {
   bool _current(int generation, String parent) =>
       !isClosed && generation == _generation && parent == _parentUserId;
 
-  Future<void> load(String parentUserId, {String? fullName}) async {
+  /// [preferredStudentId]: `/parent/<bölüm>?child=<id>` ile gelen çocuk; onaylıysa
+  /// ilk yüklemede seçilir. Eldeki seçim (yeniden yükleme) her zaman önce gelir.
+  Future<void> load(
+    String parentUserId, {
+    String? fullName,
+    String? preferredStudentId,
+  }) async {
     if (isClosed) return;
     final generation = ++_generation;
-    final previous = _parentUserId == parentUserId
-        ? state.selectedStudentId
-        : null;
+    final previous =
+        (_parentUserId == parentUserId ? state.selectedStudentId : null) ??
+        preferredStudentId;
     final sameUser = _parentUserId == parentUserId;
     _parentUserId = parentUserId;
     emit(
@@ -116,6 +122,26 @@ class ParentCubit extends Cubit<ParentState> {
       ),
     );
     await _loadDashboard(parentUserId, studentId, generation);
+  }
+
+  /// Sessiz tazeleme (Ödemeler ÖM5): seçili çocuğun paneli yeniden okunur; yükleme
+  /// durumu gösterilmez, hata olursa eldeki veri kalır (ux_rules "dönüşte sessiz tazeleme").
+  Future<void> reloadDashboard() async {
+    final parent = _parentUserId;
+    final student = state.selectedStudentId;
+    if (isClosed || parent == null || student == null) return;
+    final generation = _generation;
+    try {
+      final dashboard = await _repository.getChildDashboard(
+        parentUserId: parent,
+        studentId: student,
+      );
+      if (_current(generation, parent) && state.selectedStudentId == student) {
+        emit(state.copyWith(dashboard: dashboard));
+      }
+    } on ApiException {
+      // Eldeki panel kalır; bir sonraki yenilemede yeniden denenir.
+    }
   }
 
   Future<void> refresh(String parentUserId, {String? fullName}) =>

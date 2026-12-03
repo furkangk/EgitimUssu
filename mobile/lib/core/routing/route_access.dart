@@ -73,6 +73,7 @@ abstract final class RouteAccess {
     '/notifications': _common,
     '/parent': _parent,
     '/parent/children': _parent,
+    '/parent/children/add': _parent,
     '/parent/notifications': _parent,
     '/parent/profile': _parent,
     '/parent/child-detail': _parent,

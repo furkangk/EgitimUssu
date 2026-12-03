@@ -3,7 +3,7 @@ title: "Sayfa (Ekran) Dokümanları — İndeks"
 summary: "doc/pages/ altındaki tüm sayfa dokümanlarının indeksi: route, dosya, veri durumu tablosu (Auth/Dashboard/Students/Study/Lesson Sessions/Scheduling/Payments/Assignments/Teacher Profile/Progress/Reporting/Membership/Messaging/More/Notifications/Parent)"
 tags: [sayfa-index, indeks, mobil]
 authority: derived
-updated: 2026-11-29
+updated: 2026-12-02
 ---
 
 # 📱 Sayfa (Ekran) Dokümanları — İndeks
@@ -11,7 +11,7 @@ updated: 2026-11-29
 > Her dosya, kodda **var olan** bir Flutter ekranını belgeler (route, dosya, state, veri kaynağı, durum).
 > Kaynak: `mobile/lib/core/routing/app_router.dart` + feature klasörleri.
 > **Yeni ekran eklendiğinde buraya bir satır + ekranın md'si eklenir** (bkz. kökteki `CLAUDE.md`).
-> **Son güncelleme:** 2026-12-02 (Profil PR2: `/student/profile` hedef kartı + kişi şeridi + ayar karoları; Öğretmenlerim listesine profilden bağlantı kalktı — ayrıntı [study_student](study_student.md)) · 2026-11-28 (Öğretmenlerim Ö1: `/student/teacher` bağdan beslenen kişi satırları; yeni itilen rotalar `/student/teacher/:teacherUserId` (tam sayfa öğretmen ayrıntısı) ve `/student/teacher/join` (tam sayfa "Öğretmen ekle") — ayrıntı [study_student](study_student.md)) · 2026-11-28 (öğrenci Ders Detayı D2b + test formu ön doldurma — ayrıntı `study_student.md`) · 2026-11-28 (Notlarım N2: `/study/notes` gruplu liste + arama ve kendiliğinden kaydeden tam ekran not sayfası; giriş ders detayından, `?subject=&new=1` ile yeni not — ayrıntı [study_student](study_student.md)) · 2026-11-28 (Hedefler H1: `/student/goals-overview` yerinde düzenleme + paylaşım kartı; `/study/goals` yönlendirmeye döndü) · 2026-11-27 (rol başlığı + S2 alt menü: tüm oturumlu ekranlar `RoleScaffold` kullanır, AppBar/geri düğmesi yok; öğrenci Çalışma sekmesi "Ç7" ana sayfa ve Kronometre "K6" yenilendi — ayrıntı ilgili sayfa md'lerinde) · 2026-11-16 (57 rota ekran onarımı; ayrıntılar aşağıda) · 2026-09-05 (P13 Task 7: `device_sessions` sayfa md'si eklendi; `/account/sessions` rotası ve `/more` → "Cihaz oturumları" girişi — M01-4/D-03) · 2026-09-04 (P10 Task 4: `messaging_inbox` + `messaging_chat` sayfa md'leri eklendi; `/messages` ve `/messages/:conversationId` rotaları; giriş noktaları — öğretmen `/more` "Mesajlar", öğretmen öğrenci detayı "Mesaj Gonder", öğrenci `/student/profile` "Mesajlar" ve `/student/teacher` kartında "Mesaj gönder", veli ana sayfa başlık ikonu — D-08) · 2026-09-04 (P09 Task 6: `membership` + `paywall` sayfa md'leri eklendi; `/membership` ve `/membership/paywall` rotaları; `/more` "Uyelik" aktif — D-10/D-15) · 2026-09-04 (P08 Task 5: `progress_overview` + `teacher_reports` sayfa md'leri eklendi; `/student/reports` ve `/teacher/reports` rotaları; `/more` "Raporlar" aktif; veli çocuk detayına gelişim grafikleri) · 2026-09-03 (P05/D-14..D-17: `/settings/notifications` + `/settings/privacy` eklendi; `/more` sahte kartlardan temizlendi; veli ekranlarındaki `mock-parent-user` sentinel'i kaldırıldı) · 2026-09-03 (P04/M06-1: ders detayına "Kaynaklar" sekmesi — 🔴 → 🟡) · 2026-09-03 (P03/D-11: `/notifications` bildirim merkezine dönüştü — sayfa md'si eklendi, 🟡 → 🟢) · 2026-09-02 (P02/D-01, D-02: şifre sıfırlama + e-posta doğrulama ekranları ve `egitimussu://` derin bağlantısı) · 2026-08-20 (kod-drift düzeltmesi: payments_list/students_list rozetleri 🔴→🟡 — gerçek API + demo fallback) · 2026-08-19 (temizlik Geçiş 3 — kod-senkron: eksik `/notifications` ekranı eklendi; ekran envanteri koddan doğrulandı)
+> **Son güncelleme:** 2026-12-02 (Çocuklarım ÇK1: `/parent/children` yeniden çizildi, yeni itilen rota `/parent/children/add` — ayrıntı [parent](parent.md)) · 2026-12-02 (Plus'a geç PL1: `/membership/paywall` lacivert vitrin + yan yana fiyatlar; ürün adı Premium → Plus — ayrıntı [paywall](paywall.md)) · 2026-12-02 (Profil PR2: `/student/profile` hedef kartı + kişi şeridi + ayar karoları; Öğretmenlerim listesine profilden bağlantı kalktı — ayrıntı [study_student](study_student.md)) · 2026-11-28 (Öğretmenlerim Ö1: `/student/teacher` bağdan beslenen kişi satırları; yeni itilen rotalar `/student/teacher/:teacherUserId` (tam sayfa öğretmen ayrıntısı) ve `/student/teacher/join` (tam sayfa "Öğretmen ekle") — ayrıntı [study_student](study_student.md)) · 2026-11-28 (öğrenci Ders Detayı D2b + test formu ön doldurma — ayrıntı `study_student.md`) · 2026-11-28 (Notlarım N2: `/study/notes` gruplu liste + arama ve kendiliğinden kaydeden tam ekran not sayfası; giriş ders detayından, `?subject=&new=1` ile yeni not — ayrıntı [study_student](study_student.md)) · 2026-11-28 (Hedefler H1: `/student/goals-overview` yerinde düzenleme + paylaşım kartı; `/study/goals` yönlendirmeye döndü) · 2026-11-27 (rol başlığı + S2 alt menü: tüm oturumlu ekranlar `RoleScaffold` kullanır, AppBar/geri düğmesi yok; öğrenci Çalışma sekmesi "Ç7" ana sayfa ve Kronometre "K6" yenilendi — ayrıntı ilgili sayfa md'lerinde) · 2026-11-16 (57 rota ekran onarımı; ayrıntılar aşağıda) · 2026-09-05 (P13 Task 7: `device_sessions` sayfa md'si eklendi; `/account/sessions` rotası ve `/more` → "Cihaz oturumları" girişi — M01-4/D-03) · 2026-09-04 (P10 Task 4: `messaging_inbox` + `messaging_chat` sayfa md'leri eklendi; `/messages` ve `/messages/:conversationId` rotaları; giriş noktaları — öğretmen `/more` "Mesajlar", öğretmen öğrenci detayı "Mesaj Gonder", öğrenci `/student/profile` "Mesajlar" ve `/student/teacher` kartında "Mesaj gönder", veli ana sayfa başlık ikonu — D-08) · 2026-09-04 (P09 Task 6: `membership` + `paywall` sayfa md'leri eklendi; `/membership` ve `/membership/paywall` rotaları; `/more` "Uyelik" aktif — D-10/D-15) · 2026-09-04 (P08 Task 5: `progress_overview` + `teacher_reports` sayfa md'leri eklendi; `/student/reports` ve `/teacher/reports` rotaları; `/more` "Raporlar" aktif; veli çocuk detayına gelişim grafikleri) · 2026-09-03 (P05/D-14..D-17: `/settings/notifications` + `/settings/privacy` eklendi; `/more` sahte kartlardan temizlendi; veli ekranlarındaki `mock-parent-user` sentinel'i kaldırıldı) · 2026-09-03 (P04/M06-1: ders detayına "Kaynaklar" sekmesi — 🔴 → 🟡) · 2026-09-03 (P03/D-11: `/notifications` bildirim merkezine dönüştü — sayfa md'si eklendi, 🟡 → 🟢) · 2026-09-02 (P02/D-01, D-02: şifre sıfırlama + e-posta doğrulama ekranları ve `egitimussu://` derin bağlantısı) · 2026-08-20 (kod-drift düzeltmesi: payments_list/students_list rozetleri 🔴→🟡 — gerçek API + demo fallback) · 2026-08-19 (temizlik Geçiş 3 — kod-senkron: eksik `/notifications` ekranı eklendi; ekran envanteri koddan doğrulandı)
 
 **Veri durumu:** 🟢 gerçek API'ye bağlı · 🟡 karışık (kısmen demo) · 🔴 tamamen demo/UI.
 
@@ -91,7 +91,8 @@ updated: 2026-11-29
 | Ekran | Route | md | Veri |
 |-------|-------|-----|------|
 | Veli ana sayfa | `/parent` | [parent](parent.md) | 🟢 |
-| Veli ödev/ödeme/ders özeti | `/parent/assignments`, `/parent/payments`, `/parent/lessons` | [parent](parent.md) | 🟢 onaylı çocuk dashboard'u |
+| Veli ödev/ödeme özeti | `/parent/assignments`, `/parent/payments` | [parent](parent.md) | 🟢 onaylı çocuk dashboard'u |
+| Veli Dersler (VD1) | `/parent/lessons` | [parent](parent.md#dersler-vd1--parentlessons) | 🟢 (2026-12-02: sıradaki ders kartı, sonraki dersler, son ders, öğretmen notları; ortak çocuk seçici) |
 
 ## Teacher Profile
 | Ekran | Route | md | Veri |
@@ -110,7 +111,7 @@ updated: 2026-11-29
 |-------|-------|-----|------|
 | Diğer/Ayarlar | `/more` | [more](more.md) | 🟢 (sahte sheet'ler kaldırıldı — D-14/D-15; **"Raporlar" P08'de**, **"Uyelik" P09 Task 6'da aktifleşti** → `/membership`; "Plus üye" rozeti artık gerçek üyelikten gelir) |
 | Üyelik | `/membership` | [membership](membership.md) | 🟢 |
-| Paywall | `/membership/paywall` | [paywall](paywall.md) | 🟡 (katalog + deneme gerçek; satın alma P09 Task 4'e bloke) |
+| Plus'a geç (paywall) | `/membership/paywall` | [paywall](paywall.md) | 🟡 (PL1 vitrin 2026-12-02; katalog + deneme gerçek; satın alma P28) |
 | Bildirim ayarları | `/settings/notifications` | [settings_notifications](settings_notifications.md) | 🟢 |
 | Gizlilik ve güvenlik | `/settings/privacy` | [settings_privacy](settings_privacy.md) | 🟢 |
 | **Cihaz oturumları** | `/account/sessions` | [device_sessions](device_sessions.md) | 🟢 (M01-4/D-03) |
@@ -135,8 +136,9 @@ updated: 2026-11-29
 | Ekran | Route | md | Veri |
 |-------|-------|-----|------|
 | Veli ana sayfa (çocuk seçici + haftalık KPI + çubuk grafik + ödeme özeti) | `/parent` | — | 🟡 (oturum yoksa `SessionRequiredView` — D-17) |
-| Bağlı çocuklar (durum rozetleri + "çocuk bağla" bottom-sheet) | `/parent/children` | — | 🟡 |
-| Çocuk detayı (çalışma/ders/ödev/ödeme **+ gelişim grafikleri**) | `/parent/child-detail` | [teacher_reports](teacher_reports.md) §3 | 🟡 (gelişim bölümü 🟢 — P08 Task 5) |
+| Çocuklarım ÇK1 (çocuk kartları: son 7 gün / açık ödev / biten ders; bekleyen; katlanır geçmiş; boşken kod formu) | `/parent/children` | [parent](parent.md) | 🟢 |
+| Çocuk ekle (tam sayfa davet kodu) | `/parent/children/add` | [parent](parent.md) | 🟢 |
+| Çocuk detayı **ÇD1 Gelişim** (son 7 gün + 8 hafta, derslere göre başarı, denemeler, sekme bağlantıları) | `/parent/child-detail` | [parent](parent.md) "Çocuk detayı (ÇD1)" | 🟢 |
 | Bildirim tercihleri (switch + kanal) | `/parent/notifications` | — | 🟡 |
 | Veli profili (+ çıkış) | `/parent/profile` | — | 🟡 |
 
@@ -241,3 +243,7 @@ Güncelleme: 2026-12-02 — Profil PR2 satırı; Öğretmenlerim satırına giri
 Güncelleme: 2026-12-02 — Ödev detayı (öğrenci) satırı: ÖDD1.
 
 Güncelleme: 2026-12-02 — Çalışma analizi satırı: AN3.
+
+Güncelleme: 2026-12-03 — Veli Dersler satırı: VD1 ayrı sayfa.
+
+Güncelleme: 2026-12-03 — Veli Çocuk detayı satırı: ÇD1.

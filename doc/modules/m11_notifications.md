@@ -6,7 +6,7 @@ status: "🟢"
 authority: code
 code_refs:
   - src/Modules/Notifications/**
-updated: 2026-11-15
+updated: 2026-12-02
 ---
 
 # 🔔 Bildirim Modülü (M11) — Detaylı Tasarım Dokümanı
@@ -242,15 +242,23 @@ Mevcut model **ders hatırlatması**na özgüdür; öğretmen, öğrenci ve onay
 | **Veli bildirim listesi (Veli V-E)** | `GET /api/notifications/parents/{parentUserId}/notifications` | `AuthenticatedUser` + self **veya** Admin (`LessonReminderQueryAuthorizer`) — `ParentNotificationResponse[]`, en yeni önce |
 | **Cihaz token kaydı (M11-2)** | `POST /api/notifications/device-tokens` | `AuthenticatedUser` + self **veya** Admin (`DeviceTokenCommandAuthorizer`) — gövde `RegisterDeviceTokenRequest(UserId, Token, Platform, DeviceName)`; idempotent |
 | **Cihaz token silme (M11-2)** | `DELETE /api/notifications/device-tokens/{token}` | `AuthenticatedUser`; sahiplik gövdeden değil **oturumdan** (`ICurrentUser`) okunur — bilinmeyen token da `200` |
+| **Bildirim merkezi listesi (M11-3)** | `GET /api/notifications/users/{userId}/notifications?onlyUnread=&after=&limit=` | `AuthenticatedUser` + self **veya** Admin (`UserNotificationAuthorizer`) — keyset sayfalı (`items/nextCursor`) |
+| **Okunmamış sayısı (M11-4)** | `GET /api/notifications/users/{userId}/unread-count` | `AuthenticatedUser` + self **veya** Admin (`UserNotificationAuthorizer`) |
+| **Tek bildirimi okundu say (M11-4)** | `POST /api/notifications/{notificationId}/read` | `AuthenticatedUser`; sahiplik bildirimin `UserId`'sinden okunur |
 
 ### Eksik / Önerilen ⚠️
 
+> **Koda göre düzeltildi (2026-12-02):** Liste, rozet ve tek okundu uçları P03 Task 4'ten beri **var**; yukarıdaki
+> "Mevcut" tablosuna eklendi (önceden yalnız burada "eksik" diye duruyordu). Hâlâ eksik olan:
+
 ```
-GET  /api/notifications/users/{userId}?unreadOnly=       → kullanıcının in-app bildirim listesi (öğrenci/veli dahil)
-GET  /api/notifications/users/{userId}/unread-count      → okunmamış sayısı (rozet)
-PUT  /api/notifications/{id}/read                        → tek bildirimi okundu işaretle
-PUT  /api/notifications/users/{userId}/read-all          → tümünü okundu işaretle
+PUT  /api/notifications/users/{userId}/read-all          → tümünü okundu işaretle (YOK)
 ```
+
+> **Bildirim merkezine düşmeyenler (2026-12-02, koddan):** Ders hatırlatmaları (`LessonReminder`) yalnız push olarak
+> gönderilir, `UserNotification` yazılmaz — merkezde görünmez. Öğretmene merkezde yalnız `MessageReceived` ve
+> `PaymentOverdue` düşer; veli ödeme beyanı öğretmene bildirim üretmez. `MessageReceived` gövdesi genel metindir
+> ("Bir kullanıcı size mesaj gönderdi.", gönderen adı yok); veli bildirimleri hangi çocuk olduğunu söylemez.
 
 > Yetki kuralı: Her endpoint, kaynağın **sahibi** kullanıcı (veya Admin) için açılmalı; varsayılan reddet guard'ı şart (K3). Veli, bağlı olduğu öğrencinin bildirimlerini değil yalnızca **kendi** veli bildirimlerini görür ([`m09_parents.md`](m09_parents.md)).
 
@@ -455,3 +463,5 @@ Güncelleme: 2026-11-15
 NotificationCenterCubit bütün state yayınlarını SafeEmit üzerinden yapar. T4 oturum/okuma kuşakları, cursor koruması ve abonelik iptali sürer; kapanıştan sonra gelen yanıtlar görünür durumu değiştirmez.
 
 Güncelleme: 2026-11-15
+
+Güncelleme: 2026-12-02 — "Eksik / Önerilen" koda göre düzeltildi (liste/rozet/okundu uçları "Mevcut" tablosuna taşındı, yalnız read-all yok); merkeze düşmeyen bildirimler notu.

@@ -219,6 +219,7 @@ class ParentRepositoryImpl implements ParentRepository {
           openAssignmentCount: 2,
           weeklyStudyMinutes: 320,
           lastLessonCompletedAtUtc: now.subtract(const Duration(days: 1)),
+          isStudyShared: true,
         ),
       ),
       ChildLink(
@@ -246,10 +247,70 @@ class ParentRepositoryImpl implements ParentRepository {
         weeklyStudyMinutes: isSecond ? 140 : 320,
         streakDays: isSecond ? 3 : 9,
         hasData: true,
+        isShared: true,
         weeklyBreakdownMinutes: isSecond
             ? const <int>[20, 30, 0, 25, 15, 30, 20]
             : const <int>[45, 60, 30, 75, 20, 50, 40],
+        subjectBreakdown: isSecond
+            ? const <ChildSubjectMinutes>[
+                ChildSubjectMinutes(subject: 'Matematik', minutes: 60),
+                ChildSubjectMinutes(subject: 'Fen Bilimleri', minutes: 45),
+                ChildSubjectMinutes(subject: 'Türkçe', minutes: 35),
+              ]
+            : const <ChildSubjectMinutes>[
+                ChildSubjectMinutes(subject: 'Matematik', minutes: 120),
+                ChildSubjectMinutes(subject: 'Fizik', minutes: 90),
+                ChildSubjectMinutes(subject: 'Kimya', minutes: 60),
+                ChildSubjectMinutes(subject: 'Biyoloji', minutes: 50),
+              ],
       ),
+      upcomingLessons: isSecond
+          ? const <ChildUpcomingLesson>[]
+          : <ChildUpcomingLesson>[
+              for (final (days, subject) in const [
+                (0, 'Matematik'),
+                (2, 'Fizik'),
+                (5, 'Matematik'),
+              ])
+                ChildUpcomingLesson(
+                  id: 'mock-lesson-$days',
+                  subject: subject,
+                  startAtUtc: now.add(Duration(days: days, hours: 3)),
+                  endAtUtc: now.add(Duration(days: days, hours: 4)),
+                ),
+            ],
+      teacherNotes: isSecond
+          ? const <ChildTeacherNote>[]
+          : <ChildTeacherNote>[
+              ChildTeacherNote(
+                id: 'mock-note-1',
+                content:
+                    'Zincir kuralını kavradı. Bu hafta 20 soruluk alıştırmayı bitirmesi yeterli.',
+                createdOnUtc: now.subtract(const Duration(days: 2)),
+              ),
+            ],
+      paymentLines: isSecond
+          ? const <ParentPaymentLine>[]
+          : <ParentPaymentLine>[
+              ParentPaymentLine(
+                id: 'mock-pay-2',
+                description: 'Matematik dersi',
+                currency: 'TRY',
+                expectedAmount: 25000,
+                collectedAmount: 0,
+                status: 'Pending',
+                dueDate: now.toLocal().add(const Duration(days: 5)),
+              ),
+              ParentPaymentLine(
+                id: 'mock-pay-1',
+                description: 'Matematik dersi',
+                currency: 'TRY',
+                expectedAmount: 25000,
+                collectedAmount: 0,
+                status: 'Overdue',
+                dueDate: now.toLocal().subtract(const Duration(days: 1)),
+              ),
+            ],
       lessons: LessonSummary(
         completedLessonCount: isSecond ? 4 : 12,
         plannedLessonCount: isSecond ? 6 : 14,

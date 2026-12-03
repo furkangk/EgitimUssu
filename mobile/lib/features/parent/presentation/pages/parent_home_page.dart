@@ -3,9 +3,11 @@ import 'package:egitim_ussu_mobile/features/auth/presentation/cubit/auth_cubit.d
 import 'package:egitim_ussu_mobile/features/parent/domain/parent_contracts.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_cubit.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/cubit/parent_state.dart';
+import 'package:egitim_ussu_mobile/features/parent/presentation/payments/parent_payments_view.dart';
+import 'package:egitim_ussu_mobile/features/parent/presentation/widgets/child_avatar_selector.dart';
+import 'package:egitim_ussu_mobile/features/parent/presentation/widgets/parent_home_overview.dart';
 import 'package:egitim_ussu_mobile/features/parent/presentation/widgets/parent_widgets.dart';
 import 'package:egitim_ussu_mobile/l10n/app_localizations.dart';
-import 'package:egitim_ussu_mobile/shared/widgets/adaptive_card_grid.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/role_scaffold.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/session_required_view.dart';
 import 'package:egitim_ussu_mobile/shared/widgets/state_views.dart';
@@ -13,12 +15,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-enum ParentHomeSection { overview, assignments, payments, lessons }
+enum ParentHomeSection { overview, assignments, payments }
 
 class ParentHomePage extends StatelessWidget {
-  const ParentHomePage({super.key, this.section = ParentHomeSection.overview});
+  const ParentHomePage({
+    super.key,
+    this.section = ParentHomeSection.overview,
+    this.initialChildId,
+  });
 
   final ParentHomeSection section;
+
+  /// `?child=<studentId>`: açılışta seçilecek çocuk (onaylı değilse yok sayılır).
+  final String? initialChildId;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +44,8 @@ class ParentHomePage extends StatelessWidget {
     );
 
     return BlocProvider<ParentCubit>(
-      create: (_) => ParentCubit.create()..load(userId, fullName: fullName),
+      create: (_) => ParentCubit.create()
+        ..load(userId, fullName: fullName, preferredStudentId: initialChildId),
       child: RoleScaffold(
         semanticTitle: AppLocalizations.of(
           context,
@@ -151,8 +161,8 @@ class _HomeContent extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: <Widget>[
-          if (children.isNotEmpty) ...<Widget>[
-            _ChildSelector(
+          if (children.length > 1) ...<Widget>[
+            ChildAvatarSelector(
               children: children,
               selectedId: state.selectedStudentId,
               onSelect: (id) => cubit.selectChild(userId, id),
@@ -181,11 +191,25 @@ class _HomeContent extends StatelessWidget {
           else if (section != ParentHomeSection.overview)
             _SectionSummary(dashboard: dashboard, section: section)
           else
-            _DashboardBody(
+            ParentHomeOverview(
               dashboard: dashboard,
+              childName: _childName(
+                children,
+                dashboard,
+                AppLocalizations.of(context).finance_ogrenci,
+              ),
+              colorIndex: children
+                  .indexWhere((c) => c.studentId == dashboard.studentId)
+                  .clamp(0, 1 << 20),
               onDetail: () => context.push(
                 '/parent/child-detail',
                 extra: dashboard.studentId,
+              ),
+              onLessons: () => context.push(
+                '/parent/lessons?child=${Uri.encodeQueryComponent(dashboard.studentId)}',
+              ),
+              onPayments: () => context.push(
+                '/parent/payments?child=${Uri.encodeQueryComponent(dashboard.studentId)}',
               ),
             ),
         ],
@@ -194,143 +218,17 @@ class _HomeContent extends StatelessWidget {
   }
 }
 
-class _ChildSelector extends StatelessWidget {
-  const _ChildSelector({
-    required this.children,
-    required this.selectedId,
-    required this.onSelect,
-  });
-
-  final List<ChildLink> children;
-  final String? selectedId;
-  final ValueChanged<String> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: children.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final child = children[index];
-          final selected = child.studentId == selectedId;
-          return ChoiceChip(
-            label: Text(
-              child.childDisplayName?.trim().isNotEmpty == true
-                  ? child.childDisplayName!
-                  : AppLocalizations.of(context).finance_ogrenci,
-            ),
-            selected: selected,
-            onSelected: (_) => onSelect(child.studentId),
-            selectedColor: AppColors.primary,
-            backgroundColor: AppColors.surface,
-            side: const BorderSide(color: AppColors.border),
-            labelStyle: TextStyle(
-              color: selected ? Colors.white : AppColors.textPrimary,
-              fontWeight: FontWeight.w700,
-            ),
-          );
-        },
-      ),
-    );
+/// Kartta görünen ad: bağdaki ad, yoksa panodaki ad, o da yoksa [fallback].
+String _childName(
+  List<ChildLink> children,
+  ChildDashboard dashboard,
+  String fallback,
+) {
+  for (final c in children) {
+    if (c.studentId == dashboard.studentId) return c.displayName;
   }
-}
-
-class _DashboardBody extends StatelessWidget {
-  const _DashboardBody({required this.dashboard, required this.onDetail});
-
-  final ChildDashboard dashboard;
-  final VoidCallback onDetail;
-
-  @override
-  Widget build(BuildContext context) {
-    final study = dashboard.study;
-    final lessons = dashboard.lessons;
-    final assignments = dashboard.assignments;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        AdaptiveCardGrid(
-          children: <Widget>[
-            if (study.isShared)
-              ParentStatTile(
-                icon: Icons.timer_rounded,
-                value: AppLocalizations.of(
-                  context,
-                ).p20parent_minutes(study.weeklyStudyMinutes),
-                label: AppLocalizations.of(context).p20parent_weeklyStudy,
-                accent: AppColors.primary,
-              ),
-            if (study.isShared)
-              ParentStatTile(
-                icon: Icons.local_fire_department_rounded,
-                value: AppLocalizations.of(
-                  context,
-                ).p20parent_days(study.streakDays),
-                label: AppLocalizations.of(context).p20parent_streak,
-                accent: AppColors.accentOrange,
-              ),
-            ParentStatTile(
-              icon: Icons.menu_book_rounded,
-              value: '${lessons.completedLessonCount}',
-              label: AppLocalizations.of(context).p20parent_completedLessons,
-              accent: AppColors.accentGreen,
-            ),
-            ParentStatTile(
-              icon: Icons.assignment_late_rounded,
-              value: '${assignments.openCount}',
-              label: AppLocalizations.of(context).p20parent_openAssignments,
-              accent: AppColors.accentRed,
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        ParentCard(
-          title: AppLocalizations.of(context).p20parent_weekly,
-          icon: Icons.bar_chart_rounded,
-          child:
-              study.isShared &&
-                  study.hasData &&
-                  study.weeklyBreakdownMinutes.isNotEmpty
-              ? ParentWeeklyBars(minutesPerDay: study.weeklyBreakdownMinutes)
-              : Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Text(
-                    !study.isShared
-                        ? AppLocalizations.of(context).p21parent_unavailable
-                        : study.hasData
-                        ? AppLocalizations.of(
-                            context,
-                          ).p20parent_studied(study.weeklyStudyMinutes)
-                        : AppLocalizations.of(context).p21parent_noStudy,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-        ),
-        const SizedBox(height: 14),
-        ParentPaymentSection(dashboard: dashboard),
-        const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: onDetail,
-            icon: const Icon(Icons.insights_rounded),
-            label: Text(AppLocalizations.of(context).p20parent_detail),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.primary),
-              minimumSize: const Size.fromHeight(48),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  final name = dashboard.childDisplayName?.trim();
+  return name == null || name.isEmpty ? fallback : name;
 }
 
 class _SectionSummary extends StatelessWidget {
@@ -342,7 +240,15 @@ class _SectionSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (section == ParentHomeSection.payments) {
-      return ParentPaymentSection(dashboard: dashboard);
+      // Ödemeler ÖM1+ÖM2+ÖM5 (2026-12-02).
+      return ParentPaymentsView(
+        dashboard: dashboard,
+        childName: _childName(
+          context.read<ParentCubit>().state.approvedChildren,
+          dashboard,
+          l10n.finance_ogrenci,
+        ),
+      );
     }
     final (title, icon, rows) = switch (section) {
       ParentHomeSection.payments => (
@@ -368,7 +274,7 @@ class _SectionSummary extends StatelessWidget {
           ),
         ],
       ),
-      ParentHomeSection.lessons || ParentHomeSection.overview => (
+      ParentHomeSection.overview => (
         l10n.p20parent_lessons,
         Icons.menu_book_rounded,
         <Widget>[
